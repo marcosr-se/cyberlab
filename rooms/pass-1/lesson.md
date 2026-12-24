@@ -179,7 +179,7 @@ guess = hashlib.pbkdf2_hmac("sha256", word.encode(), bytes.fromhex(salt), int(ro
 | `.hex()` | from bytes to text again, to compare it with the record |
 | `break` | leaves the loop, as in Java |
 
-Now write `slow.py`. Read the record first. Then go through the words, make a guess with each one, and stop when it is equal to the record. It will need several seconds this time, and that is the idea.
+Now write `slow.py`. Read the record first. Then go through the words, make a guess with each one, and stop when it is equal to the record. This time it needs from a few seconds to half a minute, and that is the idea.
 
 [[tester]]
 

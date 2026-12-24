@@ -74,7 +74,7 @@ with open(os.path.join(out, "common.txt"), "w") as f:
     f.writelines(w + "\n" for w in common)
 
 # A test account, kept in the slow way. Its password is far enough down the list to feel the difference.
-word, salt = common[random.randint(250, 450)], os.urandom(16)
+word, salt = common[random.randint(200, 350)], os.urandom(16)
 with open(os.path.join(out, "slow.txt"), "w") as f:
     f.write(f"tester:pbkdf2:100000:{salt.hex()}:{hashlib.pbkdf2_hmac('sha256', word.encode(), salt, 100_000).hex()}\n")
 
