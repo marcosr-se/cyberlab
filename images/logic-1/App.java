@@ -99,7 +99,7 @@ public class App {
             try { pieces = Integer.parseInt(request.form.getOrDefault(p.name(), "0")); }
             catch (NumberFormatException e) { return Web.page(400, "Write the pieces with a number", BACK); }
             total += pieces * p.euros();
-            if (pieces != 0) list += "<li>%d × %s</li>\n".formatted(pieces, p.text());
+            if (pieces != 0) list += "<li>%d &times; %s</li>\n".formatted(pieces, p.text());
             if (pieces > 0 && p.name().equals("station")) list += "<li>Code to collect the station: " + secrets.getProperty("station") + "</li>\n";
         }
 
@@ -107,7 +107,7 @@ public class App {
         return Web.page("Order accepted", "<ul>\n" + list + "</ul>\n<p>Total: <b>" + total + "</b> euros.</p>" + BACK);
     }
 
-    static final String BACK = "<p><a href=\"/shop\">Shop</a> · <a href=\"/account\">Your account</a></p>";
+    static final String BACK = "<p><a href=\"/shop\">Shop</a> &middot; <a href=\"/account\">Your account</a></p>";
 
     /** Takes the money, if there is enough. With "synchronized", only one request at a time can be in here. */
     static synchronized boolean pay(String user, int euros) {

@@ -44,7 +44,7 @@ public class App {
             <form action="/visit">
               <p><label>Day <input name="day" type="number" min="1" max="31" value="14"></label> <button>Look</button></p>
             </form>
-            <p><a href="/manual">Manual of the station</a> · <a href="/console">Console for the team</a></p>""");
+            <p><a href="/manual">Manual of the station</a> &middot; <a href="/console">Console for the team</a></p>""");
     }
 
     static Web.Reply visit(Web.Request request) {
