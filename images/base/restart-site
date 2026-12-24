@@ -1,0 +1,14 @@
+#!/bin/bash
+# Compiles the website first. If it compiles, restarts it with your changes.
+[ "$(id -u)" = 0 ] || { echo "Only root can restart the site."; exit 1; }
+out=$(mktemp -d)
+if ! javac -d "$out" -cp /usr/local/lib/lab /srv/site/App.java; then
+  rm -rf "$out"; echo; echo "It does not compile, so the site was NOT restarted. Read the first error above."; exit 1
+fi
+rm -rf "$out"
+pkill -u www java
+for _ in $(seq 40); do
+  sleep 0.5
+  curl -s -o /dev/null -m 2 http://localhost/ && { echo "Site restarted with your changes."; exit 0; }
+done
+echo "The site is not answering. Its last messages:"; tail -5 /var/log/site/error.log; exit 1

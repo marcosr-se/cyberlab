@@ -83,7 +83,7 @@ export function networkArgs(net) {
 export function runArgs({ name, image, ips, memory = "512m" }) {
   const [net, host] = Object.entries(ips)[0];
   return ["run", "-d", "--init", "--name", `cyberlab-${name}`, "--hostname", name, "--label", LABEL,
-    "--network", `cyberlab-${net}`, "--ip", ipOf(net, host), "--memory", memory, "--pids-limit", "512", `cyberlab/${image}`];
+    "--network", `cyberlab-${net}`, "--ip", ipOf(net, host), "--network-alias", name, "--memory", memory, "--pids-limit", "512", `cyberlab/${image}`];
 }
 
 const machines = (m) => [...m.targets, ...(m.attackbox ? [ATTACKBOX] : [])];
@@ -99,7 +99,7 @@ export async function startRoom(room, onLine) {
     onLine?.(`Starting ${x.name}…`);
     await must(runArgs(x));
     for (const [net, host] of Object.entries(x.ips).slice(1))
-      await must(["network", "connect", "--ip", ipOf(net, host), `cyberlab-${net}`, `cyberlab-${x.name}`]);
+      await must(["network", "connect", "--ip", ipOf(net, host), "--alias", x.name, `cyberlab-${net}`, `cyberlab-${x.name}`]);
   }
   if (m.web) {
     // An internal network cannot publish ports, so a tiny forwarder shows the target's website to your browser.
@@ -107,7 +107,7 @@ export async function startRoom(room, onLine) {
     await must(["run", "-d", "--init", "--name", "cyberlab-gateway", "--label", LABEL, "--memory", "64m",
       "-p", `127.0.0.1:${WEB_PORT}:8088`, "cyberlab/attackbox",
       "socat", "TCP-LISTEN:8088,fork,reuseaddr", `TCP:${ipOf(net, host)}:80`]);
-    await must(["network", "connect", `cyberlab-${net}`, "cyberlab-gateway"]);
+    await must(["network", "connect", "--ip", ipOf(net, 250), `cyberlab-${net}`, "cyberlab-gateway"]);
   }
   const answers = {};
   for (const t of m.targets) Object.assign(answers, await collectAnswers(t.name));

@@ -6,6 +6,11 @@ if [ -x /lab/setup.sh ]; then
   /lab/setup.sh
   rm -f /lab/setup.sh
 fi
-[ -x /lab/services.sh ] && { /lab/services.sh & }
+if [ -x /lab/services.sh ]; then /lab/services.sh & fi
+# A machine is ready when its services answer, not before.
+if [ -x /lab/healthy.sh ]; then
+  for _ in $(seq 100); do /lab/healthy.sh >/dev/null 2>&1 && break; sleep 0.3; done
+  /lab/healthy.sh >/dev/null || { echo "The services of this machine did not start."; cat /var/log/site/error.log 2>/dev/null; exit 1; }
+fi
 touch /run/lab/ready
 exec sleep infinity

@@ -1,0 +1,16 @@
+#!/bin/bash
+# Controls the services of this machine. On most Linux servers, this job belongs to "systemctl".
+D=/etc/station/services
+name=$2
+need() { [ -n "$name" ] && [ -f "$D/$name" ] || { echo "Which one? See: station list"; exit 1; }; }
+halt() { [ -s "/run/station/$name.pid" ] && kill "$(cat "/run/station/$name.pid")" 2>/dev/null; }
+case $1 in
+  list) for s in "$D"/*; do
+          n=$(basename "$s"); [ -x "$s" ] && e=enabled || e=disabled
+          kill -0 "$(cat "/run/station/$n.pid" 2>/dev/null)" 2>/dev/null && r=running || r=stopped
+          printf '%-10s %-9s %s\n' "$n" "$e" "$r"; done ;;
+  stop) need; halt; echo "$name: stopped" ;;
+  disable) need; chmod a-x "$D/$name"; halt; echo "$name: stopped, and it will not start again" ;;
+  enable) need; chmod a+x "$D/$name"; echo "$name: enabled" ;;
+  *) echo "Usage: station list | stop NAME | disable NAME | enable NAME" ;;
+esac

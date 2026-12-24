@@ -1,0 +1,8 @@
+#!/bin/bash
+# Keeps the website alive as the user www: if it stops, it starts again.
+install -d -o www -g www /var/log/site
+while true; do
+  (cd /srv/site && exec setpriv --reuid www --regid www --init-groups env HOME=/home/www \
+    java -Xmx96m -XX:TieredStopAtLevel=1 -cp /usr/local/lib/lab App.java) >> /var/log/site/error.log 2>&1
+  sleep 1
+done

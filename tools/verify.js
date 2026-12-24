@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Starts every room, solves it by itself and checks that the lab is really isolated. Needs Docker.
-// Usage: npm run verify [-- room-id …]   The result is also saved in verify.log
+// Usage: npm run verify [-- isolation room-id …]   The result is also saved in verify.log
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -40,10 +40,13 @@ async function isolation() {
       const hostIp = (await sh("decoy", "getent ahostsv4 host.docker.internal | head -1 | cut -d' ' -f1")).out.trim();
       test(`${c} cannot reach your computer by address`, hostIp && !(await connects(c, hostIp, port)), hostIp || "address not found");
       test(`${c} has no way out of its network`, (await sh(c, "ip route show default")).out.trim() === "");
+      test(`${c} cannot look up internet names`, (await sh(c, "timeout 8 getent hosts example.com", { timeout: 15_000 })).code !== 0);
       // "refused" would mean that somebody is there and answers
       const gw = await sh(c, `timeout 4 bash -c '</dev/tcp/${lab.ipOf("front", 1)}/22'`, { timeout: 15_000 });
       test(`${c} finds nobody at the network's gateway`, gw.code !== 0 && !/refused/i.test(gw.err), gw.err);
     }
+    const nets = await lab.docker(["network", "inspect", "-f", "{{json .Options}} {{json .IPAM.Config}} {{range .Containers}}{{.Name}}={{.IPv4Address}} {{end}}", "cyberlab-front"]);
+    say("  network: " + nets.out.trim());
     const page = await fetch(`http://127.0.0.1:${lab.WEB_PORT}/`, { signal: AbortSignal.timeout(5000) }).then((r) => r.text(), (e) => String(e));
     test("your browser sees the target's website", page === "hello", page);
     const ids = (await lab.docker(["ps", "-q", "--filter", `label=${lab.LABEL}`])).out.split("\n").filter(Boolean);
@@ -89,6 +92,11 @@ async function solve(room) {
     for (const t of checks) test(`${t.id}: the check says no before the fix`, (await run(t)).code !== 0);
     const r = await lab.runScript(where.container, path.join(room.dir, "solve.sh"), where.user);
     const got = lab.parseAnswers(r.out);
+    // Some answers are found from the defender's side.
+    if (fs.existsSync(path.join(room.dir, "solve-target.sh"))) {
+      const d = await lab.runScript("target", path.join(room.dir, "solve-target.sh"), "root");
+      Object.assign(got, lab.parseAnswers(d.out)); r.err += d.err;
+    }
     for (const t of room.tasks.filter((x) => kind(x) === "answer")) test(`${t.id}: solved`, isCorrect(t, got[t.id], live), `got ${got[t.id]}, expected ${t.key ? live[t.key] : t.answers}\n${r.err}`);
     if (checks.length) {
       const fix = await lab.runScript("target", path.join(room.dir, "fix.sh"), "root");
@@ -111,7 +119,7 @@ try {
     await lab.ensureImage(image, (l) => log.write(`    ${image}: ${l}\n`));
     say(`${image}: ready in ${seconds(t)}`);
   }));
-  if (!only.length) await isolation();
+  if (!only.length || only.includes("isolation")) await isolation();
   for (const r of rooms) await solve(r);
   await lab.stopAll();
   say("\n" + (await lab.docker(["images", "--filter", "reference=cyberlab/*", "--format", "{{.Repository}} {{.Size}}"])).out.trim());

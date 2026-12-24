@@ -1,0 +1,126 @@
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.*;
+import java.util.concurrent.Executors;
+
+/** A very small web framework, so that every site of the lab fits in one readable file. */
+public class Web {
+
+    public interface Handler { Reply handle(Request request) throws Exception; }
+
+    /** What the browser sent. Every value here was chosen by the visitor. */
+    public static class Request {
+        public final String method, path;
+        public final Map<String, String> query, form, cookies = new HashMap<>();
+        /** Who is asking, for the access log. The site fills it in. */
+        public String user = "-";
+        private final HttpExchange exchange;
+
+        Request(HttpExchange x) throws IOException {
+            exchange = x;
+            method = x.getRequestMethod();
+            path = x.getRequestURI().getPath();
+            query = parse(x.getRequestURI().getRawQuery());
+            form = parse(new String(x.getRequestBody().readNBytes(100_000), StandardCharsets.UTF_8));
+            String header = header("Cookie");
+            if (header != null) for (String part : header.split(";")) {
+                int i = part.indexOf('=');
+                if (i > 0) cookies.put(part.substring(0, i).trim(), part.substring(i + 1).trim());
+            }
+        }
+
+        public String header(String name) { return exchange.getRequestHeaders().getFirst(name); }
+    }
+
+    /** What the site answers. */
+    public static class Reply {
+        public final int status;
+        public final String body;
+        public final Map<String, String> headers = new LinkedHashMap<>();
+
+        public Reply(int status, String body) { this.status = status; this.body = body; }
+
+        public Reply header(String name, String value) { headers.put(name, value); return this; }
+    }
+
+    private final Map<String, Handler> routes = new HashMap<>();
+
+    public void get(String path, Handler handler) { routes.put("GET " + path, handler); }
+
+    public void post(String path, Handler handler) { routes.put("POST " + path, handler); }
+
+    public static Reply page(String title, String content) { return page(200, title, content); }
+
+    public static Reply page(int status, String title, String content) {
+        return new Reply(status, "<!doctype html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<title>" + escape(title) + "</title>\n"
+            + "<style>body{font:17px/1.6 system-ui;max-width:42rem;margin:3rem auto;padding:0 1rem;color:#1c2430}"
+            + "input,button{font:inherit;padding:.35rem .6rem}table{border-collapse:collapse}td,th{border:1px solid #c9d0d8;"
+            + "padding:.35rem .8rem;text-align:left}</style>\n<h1>" + escape(title) + "</h1>\n" + content + "\n</html>\n");
+    }
+
+    public static Reply redirect(String to) { return new Reply(302, "").header("Location", to); }
+
+    /** Turns text into harmless text for a page. */
+    public static String escape(String s) {
+        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;");
+    }
+
+    public void start(int port) throws IOException {
+        HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
+        server.setExecutor(Executors.newFixedThreadPool(16));
+        server.createContext("/", this::answer);
+        server.start();
+    }
+
+    private void answer(HttpExchange x) throws IOException {
+        Reply reply;
+        String user = "-";
+        try {
+            Request request = new Request(x);
+            String wanted = request.method.equals("HEAD") ? "GET" : request.method;
+            Handler handler = routes.get(wanted + " " + request.path);
+            if (handler != null) reply = handler.handle(request);
+            else if (routes.containsKey("GET " + request.path) || routes.containsKey("POST " + request.path))
+                reply = page(405, "405 Method Not Allowed", "<p>This page does not accept " + escape(request.method) + ".</p>");
+            else reply = page(404, "404 Not Found", "<p>There is nothing here.</p>");
+            user = request.user;
+        } catch (Exception e) {
+            e.printStackTrace();
+            reply = page(500, "500 Internal Server Error", "<p>The site has failed.</p>");
+        }
+        byte[] data = reply.body.getBytes(StandardCharsets.UTF_8);
+        x.getResponseHeaders().set("Content-Type", "text/html; charset=utf-8");
+        reply.headers.forEach((k, v) -> x.getResponseHeaders().add(k, v));
+        boolean empty = x.getRequestMethod().equals("HEAD") || data.length == 0;
+        log(x, user, reply.status);
+        x.sendResponseHeaders(reply.status, empty ? -1 : data.length);
+        if (!empty) x.getResponseBody().write(data);
+        x.close();
+    }
+
+    /** One line for each request: time, address, user, method, page, result. */
+    private static synchronized void log(HttpExchange x, String user, int status) {
+        String line = String.join(" ", Instant.now().truncatedTo(ChronoUnit.SECONDS).toString(),
+            x.getRemoteAddress().getAddress().getHostAddress(), user, x.getRequestMethod(), x.getRequestURI().toString(), "" + status) + "\n";
+        try { Files.writeString(Path.of("/var/log/site/access.log"), line, StandardOpenOption.CREATE, StandardOpenOption.APPEND); }
+        catch (IOException e) { e.printStackTrace(); }
+    }
+
+    private static Map<String, String> parse(String text) {
+        Map<String, String> values = new HashMap<>();
+        if (text != null) for (String pair : text.split("&")) {
+            int i = pair.indexOf('=');
+            if (i > 0) values.putIfAbsent(decode(pair.substring(0, i)), decode(pair.substring(i + 1)));
+        }
+        return values;
+    }
+
+    private static String decode(String s) { return URLDecoder.decode(s, StandardCharsets.UTF_8); }
+}

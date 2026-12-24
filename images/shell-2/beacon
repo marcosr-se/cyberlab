@@ -1,0 +1,3 @@
+#!/bin/bash
+# Pretends to send the state of the station every minute.
+while true; do sleep 60; done
