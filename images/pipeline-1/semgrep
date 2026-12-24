@@ -1,0 +1,4 @@
+#!/bin/bash
+# The real Semgrep. This machine has no network, so it does not ask for new versions and it sends no statistics.
+export SEMGREP_ENABLE_VERSION_CHECK=0 SEMGREP_SEND_METRICS=off
+exec /opt/semgrep/bin/semgrep "$@"
