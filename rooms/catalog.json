@@ -1039,7 +1039,7 @@
    "stage": 6,
    "title": "Someone Else's Computer",
    "hours": 2.0,
-   "mode": "LF",
+   "mode": "LFD",
    "kind": "own",
    "needs": [
     "crypto-1",
