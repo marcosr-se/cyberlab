@@ -262,7 +262,7 @@ All of this was read on 24 December 2026 in these places. When you need a date f
 | What | Where |
 |---|---|
 | GDPR, NIS2 and CRA, the texts | EUR-Lex: 2016/679 (articles 4, 5, 33 and 34), 2022/2555 (2, 3 and 23) and 2024/2847 (14 and 71) |
-| how the 72 hours are counted | the guide of the AEPD about breaches, and the guidelines 9/2022 of the EDPB, the board of all the European authorities |
+| how the 72 hours are counted | the guide of the AEPD about breaches, and the guidelines 9/2022 of the EDPB, the board of all the European authorities. They send you to Regulation 1182/71 (article 3) |
 | ENS | BOE-A-2022-7191 (articles 2, 31, 38 and 40, and annex I) |
 | Spain and NIS2 | the European Commission, note of 8 July 2026, and the BOE: the search of new laws, and the page of the Royal Decree-law 12/2018 |
 | the proposal of the 96 hours | the European Parliament, file 2025/0360(COD): no vote yet. What the governments agreed in October is **not** from an official page: we read it in articles of lawyers |
