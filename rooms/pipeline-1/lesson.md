@@ -254,6 +254,8 @@ cat -n rules/error-in-page.java
 semgrep --test rules
 ```
 
+Semgrep writes a lot. The `✘` of *Semgrep Code* and *Semgrep Supply Chain* are not mistakes of yours: they are advertisements for its paid products. Go to the last lines:
+
 | It says | It means |
 |---|---|
 | `missed lines` | the rule should have found them |
