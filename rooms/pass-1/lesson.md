@@ -224,6 +224,8 @@ static class Slow {
         byte[] now = hash(password, …);          // the hash of what they type now
         return false;                            // GAP 3: compare them
     }
+    …
+}
 ```
 
 And these are the pieces that you need:
@@ -277,7 +279,7 @@ root@target:~# tail -2 /srv/site/users.txt
 
 ## Old customers
 
-You cannot turn an old record into a new one: for that you would need the password, and there is no way back. But there is one moment when the shop has the password of Mia in its hands. It is when she logs in:
+A new record is made from the password. The shop does not have it, and from the old record there is no way back. But there is one moment when the shop has the password of Mia in its hands. It is when she logs in:
 
 ```
  log in ──► is the password right? ──no──►  "Wrong user or password", and touch nothing
@@ -297,7 +299,7 @@ root@target:~# grep "^mia:" /srv/site/users.txt
 
 [[old]]
 
-The number of rounds is in the record too. So the day that 600,000 is not enough, the same idea will renew everybody again.
+The number of rounds is in the record too. The day that they are too few, your `if` can also look at that number, and everybody is renewed again.
 
 **And the ones who never come back?** Their fast records are still in the file. After some months, a shop deletes them, and asks those people to choose a new password if they return.
 
