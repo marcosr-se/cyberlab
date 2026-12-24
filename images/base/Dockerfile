@@ -1,5 +1,7 @@
 # Common ground for every target machine.
 FROM debian:bookworm-slim
+# Without it, Java 17 does not read a program that has an accent or a drawing in its notes.
+ENV LANG=C.UTF-8
 # man pages are part of the lessons, and the slim image throws them away by default.
 RUN rm -f /etc/dpkg/dpkg.cfg.d/docker && mkdir -p /usr/share/man/man1 \
  && apt-get update && apt-get install -y --no-install-recommends \
