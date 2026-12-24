@@ -620,6 +620,7 @@
    "mode": "G",
    "kind": "own",
    "needs": [
+    "gate-2",
     "privesc-2",
     "pivot-1",
     "cve-1",
@@ -976,7 +977,8 @@
    "mode": "LFD",
    "kind": "own",
    "needs": [
-    "privesc-2"
+    "supply-1",
+    "harden-1"
    ],
    "topics": [
     "containers"
@@ -1040,7 +1042,8 @@
    "mode": "LF",
    "kind": "own",
    "needs": [
-    "crypto-1"
+    "crypto-1",
+    "harden-1"
    ],
    "topics": [
     "cloud"
@@ -1132,7 +1135,8 @@
    "mode": "L",
    "kind": "none",
    "needs": [
-    "gate-2"
+    "threat-1",
+    "vuln-1"
    ],
    "topics": [
     "process"
@@ -1160,7 +1164,7 @@
    "mode": "L",
    "kind": "none",
    "needs": [
-    "vuln-1"
+    "report-1"
    ],
    "topics": [
     "grc"
