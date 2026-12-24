@@ -222,4 +222,4 @@ You can take an idea that is not built yet, draw it, find where the trust is, an
 
 Try it with a program of your own: a practice from university is perfect. One drawing, three threats and one page. It is one of the best things that a programmer can put in a portfolio, because very few do it.
 
-Write your five lines in the notebook. If you have not done it yet, next comes **Security in the Pipeline**: how to make a computer try your requirements on every change of the code.
+Write your five lines in the notebook. Two rooms go on from here. **Scope and Method** is about testing a program that already exists, and that belongs to somebody else: it also needs **From CVE to Decision**. And **Security in the Pipeline** makes a computer try your requirements on every change of the code.
