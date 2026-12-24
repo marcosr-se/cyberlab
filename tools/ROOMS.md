@@ -11,7 +11,7 @@
 
   The rooms of the other stages leave that chain and use what is in their `needs`, and in the `needs` of those:
 
-  `access-1 crypto-1 py-2 → pass-1` · `gate-1 → vuln-1` · `gate-1 → harden-1` · `access-1 logs-1 → errors-1` · `errors-1 py-2 → logic-1` · `errors-1 sigma-1 → pipeline-1` · `pipeline-1 vuln-1 → supply-1` · `logic-1 pass-1 → threat-1` · `supply-1 harden-1 → cont-1` · `crypto-1 harden-1 → cloud-1` · `threat-1 vuln-1 → method-1 → report-1 → grc-1`
+  `access-1 crypto-1 py-2 → pass-1` · `gate-1 → vuln-1` · `gate-1 → harden-1` · `access-1 logs-1 → errors-1` · `errors-1 py-2 → logic-1` · `errors-1 sigma-1 → pipeline-1` · `pipeline-1 vuln-1 → supply-1` · `logic-1 pass-1 → threat-1` · `supply-1 harden-1 → cont-1` · `crypto-1 harden-1 → cloud-1` · `win-1 crypto-1 → ad-1` · `threat-1 vuln-1 → method-1 → report-1 → grc-1`
 
 - Inside a room, a question uses only what is **above** it. A hint guides: it is never the only place where a command, an option, a symbol or an idea is explained. The same goes for solutions.
 - If something was taught many rooms ago, remind it in one short sentence, with the title of that room in bold. Do not teach it twice.
@@ -43,6 +43,7 @@
 | supply-1 | direct and transitive libraries, `pom.xml`, an SBOM, typosquatting, checksums of the libraries, fixed versions, when to update |
 | cont-1 | image, layer and container, what the walls are made of, a Dockerfile (`FROM` with a digest, `COPY`, `USER`, two stages), `tar tf` and `tar xf`, a compose file, `cap_drop`, `read_only` |
 | cloud-1 | users and roles, buckets, policies in the JSON of AWS (`Effect`, `Action`, `Resource`, `Principal`), a Deny wins, the record of calls, `awk '{print $4, $5}'`, long keys against roles |
+| ad-1 | domain, domain controller, OU and long name, tickets, `Get-ADUser`, `Get-ADGroupMember -Recursive`, groups inside groups, closing an account, which policy wins, who can become an administrator |
 | method-1 | the questions before a job, one page of permission, names and addresses in and out, the seven phases, notes with one clock, stop and call, cleaning up |
 | report-1 | the seven parts of a finding, a title that says what happens, a vector of CVSS 4.0, steps that somebody else can repeat, a summary for the boss, what must not be copied |
 | grc-1 | risk, control and evidence, the register, personal data and the 72 hours, NIS2, ENS, the Cyber Resilience Act, ISO 27001 and SOC 2 |

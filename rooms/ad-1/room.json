@@ -1,0 +1,200 @@
+{
+  "about": "One list with all the people, the computers and the rules of a company. Read it, find who has more power than the paper says, and put it right.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "ad-1",
+        "ips": {
+          "front": 10
+        },
+        "memory": "1g"
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "student@target",
+      "container": "target",
+      "user": "student",
+      "side": "learn"
+    }
+  ],
+  "commands": [
+    [
+      "Get-ADUser NAME",
+      "shows an account of the domain"
+    ],
+    [
+      "Get-ADGroupMember 'GROUP'",
+      "who is in a group: people, and other groups"
+    ],
+    [
+      "Get-ADGroupMember 'GROUP' -Recursive",
+      "opens the groups inside, and shows only the people"
+    ],
+    [
+      "Add-ADGroupMember 'GROUP' -Members NAME",
+      "puts a person or a group inside a group"
+    ],
+    [
+      "Remove-ADGroupMember 'GROUP' -Members NAME",
+      "takes them out. It asks first"
+    ],
+    [
+      "Get-ADUser -Filter *",
+      "all the accounts"
+    ],
+    [
+      "Disable-ADAccount NAME",
+      "closes an account, without deleting anything"
+    ],
+    [
+      "Enable-ADAccount NAME",
+      "opens it again"
+    ],
+    [
+      "Get-ADComputer NAME",
+      "shows a computer of the domain"
+    ],
+    [
+      "Get-ADComputer -Filter * -Properties OperatingSystem",
+      "all the computers, with one more field"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "ou",
+      "points": 10,
+      "side": "learn",
+      "key": "ou",
+      "review": true,
+      "ask": "In which OU is the account of `nina`? Write only the name of the OU that is nearest to the account.",
+      "hints": [
+        "The same command that showed Ada.",
+        "The first line is an address. The nearest OU is the first one after the comma.",
+        "`Get-ADUser nina`, and in `DistinguishedName`, the word after the first `OU=`."
+      ],
+      "solution": "`Get-ADUser nina`. The first `OU=` is the folder where the account is. If there is a second one, it is the folder where that folder is."
+    },
+    {
+      "id": "ticket",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "b"
+      ],
+      "review": true,
+      "ask": "Nina opens the shared folder of `SRV-FILES`. How does that server know that it is really her?\n\n**a)** It receives her password, and looks for it in its own list. · **b)** It opens a ticket with a key that only `DC-1` and itself have, so only `DC-1` can have made it. · **c)** It believes the name that her computer sends. · **d)** It asks Ada.\n\nAnswer with the letter.",
+      "hints": [
+        "Follow the last arrow of the drawing. What travels in it?",
+        "The server has no list of people, and the password never travels.",
+        "It is the idea of a key that only two have: if it opens, the other one has closed it."
+      ],
+      "solution": "**b.** If the key of `SRV-FILES` opens the ticket, `DC-1` has made it, because nobody else has that key. The server does not need to know any password.\n\nAnd so the whole company trusts one machine. The next step is about that."
+    },
+    {
+      "id": "prize",
+      "points": 10,
+      "side": "learn",
+      "model": "Compare the pieces:\n\n> *The disk is much worse. It has the records of the passwords of everybody, and the keys of all the computers, also of the people who were not in the office. The thief can try passwords at home for weeks, without anybody noticing. Tomorrow, all the passwords have to change, and first the ones of the administrators and of the domain itself. From today, the copies of DC-1 are encrypted and locked away.*\n\nDid you say that it affects **everybody**, and not one computer? And that a **copy** is worth the same as the machine? Many companies have a very well protected domain controller, and its copy on a shelf.\n\nThe laptop is also a problem, of one computer: you close its account, and change the password of the person who used it.",
+      "ask": "On the same night, two things are stolen: the laptop of the reception, and a disk with a **copy** of `DC-1`. The laptop costs 900 euros and the disk costs 60. Which one is worse, and what does Lantern have to do the next morning because of it? Write three or four sentences."
+    },
+    {
+      "id": "hidden",
+      "points": 20,
+      "side": "learn",
+      "key": "hidden",
+      "review": true,
+      "ask": "`approved-admins.txt` is the paper of Ada: the only accounts that may be in Domain Admins. Who else has that power, without being on the paper? Answer with the `SamAccountName`.",
+      "hints": [
+        "If you only look at the first level, you will see two people and a group. The group is the door.",
+        "Ask for the people at the end of all the groups, and compare them with `Get-Content approved-admins.txt`.",
+        "`Get-ADGroupMember 'Domain Admins' -Recursive | Select-Object SamAccountName`. Four names, and three are on the paper."
+      ],
+      "solution": "`Get-ADGroupMember 'Domain Admins' -Recursive | Select-Object SamAccountName`. To see the way, go down one step each time: `Get-ADGroupMember 'IT Support' | Select-Object Name, ObjectClass`, and then the group that is inside it.\n\nThis person has done nothing wrong, and probably does not know it. But if somebody steals that password, they have the whole company."
+    },
+    {
+      "id": "people",
+      "points": 25,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-people.sh",
+          "user": "student"
+        }
+      ],
+      "review": true,
+      "ask": "Leave **Domain Admins** as the paper says: the three accounts of `approved-admins.txt`, each one directly, and no group inside. The other groups stay as they are, because people need them for their work.",
+      "hints": [
+        "One thing has to go out. But somebody on the paper is an administrator only because of it.",
+        "Look at the first level of `Domain Admins`, and at the first level of `IT Support`. `carla` is on the paper, and she is only in the second one.",
+        "Two commands: `Remove-ADGroupMember 'Domain Admins' -Members 'IT Support'`, with `Y`, and `Add-ADGroupMember 'Domain Admins' -Members carla`."
+      ],
+      "solution": "```\nAdd-ADGroupMember 'Domain Admins' -Members carla\nRemove-ADGroupMember 'Domain Admins' -Members 'IT Support'\nGet-ADGroupMember 'Domain Admins' | Select-Object Name, ObjectClass\n```\n\nIn this order, there is no moment in which Carla cannot work. And the third line is part of the repair: look at what you have done.\n\nYou could also take the old group of the project out of IT Support, and the names would be right **today**. But the side door would still be there: the next person who enters IT Support to repair a printer would control the whole domain."
+    },
+    {
+      "id": "leavers",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-leavers.sh",
+          "user": "student"
+        }
+      ],
+      "review": true,
+      "ask": "Some of the people of `left.csv` can still log in. Close their accounts, and only theirs.",
+      "hints": [
+        "You have two lists: who has left, and which accounts are open. Who is in both?",
+        "`Import-Csv left.csv`, and the example of the accounts that are open. There are four names in the first one, and not all of them are in the second one.",
+        "For each name that is in both: `Disable-ADAccount` with its `SamAccountName`. If you close one by mistake, `Enable-ADAccount`."
+      ],
+      "solution": "`Import-Csv left.csv` has four names. `Get-ADUser -Filter * | Where-Object Enabled -eq True | Select-Object Name, SamAccountName` still has two of them. Then, `Disable-ADAccount` for each one.\n\nThe other two were closed on their day. So somebody knows how to do it, and what is missing is that somebody **tells** them every time. The best repair is not a command: it is that the people of the salaries and the people of IT share a list."
+    },
+    {
+      "id": "screen",
+      "points": 15,
+      "side": "learn",
+      "key": "screen",
+      "review": true,
+      "ask": "After how many minutes does the screen of `WAREHOUSE-1` lock? Look at where that computer is, and at `policies.csv`. Answer with the number.",
+      "hints": [
+        "`Get-ADComputer WAREHOUSE-1` says where it is. Which policies are above it?",
+        "The policy *Warehouse* is the nearest one. What does it say about the screen?",
+        "It says nothing, so you go up. The next one that reaches the warehouse hangs from the whole domain: the policy *Everybody*."
+      ],
+      "solution": "`Import-Csv policies.csv | Where-Object Setting -like '*screen*'` shows three policies that talk about the screen. The ones of *Office* and *Reception* do not reach the warehouse, which is in another branch. So the one of the domain wins.\n\nThe nearest policy only wins in what it **says**. About the rest, you go on looking above."
+    },
+    {
+      "id": "helper",
+      "points": 15,
+      "side": "learn",
+      "key": "helper",
+      "review": true,
+      "ask": "Read `rights.csv`. One group is not in Domain Admins, and it can decide what happens on all the computers, also on `DC-1`. Which one? Write its name.",
+      "hints": [
+        "Most of the lines are honest. Take away the ones that only read, or that change a photo.",
+        "Two groups can change a policy. How far does each policy reach? `policies.csv` says it in `LinkedTo`.",
+        "The policy *Everybody* hangs from `DC=lantern,DC=example`, the whole domain. Who can change it?"
+      ],
+      "solution": "`Import-Csv rights.csv | Where-Object Over -eq Everybody`. The other group can change the policy *Warehouse*, which only reaches the warehouse.\n\nThis permission does not appear in any list of administrators, so you only find it if you ask *who can become one?*. The repair is to take it away: a policy that reaches everybody is only for Domain Admins."
+    },
+    {
+      "id": "old",
+      "points": 10,
+      "side": "learn",
+      "key": "old",
+      "review": true,
+      "ask": "One of the computers has a system that nobody repairs since 2020. What is its name?",
+      "hints": [
+        "The example shows one computer. You want all of them.",
+        "`-Filter *` works for computers too, with the same `-Properties`.",
+        "`Get-ADComputer -Filter * -Properties OperatingSystem | Select-Object Name, OperatingSystem`"
+      ],
+      "solution": "`Get-ADComputer -Filter * -Properties OperatingSystem | Select-Object Name, OperatingSystem`. It is the only Windows 7.\n\nIf nobody can replace it this month, it goes to a network of its own, and it gets a line in the list of risks, with a name and a date."
+    }
+  ]
+}
