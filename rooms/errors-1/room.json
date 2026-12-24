@@ -1,0 +1,52 @@
+{
+  "about": "Make a website fail, read what it says without wanting to, and teach it to be quiet with strangers and clear with the team.",
+  "machine": { "attackbox": true, "web": "target", "targets": [ { "name": "target", "image": "errors-1", "ips": { "front": 10 } } ] },
+  "terminals": [
+    { "label": "hacker@attackbox", "container": "attackbox", "user": "hacker", "side": "attack" },
+    { "label": "root@target", "container": "target", "user": "root", "side": "fix", "after": "console" }
+  ],
+  "commands": [
+    ["UUID.randomUUID().toString()", "a random text, different every time", "code"],
+    ["System.err.println(\"TEXT\")", "writes a line in the log of the site", "code"],
+    ["e.printStackTrace()", "writes the whole trace in the log of the site", "code"],
+    ["grep -A 5 WORD FILE", "also shows the 5 lines after each one that it finds"],
+    ["Files.writeString(file, \"TEXT\")", "writes a text in a file", "code"]
+  ],
+  "tasks": [
+    { "id": "predict", "points": 5, "side": "attack",
+      "ask": "The page `/visit` wants the number of a day. **Before you try anything**: what should a good site answer to `day=soon`? And what do you think that this one will do?",
+      "model": "A good site answers `400`, with a sentence such as *write a number from 1 to 31*: the visitor has made the mistake, and can repair it. A site whose programmer never thought of a word will fail with a `500`. And then the question is how much it says." },
+    { "id": "line", "points": 10, "key": "line", "review": true, "side": "attack",
+      "ask": "Write a **word** in the place of the day. The answer is a stack trace, like the ones that you know from Java. In which line of `App.java` did it fail? Write only the number.",
+      "hints": ["The address is the one of the lesson, with a word and not a number after `day=`.", "A trace is read from the top. The first lines are from Java itself. Look for the first one that comes from `App.java`.", "`curl -s \"http://target/visit?day=soon\" | grep App`. The first line says `App.visit(App.java:…)`, and the number comes after the colon."],
+      "solution": "`curl -s \"http://target/visit?day=soon\" | grep App`. The first line is where it failed, and the line below is the method that called it. A stranger knows now the exact point where the site does not check what it receives." },
+    { "id": "status", "points": 15, "key": "status", "review": true, "side": "attack",
+      "ask": "Another value gives another trace. One of them names a page that is not linked anywhere. Open that page and paste the flag that you find in it.",
+      "hints": ["Go through the table of the values that nobody imagined, and read the **message** of each trace: the text of its first line.", "A word is not a number, and that gives one error. What happens with a number that is not a day of the month?", "`curl -s \"http://target/visit?day=99\" | grep Exception` shows the message, with the name of a page. Ask for that page with `curl`."],
+      "solution": "`curl -s \"http://target/visit?day=99\" | grep Exception` shows the name of the page, and the folder of the files as well. `curl -s http://target/status` has all the settings: an internal machine, its user and its password, which is the flag." },
+    { "id": "console", "points": 15, "key": "console", "review": true, "side": "attack",
+      "ask": "The station has a console for the team, in `/console`. Get in as the administrator, without guessing anything, and paste the code of the door.",
+      "hints": ["What does a new station bring, and where is it written?", "Read the second part of `/manual`.", "The manual gives the user and the password. Write them in the form of `/console`. Nobody has changed them."],
+      "solution": "The user and the password are in the manual, in *The first day*. In the terminal:\n\n```\ncurl -s -c jar -d \"user=admin&password=lantern-200\" http://target/login\ncurl -s -b jar http://target/console\n```" },
+    { "id": "why", "points": 10, "side": "attack",
+      "ask": "The traces of this site are very useful. Who has used them, and who should have? Say also what is wrong with *remember to change it*.",
+      "model": "A stranger has used them: you. They should have reached the **team**, in the log of the site, and the visitor needed only one sentence. The manual makes the same mistake in another way: it leaves the safety of the station in the hands of somebody's memory. If the site works with the password of the manual, many stations will keep it for ever." },
+    { "id": "quiet", "points": 25, "side": "fix", "review": true,
+      "check": { "where": "target", "script": "check-quiet.sh", "user": "root" },
+      "ask": "Repair `failed` and `visit` in `/srv/site/App.java`. A value that is not a day must end in a `400` with a clear text. A failure of the site must end in a `500` with a reference number, and the log must have the same number and the trace. Then run `restart-site` and press the button.",
+      "hints": ["They are two different repairs. In `failed`, change what goes to the visitor and what goes to the log. In `visit`, look at the value before you read the file.", "In `failed`: keep a random text in a `String`, write it in the log, write the trace in the log too, and return a page with a short sentence and that text. In `visit`: a `try` with a `catch (NumberFormatException e)` around the `parseInt`, and an `if` for the numbers that are not from 1 to 31.", "The first lines of `failed` can be `String reference = UUID.randomUUID().toString();`, `System.err.println(reference);` and `e.printStackTrace();`. In `visit`, write `int day;` alone in a line before the `try`, so that the variable also exists after it, and `return Web.page(400, …)` inside the `catch` and after the `if`."],
+      "solution": "```java\nstatic Web.Reply failed(Web.Request request, Exception e) {\n    String reference = UUID.randomUUID().toString();\n    System.err.println(\"reference \" + reference + \" \" + request.path);\n    e.printStackTrace();\n    return Web.page(500, \"Something has failed\", \"<p>It is our fault. If you write to us, give us this number: \" + reference + \"</p>\");\n}\n```\n\nAnd at the beginning of `visit`, in the place of its first line:\n\n```java\nint day;\ntry { day = Integer.parseInt(request.query.get(\"day\")); }\ncatch (NumberFormatException e) { return Web.page(400, \"That is not a day\", \"<p>Write a number from 1 to 31.</p>\"); }\nif (day < 1 || day > 31) return Web.page(400, \"That is not a day\", \"<p>Write a number from 1 to 31.</p>\");\n```\n\nThe catch only has the exception of a bad number. With a file that is damaged, the site still fails, and that is right: it is our mistake, and now we will know." },
+    { "id": "locked", "points": 25, "side": "fix", "review": true,
+      "check": { "where": "target", "script": "check-locked.sh", "user": "root" },
+      "ask": "Close the two doors. Only the administrator, logged in, may see `/status` (or nobody, if you remove it). And `lantern-200` must not open the console: the only password must be the one in `/srv/site/private/password.txt`, with 10 characters or more. Run `restart-site`, try the new password yourself, and press the button.",
+      "hints": ["For `/status`, the site must ask *who are you?* before it shows anything. For the password, look at what the method does when the file does not exist.", "The first line of `status` can be an `if` that compares `currentUser(request)` with `null`, and returns a page with a `404`. In `adminPassword`, the line with `lantern-200` must write a random text in the file, and not return a text that everybody knows.", "`if (currentUser(request) == null) return Web.page(404, \"Not found\", \"\");` in `status`. In `adminPassword`, `if (!Files.exists(file)) Files.writeString(file, UUID.randomUUID().toString());`. The next line, which is already there, reads it. After `restart-site`, `cat /srv/site/private/password.txt`."],
+      "solution": "In `status`, before the rest:\n\n```java\nif (currentUser(request) == null) return Web.page(404, \"Not found\", \"\");\n```\n\nIn `adminPassword`, the second line:\n\n```java\nif (!Files.exists(file)) Files.writeString(file, UUID.randomUUID().toString());\n```\n\nEach station invents its own password the first time that it starts. The administrator reads it in the file, and the manual has nothing to give away. The password that you found in `/status` must be changed too: a secret that a stranger has seen is not a secret." },
+    { "id": "hunter", "points": 20, "key": "hunter", "review": true, "side": "detect",
+      "ask": "In `/var/log/site/last-night.log`, on `target`, there are hundreds of errors `500`. From which address was somebody **looking for holes**? Write only the address.",
+      "hints": ["The address with the most errors is **not** the answer. Look at what it asks for: is it one error, or many?", "Keep only the lines with ` 500`, and count the **different** pages of each address. You did the same with the invoices in **Not Your Invoice**.", "`grep ' 500' FILE`, keep the address and the page with `cut -d' ' -f2,5`, remove the repeated ones with `sort -u`, keep the address with `cut -d' ' -f1`, and count with `uniq -c`. Then sort by number."],
+      "solution": "```\ngrep ' 500' /var/log/site/last-night.log | cut -d' ' -f2,5 | sort -u | cut -d' ' -f1 | uniq -c | sort -nr | head\n```\nOne address made more than twenty different errors in three or four minutes. Look at its last lines with `grep`: it found `/status` and got into the console with the password of the manual. The address with hundreds of errors is a screen of the station itself, which asks for `day=null` once a minute: it is broken, and somebody has to repair it. And there is a robot that reads the whole site, but almost all its answers are good." },
+    { "id": "alarm", "points": 10, "side": "detect",
+      "ask": "Write in one or two sentences the rule of an alarm that would have warned you last night, and would have stayed quiet with the broken screen.",
+      "model": "For example: *warn the security team when one address causes more than 10 **different** errors in 5 minutes*. The broken screen causes one error, the same one, so it never gets there. For that one, another rule and another team: *the same page has failed more than 50 times in one hour*. And after your repair the first alarm works better, because the impossible values are now `400`, and each `500` that is left is a real failure of the site." }
+  ]
+}
