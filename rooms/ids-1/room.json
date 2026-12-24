@@ -11,7 +11,7 @@
   "commands": [
     ["policy drop;", "firewall: throws away whatever fits no rule", "code"],
     ["nft -f FILE", "loads the firewall written in that file"],
-    ["nft list ruleset", "shows the firewall that is working now"],
+    ["nft list table inet wall", "shows the firewall that is working now"],
     ["tcp dport 443 accept", "firewall: lets in anybody who goes to that port", "code"],
     ["tcp dport { 25, 110 } accept", "firewall: the same, for several ports", "code"],
     ["ip saddr 192.0.2.7 tcp dport 443 accept", "firewall: only if it comes from that address", "code"],

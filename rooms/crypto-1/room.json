@@ -45,7 +45,7 @@
     { "id": "genuine", "points": 20, "key": "genuine", "review": true, "side": "detect",
       "ask": "In the folder `orders` there are three messages from the boss, `a.txt`, `b.txt` and `c.txt`, each with its signature. Only one is genuine. Which one? Answer only with the letter.",
       "hints": ["To check a signature you need three files: the public key of the person who signed, the signature and the text.", "Go into `orders` and look at the names with `ls`. The public key is `boss-public.pem`.", "`openssl dgst -sha256 -verify boss-public.pem -signature a.sig a.txt`, and the same with `b` and `c`. The good one says `Verified OK`."],
-      "solution": "`openssl dgst -sha256 -verify boss-public.pem -signature a.sig a.txt`, and the same with `b` and `c`. Only one says `Verified OK`. The other two signatures were made by the boss, but for a different text." },
+      "solution": "In the folder, after `cd orders`: `openssl dgst -sha256 -verify boss-public.pem -signature a.sig a.txt`, and the same with `b` and `c`. Only one says `Verified OK`. The other two signatures were made by the boss, but for a different text." },
     { "id": "year", "points": 10, "key": "year",
       "ask": "`website.crt` is the certificate of a website. In which year does it expire? Write the four digits.",
       "hints": ["You want its dates. Are you back in your home? `cd` takes you there.", "`openssl x509 -in website.crt -noout -dates`", "Look at `notAfter`."],

@@ -43,7 +43,7 @@ export function typist(stream, { patience = 30_000 } = {}) {
 }
 
 // The lesson as a list of things to do, in order: { prompt, command } for an example, { task } where a question goes, and
-// { file, text } when the lesson opens nano and then shows the script to write in it.
+// { file, text } when the lesson opens nano and then shows the program to write in it.
 export function script(lesson) {
   let lang = null, file, text;
   return lesson.split("\n").flatMap((l) => {
@@ -51,10 +51,12 @@ export function script(lesson) {
     if (fence) {
       lang = lang === null ? fence[1] : null;
       const written = lang === null && text ? [{ file, text }] : [];
+      if (written.length) file = undefined;
       text = undefined;
       return written;
     }
-    if (lang !== null && (text || (file && l.startsWith("#!")))) { text = (text ?? "") + l + "\n"; return []; }
+    if (lang !== null && (text || (file && (l.startsWith("#!") || lang === "python")))) { text = (text ?? "") + l + "\n"; return []; }
+    if (lang === null) file = l.match(/`nano (\S+)`.*paste/)?.[1] ?? file;
     if (lang === null) return /^\[\[([\w-]+)\]\]$/.test(l) ? [{ task: l.slice(2, -2) }] : [];
     const prompt = l.match(PROMPT)?.[0] ?? "", command = l.slice(prompt.length);
     if (!command.trim() || !(prompt || lang === "run")) return [];
@@ -67,7 +69,7 @@ export function script(lesson) {
 export function solution(task, names) {
   const text = task.solution ?? "", blocks = [...text.matchAll(/^```(\w*)\n([\s\S]*?)^```/gm)].filter((m) => m[1] !== "python").flatMap((m) => m[2].split("\n"));
   return [...blocks, ...[...text.replace(/^```[\s\S]*?^```/gm, "").matchAll(/`([^`\n]+)`/g)].map((m) => m[1])]
-    .filter((c) => c.trim().includes(" ") && names.has(parse(c)[0]?.[0]) && !/^ssh |…/.test(c) && !/<[^>|]+>|\b[A-Z]{4,}\b(?!['"._])/.test(c.replace(/'[^']*'|"[^"]*"/g, (q) => (/<[^>]+>/.test(q) ? "<gap>" : ""))));
+    .filter((c) => c.trim().includes(" ") && names.has(parse(c)[0]?.[0]) && !/^ssh |…|:$/.test(c) && !/<[^>|]+>|\b[A-Z]{4,}\b(?!['"._])/.test(c.replace(/'[^']*'|"[^"]*"/g, (q) => (/<[^>]+>/.test(q) ? "<gap>" : ""))));
 }
 
 export async function follow(room, live, names, open, options) {
@@ -98,7 +100,9 @@ export async function follow(room, live, names, open, options) {
     let all = "";
     for (const c of commands) { const { shown, problem } = await type(room.terminals[0], c, `solution of ${id}`); all += shown; if (problem) doubts.push(`${id}: ${problem}`); }
     if (commands.some((c) => /^cd [^&]+$/.test(c))) await type(room.terminals[0], "cd -", `back from ${id}`);
-    if (commands.length && !right.some((a) => normalise(all).includes(normalise(a)))) doubts.push(`${id}: the answer (${right[0]}) is not on the screen`);
+    // A solution with a gap to fill, or in several steps, cannot show the answer by itself.
+    const whole = !/<[^>]+>|…|[A-Z]{4,}[/`]|and then|```(?:java|python)|password/.test(task.solution);
+    if (whole && commands.length && !right.some((a) => normalise(all).includes(normalise(a)))) doubts.push(`${id}: the answer (${right[0]}) is not on the screen`);
   }
   for (const t of Object.values(tabs)) t.stream.destroy();
   return { typed, wrong, doubts, log: log + (doubts.length ? `\nDOUBTS\n${doubts.join("\n")}\n` : "") };
