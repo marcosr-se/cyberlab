@@ -53,7 +53,7 @@ npm start
 
 Then open http://localhost:5180. After the first time, a double click on `Open Cyberlab.command` (Mac) or `Open Cyberlab.cmd` (Windows) does it all.
 
-I use it on a Mac with an Apple chip. It is written to work on Windows and Linux too, but nobody has tried it there yet: if something fails, [tell me](https://github.com/marcosr-se/cyberlab/issues).
+I use it on a Mac with an Apple chip, and GitHub [starts and solves every room](https://github.com/marcosr-se/cyberlab/actions/workflows/rooms.yml) on Linux, with both kinds of processor. It is written to work on Windows too, but nobody has tried the rooms there yet: if something fails, [tell me](https://github.com/marcosr-se/cyberlab/issues).
 
 ## Is it safe?
 
