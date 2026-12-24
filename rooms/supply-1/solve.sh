@@ -28,3 +28,4 @@ for name in ["shop", "warehouse", "newsletter", "payroll"]:
 P
 echo "who=$(python3 who-has.py | grep -E ' 1\.9\.[0-5]$' | cut -d' ' -f1)"
 rm -f $T
+echo "xz=b"
