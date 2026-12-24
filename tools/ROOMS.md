@@ -39,6 +39,8 @@
 | pass-1 | `hashlib`, a dictionary attack, salt, PBKDF2 and its rounds, `SecureRandom`, `MessageDigest.isEqual`, renewing old records at the login |
 | vuln-1 | CVE, CWE, CVSS, EPSS, KEV, `sort -t -k`, `dpkg -l` and `-i`, `zcat`, backporting, mitigations, `station restart` |
 | harden-1 | a checklist, `0.0.0.0` against `127.0.0.1`, `/etc/passwd` and `nologin`, `/etc/cron.d`, `ssh-keygen`, `ssh-copy-id`, `sshd -t`, `usermod -L -e 1`, `visudo`, least privilege, a list of hashes to compare later |
+| pipeline-1 | `git` (`log -p -S`, `show`, `add`, `commit`), a key in the history, Gitleaks, a Semgrep rule, a pre-commit hook, a workflow, tags against hashes |
+| supply-1 | direct and transitive libraries, `pom.xml`, an SBOM, typosquatting, checksums of the libraries, fixed versions, when to update |
 | threat-1 | drawings with their borders of trust, STRIDE, the four answers to a threat, misuse stories, requirements that can be tested |
 
 ## Words
