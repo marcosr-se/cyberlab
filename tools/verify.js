@@ -1,6 +1,10 @@
 #!/usr/bin/env node
 // Starts every room, solves it by itself and checks that the lab is really isolated. Needs Docker.
-// Usage: npm run verify [-- isolation room-id …]   The result is also saved in verify.log
+// Usage: npm run verify                          only what has changed since it last passed
+//        npm run verify -- all                   everything
+//        npm run verify -- isolation room-id …   only those
+// The result is also saved in verify.log
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -112,7 +116,24 @@ async function solve(room) {
   } catch (e) { test("the room starts", false, e.message); }
 }
 
-const only = process.argv.slice(2), rooms = loadRooms().filter((r) => !only.length || only.includes(r.id));
+// What passed last time, with a fingerprint of the files it depends on.
+const PASSED = path.join(lab.ROOT, ".verified.json");
+const passed = fs.existsSync(PASSED) ? JSON.parse(fs.readFileSync(PASSED, "utf8")) : {};
+const image = (n) => path.join(lab.ROOT, "images", n);
+const engine = [fs.readFileSync(path.join(lab.ROOT, "lab.js")), fs.readFileSync(import.meta.filename)].join("");
+const print = (...dirs) => lab.hashOf([image("base"), ...dirs], lab.ROOT) + createHash("sha256").update(engine).digest("hex").slice(0, 8);
+const prints = { isolation: print(image("attackbox")), ...Object.fromEntries(loadRooms().map((r) => [r.id,
+  print(r.dir, ...(r.machine?.targets ?? []).map((t) => image(t.image)), ...(r.machine?.attackbox || r.machine?.web ? [image("attackbox")] : []))])) };
+
+const asked = process.argv.slice(2), all = asked.includes("all");
+const wanted = (id) => all || (asked.length ? asked.includes(id) : passed[id] !== prints[id]);
+async function run(id, job) {
+  const before = bad;
+  await job();
+  if (bad === before) passed[id] = prints[id]; else delete passed[id];
+  fs.writeFileSync(PASSED, JSON.stringify(passed, null, 1));
+}
+const rooms = loadRooms().filter((r) => wanted(r.id));
 if (!(await lab.dockerReady())) { say("Docker is not running."); process.exit(2); }
 const t0 = Date.now();
 try {
@@ -122,10 +143,23 @@ try {
     await lab.ensureImage(image, (l) => log.write(`    ${image}: ${l}\n`));
     say(`${image}: ready in ${seconds(t)}`);
   }));
-  if (!only.length || only.includes("isolation")) await isolation();
-  for (const r of rooms) await solve(r);
+  // The images of the rooms only depend on the base: build three at a time.
+  const pending = [...new Set(rooms.flatMap((r) => (r.machine?.targets ?? []).map((t) => t.image)))], failed = {};
+  const t1 = Date.now();
+  await Promise.all([1, 2, 3].map(async () => {
+    for (let n; (n = pending.shift());) await lab.ensureImage(n, (l) => log.write(`    ${n}: ${l}\n`)).catch((e) => { failed[n] = e.message; });
+  }));
+  for (const [n, e] of Object.entries(failed)) test(`the image ${n} builds`, false, e);
+  say(`machines of the rooms: built in ${seconds(t1)}`);
+  if (wanted("isolation")) await run("isolation", isolation);
+  for (const r of rooms) {
+    if (r.machine?.targets.some((t) => failed[t.image])) { say(`\n${r.title} (${r.id}): skipped, its machine did not build`); continue; }
+    await run(r.id, () => solve(r));
+  }
   await lab.stopAll();
   say("\n" + (await lab.docker(["images", "--filter", "reference=cyberlab/*", "--format", "{{.Repository}} {{.Size}}"])).out.trim());
 } catch (e) { test("the images build", false, e.message); }
+const same = loadRooms().filter((r) => !rooms.includes(r)).length;
+if (same) say(`\n${same} rooms not repeated: ${asked.length ? "not asked for" : "nothing has changed in them since they passed"}`);
 say(`\n${good} ok, ${bad} failed, in ${seconds(t0)}`);
 log.end(() => process.exit(bad ? 1 : 0));

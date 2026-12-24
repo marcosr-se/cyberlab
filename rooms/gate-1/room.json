@@ -1,0 +1,30 @@
+{
+  "about": "One machine, no lesson. Everything you need is in the rooms of this stage.",
+  "machine": { "attackbox": true, "targets": [ { "name": "target", "image": "gate-1", "ips": { "front": 10 } } ] },
+  "terminals": [ { "label": "hacker@attackbox", "container": "attackbox", "user": "hacker", "side": "attack" } ],
+  "tasks": [
+    { "id": "port", "points": 15, "key": "port", "review": true, "side": "attack",
+      "ask": "`target` has a website, but not on port 80. On which port is it?",
+      "hints": ["Room: **Talking to Machines**.", "The first scan does not try all the ports.", "`nmap -p- target`. One of the open ports is SSH, and the other one is the website."],
+      "solution": "`nmap -p- target`, and then `curl http://target:<port>/` to check that it is a website." },
+    { "id": "password", "points": 25, "key": "password", "review": true, "side": "attack",
+      "ask": "The website keeps a note with the password of the user `night`. What is the password?",
+      "hints": ["Rooms: **How the Web Talks** and **Hashes, Keys and Certificates**.", "Read the front page as it arrives, comment included. Then look at what the site wants you to remember, and bring something else.", "`curl -b \"shift=night\" http://target:<port>/notes`. The text that you get is Base64: `echo \"…\" | base64 -d`. The password comes after `night:`."],
+      "solution": "The comment in the front page points to `/notes`. With the cookie `shift=night`, it shows a text in Base64. Decoded, it says `night:<password>`." },
+    { "id": "order", "points": 25, "key": "order", "review": true,
+      "ask": "Log in to the machine as `night`. In its home there is a `README.txt`. Find the real order and paste its flag.",
+      "hints": ["Rooms: **Hashes, Keys and Certificates** and **First Shell**.", "`sha256sum` accepts many files at once: `orders/*`. Which order keeps only the line that you want?", "`sha256sum orders/* | grep <the hash of the README>`, and then `cat` with that file."],
+      "solution": "`sha256sum orders/* | grep <hash>` says which file it is." },
+    { "id": "sensor", "points": 20, "key": "sensor", "review": true, "side": "detect",
+      "ask": "Which sensor had the most errors between 02:00 and 02:59?",
+      "hints": ["Rooms: **First Shell** and **Make the Shell Work for You**.", "First keep only the lines of that hour: `grep '^02:'`. The `^` means *at the beginning of the line*. Then keep only the errors.", "`grep '^02:' sensors.log | grep ERROR | awk '{print $3}' | sort | uniq -c | sort -nr | head -1`"],
+      "solution": "`grep '^02:' sensors.log | grep ERROR | awk '{print $3}' | sort | uniq -c | sort -nr | head -1`. If you count the whole night, you get a different sensor: always read the question twice." },
+    { "id": "protect", "points": 20, "side": "fix", "check": { "where": "target", "script": "check-protect.sh", "user": "root" },
+      "ask": "The `README.txt` asks for one more thing. Do it.",
+      "hints": ["Room: **Who Can Do What**.", "Look at `ls -l keys.txt`. Who can read it? Who can change it?", "Only `night` should read it and write in it: `chmod 600 keys.txt`."],
+      "solution": "`chmod 600 keys.txt`" },
+    { "id": "report", "points": 20,
+      "ask": "Write a short report for the owner of the machine, who is not a technical person: what you found, why it matters, and what to do first. Between five and ten lines.",
+      "model": "A good report starts with what matters to the reader. For example:\n\n*Anybody who can reach your server can log in to it as the night operator, in less than ten minutes and with no special tools.*\n\n1. *The website of the shifts shows the operator's password to whoever says that they are from the night shift. It does not check it. **First thing to do: change that password today and remove the note.***\n2. *The website is on an unusual port. That does not protect it: a scan finds it in seconds. It should ask for a real login.*\n3. *The codes of the doors could be read and changed by any user of the machine. This is already repaired.*\n\n*There was also a sensor with many errors between two and three in the morning. It looks like a fault, and not an attack, but somebody should look at it.*\n\nCompare: did yours say what to do **first**? Would your family understand it?" }
+  ]
+}

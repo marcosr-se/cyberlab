@@ -8,6 +8,8 @@ RUN rm -f /etc/dpkg/dpkg.cfg.d/docker && mkdir -p /usr/share/man/man1 \
  && apt-get install -y --reinstall --no-install-recommends coreutils grep findutils \
  && rm -rf /var/lib/apt/lists/* /etc/ssh/ssh_host_* && mkdir -p /run/sshd /lab /srv/site /usr/local/lib/lab \
  && useradd -m -s /bin/bash www
+# Without this, SSH closes the session as soon as you log in: a container has no login records.
+RUN sed -i 's/^session *required *pam_loginuid.so/session optional pam_loginuid.so/' /etc/pam.d/sshd
 COPY Web.java /usr/local/lib/lab/
 RUN javac -d /usr/local/lib/lab /usr/local/lib/lab/Web.java
 COPY lab-entry lab-flag lab-answer lab-site restart-site /usr/local/sbin/
