@@ -5,7 +5,7 @@ The five nights of **Scope and Method** have ended. You found real flaws in the 
 ```
  five nights ──► your notes ──► the report ──► somebody repairs it
                                     │
-                                    └── if this is bad, the five nights were for nothing
+                      if this is bad, the five nights were for nothing
 ```
 
 It is also the part that most people do badly, so it is a good one to learn.
@@ -29,11 +29,11 @@ cat page.txt
 A report is not written for you, or for other people who know about security. It has two readers, and they are very different:
 
 ```
-              ┌──► VERA, the director     has five minutes, and decides about money and people
- one report ──┤                           asks: what can happen to me? what do I do now?
-              │
-              └──► BRUNO, the programmer  has a whole Monday, and has to repair it
-                                          asks: where? how do I see it? how do I know that it is gone?
+              ┌──► VERA, the director      has five minutes, and decides
+              │                            "What can happen to me? What do I do now?"
+ one report ──┤
+              │                            has a whole Monday, and repairs
+              └──► BRUNO, the programmer   "Where? How do I see it? Is it gone now?"
 ```
 
 Vera reads half a page, and after it she closes the file. Bruno starts where Vera stops. None of them was there with you at night.
@@ -129,8 +129,8 @@ You know **CVSS** from **From CVE to Decision**: a mark from 0 to 10. There, som
 It is a list of small questions, and each answer is a letter. These are the invoices:
 
 ```
- CVSS:4.0 /AV:N/AC:L/AT:N/PR:L/UI:N /VC:H/VI:N/VA:N /SC:N/SI:N/SA:N   ──►   7.1  High
-          └─── how easy is it? ───┘ └─ lost here ─┘ └─ lost behind ┘
+ CVSS:4.0 /AV:N/AC:L/AT:N/PR:L/UI:N /VC:H/VI:N/VA:N /SC:N/SI:N/SA:N
+          └─── how easy is it? ───┘ └─ lost here ─┘ └ lost behind ─┘     ──►  7.1 High
 ```
 
 | | The question | The worst answer | The others |
@@ -208,7 +208,7 @@ In `report.md` there are three empty forms. First decide in which order the find
 nano report.md
 ```
 
-You know how to save and leave: Control+O, Enter and Control+X. Three keys more will help you today:
+You know how to save and leave: Control+O, Enter and Control+X. Two more will help you today:
 
 | Keys | What they do |
 |---|---|
