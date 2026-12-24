@@ -6,7 +6,7 @@ out=$(mktemp -d); trap 'rm -rf "$out"' EXIT
 suricata -r "$2" -S "$1" -l "$out" -k none > "$out/screen" 2>&1
 if grep -qi 'error parsing signature' "$out/screen" "$out/suricata.log" 2>/dev/null; then
   echo "Suricata does not understand a rule:"
-  cat "$out/screen" "$out/suricata.log" 2>/dev/null | grep -iE 'error' | grep -viE 'rule-files|No rule' | sed 's/.*ERRCODE: //; s/^/  /' | sort -u | head -5; exit 1
+  cat "$out/screen" "$out/suricata.log" 2>/dev/null | grep -iE 'error|^E:' | grep -viE 'rule-files|No rule' | sed 's/.*ERRCODE: //; s/^/  /' | sort -u | head -5; exit 1
 fi
 [ -e "$out/fast.log" ] || { echo "Suricata did not run:"; tail -5 "$out/screen"; exit 1; }
 [ -s "$out/fast.log" ] || { echo "No alerts."; exit 0; }

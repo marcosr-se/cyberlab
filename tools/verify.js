@@ -166,7 +166,7 @@ try {
   await lab.stopAll();
   say("\n" + (await lab.docker(["images", "--filter", "reference=cyberlab/*", "--format", "{{.Repository}} {{.Size}}"])).out.trim());
 } catch (e) { test("the images build", false, e.message); }
-const same = loadRooms().filter((r) => !rooms.includes(r)).length;
+const same = loadRooms().filter((r) => !rooms.some((x) => x.id === r.id)).length;
 if (same) say(`\n${same} rooms not repeated: ${asked.length ? "not asked for" : "nothing has changed in them since they passed"}`);
 say(`\n${good} ok, ${bad} failed, in ${seconds(t0)}`);
 log.end(() => process.exit(bad ? 1 : 0));
