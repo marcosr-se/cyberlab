@@ -30,7 +30,11 @@ open(os.path.join(case, "custody.txt"), "w").write("\n".join(lines) + "\n")
 site = f"http://{R.choice(['quiet', 'paper', 'amber', 'hollow'])}{R.choice(['river', 'garden', 'station', 'bridge'])}{R.randint(10, 99)}.example/collect"
 texts = [b"/usr/lib/firefox/firefox", b"https://weather.example/madrid", b"https://portal.lantern.example/holidays", b"LANG=en_GB.UTF-8",
          b"PATH=/usr/local/bin:/usr/bin:/bin", b"/home/reception/.cache/helper --quiet --every 60", b"POST " + site.encode(), b"User-Agent: helper/1.0", b"cups-browsed", b"/usr/bin/gnome-shell"]
+def noise(size):
+    # By pure chance, noise can write one of the words that the student looks for
+    while any(w in (n := os.urandom(size)) for w in (b"POST", b"http")): pass
+    return n
 mem = bytearray()
-for x in texts: mem += os.urandom(R.randint(60_000, 200_000)) + b"\0" + x + b"\0"
-open(os.path.join(case, "memory.raw"), "wb").write(bytes(mem) + os.urandom(90_000))
+for x in texts: mem += noise(R.randint(60_000, 200_000)) + b"\0" + x + b"\0"
+open(os.path.join(case, "memory.raw"), "wb").write(bytes(mem) + noise(90_000))
 for a, b in dict(tampered=people[k], disguise=disguise, when=f"2026-12-{d:02d}", memory=site).items(): print(f"{a}={b}")
