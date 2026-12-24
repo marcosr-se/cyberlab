@@ -32,9 +32,9 @@ It is in English, written with simple words. It expects that you can program a l
 | Defence: records, SIEM, detection rules, captures, phishing, forensics, incident response | 13 of 13 |
 | AppSec: errors that talk, flaws of logic, checks on every commit, libraries, containers, threat models | 6 of 14 |
 | Enterprise: permissions in the cloud | 1 of 6 |
-| Professional: permission and method | 1 of 7 |
+| Professional: permission and method, the report, risk and rules | 3 of 7 |
 
-That is about 78 hours of work today. The rooms that are missing appear in the lab as planned.
+That is about 83 hours of work today. The rooms that are missing appear in the lab as planned.
 
 ## Install
 

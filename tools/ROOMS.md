@@ -44,6 +44,8 @@
 | cont-1 | image, layer and container, what the walls are made of, a Dockerfile (`FROM` with a digest, `COPY`, `USER`, two stages), `tar tf` and `tar xf`, a compose file, `cap_drop`, `read_only` |
 | cloud-1 | users and roles, buckets, policies in the JSON of AWS (`Effect`, `Action`, `Resource`, `Principal`), a Deny wins, the record of calls, `awk '{print $4, $5}'`, long keys against roles |
 | method-1 | the questions before a job, one page of permission, names and addresses in and out, the seven phases, notes with one clock, stop and call, cleaning up |
+| report-1 | the seven parts of a finding, a title that says what happens, a vector of CVSS 4.0, steps that somebody else can repeat, a summary for the boss, what must not be copied |
+| grc-1 | risk, control and evidence, the register, personal data and the 72 hours, NIS2, ENS, the Cyber Resilience Act, ISO 27001 and SOC 2 |
 | threat-1 | drawings with their borders of trust, STRIDE, the four answers to a threat, misuse stories, requirements that can be tested |
 
 ## Words
