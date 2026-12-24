@@ -31,10 +31,10 @@ It is in English, written with simple words. It expects that you can program a l
 | Systems: locking down a Linux server | 1 of 10 |
 | Defence: records, SIEM, detection rules, captures, phishing, forensics, incident response | 13 of 13 |
 | AppSec: errors that talk, flaws of logic, checks on every commit, libraries, threat models | 5 of 14 |
-| Enterprise | 0 of 6 |
+| Enterprise: permissions in the cloud | 1 of 6 |
 | Professional | 0 of 7 |
 
-That is about 71 hours of work today. The rooms that are missing appear in the lab as planned.
+That is about 73 hours of work today. The rooms that are missing appear in the lab as planned.
 
 ## Install
 
