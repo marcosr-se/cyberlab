@@ -88,7 +88,7 @@ what they read does not open any door: it only helps to look for one.
 
 **What is lost:** a stranger learns how the program is made, and which pages exist.
 
-**Repair:** in the method failed, write the exception only in the log, and give the
+**Repair:** in the method failed(), write the exception only in the log, and give the
 visitor a short text with a reference. If the day is not a number, answer 400.
 
 **How to check the repair:** repeat step 2, and expect a 400 without names of
