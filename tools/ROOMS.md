@@ -9,6 +9,10 @@
 
   `rules → shell-1 → shell-2 → bash-1 → net-1 → net-2 → http-1 → proxy-1 → py-1 → py-2 → crypto-1 → win-1 → gate-1 → soc-1 → logs-1 → siem-1 → sigma-1 → pcap-1 → ids-1 → phish-1 → winlog-1 → hunt-1 → mal-1 → foren-1 → ir-1 → gate-4` (and `access-1` comes after `proxy-1`)
 
+  The rooms of the other stages leave that chain and use what is in their `needs`, and in the `needs` of those:
+
+  `access-1 crypto-1 py-2 → pass-1` · `gate-1 → vuln-1` · `gate-1 → harden-1` · `access-1 logs-1 → errors-1` · `errors-1 py-2 → logic-1` · `errors-1 sigma-1 → pipeline-1` · `pipeline-1 vuln-1 → supply-1` · `logic-1 pass-1 → threat-1`
+
 - Inside a room, a question uses only what is **above** it. A hint guides: it is never the only place where a command, an option, a symbol or an idea is explained. The same goes for solutions.
 - If something was taught many rooms ago, remind it in one short sentence, with the title of that room in bold. Do not teach it twice.
 - A Gate only combines. It never needs anything new.
@@ -29,6 +33,7 @@
 | win-1 | accounts and services of Windows, PowerShell, CSV files, `getent group sudo` |
 | logs-1 | the lines of `auth.log`, `grep -v -c -o -E`, `\.`, `sort -u`, `useradd`, cron |
 | sigma-1 | rules, YAML, `curl -o`, `curl -T`, `wget` |
+| access-1 | reading and repairing a method of `App.java` with `nano`, Control+W, `restart-site`, a cookie jar (`curl -c`), authentication and authorisation, `cut -d' ' -f3,5` |
 
 ## Words
 
@@ -51,3 +56,14 @@
 - `commands` is the list that the student opens beside the terminal: `["ls -a", "also shows the hidden files"]`. One entry for each command or option that **this** room teaches for the first time, in the order of the lesson. First, what you type, with capitals for the gaps (`grep WORD FILE`); then what it does, in twelve words at most. For something that is not typed in the shell (Python, YAML, a filter, a rule), add a third value, `"code"`: `["max(ages, key=ages.get)", "the key with the highest value", "code"]`.
 - Three hints for each question. In a Gate, the first one only says which room to look at.
 - `npm test` fails if a hint or a solution uses a command or an option that is not in the `commands` of this room or of an earlier one.
+
+## Try it
+
+| Command | What it does |
+|---|---|
+| `npm test` | the quick tests: the rule above, the shape of the files |
+| `tools/dry-site.sh ROOM` | for a website in Java: starts it without Docker, solves the room, and tries the checks before and after the fix. With `-k` it leaves you inside |
+| `tools/dry.sh ROOM` | for a case that a `gen.py` invents: makes it five times and solves it |
+| `npm run verify` | the real one, with Docker. It also types every example of the lesson |
+
+GitHub runs the last one after every push, on two kinds of processor.

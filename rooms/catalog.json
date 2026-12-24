@@ -274,7 +274,7 @@
    "mode": "LF",
    "kind": "own",
    "needs": [
-    "recon-1"
+    "gate-1"
    ],
    "topics": [
     "vulnscan"
@@ -414,10 +414,12 @@
    "stage": 2,
    "title": "Hash Day",
    "hours": 2.0,
-   "mode": "AFD",
+   "mode": "AF",
    "kind": "own",
    "needs": [
-    "crypto-1"
+    "access-1",
+    "crypto-1",
+    "py-2"
    ],
    "topics": [
     "passwords"
@@ -529,7 +531,7 @@
    "mode": "FD",
    "kind": "own",
    "needs": [
-    "privesc-2"
+    "gate-1"
    ],
    "topics": [
     "hardening"
@@ -825,7 +827,8 @@
    "mode": "AFD",
    "kind": "own",
    "needs": [
-    "enum-1"
+    "access-1",
+    "logs-1"
    ],
    "topics": [
     "errors",
@@ -912,7 +915,7 @@
    "mode": "AFD",
    "kind": "own",
    "needs": [
-    "proxy-1",
+    "errors-1",
     "py-2"
    ],
    "topics": [
@@ -943,7 +946,8 @@
    "mode": "LFD",
    "kind": "own",
    "needs": [
-    "review-1"
+    "errors-1",
+    "sigma-1"
    ],
    "topics": [
     "devsecops"
@@ -957,7 +961,8 @@
    "mode": "LFD",
    "kind": "own",
    "needs": [
-    "pipeline-1"
+    "pipeline-1",
+    "vuln-1"
    ],
    "topics": [
     "supplychain"
@@ -999,7 +1004,8 @@
    "mode": "L",
    "kind": "none",
    "needs": [
-    "review-1"
+    "logic-1",
+    "pass-1"
    ],
    "topics": [
     "threatmodel"
