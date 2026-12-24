@@ -1,5 +1,5 @@
 # As the student. There is no Docker here, so this reads the Dockerfile and follows it line by line, with a small imitation of its files.
-cd ~/shop 2>/dev/null || { echo "I cannot find the folder ~/shop."; exit 1; }
+cd /home/student/shop 2>/dev/null || { echo "I cannot find the folder ~/shop."; exit 1; }
 [ -f Dockerfile ] || { echo "I cannot find ~/shop/Dockerfile."; exit 1; }
 python3 - <<'P'
 import copy, fnmatch, json, os, posixpath, re, shlex, sys

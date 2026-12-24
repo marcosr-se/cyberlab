@@ -1,5 +1,5 @@
 # As the student: compose.yaml, read as Docker would read it. First what the shop needs, and then what it does not.
-cd ~/shop 2>/dev/null || { echo "I cannot find the folder ~/shop."; exit 1; }
+cd /home/student/shop 2>/dev/null || { echo "I cannot find the folder ~/shop."; exit 1; }
 f=compose.yaml; [ -f $f ] || { echo "I cannot find ~/shop/compose.yaml."; exit 1; }
 python3 - $f <<'P'
 import posixpath, re, sys, yaml
