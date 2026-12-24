@@ -64,6 +64,8 @@
 
 ## Try it
 
+- A seed for `awk` is `$((RANDOM * 32768 + RANDOM))`. With `$RANDOM$RANDOM`, one start in four gave the awk of Debian a number that is too big, and then the case is always the same one.
+
 | Command | What it does |
 |---|---|
 | `npm test` | the quick tests: the rule above, the shape of the files |

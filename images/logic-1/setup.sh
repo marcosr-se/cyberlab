@@ -1,8 +1,9 @@
 #!/bin/bash
 set -e
 D=/srv/site
+# The awk of Debian repeats the same case with a seed of 2^31 or more, so the seed is always smaller.
 # Five vouchers for Mia, and the ones that the shop has sold on paper
-awk -v seed="$RANDOM$RANDOM" 'BEGIN {
+awk -v seed="$((RANDOM * 32768 + RANDOM))" 'BEGIN {
   srand(seed); letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
   while (n < 1500) {
     code = "GIFT-"; for (i = 0; i < 8; i++) code = code substr(letters, 1 + int(rand() * 32), 1)
@@ -14,8 +15,9 @@ chown root:www $D/vouchers.csv $D/secrets.properties; chmod 640 $D/vouchers.csv 
 
 # Last night: people who use their vouchers, people who press the button twice, and one who does it on purpose.
 install -d -o www -g www /var/log/site
+install -o www -g www -m 644 /dev/null /var/log/site/vouchers.log
 who=($(shuf -e leo sara tom nina omar ada ivan marta bruno carla diego elena))
-awk -v seed="$RANDOM$RANDOM" -v who="${who[*]}" '
+awk -v seed="$((RANDOM * 32768 + RANDOM))" -v who="${who[*]}" '
   function r(n) { return int(rand() * n) }
   function clock(t) { return sprintf("2027-01-14T%02d:%02d:%02dZ", 18 + int(t / 3600), int(t / 60) % 60, t % 60) }
   function code(  c, i) { c = "GIFT-"; for (i = 0; i < 8; i++) c = c substr("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", 1 + r(32), 1); return c }

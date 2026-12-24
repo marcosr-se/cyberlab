@@ -33,7 +33,7 @@ chmod 640 $D/station.properties $D/private/door.txt
 install -d -o www -g www /var/log/site
 names=($(seq 2 250 | shuf -n 20))
 hunter=$(shuf -n1 -e 203.0.113 198.51.100 192.0.2).${names[0]}
-awk -v seed="$RANDOM$RANDOM" -v pool="${names[*]}" -v hunter="$hunter" -v broken="$broken" '
+awk -v seed="$((RANDOM * 32768 + RANDOM))" -v pool="${names[*]}" -v hunter="$hunter" -v broken="$broken" '
   function r(n) { return int(rand() * n) }
   function clock(t,  h) { h = 18 + int(t / 3600); return sprintf("2027-01-%02dT%02d:%02d:%02dZ", h < 24 ? 12 : 13, h % 24, int(t / 60) % 60, t % 60) }
   function line(t, ip, page, code, method, user) { print clock(t), ip, user ? user : "-", method ? method : "GET", page, code }
