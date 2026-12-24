@@ -50,6 +50,13 @@ public class Web {
         public Reply header(String name, String value) { headers.put(name, value); return this; }
     }
 
+    /** How the pages look. It has an address of its own, so that the source of a page is short enough to read. */
+    private static final String STYLE = """
+        body { font: 17px/1.6 system-ui; max-width: 42rem; margin: 3rem auto; padding: 0 1rem; color: #1c2430 }
+        input, button { font: inherit; padding: .35rem .6rem }
+        table { border-collapse: collapse } td, th { border: 1px solid #c9d0d8; padding: .35rem .8rem; text-align: left }
+        """;
+
     private final Map<String, Handler> routes = new HashMap<>();
 
     public void get(String path, Handler handler) { routes.put("GET " + path, handler); }
@@ -60,9 +67,7 @@ public class Web {
 
     public static Reply page(int status, String title, String content) {
         return new Reply(status, "<!doctype html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<title>" + escape(title) + "</title>\n"
-            + "<style>body{font:17px/1.6 system-ui;max-width:42rem;margin:3rem auto;padding:0 1rem;color:#1c2430}"
-            + "input,button{font:inherit;padding:.35rem .6rem}table{border-collapse:collapse}td,th{border:1px solid #c9d0d8;"
-            + "padding:.35rem .8rem;text-align:left}</style>\n<h1>" + escape(title) + "</h1>\n" + content + "\n</html>\n");
+            + "<link rel=\"stylesheet\" href=\"/style.css\">\n<h1>" + escape(title) + "</h1>\n" + content + "\n</html>\n");
     }
 
     public static Reply redirect(String to) { return new Reply(302, "").header("Location", to); }
@@ -80,6 +85,14 @@ public class Web {
     }
 
     private void answer(HttpExchange x) throws IOException {
+        if (x.getRequestURI().getPath().equals("/style.css")) { // not a page: it does not go to the access log
+            byte[] css = STYLE.getBytes(StandardCharsets.UTF_8);
+            x.getResponseHeaders().set("Content-Type", "text/css");
+            x.sendResponseHeaders(200, css.length);
+            x.getResponseBody().write(css);
+            x.close();
+            return;
+        }
         Reply reply;
         String user = "-";
         try {
