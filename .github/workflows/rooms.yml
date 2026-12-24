@@ -1,0 +1,41 @@
+# Starts the rooms for real, on both kinds of processor, solves them and checks that the lab is closed off.
+name: rooms
+on:
+  push:
+    branches: [main]
+    paths: ["rooms/**", "images/**", "lab.js", "content.js", "tools/**", "package-lock.json", ".github/workflows/rooms.yml"]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1" # the machines are built from packages that change
+permissions:
+  contents: read
+concurrency:
+  group: rooms-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    name: ${{ matrix.part }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+        part: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: docker version -f '{{.Server.Version}} {{.Server.Arch}}'
+      - run: npm run verify -- part ${{ matrix.part }}/4
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: seen-${{ matrix.os }}-${{ matrix.part }}
+          path: |
+            verify.log
+            tools/seen/

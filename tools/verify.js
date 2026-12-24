@@ -3,6 +3,7 @@
 // Usage: npm run verify                          only what has changed since it last passed
 //        npm run verify -- all                   everything
 //        npm run verify -- isolation room-id …   only those
+//        npm run verify -- part 0/4              one part of everything
 // The result is also saved in verify.log
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -16,7 +17,11 @@ import { parse } from "./taught.js";
 const log = fs.createWriteStream(path.join(lab.ROOT, "verify.log"));
 let bad = 0, good = 0;
 const say = (s) => { console.log(s); log.write(s + "\n"); };
-const test = (name, ok, extra = "") => { ok ? good++ : bad++; say(`  ${ok ? "ok  " : "FAIL"} ${name}${ok || !extra ? "" : "\n       " + String(extra).trim().slice(-500)}`); };
+// GitHub shows these beside the result, without opening the whole record.
+const github = (kind, title, text) => process.env.GITHUB_ACTIONS && console.log(`::${kind} title=${title}::${String(text).slice(-3000).replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A")}`);
+let now = "";
+const failures = [], doubts = [];
+const test = (name, ok, extra = "") => { ok ? good++ : (bad++, failures.push(`${now}: ${name}\n${String(extra).trim().slice(-700)}`)); say(`  ${ok ? "ok  " : "FAIL"} ${name}${ok || !extra ? "" : "\n       " + String(extra).trim().slice(-500)}`); };
 const sh = (c, cmd, opts) => lab.docker(["exec", `cyberlab-${c}`, "bash", "-c", cmd], opts);
 const connects = async (c, host, port) => (await sh(c, `timeout 4 bash -c '</dev/tcp/${host}/${port}'`, { timeout: 15_000 })).code === 0;
 const seconds = (t) => ((Date.now() - t) / 1000).toFixed(1) + " s";
@@ -25,11 +30,13 @@ async function isolation() {
   say("\nIsolation");
   // Something of yours that is not from the lab: it must survive.
   await lab.docker(["rm", "-f", "cyberlab-decoy"]);
-  const decoy = await lab.docker(["run", "-d", "--name", "cyberlab-decoy", "cyberlab/base", "sleep", "600"]);
+  // On Linux, Docker gives this computer a name only if you ask for it, and its containers see it through the network card of Docker.
+  const linux = process.platform === "linux";
+  const decoy = await lab.docker(["run", "-d", "--name", "cyberlab-decoy", ...(linux ? ["--add-host", "host.docker.internal:host-gateway"] : []), "cyberlab/base", "sleep", "600"]);
   const room = { machine: { attackbox: true, web: "target", targets: [{ name: "target", image: "base", ips: { front: 10 } }] } };
   // A small service on this computer, like any program of yours. The machines must not reach it.
   const yours = http.createServer((_q, a) => a.end("yours"));
-  await new Promise((done) => yours.listen(0, "127.0.0.1", done));
+  await new Promise((done) => yours.listen(0, linux ? "0.0.0.0" : "127.0.0.1", done));
   const port = yours.address().port;
   try {
     await lab.startRoom(room);
@@ -130,6 +137,7 @@ async function solve(room) {
     const seen = await follow(room, again, names, lab.openTerminal);
     fs.writeFileSync(path.join(SEEN, `${room.id}.log`), seen.log);
     if (seen.typed) test(`the lesson can be followed: ${seen.typed} commands typed`, !seen.wrong.length, seen.wrong.join("\n       "));
+    if (seen.doubts.length) doubts.push(`${room.id}: ${seen.doubts.join("\n")}`);
     if (seen.doubts.length) say(`  to look at: ${seen.doubts.join("\n              ")}`);
   } catch (e) { test("the room starts", false, e.message); }
 }
@@ -144,8 +152,11 @@ const prints = { isolation: print(image("attackbox")), ...Object.fromEntries(loa
   print(r.dir, ...(r.machine?.targets ?? []).map((t) => image(t.image)), ...(r.machine?.attackbox || r.machine?.web ? [image("attackbox")] : []))])) };
 
 const asked = process.argv.slice(2), all = asked.includes("all");
-const wanted = (id) => all || (asked.length ? asked.includes(id) : passed[id] !== prints[id]);
+// "part 1/4" is for GitHub, which shares the rooms among several computers.
+const [mine, parts] = asked[0] === "part" ? asked[1].split("/").map(Number) : [], order = Object.keys(prints);
+const wanted = (id) => parts ? order.indexOf(id) % parts === mine : all || (asked.length ? asked.includes(id) : passed[id] !== prints[id]);
 async function run(id, job) {
+  now = id;
   const before = bad;
   await job();
   if (bad === before) passed[id] = prints[id]; else delete passed[id];
@@ -180,5 +191,7 @@ try {
 } catch (e) { test("the images build", false, e.message); }
 const same = loadRooms().filter((r) => !rooms.some((x) => x.id === r.id)).length;
 if (same) say(`\n${same} rooms not repeated: ${asked.length ? "not asked for" : "nothing has changed in them since they passed"}`);
+if (bad) github("error", "Failed", failures.join("\n\n"));
+if (doubts.length) github("warning", "To look at", doubts.join("\n\n"));
 say(`\n${good} ok, ${bad} failed, in ${seconds(t0)}`);
 log.end(() => process.exit(bad ? 1 : 0));
