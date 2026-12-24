@@ -173,11 +173,17 @@ You need these pieces to write it again:
 
 Repair both methods with `nano`, as in **Not Your Invoice**, and run `restart-site`.
 
-To see your new page, you need a real failure, and there is one: somebody wrote a letter in the file of one day of January. Find that day with a `for`. Then take the reference to the log. `grep -A 5` (*after*) also shows the 5 lines that come after:
+## Follow a reference to the log
+
+Now `day=soon` is a `400`. To see your other page you need a real failure, and there is one: in the file of one day of January, somebody wrote a letter in the place of a number. Go through the 31 days with a `for`, and find the page that says that something has failed.
+
+Then be the team: a visitor has given you that reference. Look for it in the log, in the tab **root@target**. `grep -A 5` (*after*) also shows the 5 lines that come after:
 
 ```
 grep -A 5 REFERENCE /var/log/site/error.log
 ```
+
+You should see the exception, and the line of `App.java`. If the reference is not there, the visitor has a number that is good for nothing.
 
 [[quiet]]
 

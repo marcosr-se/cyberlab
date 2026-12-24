@@ -1,4 +1,4 @@
-T=http://localhost; F=/srv/site/private/password.txt; cd "$(mktemp -d)" || exit 1
+T=http://localhost; F=/srv/site/private/password.txt; D=$(mktemp -d); trap 'rm -rf "$D"' EXIT; cd "$D" || exit 1
 no() { echo "$*"; exit 1; }
 secret() { grep -qE 'FLAG|calendar\.(machine|password)|inside\.lantern' "$1"; }
 login() { rm -f jar; curl -s -m 10 -o /dev/null -c jar --data-urlencode "user=$1" --data-urlencode "password=$2" $T/login; curl -s -m 10 -b jar $T/console > page; grep -q 'FLAG' page; }

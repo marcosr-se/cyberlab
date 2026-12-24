@@ -1,4 +1,4 @@
-T=http://localhost; S=/srv/site; cd "$(mktemp -d)" || exit 1
+T=http://localhost; S=/srv/site; D=$(mktemp -d); trap 'rm -rf "$D"' EXIT; cd "$D" || exit 1
 no() { echo "$*"; exit 1; }
 login() { curl -s -m 10 -o /dev/null -c "$1" -d "user=$1&password=$2" $T/login; }
 money() { curl -s -m 10 -b "$1" $T/account | grep -oE 'Money: <b>-?[0-9]+' | grep -oE '[-0-9]+$'; }
