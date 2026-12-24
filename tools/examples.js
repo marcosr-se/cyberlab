@@ -100,7 +100,7 @@ export async function follow(room, live, names, open, options) {
     const right = task.key ? [live[task.key]] : task.answers, commands = solution(task, names);
     let all = "";
     // A solution with a gap to fill, or in several steps, cannot work or show the answer by itself.
-    const whole = !/<[^>]+>|…|[A-Z]{4,}[/`]|and then|```(?:java|python)|password/.test(task.solution);
+    const whole = !/<[^>]+>|…|[A-Z]{3,}[/`]|and then|```(?:java|python)|password/.test(task.solution);
     const where = room.terminals.find((t) => t.side === task.side) ?? room.terminals.find((t) => task.side === "detect" && t.container === "target") ?? room.terminals[0];
     for (const c of commands) { const { shown, problem } = await type(where, c, `solution of ${id}`); all += shown; if (problem) (whole ? wrong : doubts).push(`${id}: ${problem}`); }
     if (commands.some((c) => /^cd [^&]+$/.test(c))) await type(where, "cd -", `back from ${id}`);
