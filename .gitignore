@@ -4,3 +4,5 @@ progress.json
 .DS_Store
 __pycache__/
 .verified.json
+PLAN.md
+privado/

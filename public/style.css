@@ -1,10 +1,12 @@
 @font-face { font-family: Mono; src: url(/mono.ttf); }
 @font-face { font-family: Mono; src: url(/mono-bold.ttf); font-weight: 700; }
+@font-face { font-family: Mono; src: url(/mono-extra.ttf); font-weight: 800; }
+@font-face { font-family: Title; src: url(/serif.ttf); }
 @font-face { font-family: Inter; src: url(/inter.ttf); font-weight: 100 900; }
 :root {
   color-scheme: dark;
-  --bg: #0f1521; --deep: #090d15; --panel: #172030; --raised: #212d41; --line: #2c3a52; --text: #e8eef7; --dim: #a3b3ca;
-  --green: #43d98a; --learn: #b7a6ff; --attack: #ff8468; --fix: #5cc4ff; --detect: #ffc65a;
+  --bg: #0b1311; --deep: #070d0b; --panel: #131f1b; --raised: #1d2c26; --line: #2a3d36; --text: #eef4f1; --dim: #a0b1aa;
+  --green: #2bd46f; --learn: #b7a6ff; --attack: #ff8468; --fix: #5cc4ff; --detect: #ffc65a;
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
@@ -12,6 +14,7 @@ body { display: flex; flex-direction: column; background: var(--bg); color: var(
 a { color: var(--fix); }
 :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
+h1, .stage h2, .empty h2, .finished h2, .page h2 { font-family: Title, Georgia, serif; font-weight: 400; line-height: 1.1; }
 code, pre, .place b, .path .ring b { font-family: Mono, monospace; }
 .soft { color: var(--dim); }
 .learn { color: var(--learn); } .attack { color: var(--attack); } .fix { color: var(--fix); } .detect { color: var(--detect); }
@@ -20,8 +23,10 @@ svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColo
 
 /* ---- top bar ---- */
 header { display: flex; align-items: center; gap: 2rem; padding: 0 1.5rem; height: 3.5rem; flex: none; background: var(--panel); }
-.logo { display: flex; align-items: center; gap: .6rem; font-weight: 700; font-size: 1.125rem; text-decoration: none; color: var(--text); }
-.logo svg { width: 1.6rem; height: 1.6rem; stroke-width: 4.5; stroke-linecap: butt; }
+.logo, .mark { font: 800 1.25rem/1 Mono, monospace; letter-spacing: -.02em; text-decoration: none; color: var(--text); }
+.logo i, .mark i { font-style: normal; color: var(--green); }
+.path .mark { display: inline-block; margin: 2rem .5rem 0; font-size: 1rem; opacity: .7; }
+.path .mark:hover { opacity: 1; }
 header nav { display: flex; gap: .25rem; height: 100%; }
 header nav a { display: flex; align-items: center; gap: .4rem; padding: 0 .8rem; color: var(--dim); text-decoration: none; font-weight: 500; box-shadow: inset 0 -3px transparent; }
 header nav a:hover, header nav a[aria-current] { color: var(--text); }
@@ -35,13 +40,13 @@ main { flex: 1; min-height: 0; overflow: auto; }
 
 button, .button { font: 600 .9375rem/1.4 Inter, system-ui; color: var(--text); background: var(--raised); border: 1px solid transparent;
   border-radius: 8px; padding: .5rem 1rem; cursor: pointer; text-decoration: none; display: inline-block; text-align: center; }
-button:hover, .button:hover { background: #2b3a54; }
+button:hover, .button:hover { background: #283b33; }
 button:disabled { opacity: .5; cursor: default; }
-.primary, .primary:hover { background: var(--green); color: #04170c; }
-.primary:hover { background: #5fe6a0; }
+.primary, .primary:hover { background: var(--green); color: #06130c; }
+.primary:hover { background: #55e38d; }
 .quiet { background: none; color: var(--dim); padding-inline: .5rem; margin-left: -.5rem; font-weight: 500; }
 input, textarea { font: inherit; color: var(--text); background: var(--deep); border: 1px solid var(--line); border-radius: 8px; padding: .5rem .8rem; }
-input::placeholder, textarea::placeholder { color: #8294af; opacity: 1; }
+input::placeholder, textarea::placeholder { color: #86948f; opacity: 1; }
 textarea { width: 100%; resize: vertical; }
 
 /* ---- the track: one colour for each kind of work ---- */
@@ -69,15 +74,15 @@ textarea { width: 100%; resize: vertical; }
 .hero > .icon { width: 3.25rem; height: 3.25rem; color: var(--green); }
 .hero > .icon svg { stroke-width: 1.4; }
 .hero > div { flex: 1; min-width: 0; }
-.hero h1 { font-size: 1.75rem; margin: 0; }
+.hero h1 { font-size: 2.5rem; margin: 0; }
 .hero p { margin: .25rem 0 0; color: var(--dim); max-width: 60ch; }
 .hero .track { margin-top: 1rem; }
 .hero .button { flex: none; font-size: 1.0625rem; padding: .75rem 1.75rem; }
 .how { list-style: none; counter-reset: how; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 1.5rem 0 0; padding: 0 2rem; color: var(--dim); font-size: .9375rem; line-height: 1.5; }
 .how b { display: block; color: var(--text); margin-bottom: .15rem; }
 .stage { margin-top: 2.75rem; scroll-margin-top: 1.5rem; }
-.stage h2 { font-size: 1.25rem; margin: 0 0 1rem; display: flex; align-items: baseline; gap: .75rem; }
-.stage h2 small { color: var(--dim); font-weight: 400; font-size: .875rem; }
+.stage h2 { font-size: 1.75rem; margin: 0 0 1rem; display: flex; align-items: baseline; gap: .75rem; }
+.stage h2 small { font-family: Inter, system-ui; color: var(--dim); font-weight: 400; font-size: .875rem; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; }
 .card { display: flex; flex-direction: column; gap: .35rem; padding: 1.15rem 1.25rem; background: var(--panel); border-radius: 12px; color: var(--text); text-decoration: none; }
 .card:hover { background: var(--raised); }
@@ -96,7 +101,8 @@ textarea { width: 100%; resize: vertical; }
 .planned p { margin: .5rem 0 0; max-width: 75ch; }
 
 .page { max-width: 52rem; margin: 0 auto; padding: 2rem 1.5rem 5rem; }
-.page h1 { font-size: 1.75rem; margin: 0 0 .25rem; }
+.page h1 { font-size: 2.5rem; margin: 0 0 .25rem; }
+.page h2 { font-size: 1.625rem; }
 .rows { list-style: none; margin: 1.5rem 0; padding: 0; display: grid; gap: .75rem; }
 .rows li { display: flex; align-items: center; gap: 1.25rem; padding: 1rem 1.25rem; background: var(--panel); border-radius: 12px; }
 .rows .icon { color: var(--dim); }
@@ -113,7 +119,7 @@ textarea { width: 100%; resize: vertical; }
 .title > div { flex: 1; min-width: 0; }
 .title a { color: var(--dim); font-size: .875rem; text-decoration: none; }
 .title a:hover { color: var(--text); text-decoration: underline; }
-.title h1 { font-size: 1.75rem; margin: 0; }
+.title h1 { font-size: 2.375rem; margin: 0; }
 .title p { margin: .15rem 0 .9rem; color: var(--dim); }
 #track .foot { margin-top: .4rem; }
 .notice { padding: .75rem 1.1rem; border-radius: 10px; background: color-mix(in srgb, var(--detect) 14%, var(--bg)); }
@@ -125,7 +131,7 @@ textarea { width: 100%; resize: vertical; }
 .step > summary:hover { background: var(--raised); }
 .step[open] > summary { border-radius: 12px 12px 0 0; }
 .step .mark { display: grid; place-items: center; flex: none; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--raised); color: var(--dim); font-size: .875rem; font-weight: 600; }
-.step.done .mark { background: var(--green); color: #04170c; }
+.step.done .mark { background: var(--green); color: #06130c; }
 .step .mark .icon { width: 1.1rem; height: 1.1rem; }
 .step .mark svg { stroke-width: 3; }
 .step .name { flex: 1; font-weight: 600; }
@@ -149,7 +155,7 @@ textarea { width: 100%; resize: vertical; }
 button.try { font: inherit; font-weight: 700; color: var(--green); background: none; border: 0; border-radius: 4px; padding: 0 .3em; margin-left: -.3em; text-align: left; white-space: pre; }
 button.try::after { content: "Try it"; font: 600 .6875rem/1 Inter, system-ui; color: var(--text); background: var(--raised); border-radius: 4px; padding: .2em .55em; margin-left: 1.1em; vertical-align: .1em; }
 button.try:hover { background: color-mix(in srgb, var(--green) 18%, transparent); }
-button.try:hover::after { background: var(--green); color: #04170c; }
+button.try:hover::after { background: var(--green); color: #06130c; }
 
 .task { margin-block: 1.25rem; padding: 1.1rem 1.25rem; background: var(--bg); border-radius: 10px; }
 .task .head { display: flex; gap: .75rem; font-size: .8125rem; font-weight: 600; }
@@ -172,7 +178,7 @@ button.try:hover::after { background: var(--green); color: #04170c; }
 .finished .icon { width: 2.5rem; height: 2.5rem; color: var(--green); }
 .finished > div { flex: 1; min-width: 14rem; }
 .finished h2, .finished p { margin: 0; }
-.finished h2 { font-size: 1.25rem; }
+.finished h2 { font-size: 1.625rem; }
 .notes { margin-top: 2.25rem; }
 .notes h2 { font-size: 1.125rem; margin: 0; }
 .notes p { margin: .25rem 0 .75rem; font-size: .9375rem; }
@@ -196,7 +202,7 @@ button.try:hover::after { background: var(--green); color: #04170c; }
 #coach.error > :first-child, #coach.tip { color: var(--detect); }
 .keys { display: flex; gap: .4rem; padding: .5rem .75rem; flex-wrap: wrap; }
 .keys kbd { font: 400 .75rem Mono, monospace; color: var(--dim); margin-left: .5em; }
-.keys [aria-pressed=true] { background: var(--green); color: #04170c; }
+.keys [aria-pressed=true] { background: var(--green); color: #06130c; }
 .commands input { width: 100%; }
 .commands h3 { font-size: .9375rem; margin: 1.5rem 0 .25rem; }
 .commands dl { margin: 0; }
@@ -209,7 +215,7 @@ button.try:hover::after { background: var(--green); color: #04170c; }
 .page .commands { margin-top: 1.5rem; }
 
 .empty { margin: auto; padding: 2rem; text-align: center; color: var(--dim); max-width: 27rem; }
-.empty h2 { color: var(--text); font-size: 1.375rem; margin: 1.5rem 0 .5rem; }
+.empty h2 { color: var(--text); font-size: 1.875rem; margin: 1.5rem 0 .5rem; }
 .empty .line { font: .75rem/1.5 Mono, monospace; overflow-wrap: anywhere; min-height: 3em; }
 .big { font-size: 1.0625rem; padding: .75rem 1.75rem; margin-top: .75rem; }
 .machines { display: flex; align-items: center; justify-content: center; gap: 1rem; font-size: .875rem; }

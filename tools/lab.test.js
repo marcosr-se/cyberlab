@@ -67,6 +67,11 @@ test("the shape of an answer helps with the format and gives nothing away", () =
   assert.equal(shape({ key: "x" }, {}), "");
 });
 
+test("an old Docker, which cannot close off the machines, is refused", () => {
+  assert.match(lab.oldDocker("27.5.1"), /28 or later/);
+  assert.equal(lab.oldDocker("29.9.1"), "");
+});
+
 test("the coach reads the terminal", () => {
   const coach = vm.runInNewContext(fs.readFileSync(path.join(import.meta.dirname, "../public/coach.js"), "utf8") + ";coach");
   const say = (text, ...rest) => { const l = text.split("\n"); return coach(l, l.length - 1, ...rest); };

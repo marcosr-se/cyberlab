@@ -1,0 +1,5 @@
+# The scripts run inside Linux machines: on Windows, git must not change the ends of their lines.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.png binary
+*.ttf binary

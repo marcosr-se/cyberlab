@@ -11,6 +11,7 @@ if ! docker info >/dev/null 2>&1; then
   for i in {1..90}; do docker info >/dev/null 2>&1 && break; sleep 2; done
   docker info >/dev/null 2>&1 || fail "Docker did not start. Open it, see if it asks for something, and try again."
 fi
+[ -d node_modules ] || npm ci --ignore-scripts || fail "The libraries could not be installed. Is there internet?"
 if curl -s -m 3 http://localhost:5180/api/state >/dev/null; then open http://localhost:5180; exit 0; fi
 (sleep 2; open http://localhost:5180) &
 echo "Cyberlab is running. Keep this window open, and press Control+C to stop it."

@@ -1,12 +1,88 @@
+<img src="assets/cover.png" alt="Cyberlab: attack it, repair it, catch it">
+
 # Cyberlab
 
-A cybersecurity lab that runs on your own computer: lessons, isolated machines to break and repair, and a terminal in the browser.
+Learn cybersecurity from zero on your own computer: short lessons, machines that you are allowed to break, and a terminal in the browser.
 
-- **Open it:** double click `Open Cyberlab.command`, or run `npm start` and go to http://localhost:5180.
-- **Needs:** Node 22 or later and Docker Desktop. The first machine takes several minutes to build.
-- **Your progress and notes:** `progress.json`. Copy that file to keep a backup.
-- **Test without Docker:** `npm test`. **Solve and check the rooms that have changed:** `npm run verify`, or `npm run verify -- all` (it stops the running room).
-- **Add a room:** a row in `tools/catalog.txt`, a folder in `rooms/` and an image in `images/`. The plan, in Spanish, is in `PLAN.md`.
-- **Rebuild the map after changing the catalog:** `python3 tools/catalog.py tools/catalog.txt PLAN.md`
+<img src="assets/screenshot.png" alt="A room: the lesson on the left, the terminal on the right, and a line below it that explains the last error">
 
-The machines are vulnerable on purpose. They have no internet access and only this computer can see them. Do not publish their ports.
+Most platforms teach you to get in. Here a room usually asks for more:
+
+1. **Attack** a small machine, made for that lesson.
+2. **Fix** it. The lab uses the machine normally first, and then attacks it, to see if your repair works.
+3. **Detect** it: find the attack in the records that it left.
+
+It is made for people who have **never opened a terminal**:
+
+- **Nothing is used before it is taught.** The rooms go one after another, and an automatic test checks that no question, hint or solution needs a command that you have not met yet.
+- **The terminal helps you.** One click writes an example. A line below tells you where you are and what an error means, and a list keeps every command that you have learnt.
+- **Three hints for each question**, and then the solution.
+- **It comes back.** Each room returns after 2, 7 and 30 days, without the lesson, to see what you remember.
+
+It is in English, written with simple words. It expects that you can program a little: the applications that you repair are in Java, and Python is taught from the beginning.
+
+## What there is
+
+| Stage | Rooms ready |
+|---|---|
+| Ground rules: what is legal and what is not | 1 of 1 |
+| Foundations: Linux, networks, the web, Python, cryptography, Windows | 12 of 12 |
+| First attacks | 1 of 17 |
+| Systems | 0 of 10 |
+| Defence: records, SIEM, detection rules, captures, phishing, forensics, incident response | 13 of 13 |
+| AppSec | 0 of 14 |
+| Enterprise | 0 of 6 |
+| Professional | 0 of 7 |
+
+That is about 55 hours of work today. The rooms that are missing appear in the lab as planned.
+
+## Install
+
+You need:
+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/), or Docker Engine 28 or later on Linux.
+- [Node.js](https://nodejs.org) 22 or later.
+- About 6 GB of disk. The machines are built on your computer, so the first one takes several minutes.
+
+```sh
+git clone https://github.com/marcosr-se/cyberlab.git
+cd cyberlab
+npm ci
+npm start
+```
+
+Then open http://localhost:5180. After the first time, a double click on `Open Cyberlab.command` (Mac) or `Open Cyberlab.cmd` (Windows) does it all.
+
+I use it on a Mac with an Apple chip. It is written to work on Windows and Linux too, but nobody has tried it there yet: if something fails, [tell me](https://github.com/marcosr-se/cyberlab/issues).
+
+## Is it safe?
+
+The machines are vulnerable on purpose, so the lab closes them off:
+
+- They have no internet, and they cannot reach your computer or your home network.
+- Nobody else can reach them. The website of a room opens only on your computer.
+- They cannot see your files, and they disappear when you turn them off.
+
+`npm run verify` proves it on your own computer. Never publish their ports, and never copy their code to a real server.
+
+**Use what you learn only on machines that are yours, or with written permission.** The first room is about that.
+
+## Your progress
+
+It is in `progress.json`, inside the folder of the lab, with your notes. Nothing leaves your computer. To make a copy, copy that file.
+
+## Add a room
+
+[tools/ROOMS.md](tools/ROOMS.md) explains how to write one. In short: a row in `tools/catalog.txt`, a folder in `rooms/` with the lesson and the questions, and a folder in `images/` with the machine.
+
+| Command | What it does |
+|---|---|
+| `npm test` | the quick tests, without Docker |
+| `npm run verify` | starts each room that has changed, solves it by itself and checks that the lab is closed off |
+| `python3 tools/catalog.py tools/catalog.txt` | rebuilds the list of rooms |
+
+The solutions are in this repository, in `rooms/*/room.json`. Looking there before trying only spoils it for you.
+
+## License
+
+[MIT](LICENSE). The fonts have their own free licenses, in `public/fonts`.

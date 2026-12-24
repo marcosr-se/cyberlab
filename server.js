@@ -10,13 +10,14 @@ const PORT = Number(process.env.PORT || 5180);
 const ORIGINS = [`http://localhost:${PORT}`, `http://127.0.0.1:${PORT}`];
 const HOSTS = ORIGINS.map((o) => o.slice(7));
 const PROGRESS = process.env.CYBERLAB_PROGRESS || path.join(lab.ROOT, "progress.json");
-const JS = "text/javascript", CSS = "text/css", FONT = "font/ttf";
+const JS = "text/javascript", CSS = "text/css", FONT = "font/ttf", PNG = "image/png";
 const FILES = {
   "/": ["public/index.html", "text/html"], "/app.js": ["public/app.js", JS], "/style.css": ["public/style.css", CSS],
   "/xterm.js": ["node_modules/@xterm/xterm/lib/xterm.js", JS], "/xterm.css": ["node_modules/@xterm/xterm/css/xterm.css", CSS],
   "/fit.js": ["node_modules/@xterm/addon-fit/lib/addon-fit.js", JS], "/coach.js": ["public/coach.js", JS],
   "/mono.ttf": ["public/fonts/JetBrainsMono-Regular.ttf", FONT], "/mono-bold.ttf": ["public/fonts/JetBrainsMono-Bold.ttf", FONT],
-  "/inter.ttf": ["public/fonts/Inter.ttf", FONT],
+  "/mono-extra.ttf": ["public/fonts/JetBrainsMono-ExtraBold.ttf", FONT], "/serif.ttf": ["public/fonts/InstrumentSerif-Regular.ttf", FONT],
+  "/inter.ttf": ["public/fonts/Inter.ttf", FONT], "/favicon.png": ["public/favicon.png", PNG],
 };
 const HEADERS = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
   "Content-Security-Policy": `default-src 'self'; connect-src 'self' ws://localhost:${PORT} ws://127.0.0.1:${PORT}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'` };
@@ -35,7 +36,9 @@ export const machine = { ...OFF };
 function start(room) {
   Object.assign(machine, OFF, { room: room.id, status: "starting", line: "Checking Docker…" });
   (async () => {
-    if (!(await lab.dockerReady())) throw new Error("Docker is not running. Open Docker Desktop, wait until it is ready and try again.");
+    const docker = await lab.dockerReady();
+    if (!docker) throw new Error("Docker is not running. Open Docker Desktop, wait until it is ready and try again.");
+    if (docker.error) throw new Error(docker.error);
     machine.answers = await lab.startRoom(room, (l) => { machine.line = l.slice(0, 160); });
     machine.status = "on";
   })().catch((e) => Object.assign(machine, { status: "error", error: e.message }));
@@ -145,7 +148,7 @@ async function readBody(req) {
 
 export async function handle(req, res) {
   const send = (code, data, type) => {
-    res.writeHead(code, { ...HEADERS, "Content-Type": type ? (type === FONT ? type : type + "; charset=utf-8") : "application/json" });
+    res.writeHead(code, { ...HEADERS, "Content-Type": type ? (type === FONT || type === PNG ? type : type + "; charset=utf-8") : "application/json" });
     res.end(type ? data : JSON.stringify(data));
   };
   try {

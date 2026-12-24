@@ -98,7 +98,8 @@ function mapPage() {
       return h("li", {}, h("button", { onclick: () => document.getElementById(`stage-${s.n}`).scrollIntoView({ behavior: "smooth" }) },
         h("span", { class: "ring", style: `--p:${(100 * done) / total}%` }, done === total ? icon("check") : h("b", {}, String(s.n))),
         h("span", {}, s.title, h("small", {}, `${done} of ${total} rooms`))));
-    })), h("p", {}, h("b", {}, String(all.reduce((a, r) => a + r.earned, 0))), " points")),
+    })), h("p", {}, h("b", {}, String(all.reduce((a, r) => a + r.earned, 0))), " points"),
+      h("a", { class: "mark", href: "https://github.com/marcosr-se", target: "_blank", rel: "noreferrer", "aria-label": "Made by marcosr-se" }, h("i", {}, ">"), "mr", h("i", {}, "_"))),
     h("div", { class: "stages" },
       h("section", { class: "hero" }, hero.icon, h("div", {}, h("h1", {}, hero.title), h("p", {}, hero.text), hero.room && track(hero.room)),
         hero.href && h("a", { class: "button primary", href: hero.href }, hero.action)),
@@ -343,7 +344,7 @@ function connect() {
   const box = document.getElementById("term");
   box.replaceChildren();
   const t = (term = new Terminal({ fontFamily: "Mono, monospace", fontSize: 15, lineHeight: 1.15, cursorBlink: true, scrollback: 5000,
-    theme: { background: "#090d15", foreground: "#e8eef7", cursor: "#43d98a", selectionBackground: "#2f4a6d", green: "#43d98a", red: "#ff8468", blue: "#5cc4ff", yellow: "#ffc65a", magenta: "#b7a6ff" } }));
+    theme: { background: "#070d0b", foreground: "#eef4f1", cursor: "#2bd46f", selectionBackground: "#2a5a41", green: "#2bd46f", red: "#ff8468", blue: "#5cc4ff", yellow: "#ffc65a", magenta: "#b7a6ff" } }));
   const fit = (t.fit = new FitAddon.FitAddon());
   t.loadAddon(fit);
   t.open(box);

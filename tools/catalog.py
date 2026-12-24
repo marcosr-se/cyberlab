@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds rooms/catalog.json from the plan table and audits it. Usage: catalog.py table.txt PLAN.md"""
+"""Builds rooms/catalog.json from the table of rooms and checks it. Usage: catalog.py tools/catalog.txt [PLAN.md]"""
 import json, sys, re, pathlib
 CORE = """networking linux windows http principles crypto scripting cloud process reporting recon nmap vulnscan exploits metasploit
 shells passwords linprivesc winprivesc pivoting ad cms phishing proxy discovery sqli xss cmdi traversal upload ssrf access xxe auth csrf
@@ -22,7 +22,7 @@ covered = {t for r in rooms for t in r["topics"]}
 problems += [f"core topic without a room: {t}" for t in CORE if t not in covered]
 used = {n for r in rooms for n in r["needs"]}
 loose = [r["id"] for r in rooms if r["id"] not in used]
-(root / "rooms/catalog.json").write_text(json.dumps({"stages": stages, "rooms": rooms}, ensure_ascii=False, indent=1))
+(root / "rooms/catalog.json").write_text(json.dumps({k: [{a: b for a, b in x.items() if a != "es"} for x in v] for k, v in (("stages", stages), ("rooms", rooms))}, ensure_ascii=False, indent=1))
 hrs = lambda x: f"{x:g}".replace(".", ",")
 out = []
 for s in stages:

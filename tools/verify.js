@@ -141,7 +141,8 @@ async function run(id, job) {
   fs.writeFileSync(PASSED, JSON.stringify(passed, null, 1));
 }
 const rooms = loadRooms().filter((r) => wanted(r.id));
-if (!(await lab.dockerReady())) { say("Docker is not running."); process.exit(2); }
+const ready = await lab.dockerReady();
+if (!ready || ready.error) { say(ready.error || "Docker is not running."); process.exit(2); }
 const t0 = Date.now();
 try {
   // The two big images do not depend on each other: build them at the same time.

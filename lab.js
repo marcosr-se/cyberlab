@@ -34,8 +34,12 @@ async function must(args, opts) {
   return r.out.trim();
 }
 
+// The machines are closed off with a kind of network that exists since Docker 28.
+export const oldDocker = (version) => (Number.parseInt(version, 10) < 28 ? `Your Docker is version ${version}. The lab needs 28 or later to close off its machines: update Docker.` : "");
+
 export async function dockerReady() {
-  return (await docker(["version", "-f", "{{.Server.Version}}"], { timeout: 5000 })).code === 0;
+  const r = await docker(["version", "-f", "{{.Server.Version}}"], { timeout: 5000 });
+  return r.code === 0 && { error: oldDocker(r.out.trim()) };
 }
 
 export function hashOf(dirs, base = IMAGES) {
