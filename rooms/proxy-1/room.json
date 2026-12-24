@@ -1,0 +1,29 @@
+{
+  "about": "Stop a request half way, change it and let it go on.",
+  "machine": { "attackbox": true, "web": "target", "targets": [ { "name": "target", "image": "proxy-1", "ips": { "front": 10 } } ] },
+  "terminals": [ { "label": "hacker@attackbox", "container": "attackbox", "user": "hacker", "side": "attack" } ],
+  "tasks": [
+    { "id": "predict", "points": 5,
+      "ask": "Buy two tickets in the normal way and look at the request in the browser's tools. Three values travel to the server. Which are they, and which one surprises you?",
+      "model": "`price`, `row` and `seats`. The surprising one is `price`: the shop asks **the customer** how much the ticket costs. The field is hidden in the page, but it travels like the others." },
+    { "id": "price", "points": 15, "key": "price", "review": true, "side": "attack",
+      "ask": "Buy a ticket for less than 9 euros and paste the flag.",
+      "hints": ["The price goes in the request. Change it on the way.", "With Burp: turn *Intercept* on, press *Buy* in the page, and edit the last line before you press *Forward*.", "The last line is `price=9&row=F&seats=2`. Write `price=1`."],
+      "solution": "Change `price=9` for a smaller number in the intercepted request. With `curl`: `curl -d \"price=1&row=F&seats=2\" http://target/buy`." },
+    { "id": "seats", "points": 15, "key": "seats", "review": true, "side": "attack",
+      "ask": "The page does not let you ask for more than four seats. Get more and paste the flag.",
+      "hints": ["Who says no: the page or the server?", "The message appears before anything is sent. So send a request that is already good, and change it afterwards.", "Ask for 2 seats, intercept, and write `seats=20`. Or use *Repeater*."],
+      "solution": "`seats=20` in the request. The check was a piece of JavaScript in your own browser." },
+    { "id": "seat", "points": 10, "key": "seat", "side": "attack",
+      "ask": "Now without buying again from the page: use *Repeater* to send the same request with a seat in the owner's row.",
+      "hints": ["In *Proxy → HTTP history* you have all the requests that you have made.", "Right button on the `POST /buy`, *Send to Repeater*. Then go to the *Repeater* tab.", "Change `row=F` for `row=A` and press *Send*."],
+      "solution": "`row=A` (or `B`) in *Repeater*." },
+    { "id": "agent", "points": 15, "key": "agent", "review": true, "side": "attack",
+      "ask": "The page `/app` only accepts a browser called `LanternApp`. Get in and paste the flag.",
+      "hints": ["In which part of the request does the browser say its name?", "It is a header: `User-Agent`.", "In *Repeater*, change the whole value of `User-Agent` for `LanternApp`. With `curl`, the option is `-A`."],
+      "solution": "`User-Agent: LanternApp`. With `curl`: `curl -A LanternApp http://target/app`." },
+    { "id": "server", "points": 15,
+      "ask": "You are the programmer of the cinema. For each of the three values (`price`, `seats`, `row`), what should the server do?",
+      "model": "**price**: never ask for it. The server knows what a ticket costs. **seats**: check in the server that it is between 1 and 4. The check in the page can stay, because it helps honest people, but it does not protect anything. **row**: check in the server whether this customer may sit there. The general rule: the browser can **ask**, and the server **decides**." }
+  ]
+}

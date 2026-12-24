@@ -1,0 +1,30 @@
+{
+  "about": "Variables, loops and scripts: let the machine do the boring part.",
+  "machine": { "targets": [ { "name": "target", "image": "bash-1", "ips": { "front": 10 } } ] },
+  "terminals": [ { "label": "student@target", "container": "target", "user": "student", "side": "learn" } ],
+  "tasks": [
+    { "id": "quotes", "points": 5, "answers": ["$name"], "review": true,
+      "ask": "You type `name=Ada` and then `echo '$name'`, with single quotes. What does it print? Think first, then try it.",
+      "hints": ["There are two kinds of quotes, and they do not do the same.", "Single quotes switch everything off.", "It prints exactly the five characters between the quotes."],
+      "solution": "It prints `$name`. Single quotes leave the text as it is. With double quotes, `echo \"$name\"` prints `Ada`." },
+    { "id": "door", "points": 15, "key": "door", "review": true,
+      "ask": "In your home there is a program called `door`. It opens with one number between 1 and 500, and it never says anything: it only gives an exit code. Which number opens it?",
+      "hints": ["You need to try them all, so a `for` with `seq 1 500`.", "Inside the loop, run `./door $i`. How do you do something only when it goes well?", "`./door $i && echo $i` prints the number only when the door opens."],
+      "solution": "`for i in $(seq 1 500); do ./door $i && echo $i; done`" },
+    { "id": "missing", "points": 15, "key": "missing", "review": true,
+      "ask": "Each person in `people.txt` should have a folder in `/srv/badges` with their name. One person does not. Who is it? Write the full name.",
+      "hints": ["Read the file line by line with `while read`. The names have spaces, so a `for` would cut them.", "`[ -d \"/srv/badges/$p\" ]` is true when that folder exists. You want the opposite case.", "`||` runs the second part when the first one goes wrong: `[ -d \"…\" ] || echo \"$p\"`."],
+      "solution": "`while read -r p; do [ -d \"/srv/badges/$p\" ] || echo \"$p\"; done < people.txt`" },
+    { "id": "count", "points": 20, "check": { "where": "target", "script": "check-count.sh", "user": "root" },
+      "ask": "Write a script `count.sh` in your home. It receives the name of a file and prints how many of its lines contain `ERROR`: only the number. For example, `./count.sh station.log`.",
+      "hints": ["The first line is `#!/bin/bash`. The name of the file arrives in `$1`.", "You already know the order that counts lines with a text. Use `$1` instead of the name of the file, between double quotes.", "The second line is `grep -c ERROR \"$1\"`. Do not forget `chmod u+x count.sh`."],
+      "solution": "```\n#!/bin/bash\ngrep -c ERROR \"$1\"\n```" },
+    { "id": "why-quotes", "points": 10,
+      "ask": "The lab has also tried your script with a file called `night shift.log`. In your own words: what would have happened if you had written `$1` without quotes?",
+      "model": "The shell puts the value in its place **and then** cuts it at the spaces. `grep` would have received two names, `night` and `shift.log`, and neither exists. With `\"$1\"` it is one single thing. Forgetting those quotes is one of the most common mistakes in shell scripts, and sometimes it is a security problem." },
+    { "id": "worst", "points": 25, "review": true, "check": { "where": "target", "script": "check-worst.sh", "user": "root" },
+      "ask": "Write `worst.sh`. It receives a log such as `station.log` and prints the name of the sensor with the most errors: only the name. If the file does not exist, it must finish with exit code 1.",
+      "hints": ["Two parts: first check that the file exists, then work out the name. For the first part: `[ -f \"$1\" ] || exit 1`.", "The second part is the same idea as `visitors.txt` in **First Shell**: keep the errors, sort, count, sort by number, first line.", "At the end there is something like `23 wind`, with spaces before it. `awk '{print $2}'` keeps the second word. The lines of the log are `ERROR wind`, so keep the second word there too, before you sort."],
+      "solution": "```\n#!/bin/bash\n[ -f \"$1\" ] || exit 1\ngrep ERROR \"$1\" | awk '{print $2}' | sort | uniq -c | sort -nr | head -1 | awk '{print $2}'\n```" }
+  ]
+}

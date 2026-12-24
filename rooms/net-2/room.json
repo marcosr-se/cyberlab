@@ -1,0 +1,30 @@
+{
+  "about": "Capture what travels through the network and read it, packet by packet.",
+  "machine": { "targets": [ { "name": "target", "image": "net-2", "ips": { "front": 10 } }, { "name": "office", "image": "net-2-office", "ips": { "front": 20 } } ] },
+  "terminals": [ { "label": "root@target", "container": "target", "user": "root", "side": "detect" } ],
+  "tasks": [
+    { "id": "who", "points": 10, "answers": ["10.13.37.20"], "side": "detect",
+      "ask": "You are `target`, with address `10.13.37.10`. Another machine talks to you all the time. What is its IP address?",
+      "hints": ["Listen for a few seconds with the first order of the lesson.", "`tcpdump -n -i eth0 -c 10`. Each line has two addresses with an arrow between them.", "One of them is yours. The other one is the answer, without the port at the end."],
+      "solution": "`tcpdump -n -i eth0 -c 10` shows **10.13.37.20** on one side of almost every arrow." },
+    { "id": "syn", "points": 10, "answers": ["s", "[s]"], "review": true,
+      "ask": "Every TCP conversation starts with the same kind of packet. Which letter does `tcpdump` show between the brackets of `Flags` in that first packet?",
+      "hints": ["Remember the three-way handshake of **Talking to Machines**. What was the first step called?", "Look at a whole conversation: `tcpdump -n -i eth0 -c 12 tcp port 80`.", "The first step is SYN. `tcpdump` only writes its initial."],
+      "solution": "`Flags [S]`, for SYN. The answer is `[S.]`, which is SYN and ACK together, and then comes `[.]`, a plain ACK." },
+    { "id": "password", "points": 20, "key": "password", "review": true, "side": "detect",
+      "ask": "The other machine logs in to your website again and again, without encryption. Which password does it use?",
+      "hints": ["You want to see what is **inside** the packets, and only those of the website.", "`-A` shows the content as text, and `port 80` filters the website.", "`tcpdump -n -i eth0 -A -c 30 port 80`, and look for `password=`."],
+      "solution": "`tcpdump -n -i eth0 -A -c 30 port 80 | grep password`" },
+    { "id": "closed", "points": 20, "key": "closed", "review": true, "side": "detect",
+      "ask": "The other machine also tries to connect to a port of yours where nobody is listening. Which port is it?",
+      "hints": ["When a port is closed, the answer to the SYN is a different one. Which letter would it have?", "Closed ports answer with RST. Look for `Flags [R.]`, or listen to everything except the website: `tcp and not port 80`.", "In `10.13.37.20.51234 > 10.13.37.10.PORT`, the port is the last number of your address."],
+      "solution": "`tcpdump -n -i eth0 -c 6 'tcp and not port 80'`. There is a `[S]` towards the port and a `[R.]` that comes back." },
+    { "id": "udp", "points": 15, "key": "udp", "side": "detect",
+      "ask": "There is one more kind of message, and it does not use TCP. Read it and paste the flag.",
+      "hints": ["What was the other way of sending data, the one like a postcard?", "You can write `udp` as a filter.", "`tcpdump -n -i eth0 -A -c 3 udp`"],
+      "solution": "`tcpdump -n -i eth0 -A -c 3 udp`. It goes to port 5353." },
+    { "id": "https", "points": 10,
+      "ask": "If the website used HTTPS, which of these things would you still see in the capture, and which not: the address of the other machine, the port, the password? Explain it in your own words.",
+      "model": "The address and the port would still be there, because the network needs them to deliver the packets, like what is written on an envelope. The password would not: it travels inside, encrypted. So encryption hides **what** they say, and not **who** talks to whom, how often or how much. That is still very useful for a defender." }
+  ]
+}

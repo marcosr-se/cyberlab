@@ -33,7 +33,7 @@ test("every room is complete and never asks for something it does not have", () 
       assert.equal(t.hints?.length, 3, `${r.id}/${t.id} hints`);
       assert.ok(t.solution, `${r.id}/${t.id} solution`);
       if (kind(t) === "answer") assert.ok(t.key ? r.machine : t.answers.length);
-      if (t.check) assert.ok(fs.existsSync(path.join(r.dir, t.check.script)) && fs.existsSync(path.join(r.dir, "fix.sh")));
+      if (t.check) assert.ok(fs.existsSync(path.join(r.dir, t.check.script)) && ["fix.sh", "fix-attackbox.sh"].some((f) => fs.existsSync(path.join(r.dir, f))));
     }
     if (r.machine) {
       assert.ok(fs.existsSync(path.join(r.dir, "solve.sh")));

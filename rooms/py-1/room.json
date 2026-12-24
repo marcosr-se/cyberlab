@@ -1,0 +1,26 @@
+{
+  "about": "Python next to the Java you already know: enough to read it and to write small tools.",
+  "machine": { "targets": [ { "name": "target", "image": "py-1", "ips": { "front": 10 } } ] },
+  "terminals": [ { "label": "student@target", "container": "target", "user": "student", "side": "learn" } ],
+  "tasks": [
+    { "id": "riddle", "points": 10, "key": "riddle", "review": true,
+      "ask": "Read `riddle.py` with `cat`. **Before you run it**, say what it prints: two things with a space between them.",
+      "hints": ["Look at the quotes: `a` and `b` are texts.", "With texts, `+` joins them. With numbers, it adds them.", "First the two numbers stuck together, then a space, then their sum."],
+      "solution": "`a + b` joins two texts, and `int(a) + int(b)` adds two numbers. `python3 riddle.py` shows it." },
+    { "id": "codes", "points": 15, "key": "codes", "review": true,
+      "ask": "`codes.txt` has numbers separated by spaces. Each one is the code of a letter, as in Java's `(char) 70`. Turn them into text and paste the flag.",
+      "hints": ["`chr(70)` gives the letter `F`. You need to do it with every number of the file.", "Read the file with `open(\"codes.txt\").read()` and cut it with `.split()`. Remember that each piece is a text: `int(…)`.", "`for n in open(\"codes.txt\").read().split(): print(chr(int(n)), end=\"\")`"],
+      "solution": "```python\nfor n in open(\"codes.txt\").read().split():\n    print(chr(int(n)), end=\"\")\nprint()\n```" },
+    { "id": "errors", "points": 20, "check": { "where": "target", "script": "check-errors.sh", "user": "root" },
+      "ask": "Write `errors.py`. It receives the name of a file and prints how many lines contain `ERROR`: only the number. You run it with `python3 errors.py station.log`.",
+      "hints": ["The name of the file is in `sys.argv[1]`, after `import sys`.", "A counter that starts at 0, a `for` over the lines, and an `if \"ERROR\" in line`.", "The `print(count)` goes at the end, with no spaces before it. If it is inside the `for`, it will print many times."],
+      "solution": "```python\nimport sys\n\ncount = 0\nfor line in open(sys.argv[1]):\n    if \"ERROR\" in line:\n        count += 1\nprint(count)\n```" },
+    { "id": "top", "points": 25, "review": true, "check": { "where": "target", "script": "check-top.sh", "user": "root" },
+      "ask": "Write `top.py`. It receives a file with one word per line and prints the word that is repeated the most: only the word.",
+      "hints": ["You need to count each word: a dictionary from the word to its number of times, like a `HashMap<String, Integer>`.", "`times[word] = times.get(word, 0) + 1` adds one, and starts at 0 if the word is new. Remember `line.strip()` to remove the end of the line.", "At the end, `max(times, key=times.get)` gives the word with the highest number."],
+      "solution": "```python\nimport sys\n\ntimes = {}\nfor line in open(sys.argv[1]):\n    word = line.strip()\n    times[word] = times.get(word, 0) + 1\nprint(max(times, key=times.get))\n```" },
+    { "id": "types", "points": 10,
+      "ask": "In Java, `int n = \"7\";` does not compile. In Python, `n = \"7\"` followed by `n + 1` fails only when that line runs. In your own words: which problem can that cause in a real program?",
+      "model": "The mistake may be in a line that almost never runs, for example the one that handles an error. In Java the compiler finds it before anybody uses the program. In Python it appears the day that line runs, maybe in the middle of the night. That is why it is important to test Python programs, also in the cases that go wrong." }
+  ]
+}
