@@ -86,6 +86,7 @@ def build():
         else: shutil.copyfile(f"{CENTRAL}/{f}", "libs/" + f); print(f"[INFO] libs/{f}: downloaded")
     print(f"[INFO] libs/: {here} jars were already here, and I did not touch them")
     shutil.rmtree("out", ignore_errors=True)
+    os.mkdir("out")
     env = {k: v for k, v in os.environ.items() if k != "JAVA_TOOL_OPTIONS"}
     r = subprocess.run(["javac", "-proc:none", "-d", "out", "-cp", "libs/*", *glob.glob("src/*.java")], env=env, stderr=subprocess.PIPE, universal_newlines=True)
     if r.returncode: sys.exit(r.stderr + "[ERROR] The program does not compile with these libraries.")

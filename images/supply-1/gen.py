@@ -45,6 +45,7 @@ def compile_all(out):
             os.makedirs(os.path.dirname(f"{src}/{path}"), exist_ok=True)
             with open(f"{src}/{path}", "w") as f: f.write(text)
         env = {k: v for k, v in os.environ.items() if k != "JAVA_TOOL_OPTIONS"}
+        os.makedirs(f"{out}/{kind}")
         subprocess.run(["javac", "--release", "17", "-d", f"{out}/{kind}", *glob.glob(src + "/**/*.java", recursive=True)], check=True, env=env)
         shutil.rmtree(src)
 if sys.argv[1] == "classes": compile_all(sys.argv[2]); sys.exit()
@@ -66,7 +67,7 @@ json_now = [2, R.randint(2, 6), R.randint(1, 4)]; json_good, json_next = patch(j
 log_v, walnut = [1, R.randint(3, 8), R.randint(0, 3)], [1, 9, R.randint(7, 9)]
 small = [("mime-list", [1, 4, 0]), ("colour-names", [0, 9, 2]), ("byte-pool", [3, 0, 1]), ("tiny-cache", [1, 1, 5])]
 extra = {k: [] for k in lib}
-for s in R.sample(small, R.randint(1, 4)): extra[R.choice(list(lib))].append(s)
+for s in R.sample(small, R.randint(2, 4)): extra[R.choice(list(lib))].append(s)
 
 central, jars = {}, {}
 def publish(name, group, version, date, brings=(), news=(), package=None, kind="now"):
