@@ -1,0 +1,18 @@
+CHECKLIST FOR THE SERVERS OF LANTERN             one change, one test
+
+Doors
+  1. A service that nobody uses is turned off.
+  2. A service that only this machine needs listens only on 127.0.0.1.
+  3. SSH: people log in with a key. No passwords, and nobody logs in as root.
+
+People
+  4. The account of somebody who has left does not work any more,
+     with a password or with a key. Their files stay: they are of the company.
+  5. With sudo, each person can do what their work needs, and nothing else.
+
+Files
+  6. What root runs by itself can be changed only by root.
+  7. A secret can be read only by the program that uses it.
+
+Every night
+  8. There is a list with the hashes of the settings, and somebody checks it.

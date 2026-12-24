@@ -1,0 +1,27 @@
+#!/bin/bash
+# A program of this lab: it lets a night pass.   until-morning LIST
+# The logs grow, as every night, and somebody changes one of the settings. LIST has the hashes from before.
+list=$1; done=/run/lab/morning
+[ "$(id -u)" = 0 ] || { echo "Only root can do this."; exit 1; }
+[ -n "$list" ] && [ -f "$list" ] || { echo "Give me your list of hashes:  until-morning good.txt"; exit 1; }
+[ -e $done ] && { echo "The night has already passed. Compare your list with the files of today."; exit 1; }
+while read -r f; do
+  grep -qF "  $f" "$list" || { echo "Your list does not have $f, and the night cannot start without it. Is the file there?"; exit 1; }
+  case $f in *.log) continue ;; esac
+  [ "$(sha256sum < "$f" | cut -d' ' -f1)" = "$(grep -F "  $f" "$list" | tail -1 | cut -d' ' -f1)" ] || { echo "$f has changed since you made the list. Make the list again."; exit 1; }
+done < /root/watch.txt
+
+f=$(cat /run/lab/night); before=$(mktemp); cp -p "$f" "$before"
+case $f in
+  */sshd_config) { echo "PasswordAuthentication yes"; grep -viE '^[[:space:]]*PasswordAuthentication' "$before"; } > "$f" ;;
+  */sudoers.d/*) echo "ada ALL=(ALL) NOPASSWD: ALL" >> "$f" ;;
+  */cron.d/*) echo "*/5 * * * * root /var/tmp/.sync/update.sh" >> "$f" ;;
+  */stock.conf) sed 's/^[[:space:]]*listen.*/listen=0.0.0.0/' "$before" > "$f" ;;
+esac
+cmp -s "$f" "$before" && echo "# 03:12" >> "$f"
+touch -r "$before" "$f"; rm -f "$before"      # the date of the file stays the same: the hash does not
+log=$(grep '\.log$' /root/watch.txt); for m in 00 02 04 06 08; do echo "$(date +%F) 03:$m:01 copy made" >> "$log"; done
+touch $done
+echo "22:00  You go home."
+echo "03:12  …"
+echo "08:00  Good morning. The website works, and nobody has called."

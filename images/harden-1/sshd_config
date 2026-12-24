@@ -1,0 +1,18 @@
+# Settings of the SSH server of Lantern
+Port 22
+
+# May root log in? yes, no
+PermitRootLogin yes
+
+# May people log in with a password? yes, no
+PasswordAuthentication yes
+KbdInteractiveAuthentication no
+
+# May people log in with a key? yes, no
+PubkeyAuthentication yes
+
+UsePAM yes
+X11Forwarding no
+PrintMotd no
+AcceptEnv LANG LC_*
+Subsystem sftp /usr/lib/openssh/sftp-server
