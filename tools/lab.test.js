@@ -53,11 +53,11 @@ test("nothing is used before it is taught", () => {
 });
 
 test("each room goes in short steps and leads to the next one", () => {
-  const rooms = loadRooms(), next = new Map(rooms.flatMap((r) => r.needs.map((n) => [n, r])));
+  const rooms = loadRooms(), next = (r) => rooms.filter((x) => x.needs.includes(r.id));
   for (const r of rooms) {
     for (const s of r.steps) assert.ok(s.title && s.blocks.filter((b) => b.task).length <= 3, `${r.id}: ${s.title}`);
     for (const n of r.needs) assert.ok(!rooms.some((x) => x.id === n) || rooms.findIndex((x) => x.id === n) < rooms.indexOf(r), `${r.id} comes after ${n}`);
-    if (next.has(r.id) && r.id !== "proxy-1") assert.ok(lesson(r).includes(`**${next.get(r.id).title}**`), `${r.id} says what comes next`);
+    if (next(r).length && r.id !== "proxy-1") assert.ok(next(r).some((x) => lesson(r).includes(`**${x.title}**`)), `${r.id} says what comes next`);
     for (const [usage, what] of r.commands) assert.ok(usage && what && what.split(/\s+/).length <= 14, `${r.id}: ${usage}`);
   }
 });

@@ -144,4 +144,4 @@ You have done a complete security job: you found a flaw, proved it, explained th
 
 This one deserves a good note in your notebook. Write your five lines as if they were for somebody who has never seen the shop: they can be the first page of your portfolio.
 
-The next rooms of **First Attacks** are not built yet. Go on with **Python for Java Developers**.
+Now go on with **Python for Java Developers**. The next room of this kind is **Hash Day**, and it uses Python and hashes.

@@ -27,7 +27,7 @@ upload-1|Unwanted Guests|2|AFD|own|cmd-1|upload|Subida de archivos y validación
 auth-1|Who Are You?|2|AFD|own|proxy-1 crypto-1|auth|Inicio de sesión, sesiones y recuperación de cuenta
 xss-1|Someone Else's Script|2|AFD|own|proxy-1|xss|XSS reflejado y almacenado, escape y CSP
 csrf-1|Clicks You Never Made|1.5|AFD|own|auth-1|csrf|Peticiones forzadas, tokens y SameSite
-pass-1|Hash Day|2|AF|own|access-1 crypto-1 py-2|passwords|Por qué se rompen los hashes malos y cómo guardarlos bien
+pass-1|Hash Day|2|LAF|own|access-1 crypto-1 py-2|passwords|Por qué se rompen los hashes malos y cómo guardarlos bien
 pass-2|The Front Door|1.5|AFD|own|pass-1 recon-1|passwords|Ataques al inicio de sesión, bloqueo y segundo factor
 juice-1|Juice Shop Safari|3|A|embed|access-1 sqli-1 xss-1 auth-1|access sqli xss auth|Practicar sin guía en una tienda realista (OWASP Juice Shop)
 gate-2|Gate 2: Harbor|3|G|own|recon-1 enum-1 path-1 pass-2 upload-1 sqli-2 csrf-1|chain|Primera máquina completa sin guía: entrar, arreglar e informar

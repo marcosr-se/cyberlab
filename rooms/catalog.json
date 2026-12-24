@@ -414,7 +414,7 @@
    "stage": 2,
    "title": "Hash Day",
    "hours": 2.0,
-   "mode": "AF",
+   "mode": "LAF",
    "kind": "own",
    "needs": [
     "access-1",
