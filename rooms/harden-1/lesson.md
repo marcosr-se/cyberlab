@@ -66,7 +66,13 @@ This time, look at the address before the port. It says **who can come**:
 | `[::]:80` | the same, with the new kind of addresses (IPv6) |
 | `127.0.0.1:80` | only the programs of this same machine |
 
-`127.0.0.11` is the DNS of the lab, as always. For the rest, `ps -p PID -o args` says which program each one is.
+`127.0.0.11` is the DNS of the lab, as always.
+
+On a normal server, the last column tells root which program each one is. In this lab it is empty when the program belongs to another user. The names of the services are here:
+
+```
+root@target:~# station list
+```
 
 `README.txt` has the ports that this server needs. Compare.
 

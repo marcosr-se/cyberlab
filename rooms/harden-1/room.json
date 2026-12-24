@@ -25,7 +25,7 @@
   "tasks": [
     { "id": "extra", "points": 10, "key": "extra", "side": "detect", "review": true,
       "ask": "One port is open to everybody, and `README.txt` does not say anything about it. Which one? Answer with the number.",
-      "hints": ["Write down the ports of `README.txt`. Then look at the ones that are listening at `0.0.0.0`.", "`ss -ltnp`, and leave out the line of `127.0.0.11`. Four numbers are left. Three of them are in the file.", "The one that is not 22, 80 or 5432. `ps -p PID -o args` shows what it is."],
+      "hints": ["Write down the ports of `README.txt`. Then look at the ones that are listening at `0.0.0.0`.", "`ss -ltnp`, and leave out the line of `127.0.0.11`. Four numbers are left. Three of them are in the file.", "It is the one that is not 22, 80 or 5432. With `station list` you see which service it is: there is one that `README.txt` does not name."],
       "solution": "`ss -ltnp` shows four ports, and `README.txt` has three. Nobody has used that service since a fair in 2019. The other surprise is 5432: it has to be on, but not for everybody." },
     { "id": "leaver", "points": 10, "key": "leaver", "side": "detect", "review": true,
       "ask": "Which account is of somebody who does not work here any more, and can still log in? Write only its name.",
