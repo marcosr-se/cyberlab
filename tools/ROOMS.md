@@ -34,6 +34,10 @@
 | logs-1 | the lines of `auth.log`, `grep -v -c -o -E`, `\.`, `sort -u`, `useradd`, cron |
 | sigma-1 | rules, YAML, `curl -o`, `curl -T`, `wget` |
 | access-1 | reading and repairing a method of `App.java` with `nano`, Control+W, `restart-site`, a cookie jar (`curl -c`), authentication and authorisation, `cut -d' ' -f3,5` |
+| errors-1 | stack traces as a stranger reads them, `400` and `500`, defaults, a reference number in the page and in the log, `UUID`, `grep -A` |
+| pass-1 | `hashlib`, a dictionary attack, salt, PBKDF2 and its rounds, `SecureRandom`, `MessageDigest.isEqual`, renewing old records at the login |
+| vuln-1 | CVE, CWE, CVSS, EPSS, KEV, `sort -t -k`, `dpkg -l` and `-i`, `zcat`, backporting, mitigations, `station restart` |
+| threat-1 | drawings with their borders of trust, STRIDE, the four answers to a threat, misuse stories, requirements that can be tested |
 
 ## Words
 
