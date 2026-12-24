@@ -73,6 +73,12 @@ export function solution(task, names) {
     .filter((c) => c.trim().includes(" ") && names.has(parse(c)[0]?.[0]) && !/^ssh |…|:$/.test(c) && !/<[^>|]+>|\b[A-Z]{3,}\b(?!['"._])/.test(c.replace(/'[^']*'|"[^"]*"/g, (q) => (/<[^>]+>/.test(q) ? "<gap>" : ""))));
 }
 
+// The Python program of a solution, when the question says "Write `name.py`" or "Finish `name.py`".
+export function program(task) {
+  const text = task.solution?.match(/^```python\n(\S[\s\S]*?)^```/m)?.[1], file = task.ask.match(/(?:Write|Finish) `([\w-]+\.py)`/)?.[1];
+  return text && file ? { file, text } : null;
+}
+
 export async function follow(room, live, names, open, options) {
   const lesson = fs.readFileSync(path.join(room.dir, "lesson.md"), "utf8"), tabs = {}, wrong = [], doubts = [];
   let log = `${room.title} (${room.id})\n`, typed = 0;
@@ -89,7 +95,8 @@ export async function follow(room, live, names, open, options) {
     return { shown, problem: !ended ? `did not end: ${command}` : error ? `${command} → ${error.trim()}` : "" };
   };
   for (const { task: id, prompt, command, file, text } of script(lesson)) {
-    if (file) { await type(room.terminals[0], `echo ${Buffer.from(text).toString("base64")} | base64 -d > ${file}`, `writing ${file}`); continue; }
+    const save = (p) => type(room.terminals[0], `echo ${Buffer.from(p.text).toString("base64")} | base64 -d > ${p.file}`, `writing ${p.file}`);
+    if (file) { await save({ file, text }); continue; }
     if (!id) {
       const { problem } = await type(room.terminals.find((t) => prompt.startsWith(t.label)) ?? room.terminals[0], command, "example");
       if (problem) wrong.push(problem);
@@ -97,10 +104,11 @@ export async function follow(room, live, names, open, options) {
     }
     const task = room.tasks.find((t) => t.id === id);
     if (kind(task) !== "answer") continue;
-    const right = task.key ? [live[task.key]] : task.answers, commands = solution(task, names);
+    const right = task.key ? [live[task.key]] : task.answers, commands = solution(task, names), code = program(task);
+    if (code) { await save(code); if (!commands.some((c) => c.includes(code.file))) commands.push(`python3 ${code.file}`); }
     let all = "";
     // A solution with a gap to fill, or in several steps, cannot work or show the answer by itself.
-    const whole = !/<[^>]+>|…|[A-Z]{3,}[/`]|and then|```(?:java|python)|password/.test(task.solution);
+    const whole = code ? true : !/<[^>]+>|…|[A-Z]{3,}[/`]|and then|```(?:java|python)|password/.test(task.solution);
     const where = room.terminals.find((t) => t.side === task.side) ?? room.terminals.find((t) => task.side === "detect" && t.container === "target") ?? room.terminals[0];
     for (const c of commands) { const { shown, problem } = await type(where, c, `solution of ${id}`); all += shown; if (problem) (whole ? wrong : doubts).push(`${id}: ${problem}`); }
     if (commands.some((c) => /^cd [^&]+$/.test(c))) await type(where, "cd -", `back from ${id}`);

@@ -1,5 +1,5 @@
 // Tests that need no Docker and no open port: they call the server's own handler.
-import { script, solution } from "./examples.js";
+import { program, script, solution } from "./examples.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -78,6 +78,9 @@ test("the verifier types a lesson as a student does", () => {
   assert.deepEqual(script(lesson), [{ prompt: "", command: "ls" }, { prompt: "", command: "nano a.sh" }, { file: "a.sh", text: "#!/bin/bash\necho hi\n" },
     { task: "q" }, { prompt: "student@target:~$ ", command: "./a.sh" }]);
   assert.deepEqual(solution({ solution: "`nmap target`, then `curl http://<address>/` and the word `open`" }, new Set(["nmap", "curl"])), ["nmap target"]);
+  const python = "```python\nimport sys\n```";
+  assert.deepEqual(program({ ask: "Finish `weak.py` and run it.", solution: python }), { file: "weak.py", text: "import sys\n" });
+  assert.equal(program({ ask: "`invoice.py` keeps its settings as numbers.", solution: python }), null, "a file of the machine is never written over");
 });
 
 test("the coach reads the terminal", () => {

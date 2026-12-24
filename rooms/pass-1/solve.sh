@@ -16,6 +16,7 @@ for line in open("users.txt"):
 T
 echo "danger=$(python3 "$d/weak.py" | wc -l | tr -d ' ')"
 echo "staff=$(python3 "$d/weak.py" | grep staff)"
+echo "salt=$((1000 * 200))"
 cat > "$d/slow.py" <<'T'
 import hashlib
 
