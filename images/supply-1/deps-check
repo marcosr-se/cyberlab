@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""Compares the libraries of a program with a list of known flaws. This is what OSV-Scanner, Trivy and Dependabot do, in 30 lines.
+
+  deps-check SBOM.json"""
+import json, os, re, sys
+
+FLAWS = next((f for f in ("/srv/central/advisories.json", os.path.expanduser("~/.central/advisories.json")) if os.path.exists(f)), "")
+
+def number(version): return [int(n) for n in re.findall(r"\d+", version)]     # "1.10.2" -> [1, 10, 2]: as a text, 1.10 comes before 1.9
+
+if len(sys.argv) != 2: sys.exit(__doc__)
+try: libraries = json.load(open(sys.argv[1]))["components"]
+except FileNotFoundError: sys.exit(f"There is no file called {sys.argv[1]} here.")
+except (ValueError, KeyError): sys.exit(f"{sys.argv[1]} is not an SBOM.")
+
+found = 0
+for library in libraries:
+    for flaw in json.load(open(FLAWS)):
+        if flaw["library"] == library["name"] and number(library["version"]) < number(flaw["repaired_in"]):
+            found += 1
+            print(f"{flaw['id']}   {library['name']} {library['version']}   repaired in {flaw['repaired_in']}")
+            print(f"    CVSS {flaw['cvss']}   EPSS {flaw['epss']}   on the known-exploited list: {'YES' if flaw['exploited'] else 'no'}")
+            print(f"    {flaw['text']}\n")
+print(f"{len(libraries)} libraries, {found} known flaws." + ("" if found else " Clean."))
+sys.exit(1 if found else 0)

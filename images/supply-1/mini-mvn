@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""A small imitation of Maven, made for this lab: it takes the libraries from a folder, because there is no network.
+
+  mini-mvn tree            the libraries of pom.xml, and the ones that they bring      (mvn dependency:tree)
+  mini-mvn build           brings the jars that are missing to libs/, compiles, and writes the SBOM   (mvn package)
+  mini-mvn run             starts the program
+  mini-mvn versions NAME   the versions that exist of a library, and what changed in each one"""
+import glob, hashlib, json, os, re, shutil, subprocess, sys
+import xml.etree.ElementTree as ET
+
+CENTRAL = next((d for d in ("/srv/central", os.path.expanduser("~/.central")) if os.path.isdir(d)), "")
+
+def stop(text): sys.exit("[ERROR] " + text)
+def number(version): return [int(n) for n in re.findall(r"\d+", version)]
+
+def index():
+    try: return json.load(open(CENTRAL + "/index.json"))
+    except OSError: stop("I cannot find the folder with the libraries.")
+
+def choose(central, name, wanted):
+    """The version for what pom.xml says: 1.2.0 is that one, and [1.0,) is 1.0 or any later one."""
+    known = sorted(central[name]["versions"], key=number)
+    r = re.fullmatch(r"([\[(])([\d.]*)(?:(,)([\d.]*))?([\])])", wanted.replace(" ", ""))
+    if wanted in ("LATEST", "RELEASE"): return known[-1]
+    if not r: return wanted if wanted in known else stop(f"Could not find {name}:{wanted}. These exist: {', '.join(known)}")
+    low, high = r[2], r[4] if r[3] else r[2]
+    ok = [v for v in known if (not low or number(v) > number(low) or (r[1] == "[" and number(v) == number(low)))
+          and (not high or number(v) < number(high) or (r[5] == "]" and number(v) == number(high)))]
+    return ok[-1] if ok else stop(f"No version of {name} fits in {wanted}. These exist: {', '.join(known)}")
+
+def resolve(pom="pom.xml"):
+    """Reads pom.xml and finds everything that it brings. If a library comes twice, the one that is nearest to pom.xml wins, as in Maven."""
+    if not os.path.exists(pom): stop("There is no pom.xml here. Go to the folder of the program.")
+    try: root = ET.parse(pom).getroot()
+    except ET.ParseError as e: stop(f"pom.xml is not well written: {e}. Every <tag> needs its </tag>.")
+    for e in root.iter(): e.tag = e.tag.split("}")[-1]
+    central, text = index(), lambda d, tag: (d.findtext(tag) or "").strip()
+    fixed = {text(d, "artifactId"): text(d, "version") for d in root.findall("dependencyManagement/dependencies/dependency")}
+    node = lambda name, version, out=(): dict(name=name, group=central[name]["group"], version=version, out=out, brings=[])
+    top, have, wave = [], {}, []
+    for d in root.findall("dependencies/dependency"):
+        group, name = text(d, "groupId"), text(d, "artifactId")
+        wanted = text(d, "version") or fixed.get(name, "")
+        if name not in central or central[name]["group"] != group: stop(f"Could not find {group}:{name}. Look at both names.")
+        if not wanted: stop(f"{name} has no version in pom.xml.")
+        if name in have: stop(f"{name} is twice in pom.xml.")
+        have[name] = node(name, choose(central, name, wanted), {text(x, "artifactId") for x in d.findall("exclusions/exclusion")})
+        have[name]["wanted"] = wanted
+        top.append(have[name]); wave.append(have[name])
+    while wave:
+        later = []
+        for n in wave:
+            for name, version in central[n["name"]]["versions"][n["version"]]["brings"]:
+                if name in have or name in n["out"]: continue
+                have[name] = node(name, choose(central, name, fixed.get(name, version)), n["out"])
+                n["brings"].append(have[name]); later.append(have[name])
+        wave = later
+    return dict(name=text(root, "artifactId"), group=text(root, "groupId"), version=text(root, "version"), brings=top), have
+
+def tree(root):
+    print(f"[INFO] {root['group']}:{root['name']}:jar:{root['version']}")
+    def show(nodes, before):
+        for i, n in enumerate(nodes):
+            last = i == len(nodes) - 1
+            print(f"[INFO] {before}{chr(92) if last else '+'}- {n['group']}:{n['name']}:jar:{n['version']}:compile")
+            show(n["brings"], before + ("   " if last else "|  "))
+    show(root["brings"], "")
+
+def sbom(root, have):
+    ref = lambda n: f"pkg:maven/{n['group']}/{n['name']}@{n['version']}"
+    parts = [dict(type="library", group=n["group"], name=n["name"], version=n["version"], purl=ref(n),
+                  hashes=[dict(alg="SHA-256", content=hashlib.sha256(open(f"libs/{n['name']}-{n['version']}.jar", "rb").read()).hexdigest())]) for n in have.values()]
+    return dict(bomFormat="CycloneDX", specVersion="1.6", version=1,
+                metadata=dict(component={"type": "application", "group": root["group"], "name": root["name"], "version": root["version"], "bom-ref": ref(root)}),
+                components=parts, dependencies=[dict(ref=ref(n), dependsOn=[ref(x) for x in n["brings"]]) for n in [root, *have.values()]])
+
+def build():
+    root, have = resolve()
+    os.makedirs("libs", exist_ok=True)
+    wanted = {f"{n['name']}-{n['version']}.jar" for n in have.values()}
+    for f in sorted(os.listdir("libs")):
+        if f.endswith(".jar") and f not in wanted: os.remove("libs/" + f); print(f"[INFO] libs/{f}: nobody needs it now, removed")
+    here = 0
+    for f in sorted(wanted):
+        if os.path.exists("libs/" + f): here += 1
+        else: shutil.copyfile(f"{CENTRAL}/{f}", "libs/" + f); print(f"[INFO] libs/{f}: downloaded")
+    print(f"[INFO] libs/: {here} jars were already here, and I did not touch them")
+    shutil.rmtree("out", ignore_errors=True)
+    env = {k: v for k, v in os.environ.items() if k != "JAVA_TOOL_OPTIONS"}
+    r = subprocess.run(["javac", "-proc:none", "-d", "out", "-cp", "libs/*", *glob.glob("src/*.java")], env=env, stderr=subprocess.PIPE, universal_newlines=True)
+    if r.returncode: sys.exit(r.stderr + "[ERROR] The program does not compile with these libraries.")
+    os.makedirs("sbom", exist_ok=True)
+    with open(f"sbom/{root['name']}.json", "w") as f: json.dump(sbom(root, have), f)
+    print(f"[INFO] sbom/{root['name']}.json: written, {len(have)} libraries\n[INFO] BUILD SUCCESS")
+
+def run():
+    if not os.path.isdir("out"): stop("There is no program yet. First: mini-mvn build")
+    env = {k: v for k, v in os.environ.items() if k != "JAVA_TOOL_OPTIONS"}
+    sys.exit(subprocess.run(["java", "-XX:TieredStopAtLevel=1", "-cp", "out:libs/*", "Shop"], env=env).returncode)
+
+def versions(name):
+    central = index()
+    if name not in central: stop(f"Nobody has published a library called {name}.")
+    print(f"{central[name]['group']}:{name}")
+    for v, x in sorted(central[name]["versions"].items(), key=lambda p: number(p[0])):
+        brings = ", ".join(" ".join(b) for b in x["brings"]) or "nothing"
+        print(f"  {v:<8} {x['date']:<18} brings {brings}" + "".join(f"\n{'':11}{line}" for line in x["news"]))
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if a == ["tree"]: tree(resolve()[0])
+    elif a == ["build"]: build()
+    elif a == ["run"]: run()
+    elif len(a) == 2 and a[0] == "versions": versions(a[1])
+    else: sys.exit(__doc__)
