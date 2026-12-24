@@ -14,19 +14,24 @@ You always start with the first one, and that is the one in this room.
 
 > **The samples are harmless.** They are texts written for this lesson, and the dangerous parts do not exist. Even so, treat them as if they were real: look at them, and do not run them. It is a habit, and habits are made when it is easy.
 
-Press **Start machine**.
+[[static]]
 
-```
+## Three samples
+
+Press **Start machine**, and look at what you have. `file` says what each thing really is: it looks at the content, and not at the name.
+
+```run
 cd ~/samples
-ls -l
 file *
 ```
 
-[[static]]
+- `update.sh` is a script for the shell, and `invoice.py` is Python. You can read both with `cat`.
+- `viewer.bin` is a compiled program: `PE32+` is the format of the programs for Windows.
+- `family` and `clean` are folders, for the end of the room.
 
 ## First trick: another way of writing
 
-Many programs hide their important texts, so that a simple search does not find them. The cheapest way is one that you already know.
+Many programs hide their important texts, so that a simple search does not find them. The cheapest way is one that you already know: **Base64**, from **Hashes, Keys and Certificates**. For a text that you have copied, you used `echo "TEXT" | base64 -d`.
 
 [[server]]
 
@@ -43,7 +48,9 @@ What you have found, the name of a server, is an **indicator of compromise** (IO
 
 So a program can keep its texts as strange numbers, and recover them at the last moment with the same operation. It is **not** serious encryption: the key travels with the program. It is only a curtain.
 
-You do not need to run the program to move the curtain. Take the two pieces of data, and write the operation yourself.
+## Move the curtain
+
+You do not need to run the program. Take its two pieces of data, `key` and `settings`, to a file of yours, and write the operation yourself.
 
 Three pieces of Python that you will need:
 
@@ -57,11 +64,17 @@ chr(72)                               # "H"
 
 ## Binary programs
 
-A compiled program cannot be read with `cat`, but its texts are still there: messages, addresses, names of files. You know the tool for that.
+A compiled program cannot be read with `cat`, but its texts are still there: messages, addresses, names of files. `strings` takes them out of any file:
+
+```run
+strings viewer.bin | less
+```
+
+There is noise too: bytes that look like letters by chance. With `-n 14`, `strings` only shows the texts of 14 characters or more.
 
 [[mutex]]
 
-## Give the family a name
+## A mark for the family
 
 Authors change small things in each copy, so the hash is different every time. But they do not write everything again. What stays the same is what identifies the **family**.
 
@@ -84,18 +97,13 @@ rule NameThatYouChoose
 | `any of them` | there is at least one |
 | `2 of them` | there are at least two |
 
-You run it against a folder, and it prints the files that match:
-
-```
-yara boat.yar family
-yara boat.yar clean
-```
-
-You already know what you want from **Rules That Catch**: all of the bad ones, and none of the good ones.
+`yara RULE FOLDER` prints the files of the folder that match. You already know what you want from **Rules That Catch**: all of the bad ones, and none of the good ones.
 
 [[yara]]
 
 ## And when reading is not enough?
+
+Sometimes you have to see the program moving. Think about the table at the beginning before you answer.
 
 [[run]]
 
@@ -103,4 +111,6 @@ You already know what you want from **Rules That Catch**: all of the bad ones, a
 
 You can take a suspicious file, find out who it talks to, undo simple tricks, and write a rule that finds its brothers on all the computers.
 
-Reading compiled programs in depth, with tools such as **Ghidra**, is a profession in itself. This room is its first step. Write your five lines in the notebook.
+Reading compiled programs in depth, with tools such as **Ghidra**, is a profession in itself. This room is its first step.
+
+Write your five lines in the notebook. Next comes **What the Disk Knows**: how to recover what somebody deleted.

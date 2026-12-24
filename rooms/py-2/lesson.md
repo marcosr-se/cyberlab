@@ -14,14 +14,21 @@ import socket
 s = socket.create_connection(("target", 4000), timeout=5)
 f = s.makefile("rw")          # use it like a file: read lines, write lines
 
-print(f.readline())           # what the service says
+print(f.readline())           # one line of what the service says
 f.write("hello\n")            # what you say. "\n" is the Enter key
 f.flush()                     # send it now!
 ```
 
+Two details of the first line:
+
+- `("target", 4000)` is a **pair**, machine and port. It is one single argument: that is why there are two brackets.
+- `timeout=5` is an argument given by its name, which Java does not have. Here: wait five seconds at most.
+
 Without `flush()`, Python waits to have more text before it sends anything. The service waits for you, you wait for the service, and nothing happens. If your program freezes, look there first.
 
-Here is the program for this exercise, with the important part missing. Save it as `sums.py`:
+## Fifty sums in ten seconds
+
+Here is a program with the important part missing. Type `nano sums.py`, copy the program from here and paste it there:
 
 ```
 import socket
@@ -30,7 +37,7 @@ s = socket.create_connection(("target", 4000), timeout=5)
 f = s.makefile("rw")
 print(f.readline())
 
-for i in range(50):
+for i in range(50):        # 50 times: from 0 to 49
     line = f.readline()
     # line is something like "412 + 88\n"
     total = ______________
@@ -39,6 +46,8 @@ for i in range(50):
 
 print(f.readline())
 ```
+
+You may use more than one line for the part that is missing.
 
 [[sums]]
 
@@ -57,7 +66,9 @@ def is_open(host, port):
     return result == 0
 ```
 
-`def` starts a function, as `static boolean isOpen(String host, int port)` would in Java. Be careful with the double brackets in `connect_ex((host, port))`: the address is a pair, and it is one single argument.
+`def` starts a function, as `static boolean isOpen(String host, int port)` would in Java.
+
+Python reads the file from top to bottom. So write the function first, and **below** it the lines that use it, with no spaces before them: what is indented belongs to the function.
 
 [[ports]]
 
@@ -73,7 +84,7 @@ for line in text.splitlines():
     print(line)
 ```
 
-What arrives from the network are bytes. `decode()` turns them into text.
+It is the `curl` of Python. What arrives from a website are bytes, and `decode()` turns them into text. `splitlines()` cuts that text into lines.
 
 When you know how many pieces there are in each line, you can give each one a name:
 
@@ -81,7 +92,7 @@ When you know how many pieces there are in each line, you can give each one a na
 ip, page, code = "10.20.0.7 /admin 403".split()
 ```
 
-A code `403` means *you may not see this*. One or two are normal: somebody pressed the wrong link. A hundred from the same address mean that somebody is trying doors.
+You met the code `403` in **How the Web Talks**: *you may not see this*. One or two are normal: somebody pressed the wrong link. A hundred from the same address mean that somebody is trying doors.
 
 [[visitor]]
 
@@ -89,4 +100,4 @@ A code `403` means *you may not see this*. One or two are normal: somebody press
 
 You have written a client, a port scanner and a log analyser. Keep the three programs: the machine is deleted when you stop it, so copy them into your notebook.
 
-Write your five lines too.
+Write your five lines too. Next comes **Hashes, Keys and Certificates**: how to know that nobody has read or changed a message.

@@ -47,7 +47,7 @@ public class App {
     static Web.Reply login(Web.Request request) {
         String user = request.form.getOrDefault("user", "");
         if (!passwords.containsKey(user) || !passwords.get(user).equals(request.form.get("password")))
-            return Web.page(403, "Wrong user or password", "<p><a href=\"/\">Try again</a></p>");
+            return Web.page(401, "Wrong user or password", "<p><a href=\"/\">Try again</a></p>");
         String session = UUID.randomUUID().toString();
         sessions.put(session, user);
         return Web.redirect("/invoices").header("Set-Cookie", "session=" + session + "; HttpOnly; SameSite=Lax");

@@ -8,5 +8,5 @@ getent passwd "$ghost" >/dev/null && miss
 grep -qF "$(key evil)" /root/.ssh/authorized_keys && miss
 grep -rqs "/var/tmp/.cache" /etc/cron* /var/spool/cron && miss
 { pgrep -f /var/tmp/.cache/helper >/dev/null || [ -e /var/tmp/.cache/helper ]; } && miss
-[ $left = 0 ] || { echo "Out of the four things, $left still there. Read the lines of sudo in auth.log once more."; exit 1; }
+[ $left = 0 ] || { echo "Out of the four things, $left still there. Go back to your list, and look at «ps aux | grep /var/tmp» too."; exit 1; }
 echo "Account, key, scheduled task and program: all four are out, and Ada can still get in."

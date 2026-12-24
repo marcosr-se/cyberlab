@@ -2,25 +2,35 @@
   "about": "Write rules that find the attack and stay quiet with everything else.",
   "machine": { "targets": [ { "name": "target", "image": "sigma-1", "ips": { "front": 10 } } ] },
   "terminals": [ { "label": "student@target", "container": "target", "user": "student", "side": "detect" } ],
+  "commands": [
+    ["sigma-try RULE.yml", "tries a rule: how many records match, on each day"],
+    ["sigma-try -v RULE.yml", "the same, and shows which ones"],
+    ["curl -o FILE ADDRESS", "brings something and saves it in that file"],
+    ["wget ADDRESS", "another program that downloads and saves"],
+    ["curl -T FILE ADDRESS", "sends the file out"],
+    ["program|endswith: '/sh'", "the field ends with this; also contains and startswith", "code"],
+    ["condition: selection and not filter", "takes the normal case away", "code"],
+    ["condition: one and two", "both blocks have to match", "code"]
+  ],
   "tasks": [
     { "id": "example", "points": 10, "key": "example",
-      "ask": "Try the rule that is already written: `sigma-try example.yml`. How many records of the **attack** does it find?",
+      "ask": "Try the rule that is already written: `sigma-try example.yml`. How many records of the **attack** does it find? Answer with a number.",
       "hints": ["Go to the folder first: `cd ~/rules`.", "The program prints two lines, `attack` and `normal`.", "It is the number next to `attack`."],
       "solution": "`cd ~/rules && sigma-try example.yml`. And 0 in the normal records: this is a good rule." },
     { "id": "download", "points": 20, "review": true, "side": "detect", "check": { "where": "target", "script": "check-download.sh", "user": "root" },
-      "ask": "`download.yml` is half written. Finish it, so that it warns when `curl` **or** the other usual program for downloading saves something in the folder `/tmp/`.",
-      "hints": ["Look at the records: `grep '/tmp/' attack-process.jsonl`. Which programs are there?", "The second program is `wget`. Write it like the first one, between quotes and with its `/` in front.", "The two lines are `- '/wget'` and `command|contains: '/tmp/'`. Remove the comments."],
+      "ask": "`download.yml` is half written. Finish it, so that it warns when `curl` **or** `wget` saves something in the folder `/tmp/`.",
+      "hints": ["Two things are missing: the second program of the list, and the text that the command has to contain.", "Write the second program like the first one, between quotes and with its `/` in front.", "The two lines are `- '/wget'` and `command|contains: '/tmp/'`. Remove the comments."],
       "solution": "```yaml\n  selection:\n    program|endswith:\n      - '/curl'\n      - '/wget'\n    command|contains: '/tmp/'\n  condition: selection\n```\nThe colleagues who use `curl` for their work, and the ones who only look at `/tmp/` with `ls`, do not set it off: it needs **both** things." },
     { "id": "account", "points": 25, "review": true, "side": "detect", "check": { "where": "target", "script": "check-account.sh", "user": "root" },
-      "ask": "`account.yml` warns about every new account, also about the ones that the program of Human Resources creates every day. Make it quiet for **that program**, and only for that one.",
+      "ask": "`account.yml` warns about every new account, also about the ones that the program of Human Resources (HR) creates every day. Make it quiet for **that program**, and only for that one.",
       "hints": ["Look at the difference: `sigma-try -v account.yml`. Which field is different in the normal ones?", "Add a second block next to `selection`, called for example `filter`, that describes the normal case. Then change the condition.", "The block is `filter:` with `parent: '/opt/hr/sync.sh'`, and the condition is `selection and not filter`."],
       "solution": "```yaml\n  selection:\n    program|endswith: '/useradd'\n  filter:\n    parent: '/opt/hr/sync.sh'\n  condition: selection and not filter\n```\nIf you filter by `user: root`, it also becomes quiet, and it is a disaster: the attacker is `root` too. A filter has to be as narrow as possible." },
     { "id": "leak", "points": 30, "review": true, "side": "detect", "check": { "where": "target", "script": "check-leak.sh", "user": "root" },
-      "ask": "Now alone. Write `leak.yml`, from the first line to the last. It has to warn when the website **delivers** (status 200) a file that ends in `.zip`, `.sql` or `.bak`. The files in `/downloads/` are public, so they must not set it off. The records are the ones of the category `web`.",
-      "hints": ["Start by copying a rule: `cp account.yml leak.yml`. Change the title, the category and the selection. The fields of `web` are different: `head -2 normal-web.jsonl`.", "The selection needs two things at once: the end of the `page`, with a list of three, and the `status`. The filter is the beginning of the `page`.", "`page|endswith:` with the list, `status: 200`, and in the filter `page|startswith: '/downloads/'`."],
+      "ask": "Now a whole rule, `~/rules/leak.yml`. It has to warn when the website **delivers** (status 200) a file that ends in `.zip`, `.sql` or `.bak`. The files in `/downloads/` are public, so they must not set it off. The records are the ones of the category `web`.",
+      "hints": ["Start by copying a rule: `cp account.yml leak.yml`. Change the title, the category and the selection. To see the fields of `web`: `head -1 normal-web.jsonl`.", "The selection needs two things at once: the end of the `page`, with a list of three, and the `status`. The filter is the beginning of the `page`.", "`page|endswith:` with the list, `status: 200`, and in the filter `page|startswith: '/downloads/'`."],
       "solution": "```yaml\ntitle: The website delivers a file that should not be public\nlogsource:\n  category: web\ndetection:\n  selection:\n    page|endswith:\n      - '.zip'\n      - '.sql'\n      - '.bak'\n    status: 200\n  filter:\n    page|startswith: '/downloads/'\n  condition: selection and not filter\nlevel: high\n```\nWithout the `status`, it would warn each time that a robot tries a name: dozens of times every day." },
     { "id": "pyramid", "points": 15,
       "ask": "A colleague proposes this rule: *warn when the address 203.0.113.9 appears*. It finds the attack, and it has no false positives. In your own words: why is it a poor rule? What would you look for instead?",
-      "model": "Changing an address costs the attacker a minute, so tomorrow the rule is useless. What is hard to change is **how they work**: a website that opens a shell, a download into the temporary folder, a file that should not leave.\n\nThis idea is called the **pyramid of pain**. From easy to hard for the attacker to change: hashes, addresses, domains, tools and, at the top, behaviour. The address is still useful today, to look back and to block. It is just not a rule for the future." }
+      "model": "Changing an address costs the attacker a minute, so tomorrow the rule is useless. What is hard to change is **how they work**: a website that opens a shell, a download into the temporary folder, a file that should not leave.\n\nThis idea is called the **pyramid of pain**. From easy to hard for the attacker to change: the hashes of the files, addresses, domains, tools and, at the top, behaviour. The address is still useful today, to look back and to block. It is just not a rule for the future." }
   ]
 }

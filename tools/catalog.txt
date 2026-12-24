@@ -4,15 +4,15 @@ rules|Rules of Engagement|1|L|none||law principles|Qué es legal y qué no, los 
 shell-1|First Shell|1.5|L|own|rules|linux|Moverte, leer, buscar y filtrar en una terminal Linux
 shell-2|Who Can Do What|1.5|LF|own|shell-1|linux hardening|Usuarios, permisos, procesos y sudo
 bash-1|Make the Shell Work for You|2|L|own|shell-2|scripting linux|Variables, bucles y tuberías para automatizar
-net-1|Talking to Machines|2|LF|own|shell-1|networking|IP, puertos, TCP, UDP y DNS, vistos en máquinas reales
+net-1|Talking to Machines|2|LF|own|bash-1|networking|IP, puertos, TCP, UDP y DNS, vistos en máquinas reales
 net-2|Watching the Wire|2|LD|own|net-1|networking traffic|Capturar tráfico y leerlo paquete a paquete
-http-1|How the Web Talks|1.5|L|own|net-1|http|Peticiones, cabeceras, cookies y formularios a mano
+http-1|How the Web Talks|1.5|L|own|net-2|http|Peticiones, cabeceras, cookies y formularios a mano
 proxy-1|Between Browser and Server|1.5|L|own|http-1|proxy http|Parar una petición, cambiarla y ver qué pasa
-py-1|Python for Java Developers|2|L|own|shell-1|scripting|Python comparado con Java línea a línea
-py-2|Small Tools, Big Help|2|L|own|py-1 net-1|scripting networking|Tus primeras herramientas de red y de lectura de logs
-crypto-1|Hashes, Keys and Certificates|2|LF|own|shell-1|crypto|Hash, cifrado simétrico y asimétrico, TLS y sus errores típicos
-win-1|Windows for Linux People|2|L|data|shell-2|windows|Cuentas, servicios, registro y PowerShell
-gate-1|Gate 1: Night Shift|2|G|own|bash-1 net-2 proxy-1 py-2 crypto-1|linux networking http|Examen sin guía de todo lo anterior
+py-1|Python for Java Developers|2|L|own|proxy-1|scripting|Python comparado con Java línea a línea
+py-2|Small Tools, Big Help|2|L|own|py-1|scripting networking|Tus primeras herramientas de red y de lectura de logs
+crypto-1|Hashes, Keys and Certificates|2|LF|own|py-2|crypto|Hash, cifrado simétrico y asimétrico, TLS y sus errores típicos
+win-1|Windows for Linux People|2|L|data|crypto-1|windows|Cuentas, servicios, registro y PowerShell
+gate-1|Gate 1: Night Shift|2|G|own|win-1|linux networking http|Examen sin guía de todo lo anterior
 #2|First Attacks|Reconocimiento, contraseñas y los fallos web esenciales
 recon-1|Mapping a Target|2|LAD|own|net-2|recon nmap|Descubrir qué hay en una máquina y cómo se ve eso desde la defensa
 recon-2|What You Leave Behind|1.5|LF|own|http-1|recon|Lo que una empresa publica sin querer (empresa inventada)
@@ -43,19 +43,19 @@ cms-1|The WordPress Problem|2|AFD|own|enum-1 vuln-1|cms|Aplicaciones conocidas, 
 pivot-1|Through the Wall|2.5|AFD|own|privesc-1 services-1|pivoting|Llegar a una red interna y cómo la segmentación lo evita
 gate-3|Gate 3: Foundry|4|G|own|privesc-2 pivot-1 cve-1 harden-1|chain|Dos máquinas conectadas, sin guía
 #4|Defence|Detectar, investigar y responder
-soc-1|A Day in the SOC|1.5|LD|data|net-2|soc|Cómo se clasifica una alerta: real, falsa o urgente
-logs-1|What Happened Last Night|2|D|data|soc-1 bash-1|logs|Reconstruir una intrusión con los registros
+soc-1|A Day in the SOC|1.5|LD|data|gate-1|soc|Cómo se clasifica una alerta: real, falsa o urgente
+logs-1|What Happened Last Night|2|D|data|soc-1|logs|Reconstruir una intrusión con los registros
 siem-1|One Place for Every Log|2.5|LD|own|logs-1|siem logs|Buscar y montar alertas en Grafana y Loki
 sigma-1|Rules That Catch|2.5|D|own|siem-1|sigma siem|Escribir reglas que detecten el ataque y no el tráfico normal
-pcap-1|The Attack in Packets|2.5|D|data|net-2 logs-1|traffic|Investigar una captura de red completa
+pcap-1|The Attack in Packets|2.5|D|data|sigma-1|traffic|Investigar una captura de red completa
 ids-1|Tripwires|2|LFD|own|pcap-1|ids|Cortafuegos e IDS: qué ven y qué no
-phish-1|Hook, Line and Sinker|1.5|LD|data|soc-1|phishing|Analizar correos sospechosos sin abrirlos
-winlog-1|Windows Remembers|2.5|LD|data|win-1 logs-1|winlogs windows|Los eventos de Windows que importan y cómo preguntarles con PowerShell
-hunt-1|Looking for Trouble|2|LD|data|sigma-1 winlog-1|hunting attck|Buscar sin alerta previa, con MITRE ATT&CK
-mal-1|Safe Dissection|2|LD|data|py-2|malware|Analizar un programa sin ejecutarlo, con muestras inofensivas
-foren-1|What the Disk Knows|2.5|LD|data|logs-1|forensics|Evidencias en disco y memoria, y cómo conservarlas
-ir-1|The Worst Morning|3|LFD|own|ids-1 hunt-1|ir increport|Contener, limpiar, recuperar y contarlo
-gate-4|Gate 4: The Long Weekend|4|G|data|ir-1 sigma-1 phish-1 foren-1 mal-1|ir increport logs chain|Investigación completa e informe de incidente
+phish-1|Hook, Line and Sinker|1.5|LD|data|ids-1|phishing|Analizar correos sospechosos sin abrirlos
+winlog-1|Windows Remembers|2.5|LD|data|phish-1|winlogs windows|Los eventos de Windows que importan y cómo preguntarles con PowerShell
+hunt-1|Looking for Trouble|2|LD|data|winlog-1|hunting attck|Buscar sin alerta previa, con MITRE ATT&CK
+mal-1|Safe Dissection|2|LD|data|hunt-1|malware|Analizar un programa sin ejecutarlo, con muestras inofensivas
+foren-1|What the Disk Knows|2.5|LD|data|mal-1|forensics|Evidencias en disco y memoria, y cómo conservarlas
+ir-1|The Worst Morning|3|LFD|own|foren-1|ir increport|Contener, limpiar, recuperar y contarlo
+gate-4|Gate 4: The Long Weekend|4|G|data|ir-1|ir increport logs chain|Investigación completa e informe de incidente
 #5|AppSec|Seguridad para quien programa: tu ventaja
 errors-1|When Errors Talk|1.5|AFD|own|enum-1|errors misconfig|Fallos mal gestionados y configuraciones por defecto
 ssrf-1|The Obedient Server|2|AFD|own|cmd-1|ssrf|Hacer que el servidor pida lo que no debe

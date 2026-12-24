@@ -1,5 +1,5 @@
 cd /home/student
-printf '#!/bin/bash\ngrep -c ERROR "$1"\n' > count.sh
+printf '#!/bin/bash\ngrep ERROR "$1" | wc -l\n' > count.sh
 cat > worst.sh <<'T'
 #!/bin/bash
 [ -f "$1" ] || exit 1

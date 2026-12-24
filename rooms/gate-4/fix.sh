@@ -3,13 +3,11 @@ title: Something decoded goes directly to a shell
 logsource:
   category: process
 detection:
-  decode:
-    command|contains: 'base64 -d'
-  shell:
+  selection:
     command|contains:
-      - '| sh'
-      - '| bash'
-  condition: decode and shell
+      - 'base64 -d | sh'
+      - 'base64 -d | bash'
+  condition: selection
 level: high
 T
 chown student:student /home/student/weekend/hidden.yml; cd /home/student/weekend; sigma-try hidden.yml

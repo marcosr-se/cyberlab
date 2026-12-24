@@ -1,4 +1,4 @@
-## This is not an exercise with old files
+## Wait before you touch anything
 
 Until now, the attack had finished when you arrived. Today it is still there: while you read this, a program that nobody knows is running on the server.
 
@@ -18,77 +18,134 @@ The first thing you will want to do is to delete it. **Wait.** Responding well h
 | clean | they come back tomorrow |
 | learn | they come back next year |
 
-Press **Start machine**, and read what Ada has left for you:
+Press **Start machine**. Today you are `root`: be careful. Read what Ada has left for you:
 
-```
+```run
 cat ~/README.txt
 ```
 
-## Identify
+## Identify: how did they get in?
+
+`/var/log/auth.log` looks like the one in **What Happened Last Night**, with another way of writing the date.
+
+There is one new thing. With SSH, a person can log in without a password, with a pair of keys like the ones in **Hashes, Keys and Certificates**. The server keeps the public key, and the person keeps the private one:
+
+| The log says | How they logged in |
+|---|---|
+| `Accepted password for …` | with a password |
+| `Accepted publickey for …` | with a key. The end of the line has the name of the key |
 
 [[entry]]
 
 [[when]]
 
-Now you know how they got in. The same file says what they did next, because `sudo` writes it all down:
+## Identify: what did they leave?
 
-```
+The same file says what they did next, because `sudo` writes it all down. What comes after `COMMAND=` is what they typed:
+
+```run
 grep sudo: /var/log/auth.log
 ```
+
+Write that list in your notebook. You will cross things out later.
+
+One thing is not on it, because it did not need `sudo`: the program that is running now.
+
+```run
+ps aux | grep /var/tmp
+```
+
+You will see that folder in more than one line. The last one is your own `grep`, and `flock` and `bash` are normal programs of Linux. The strange thing is the **file** that they are running.
 
 ## Keep the evidence
 
 You are going to change the machine. Before that, save what you will need later to understand it. Remember **What the Disk Knows**: a copy, and its hash.
 
-To see what is running, with its full path:
-
-```
-ps aux | grep /var/tmp
-```
+You have everything for this since **First Shell**: `mkdir` makes the folder, `cp` copies, and `>` saves in a file what a command prints. And `sha256sum` accepts several files at once.
 
 [[evidence]]
 
-## Contain
+## Contain: close the door
 
 To contain is to stop it from getting worse, **quickly**, even if it is not elegant: to lock an account, to block an address, to disconnect a machine from the network. It is what you do in the first ten minutes.
 
+`passwd` changes the password of an account. With `-l` (*lock*), it locks it:
+
+```
+passwd -l NAME
+```
+
+It answers that something has *changed*: that is the lock. Nobody can log in with that password any more. The account is still there, and its programs go on working.
+
 [[contain]]
 
-## Clean
+## Clean: what would bring them back?
 
-If you leave one thing behind, everything else was for nothing. That is why you make a list before you start, and you cross things out.
+If you leave one thing behind, everything else was for nothing. So look at each thing on your list before you delete it.
 
-| Order | What it does |
+**The scheduled task.** Each file in `/etc/cron.d` has tasks for `cron`, the clock of Linux:
+
+```run
+cat /etc/cron.d/clean-cache
+```
+
+```
+* * * * *     printer-svc     flock -n …/lock …/helper
+└──────┘      └─────────┘     └──────────────────────┘
+every minute  as this user    the command
+```
+
+`flock -n` starts the program only if it is not running already. So think: what happens if you stop the program, and this task is still there?
+
+**The keys.** This file has one line for each key that can log in as `root`. The end of the line says whose it is:
+
+```run
+cat /root/.ssh/authorized_keys
+```
+
+## Clean: take it all out
+
+| Command | What it does |
 |---|---|
-| `userdel -r name` | deletes an account and its folder |
-| `pkill -f text` | stops the programs that have that text in their order |
-| `rm -r folder` | deletes a folder with everything in it |
+| `userdel -r NAME` | deletes an account and its folder |
+| `pkill -f TEXT` | stops the programs that have that text in their command |
 
-`/root/.ssh/authorized_keys` has one line for each key that can get in as `root` with no password. The end of each line says whose it is.
+`userdel` may say *mail spool … not found*. It only means that the account had no mail.
+
+For the files and the folders, you have `rm` and `rm -r`. To take one line out of a file, open it with `nano`, go to that line and press **Control+K**.
 
 [[clean]]
 
 Wait for a minute and look again with `ps`. If the program is back, you have missed something.
 
-## Recover
+## Recover: the right copy
 
 A **backup** is only useful if it is from before the problem. If the attacker had been there for a month, the backups of that month have the attacker inside.
 
-`diff` compares two files, and prints only the lines that are different:
+`diff` compares two files, and prints only the lines that are different. Try it with the first two nights:
 
+```run
+ls /srv/backup
+diff /srv/backup/2026-12-18/App.java /srv/backup/2026-12-19/App.java
 ```
-diff one.java other.java
-```
+
+`<` is a line of the first file, and `>` is a line of the second. That night only the price changed: a normal day.
+
+Attackers like to add a line to a page. In HTML, `<script src="…">` brings a program from that address and runs it in the browser of every visitor.
 
 [[backup]]
 
+`restart-site` compiles the website and starts it again. To see the result, press **Open the website**, or ask for the page with `curl http://localhost/pay`. (`localhost` is this same machine.)
+
 [[recover]]
 
-## And now, tell it
+## Learn: tell it
 
 The page for paying had a program that did not belong to you. That is not only a technical problem: there are people whose data may have been stolen.
 
-In Europe, the **GDPR** obliges the company to tell the data protection authority within **72 hours** of knowing about it, unless it is unlikely to be a risk for people. If the risk is high, it also has to tell the people affected. This is not decided by the technician. But the clock starts when you say *I have found something*, so say it soon.
+In Europe, the **GDPR** obliges the company to tell the data protection authority within **72 hours** of knowing about it, unless it is unlikely to be a risk for people. If the risk is high, it also has to tell the people affected.
+
+This is not decided by the technician. But the clock starts when you say *I have found something*, so say it soon.
 
 [[hours]]
 
@@ -98,4 +155,4 @@ In Europe, the **GDPR** obliges the company to tell the data protection authorit
 
 You have handled an incident from the beginning to the end: you kept the evidence, closed the ways in, cleaned up in the right order, recovered from the right copy, and explained it.
 
-This report is one of the best pages that you can have in a portfolio. Save it, and write your five lines. After this comes **Gate 4**.
+This report is one of the best pages that you can have in a portfolio. Save it, and write your five lines in the notebook. After this comes **Gate 4: The Long Weekend**.

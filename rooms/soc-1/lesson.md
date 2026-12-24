@@ -6,12 +6,12 @@ That first person is called a **level 1 analyst**, and it is one of the most com
 
 Press **Start machine**. It is the end of 23 December, and you have the alerts of the whole day:
 
-```
+```run
 cd ~/shift
 column -s, -t alerts.csv
 ```
 
-(`column -s, -t` draws a table. `-s,` says that the fields are separated by commas.)
+`column -t` draws a table, and `-s,` says that the fields are separated by commas.
 
 | File | What it has |
 |---|---|
@@ -30,9 +30,23 @@ column -s, -t alerts.csv
 
 False positives cost time, and people who receive too many stop reading them. False negatives cost much more, and nobody warns you about them.
 
-An alert alone says very little. To decide, you need **context**: who is it, which machine is it, is this normal for them? That is why you have the other files.
+## Look for the reason
+
+An alert alone says very little. To decide, you need **context**: who is it, which machine is it, is this normal for them?
+
+```
+ alert:  an address, or a name  ──grep──►  the other files  ──►  a reason, or no reason
+```
 
 [[scanner]]
+
+The next one is about a person. This is a line of `logins.log`:
+
+```
+2026-12-23T08:12:44Z login-ok user=ada from=10.30.1.14 country=office
+```
+
+The country has two letters: `PT` Portugal, `IE` Ireland, `AT` Austria, `NO` Norway, `CZ` Czechia. `??` means that nobody knows.
 
 [[city]]
 
@@ -40,14 +54,14 @@ You have closed two alerts with *high* severity in a couple of minutes. You did 
 
 ## The same alert, three stories
 
-Now there are three alerts with the same rule. The lines of `logins.log` look like this:
+Now there are three alerts with the same rule. This is a login that failed:
 
 ```
-2026-12-23T08:12:44Z  login-ok    user=mia  from=10.30.1.14   country=office
-2026-12-23T04:40:03Z  login-fail  user=leo  from=203.0.113.9  country=??
+2026-12-23T04:40:03Z login-fail user=ada from=192.0.2.9 country=??
 ```
 
-The addresses that start with `10.` are inside the company. The `Z` at the end of the time means **UTC**, the time that computers use so that everybody agrees. In Madrid it is one hour more in winter, and two in summer.
+- The addresses that start with `10.` are inside the company.
+- The `Z` at the end of the time means **UTC**, the time that computers use so that everybody agrees. In Madrid it is one hour more in winter, and two in summer.
 
 [[victim]]
 
@@ -69,7 +83,9 @@ The rules only find what somebody thought of before. From time to time you have 
 
 ## Fixing the alarm
 
-A rule that cries every day is worse than no rule, because it teaches the team to ignore it. Teams review their rules each month: they correct the ones that are wrong too often, for example by leaving their own scanner out.
+A rule that cries every day is worse than no rule, because it teaches the team to ignore it. Teams review their rules each month. They correct the ones that are wrong too often, for example by leaving their own scanner out.
+
+To find them, you count equal lines, as you did at the end of **First Shell**.
 
 [[noisy]]
 
@@ -81,6 +97,6 @@ When something is real, you **escalate** it: you give it to somebody with more e
 
 ## What you can do now
 
-You can take a list of alerts and say which one is nothing, which one is real and which one goes first, with reasons. The next room follows one attack from the first step to the last.
+You can take a list of alerts and say which one is nothing, which one is real and which one goes first, with reasons.
 
-Write your five lines in the notebook.
+Write your five lines in the notebook. Next comes **What Happened Last Night**: one attack, from the first step to the last.

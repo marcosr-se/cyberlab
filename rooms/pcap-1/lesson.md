@@ -8,43 +8,62 @@ This one has fifty minutes from an office, on the morning of 23 December. The ne
  computers of the office            servers of the office
    10.20.0.x     ────────┬────────    10.20.0.x
                          │            10.20.0.2  (DNS)
-                      router
+                      router   (the box that joins the office to the internet)
                          │
                       internet
 ```
 
-Press **Start machine**.
+Press **Start machine**, and go to the folder of the capture:
 
-```
+```run
 cd ~/capture
 ls -l
 ```
 
 ## A tool with fields
 
-`tcpdump` prints packets. **Wireshark** also understands what is inside them, and `tshark` is Wireshark without windows. (You can install Wireshark on your Mac and open captures there. Everything that you learn here works the same.)
+`tcpdump` prints packets. **Wireshark** also understands what is inside them, and `tshark` is Wireshark without windows:
 
 ```
-tshark  -r capture.pcap   -Y http.request   -T fields  -e ip.src -e http.host
+tshark  -r capture.pcap   -Y http.request   -T fields  -e ip.src  -e http.host
          │                 │                 │          └ …these ones
          │                 │                 └─────────── print only some fields
          │                 └───────────────────────────── filter: only web requests
          └─────────────────────────────────────────────── read this file
 ```
 
+Try it:
+
+```run
+tshark -r capture.pcap -Y http.request -T fields -e ip.src -e http.host | head
+```
+
+These are the fields that you will use:
+
 | Field | What it has |
 |---|---|
 | `ip.src`, `ip.dst` | who sends, who receives |
-| `tcp.srcport`, `tcp.dstport` | the ports |
-| `http.host`, `http.request.uri` | the site and the page |
-| `dns.qry.name` | the name that somebody asks for |
-| `frame.time_relative` | seconds from the beginning |
+| `tcp.srcport`, `tcp.dstport` | the port that sends, the port that receives |
+| `http.host`, `http.request.uri` | the site, and the page that somebody asks for |
+| `dns.qry.name` | the name that somebody asks the DNS for |
+| `frame.time_relative` | seconds from the beginning of the capture |
 
-In the filters you can use `==`, `&&` (and), `||` (or), `!` (not) and `contains`. It is the same as in Java, and the whole filter goes between single quotes.
+## Filters
 
-Start with a general view. Who talks to whom, and how much?
+The filter after `-Y` always goes between single quotes when it has more than one word:
 
-```
+| Filter | It keeps |
+|---|---|
+| `http` or `dns` | the packets of that kind |
+| `http.host` | the packets that have that field |
+| `ip.src==10.20.0.7` | the ones where it has that value |
+| `dns.qry.name contains "shop"` | the ones where it has that text inside. Text goes in double quotes |
+
+You join them with `&&` (and), `||` (or) and `!` (not), as in Java.
+
+Now a general view. `-z conv,ip` makes a table of who talks to whom, and `-q` (*quiet*) leaves out the list of packets:
+
+```run
 tshark -r capture.pcap -q -z conv,ip | head -20
 ```
 
@@ -52,27 +71,30 @@ It is a lot. You need a thread to pull.
 
 ## The first thread
 
-Requests to websites are a good place to start, because people can read them.
+Requests to websites are a good place to start, because people can read them. Programs for Windows have names that end in `.exe`.
 
 [[file]]
 
 [[victim]]
 
-Without HTTPS, the file itself is in the capture, cut into pieces. `tshark` can put them together:
+## Take the file out
 
-```
+The website did not use HTTPS, so the file itself is in the capture, cut into pieces. `tshark` can put the pieces together, and save every file of the web traffic in a folder. Here the folder is called `out`:
+
+```run
 tshark -r capture.pcap -q --export-objects http,out
+ls out
 ```
 
-(It saves the files in the folder `out`. Do not open what you take out of an investigation.)
+Most of them are pages. **Do not open** what you take out of an investigation: calculate its hash, as you did in **Hashes, Keys and Certificates**.
 
 [[hash]]
 
 ## Moving inside
 
-An attacker rarely wants the first computer that they get. They use it to look around. This is called **lateral movement**, and firewalls that only look at the door to the internet do not see it.
+An attacker rarely wants the first computer that they get. They use it to look around. This is called **lateral movement**, and a firewall that only looks at the door to the internet does not see it.
 
-Remember the three possible beginnings:
+Remember the three possible beginnings from **Talking to Machines**:
 
 ```
  SYN ──►  ◄── SYN, ACK     open
@@ -80,33 +102,66 @@ Remember the three possible beginnings:
  SYN ──►      (nothing)    filtered
 ```
 
-In a filter, each flag is a field: `tcp.flags.syn==1 && tcp.flags.ack==0`.
+In a filter, each flag is a field, and it is `1` or `0`:
+
+| Filter | It keeps |
+|---|---|
+| `tcp.flags.syn==1 && tcp.flags.ack==0` | the first step, the SYN |
+| `tcp.flags.syn==1 && tcp.flags.ack==1` | the answer of an open port |
 
 [[scanned]]
 
 [[open]]
 
-`tshark` knows that port 80 is web. For another port, sometimes you have to tell it, with `-d` (*decode as*):
+## A login in the capture
+
+Some websites ask for a user and a password in a small window of the browser. This is called **basic authentication**. The browser sends both in a header, in Base64, and `tshark` decodes them for you:
+
+| Field | What it has |
+|---|---|
+| `http.authbasic` | what somebody sent, as `user:password` |
+| `http.response.code` | the answer of the server: `200` is right, `401` is a wrong password |
+
+`tshark` knows that port 80 is web. For another port, you tell it with `-d` (*decode as*). With port 9999 it would be like this (`tcp.port` is the port of either side):
 
 ```
-tshark -r capture.pcap  -d tcp.port==9999,http  -Y http …
+tshark -r capture.pcap -d tcp.port==9999,http -Y 'tcp.port==9999 && http'
 ```
 
 [[password]]
 
 ## The way out
 
-What would you do to take a list out of a company that looks at all its web traffic? Attackers use the roads that nobody looks at.
+What would you do to take a list out of a company that looks at all its web traffic? Attackers use the roads that nobody looks at. One of them is the DNS.
+
+```
+ www.shop.example
+     └────┬─────┘
+   the domain: somebody owns it, writes anything on its left,
+   and receives the questions about those names
+```
+
+A question to the DNS and its answer have the same name inside. `dns.flags.response==0` keeps only the questions, and `==1` only the answers.
 
 [[domain]]
 
-**Hexadecimal** is one more way of writing bytes: `48` is `H`, `69` is `i`. `xxd -r -p` goes back from hexadecimal to the normal text:
+## Read what left
 
+**Hexadecimal** is one more way of writing bytes, with two characters for each one: `48` is `H`, `69` is `i`. `xxd -r -p` goes back to the normal text:
+
+```run
+echo "4869" | xxd -r -p
 ```
-echo "4869" | xxd -r -p        →  Hi
-```
+
+It prints `Hi`. If you give it many lines, it reads them as one single text.
+
+To keep only what is before the first dot of each name, use `cut -d. -f1`, from **Make the Shell Work for You**.
 
 [[secret]]
+
+## Tell the story
+
+You have a thread from the beginning to the end. `frame.time_relative` tells you when each step happened: divide it by 60, and you have the minutes.
 
 [[story]]
 
@@ -114,4 +169,4 @@ echo "4869" | xxd -r -p        →  Hi
 
 You can open a capture that you have never seen, find a thread, and follow it until you know who, how and what they took.
 
-Save the story in the notebook: it is a complete investigation. And write your five lines.
+Save the story in the notebook: it is a complete investigation. And write your five lines. Next comes **Tripwires**: how to close those doors, and who watches the ones that stay open.

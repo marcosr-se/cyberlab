@@ -2,7 +2,7 @@
 
 Until now you were inside the machine. In real life you almost never start there. You start at **your** computer, and the machine you care about is somewhere else in the network.
 
-From this room on, the terminal opens on the **attackbox**: a Linux machine with the tools of the trade. The other machine is the **target**.
+In this room the terminal opens on the **attackbox**: a Linux machine with the tools that security testers use. The other machine is the **target**.
 
 ```
         the lab's private network
@@ -18,13 +18,14 @@ Press **Start machine**.
 
 An **IP address** is the number that identifies a machine in a network, such as `192.168.1.20`. It has four numbers between 0 and 255, with dots between them. Data travels in small pieces, called **packets**, and each packet carries the address of its destination, like a letter.
 
-`ip -br addr` shows your own addresses:
+The command `ip -br addr` (`-br` is *brief*) shows the addresses of the machine where you type it. It answers something like this:
 
 ```
-hacker@attackbox:~$ ip -br addr
-lo       UNKNOWN   127.0.0.1/8          ◄── "lo" is the machine talking to itself
-eth0     UP        192.168.1.20/24      ◄── "eth0" is the network card
+lo          UNKNOWN   127.0.0.1/8        ◄── "lo" is the machine talking to itself
+eth0@if12   UP        192.168.1.20/24    ◄── "eth0" is the network card
 ```
+
+`UNKNOWN` is normal for `lo`, and you can ignore what comes after the `@`.
 
 The `/24` at the end says how big the network is: the first three numbers are the network, and the last one is the machine. So `192.168.1.20` and `192.168.1.35` are neighbours.
 
@@ -34,7 +35,11 @@ The `/24` at the end says how big the network is: the first three numbers are th
 
 Nobody remembers numbers. **DNS** is the system that translates names into addresses, like the contacts in your phone. When you open `wikipedia.org`, your computer first asks for its address.
 
-`getent hosts NAME` does that question and shows the answer.
+`getent hosts NAME` asks that question and shows the answer. Try it with the name of your own machine:
+
+```run
+getent hosts attackbox
+```
 
 [[target-ip]]
 
@@ -53,19 +58,19 @@ By the **port**, a number from 1 to 65535. If the address is a building, the por
                  └──────────────────┘
 ```
 
-A program that waits at a port is **listening**, and we call it a **service**. Some numbers are customary: 22 for SSH (a remote terminal), 80 for websites, 443 for websites with encryption. They are a custom and not a law: any program can use any port.
+A program that waits at a port is **listening**, and we call it a **service**. Some numbers are a custom: 22 for SSH (a remote terminal), 80 for websites, 443 for websites with a padlock in the browser. But any program can use any port.
 
 In Java it is one line: `new ServerSocket(5000)` listens on port 5000.
 
 ## Talking by hand
 
-`nc` (*netcat*) opens a connection to a port. What you type is sent, and what arrives is shown. It has no opinions: it only carries text.
+`nc` (*netcat*) opens a connection to a port. What you type is sent, and what arrives is shown. It only carries text.
 
 ```
-nc   target   5000
-│      │       └─ port
-│      └───────── machine
-└──────────────── the order
+nc   example   7000
+│       │       └─ port
+│       └───────── machine
+└───────────────── the command
 ```
 
 Press **Control+C** to leave.
@@ -92,14 +97,16 @@ The hello of TCP has three steps, and it is called the **three-way handshake**:
      │ ──── ACK: let's go ───────► │
 ```
 
-This matters for the next step. When the port is **closed**, the answer is a different one (`RST`: *nobody here*). So just by knocking, you know which doors have somebody behind them.
+When nobody is listening on the port, the port is **closed** and the answer is a different one: `RST`, *nobody here*. So just by knocking, you know which doors have somebody behind them.
 
 ## Knocking on every door
 
 `nmap` does exactly that: it knocks on many ports and tells you what answered. It is the first thing in almost every security test.
 
+You write `nmap` and the name of the machine. With an invented machine called `example`, you would see this:
+
 ```
-hacker@attackbox:~$ nmap example
+Not shown: 998 closed tcp ports      ◄── 998 doors with nobody behind
 PORT     STATE  SERVICE
 22/tcp   open   ssh
 80/tcp   open   http
@@ -109,21 +116,41 @@ PORT     STATE  SERVICE
 |---|---|
 | `open` | a program is listening |
 | `closed` | the machine answers, but nobody listens there |
-| `filtered` | no answer: something, probably a firewall, is in the way |
+| `filtered` | there is no answer: something is in the way, probably a firewall |
 
-The *SERVICE* column is only a guess by the number. To ask the program itself, use `-sV` (*service version*).
+A **firewall** is a filter that decides which packets may pass.
 
 > **Remember the first room.** Scanning machines that are not yours, without permission, can get you into trouble. Here everything is yours.
 
 [[ports]]
 
+## Who is behind the door?
+
+The *SERVICE* column is only a guess: `nmap` writes what usually lives at that number. To know which program it really is, ask the program.
+
+- Many programs say who they are as soon as you connect with `nc`.
+- `nmap -sV` (*service version*) asks them for you. `-p 80` chooses the port. Without it, `nmap` asks all the open ones, and that takes longer.
+
+```
+nmap -sV -p 80 example
+
+PORT    STATE  SERVICE  VERSION
+80/tcp  open   http     nginx 1.22.1    ◄── the program is nginx, and its version is 1.22.1
+```
+
+When `nmap` does not know a program, it prints a long block of strange text. It is not an error, and you can ignore it.
+
 [[version]]
 
 ## What the scan did not say
 
-With no options, `nmap` tries the 1000 most common ports. There are 65535. The rest are not mentioned as open or closed: they were **not tried**.
+With no options, `nmap` tries the 1000 most common ports. There are 65535. It says nothing about the others, because it has **not tried** them.
 
-`-p` chooses the ports: `-p 22`, `-p 1-100`, or `-p-` for all of them.
+| You type | It tries |
+|---|---|
+| `nmap -p 22 example` | only port 22 |
+| `nmap -p 1-100 example` | from 1 to 100 |
+| `nmap -p- example` | all of them |
 
 This is a general lesson for the whole course: always know what your tool did **not** look at.
 
@@ -135,7 +162,7 @@ This is a general lesson for the whole course: always know what your tool did **
 
 ## Now you are the administrator
 
-A second tab has opened: **root@target**. You are inside the other machine, and it is your job to repair it.
+A second tab has opened: **root@target**. You are inside the other machine, as `root`, and it is your job to repair it. The prompt of root ends in `#` instead of `$`.
 
 From the inside you do not need to knock. `ss` asks the system who is listening:
 
@@ -147,24 +174,42 @@ ss  -ltnp
      └──── l: only the ones that are listening
 ```
 
-```
-State   Local Address:Port   Process
-LISTEN        *:5000         users:(("java",pid=52,fd=7))
-```
-
-Here all the services are Java programs, so the name does not help much. Ask for the full command with the PID that you have seen:
+Look at two things in each line of its answer, the port and the PID (the number of the process, from **Who Can Do What**):
 
 ```
-root@target:~# ps -p 52 -o args
+LISTEN   *:5000   users:(("java",pid=52,fd=7))
+            │                         └─ the PID
+            └─ the port
 ```
+
+There are more columns, and you do not need them. Ignore the line with `127.0.0.11` too: it is the DNS of the lab, and other machines cannot reach it.
+
+## Which service is that?
+
+Almost all the services here are Java programs, so the name `java` does not help much. `ps` can show the full command of one process:
+
+```
+ps -p 52 -o args
+    │       └─ show the full command
+    └───────── only the process with PID 52
+```
+
+For the weather service it says this. The last two words are the service and its port:
+
+```
+java -Xmx32m -cp /opt/station Station weather 5000
+```
+
+## Closing a door for ever
 
 The services of this machine are controlled with `station`:
 
 | You type | It does |
 |---|---|
 | `station list` | shows all the services |
-| `station stop NAME` | stops it now |
+| `station stop NAME` | stops it now, but the machine starts it again |
 | `station disable NAME` | stops it, and it does not start again |
+| `station enable NAME` | undoes `disable`, in case you closed the wrong one |
 
 On most Linux servers the same job is done with `systemctl`, and with the same words: `systemctl disable --now NAME`.
 
@@ -176,4 +221,4 @@ The best protection for a service that nobody needs is that it does not exist. T
 
 You can find out what a machine offers, talk to it by hand, and close what should not be there.
 
-Write your five lines in the notebook. Next in this trial comes **How the Web Talks**: what travels through port 80.
+Write your five lines in the notebook. Next comes **Watching the Wire**: you will see with your own eyes the packets that you have just sent.

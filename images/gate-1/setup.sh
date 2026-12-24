@@ -7,7 +7,7 @@ lab-answer port "$port"
 pw=$(shuf -n1 -e amber cobalt indigo scarlet)-$(shuf -n1 -e falcon heron otter badger)-$(shuf -i 100-999 -n1)
 echo "night:$pw" | chpasswd
 lab-answer password "$pw"
-printf 'night:%s' "$pw" | base64 > /srv/site/note.txt
+printf 'night:%s\n' "$pw" | base64 > /srv/site/note.txt
 chown root:www /srv/site/*; chmod 640 /srv/site/*
 
 mkdir $H/orders

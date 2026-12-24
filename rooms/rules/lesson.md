@@ -25,7 +25,7 @@ The same actions against somebody else's machine can be a crime. So this comes f
 
 A **bug bounty** is a programme in which a company invites people to look for flaws and may pay for them.
 
-> **What the law says in Spain.** Article 197 bis of the Criminal Code punishes entering a system without authorisation by getting past its security measures. The penalty is 6 months to 2 years in prison. It does not require any damage, or that you copy anything. Good intentions are not a written exception.
+> **What the law says in Spain.** Article 197 bis of the Criminal Code punishes entering a system without authorisation by getting past its security measures. A password is a security measure, even a weak one. The penalty is 6 months to 2 years in prison. It does not require any damage, or that you copy anything. Good intentions are not a written exception.
 >
 > This is a summary, not legal advice.
 
@@ -75,7 +75,7 @@ The first rooms do not have all six parts. You need the basics first.
 At the end of every room, write five lines:
 
 1. What was the idea?
-2. Which command or step mattered most?
+2. Which step mattered most?
 3. Why did it work?
 4. How is it fixed?
 5. What confused you?
@@ -83,3 +83,9 @@ At the end of every room, write five lines:
 Line 5 is the most useful one, both for you and for improving the lab.
 
 [[own-words]]
+
+## What you can do now
+
+You can say when you may attack something, what a scope is, and what the three letters of CIA protect.
+
+Write your five lines in the notebook, below. Next comes **First Shell**: how to talk to a machine that has no screen and no mouse.

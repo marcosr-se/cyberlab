@@ -2,9 +2,9 @@
 
 No lesson, and no path. You have a folder with everything that the company could save, and a customer who is waiting for an answer.
 
-**The rules** are the ones of Gate 1:
+**The rules:**
 
-- Your notebook, the manuals and the earlier rooms are allowed.
+- Your notebook, the manuals, the list of commands and the earlier rooms are allowed.
 - The first hint only says which room to look at.
 - After 20 minutes without moving forward, open a hint.
 
@@ -12,7 +12,7 @@ No lesson, and no path. You have a folder with everything that the company could
 
 Press **Start machine**.
 
-```
+```run
 cd ~/weekend
 cat README.txt
 ```
@@ -23,11 +23,13 @@ cat README.txt
 
 [[victim]]
 
-## Saturday
+## Saturday night
 
 [[utc]]
 
 [[server]]
+
+## Inside the server
 
 [[order]]
 
@@ -41,10 +43,12 @@ cat README.txt
 
 [[rule]]
 
+## The report
+
 [[report]]
 
 ## The end of the stage
 
 You have joined an email, a list of visits, some logins, some programs and a disk into one single story. That is the job of an analyst, from the first alert to the report.
 
-If you did it without solutions, you already have something to show in an interview: your report, without the flags, and your rule.
+If you did it without solutions, you already have something to show in an interview: your report, without the flags, and your rule. Save both in the notebook, with your five lines.

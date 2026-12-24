@@ -13,10 +13,15 @@ A hunt starts with a **hypothesis**, a sentence that can be wrong:
 
 Press **Start machine**, and test it.
 
-```
+```run
 cd ~/hunt
 head -4 startup.csv connections.csv
 ```
+
+| File | One line for each… |
+|---|---|
+| `startup.csv` | program that starts by itself on a computer, with its publisher (the company that made it) |
+| `connections.csv` | time that a computer called a place on the internet |
 
 ## Stacking: what is rare?
 
@@ -28,9 +33,12 @@ In a company, computers look like each other. If you pile up equal things and co
   1  ▌                       ???                      ◄── look here
 ```
 
-This is called **stacking**. You already know how to do it: `sort | uniq -c | sort -n`. With `sort -n`, without the `r`, the smallest numbers go first.
+This is called **stacking**, and you already know the end of the chain: `sort | uniq -c | sort -n`. Without the `r`, the smallest numbers go first.
 
-`tail -n +2` leaves out the first line, the one with the names of the columns.
+Two things are in the way:
+
+- The first line has the names of the columns. `tail -n +2 FILE` shows the file from line 2 on.
+- Each line starts with the name of a computer, so no two lines are equal. Keep only the others, with the `cut` of **Make the Shell Work for You**. It can keep several pieces: `-f1,4` is the first and the fourth.
 
 Rare does not mean bad: somebody has to be the only designer. It means that it is worth two minutes.
 
@@ -47,7 +55,13 @@ If you say *it copied itself into the start of the session*, and I say *it had p
 | **Tactic** | *what for?* | Persistence: to be able to come back |
 | **Technique** | *how?* | `T1136`: by creating an account |
 
-Reports, tools and job offers use these numbers. You do not have to learn them by heart. You have to know how to look for them. The complete catalogue is at `attack.mitre.org`, and here you have a small piece.
+Reports, tools and job offers use these numbers. You do not have to learn them by heart. You have to know how to look for them. The complete catalogue is at `attack.mitre.org`, and here you have ten techniques:
+
+```run
+head -4 attack.csv
+```
+
+The tactic *Stealth* was part of *Defense Evasion* until 2026. You will still see the old name.
 
 [[masquerade]]
 
@@ -55,7 +69,7 @@ Reports, tools and job offers use these numbers. You do not have to learn them b
 
 ## The heartbeat
 
-A program that waits for orders has to ask from time to time: *is there anything for me?* As it is behind your firewall, it has to make the call itself. This is called **beaconing**, and it looks like a heartbeat:
+A program that waits for instructions has to ask from time to time: *is there anything for me?* As it is behind your firewall, nobody can call it from outside: it has to make the call itself. This is called **beaconing**, and it looks like a heartbeat:
 
 ```
  a person    │▌▌ ▌      ▌          ▌▌▌▌            ▌  ▌
@@ -65,11 +79,13 @@ A program that waits for orders has to ask from time to time: *is there anything
 
 Good programs do it too: the mail program, the updates. So the rhythm is only half of the answer. The other half is **where** it calls.
 
+You already suspect one computer. Start with its connections.
+
 [[beacon]]
 
 ## Do it for the forty
 
-By hand you have looked at one computer. A program can look at all of them. Create `~/beacon.py` with this, and finish it:
+By hand you have looked at one computer. A program can look at all of them. Here is the first half. Type `nano ~/beacon.py`, copy this program and paste it there:
 
 ```python
 import sys
@@ -84,24 +100,50 @@ for line in open(sys.argv[1]):
     calls.setdefault((computer, destination), []).append(seconds)
 
 for (computer, destination), times in calls.items():
-    # times is a list like [1000.0, 1301.0, 1599.0, …], already in order.
-    # Is it regular? If it is: print(computer, destination)
+    print(computer, destination, len(times))
 ```
 
-Two new things:
+What is new:
 
-- `timestamp()` turns a date into a number of seconds, so that you can subtract.
-- `calls.setdefault(key, [])` gives you the list of that key, and creates an empty one the first time. It is `computeIfAbsent` in Java.
+| Piece | What it does |
+|---|---|
+| `split(",")` | cuts at the commas, and not at the spaces |
+| `strptime(…).timestamp()` | turns a date into a number of seconds, so that you can subtract |
+| `calls.setdefault(key, [])` | the list of that key, or a new empty one. It is `computeIfAbsent` in Java |
+| `.append(seconds)` | adds one to the list |
+| `calls.items()` | goes through the keys and the values at the same time |
 
-To subtract each time from the next one, put the list next to itself, moved one place:
+The key of this dictionary is a pair, like the machine and the port in **Small Tools, Big Help**.
+
+Save it, and run it. You will see each pair, and how many times it called:
+
+```run
+python3 ~/beacon.py connections.csv
+```
+
+## Is it regular?
+
+Now the second half. For each pair you have `times`, a list of seconds that is already in order. A heartbeat always waits the same between one call and the next, so you need the **gaps**. Put the list next to itself, moved one place:
 
 ```python
 times      = [1000, 1301, 1599]
 times[1:]  = [1301, 1599]                 # from position 1 to the end
-zip(times, times[1:])  →  (1000, 1301), (1301, 1599)
+
+for a, b in zip(times, times[1:]):        # a, b = 1000, 1301   and then   1301, 1599
+    print(b - a)                          # 301   and then   298
 ```
 
+`zip` walks through two lists at the same time. Instead of printing each gap, keep it in a list: it starts as `gaps = []`, and grows with `.append( )`.
+
+A list of numbers can answer questions: `sum(gaps)`, `min(gaps)` and `max(gaps)`. And the `&&` of Java is written `and`.
+
+In your program, change the last line: print the pair only if it is regular. With `connections.csv`, it must print only one line, the pair that you found by hand.
+
 [[tool]]
+
+## A hunt of your own
+
+You have tested one idea. `attack.csv` has many more.
 
 [[hypothesis]]
 
@@ -109,4 +151,4 @@ zip(times, times[1:])  →  (1000, 1301), (1301, 1599)
 
 You can start with an idea and no alert, find what is rare, recognise a heartbeat, and name what you find in the language of the profession.
 
-Write your five lines in the notebook. From now on, write the ATT&CK number in your notes when you know it.
+Write your five lines in the notebook. From now on, write the ATT&CK number in your notes when you know it. Next comes **Safe Dissection**: what to do with a program that you do not trust.

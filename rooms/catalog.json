@@ -111,7 +111,7 @@
    "mode": "LF",
    "kind": "own",
    "needs": [
-    "shell-1"
+    "bash-1"
    ],
    "topics": [
     "networking"
@@ -142,7 +142,7 @@
    "mode": "L",
    "kind": "own",
    "needs": [
-    "net-1"
+    "net-2"
    ],
    "topics": [
     "http"
@@ -173,7 +173,7 @@
    "mode": "L",
    "kind": "own",
    "needs": [
-    "shell-1"
+    "proxy-1"
    ],
    "topics": [
     "scripting"
@@ -188,8 +188,7 @@
    "mode": "L",
    "kind": "own",
    "needs": [
-    "py-1",
-    "net-1"
+    "py-1"
    ],
    "topics": [
     "scripting",
@@ -205,7 +204,7 @@
    "mode": "LF",
    "kind": "own",
    "needs": [
-    "shell-1"
+    "py-2"
    ],
    "topics": [
     "crypto"
@@ -220,7 +219,7 @@
    "mode": "L",
    "kind": "data",
    "needs": [
-    "shell-2"
+    "crypto-1"
    ],
    "topics": [
     "windows"
@@ -235,11 +234,7 @@
    "mode": "G",
    "kind": "own",
    "needs": [
-    "bash-1",
-    "net-2",
-    "proxy-1",
-    "py-2",
-    "crypto-1"
+    "win-1"
    ],
    "topics": [
     "linux",
@@ -688,7 +683,7 @@
    "mode": "LD",
    "kind": "data",
    "needs": [
-    "net-2"
+    "gate-1"
    ],
    "topics": [
     "soc"
@@ -703,8 +698,7 @@
    "mode": "D",
    "kind": "data",
    "needs": [
-    "soc-1",
-    "bash-1"
+    "soc-1"
    ],
    "topics": [
     "logs"
@@ -751,8 +745,7 @@
    "mode": "D",
    "kind": "data",
    "needs": [
-    "net-2",
-    "logs-1"
+    "sigma-1"
    ],
    "topics": [
     "traffic"
@@ -782,7 +775,7 @@
    "mode": "LD",
    "kind": "data",
    "needs": [
-    "soc-1"
+    "ids-1"
    ],
    "topics": [
     "phishing"
@@ -797,8 +790,7 @@
    "mode": "LD",
    "kind": "data",
    "needs": [
-    "win-1",
-    "logs-1"
+    "phish-1"
    ],
    "topics": [
     "winlogs",
@@ -814,7 +806,6 @@
    "mode": "LD",
    "kind": "data",
    "needs": [
-    "sigma-1",
     "winlog-1"
    ],
    "topics": [
@@ -831,7 +822,7 @@
    "mode": "LD",
    "kind": "data",
    "needs": [
-    "py-2"
+    "hunt-1"
    ],
    "topics": [
     "malware"
@@ -846,7 +837,7 @@
    "mode": "LD",
    "kind": "data",
    "needs": [
-    "logs-1"
+    "mal-1"
    ],
    "topics": [
     "forensics"
@@ -861,8 +852,7 @@
    "mode": "LFD",
    "kind": "own",
    "needs": [
-    "ids-1",
-    "hunt-1"
+    "foren-1"
    ],
    "topics": [
     "ir",
@@ -878,11 +868,7 @@
    "mode": "G",
    "kind": "data",
    "needs": [
-    "ir-1",
-    "sigma-1",
-    "phish-1",
-    "foren-1",
-    "mal-1"
+    "ir-1"
    ],
    "topics": [
     "ir",

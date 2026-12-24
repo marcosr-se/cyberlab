@@ -2,21 +2,37 @@
   "about": "Your first tools: one that answers a service, one that finds open ports and one that reads a log.",
   "machine": { "attackbox": true, "web": "target", "targets": [ { "name": "target", "image": "py-2", "ips": { "front": 10 } } ] },
   "terminals": [ { "label": "hacker@attackbox", "container": "attackbox", "user": "hacker", "side": "learn" } ],
+  "commands": [
+    ["import socket", "brings the library of the connections", "code"],
+    ["s = socket.create_connection((\"target\", 4000), timeout=5)", "opens a connection, like nc", "code"],
+    ["f = s.makefile(\"rw\")", "lets you use the connection like a file", "code"],
+    ["f.readline()", "reads one line", "code"],
+    ["f.write(\"hello\\n\")", "writes a line, with its Enter", "code"],
+    ["f.flush()", "sends now what you have written", "code"],
+    ["for i in range(50):", "repeats 50 times, with i from 0 to 49", "code"],
+    ["def is_open(host, port):", "starts a function", "code"],
+    ["s.settimeout(1)", "waits for one second at most", "code"],
+    ["s.connect_ex((host, port))", "tries to connect: 0 if the port is open", "code"],
+    ["import urllib.request", "brings the library that reads pages", "code"],
+    ["urllib.request.urlopen(\"ADDRESS\").read().decode()", "the text of a page, like curl", "code"],
+    ["text.splitlines()", "cuts a text into lines", "code"],
+    ["ip, page, code = line.split()", "gives a name to each piece of a line", "code"]
+  ],
   "tasks": [
     { "id": "sums", "points": 25, "key": "sums", "review": true,
-      "ask": "On port `4000` of `target`, a service asks 50 sums and gives you 10 seconds. Try it by hand first with `nc target 4000`. Then complete the program of the lesson and paste the flag.",
+      "ask": "On port `4000` of `target`, a service asks you 50 sums and gives you 10 seconds. Try it by hand first with `nc target 4000`. Then complete the program of the lesson, run it and paste the flag. (In a review, use the copy that you kept in your notebook.)",
       "hints": ["Each line looks like `412 + 88`. What does `line.split()` give you?", "It gives three pieces: `[\"412\", \"+\", \"88\"]`. You need the first and the last one, as numbers.", "`parts = line.split()` and `total = int(parts[0]) + int(parts[2])`"],
-      "solution": "```python\nfor i in range(50):\n    parts = f.readline().split()\n    total = int(parts[0]) + int(parts[2])\n    f.write(str(total) + \"\\n\")\n    f.flush()\nprint(f.readline())\n```" },
+      "solution": "The part that was missing:\n\n```\n    parts = line.split()\n    total = int(parts[0]) + int(parts[2])\n```" },
     { "id": "ports", "points": 25, "key": "ports", "review": true,
       "ask": "There are three open ports in `target` between 6000 and 6200. Write a program that finds them. Answer with the three numbers, from low to high, with spaces between them.",
       "hints": ["You need a `for` with `range(6000, 6201)` and the function `is_open` of the lesson.", "Print the number only when `is_open(\"target\", port)` is true.", "The whole program is the function plus three lines: `for`, `if` and `print`."],
-      "solution": "```python\nimport socket\n\ndef is_open(host, port):\n    s = socket.socket()\n    s.settimeout(1)\n    result = s.connect_ex((host, port))\n    s.close()\n    return result == 0\n\nfor port in range(6000, 6201):\n    if is_open(\"target\", port):\n        print(port)\n```" },
+      "solution": "```\nimport socket\n\ndef is_open(host, port):\n    s = socket.socket()\n    s.settimeout(1)\n    result = s.connect_ex((host, port))\n    s.close()\n    return result == 0\n\nfor port in range(6000, 6201):\n    if is_open(\"target\", port):\n        print(port)\n```" },
     { "id": "timeout", "points": 10,
       "ask": "In your own words: what is the `settimeout(1)` for? What would happen without it if a firewall threw your packets away without answering?",
-      "model": "It says how long to wait for an answer. An open port says *yes* and a closed one says *no*, both at once. But if a firewall throws the packet away, nobody answers, and the program would wait for a minute or more at each port. A program that talks to the network always needs a limit." },
+      "model": "It says how long to wait for an answer. An open port answers *yes* and a closed one answers *no*, and both do it at once. But if a firewall throws the packet away, nobody answers, and the program would wait for a minute or more at each port. A program that talks to the network always needs a limit." },
     { "id": "visitor", "points": 25, "key": "visitor", "review": true, "side": "detect",
       "ask": "`http://target/visits.txt` has the visits of today, one per line: address, page and result. Which address has the most answers with code `403`? Write a program that finds it.",
-      "hints": ["Read the page as the lesson shows, and go through `text.splitlines()`. Each line has three words.", "Only the lines whose third word is `\"403\"` count. For those, add one in a dictionary with the address as its key.", "It is your `top.py` with an `if` before it: `if parts[2] == \"403\":`. At the end, `max(times, key=times.get)`."],
-      "solution": "```python\nimport urllib.request\n\ntext = urllib.request.urlopen(\"http://target/visits.txt\").read().decode()\ntimes = {}\nfor line in text.splitlines():\n    ip, page, code = line.split()\n    if code == \"403\":\n        times[ip] = times.get(ip, 0) + 1\nprint(max(times, key=times.get))\n```" }
+      "hints": ["Read the page as the lesson shows, and go through `text.splitlines()`. Each line has three words.", "Only the lines whose code is `\"403\"` count: it is a text, so it needs its quotes. For those, add one in a dictionary with the address as its key.", "It is your `top.py` of **Python for Java Developers** with an `if` before the line that counts: `if code == \"403\":`. At the end, `max(times, key=times.get)`."],
+      "solution": "```\nimport urllib.request\n\ntext = urllib.request.urlopen(\"http://target/visits.txt\").read().decode()\ntimes = {}\nfor line in text.splitlines():\n    ip, page, code = line.split()\n    if code == \"403\":\n        times[ip] = times.get(ip, 0) + 1\nprint(max(times, key=times.get))\n```" }
   ]
 }

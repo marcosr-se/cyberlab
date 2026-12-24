@@ -1,0 +1,53 @@
+# How to write a room
+
+## The one rule
+
+**The student never needs anything that has not been taught before.** Nobody can integrate without knowing how to add.
+
+- The student is a second-year software engineer: knows Java and some SQL, and starts from zero in everything else (terminal, networks, web, Python, cryptography, Windows). English is their second language.
+- The rooms of stages 0, 1 and 4 form **one chain** (`needs` in `tools/catalog.txt`). A room may use everything taught earlier in the chain, and nothing else.
+
+  `rules → shell-1 → shell-2 → bash-1 → net-1 → net-2 → http-1 → proxy-1 → py-1 → py-2 → crypto-1 → win-1 → gate-1 → soc-1 → logs-1 → siem-1 → sigma-1 → pcap-1 → ids-1 → phish-1 → winlog-1 → hunt-1 → mal-1 → foren-1 → ir-1 → gate-4` (and `access-1` comes after `proxy-1`)
+
+- Inside a room, a question uses only what is **above** it. A hint guides: it is never the only place where a command, an option, a symbol or an idea is explained. The same goes for solutions.
+- If something was taught many rooms ago, remind it in one short sentence, with the title of that room in bold. Do not teach it twice.
+- A Gate only combines. It never needs anything new.
+
+## Where each basic is taught
+
+| Where | What |
+|---|---|
+| shell-1 | `pwd ls cd cat man head tail less grep` (`-i`, `^`), `*`, paths, Tab, Control+C, quotes, the pipe, `wc -l`, `sort` (`-n -r`), `uniq -c`, `find`, `2>/dev/null`, and making and moving files: `mkdir cp mv rm`, `echo`, `>`, `>>` |
+| shell-2 | users, root, `/root`, `ls -l`, `chmod`, `id`, groups, `./`, `sudo`, processes, PID, `ps aux`, command line |
+| bash-1 | variables, `$( )`, quotes, exit codes, `$?`, `exit`, `&&`, `\|\|`, `;`, `grep -q`, `[ ]`, `if … then … fi`, `for`, `seq`, `while read`, `<`, `nano`, scripts, `awk '{print $2}'`, `cut -d -f` |
+| net-1 | IP, ports, `ip`, `getent`, `nc`, `nmap`, firewall, `ss`, `ps -p`, `station` |
+| net-2 | packets, `tcpdump`, HTTP and HTTPS in one sentence, encrypted |
+| http-1 | requests, methods, status codes, headers, HTML, forms, cookies, sessions, `curl` (`-i -s -d -b -L`, a port in the address) |
+| proxy-1 | Burp, `curl -A` |
+| py-1, py-2 | Python |
+| crypto-1 | `sha256sum` (`-c`, several files with `*`), `ssh USER@MACHINE`, `base64 -d`, `openssl`, signatures, certificates |
+| win-1 | accounts and services of Windows, PowerShell, CSV files, `getent group sudo` |
+| logs-1 | the lines of `auth.log`, `grep -v -c -o -E`, `\.`, `sort -u`, `useradd`, cron |
+| sigma-1 | rules, YAML, `curl -o`, `curl -T`, `wget` |
+
+## Words
+
+- What you type is a **command**, always. "Order" is only for the order of things.
+- Short sentences, one idea in each. Explain a word the first time it appears.
+- A drawing first, then the text. No long blocks: the reader starts skimming.
+
+## The lesson (`lesson.md`)
+
+- Each `## Title` is a **step**. The page shows one open step at a time, with its questions inside, so a step is short and has at most two or three questions. The title must make sense in a list.
+- `[[task-id]]`, alone on its line, places a question.
+- A block that starts with ` ```run ` gives every line a button that writes it in the terminal. Use it for commands that work exactly as they are, on the machine of that room and at that moment. In an example session, whatever follows a prompt such as `student@target:~$ ` gets the same button. Nothing else gets one: not the drawings, not the examples with invented names.
+- Never put the command that answers a question in a `run` block: the example is a click, the exercise is theirs.
+- Notes such as `◄── the user` go beside example output, never beside something that the reader will type. For a list of commands with their meaning, use a table.
+- It ends with "What you can do now", the five lines for the notebook and the title of the next room.
+
+## The questions (`room.json`)
+
+- `ask` says exactly what to write as the answer: "only the name", "with its ending". The page also shows the shape of the answer (`***.***`).
+- `commands` is the list that the student opens beside the terminal: `["ls -a", "also shows the hidden files"]`. One entry for each command or option that **this** room teaches for the first time, in the order of the lesson. First, what you type, with capitals for the gaps (`grep WORD FILE`); then what it does, in twelve words at most. For something that is not typed in the shell (Python, YAML, a filter, a rule), add a third value, `"code"`: `["max(ages, key=ages.get)", "the key with the highest value", "code"]`.
+- Three hints for each question. In a Gate, the first one only says which room to look at.
+- `npm test` fails if a hint or a solution uses a command or an option that is not in the `commands` of this room or of an earlier one.

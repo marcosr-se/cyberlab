@@ -40,6 +40,14 @@ lab-answer genuine "$good"
 openssl req -x509 -newkey rsa:2048 -nodes -keyout "$W/k.pem" -out website.crt -days $(shuf -i 800-3000 -n1) -subj "/CN=shop.lantern.example" 2>/dev/null
 lab-answer year "$(date -d "$(openssl x509 -in website.crt -noout -enddate | cut -d= -f2)" +%Y)"
 
+# ivan's own home, for SSH
+ivan=$(shuf -n1 -e maple cedar birch aspen)-$(shuf -i 100-999 -n1)
+echo "ivan:$ivan" | chpasswd
+echo "While I am on holiday, water my plants. My password on this machine: $ivan" > ivan-note.txt
+lab-flag login > /home/ivan/message.txt
+chown ivan:ivan /home/ivan/message.txt; chmod 600 /home/ivan/message.txt
+ssh-keygen -A >/dev/null
+
 mkdir vault
 printf 'Door 1: 4471\nGenerator code: 2268\nSafe: 90-35-12\n' | base64 > vault/codes.b64
 rm -rf "$W"

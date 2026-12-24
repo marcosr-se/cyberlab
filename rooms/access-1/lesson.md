@@ -21,33 +21,31 @@ A passport does not let you board any plane you like. You need both checks, and 
 
 [[predict]]
 
-Now try it in the browser. Change the number in the address by one or two and press Enter. Some numbers do not exist, so try several.
+Now try it in the browser: change the number in the address by one and press Enter. If there is no invoice with that number, go one step in the other direction.
 
-## Doing it forty times
+## Logging in with curl
 
-Forty numbers by hand is boring. In the terminal you can do it in one line, but `curl` has to log in first.
+To try many numbers you will use the terminal, but `curl` has to log in first. The login gives a cookie with the session, as you saw in **How the Web Talks**. You can keep it in a file:
 
-**Step 1. Log in and keep the cookie.** `-c jar` saves the cookies in a file called `jar`:
-
-```
+```run
 curl -c jar -d "user=mia&password=mia123" http://target/login
-```
-
-**Step 2. Ask for a page as Mia.** `-b jar` brings those cookies back:
-
-```
 curl -b jar http://target/invoices
 ```
 
-**Step 3. Repeat.** This is the `for` loop of the shell, next to the one you know from Java:
+- `-c jar` saves the cookies in a file called `jar`. This first command shows nothing, and that is normal: its answer has a cookie and a redirect, but no body.
+- `-b jar` brings back the cookies of that file. So the second command shows Mia's list.
 
-```
+## Asking forty times
+
+The shop has forty invoices, and their numbers are consecutive. The first one of Mia is almost at the beginning.
+
+Forty numbers by hand is boring. You know the solution from **Make the Shell Work for You**, the `for` loop:
+
+```run
 for i in $(seq 1 5); do echo "number $i"; done
-
-for (int i = 1; i <= 5; i++) { System.out.println("number " + i); }
 ```
 
-`seq 1 5` writes the numbers from 1 to 5, and `$i` is the value in each turn. Between `do` and `done` you can put any order, with its pipes too. Add `-s` to `curl` (*silent*), so that it does not draw a progress bar.
+Now put the `curl` of an invoice inside, with `$i` in the place of the number. Use `-s`, and put the address between double quotes. You can add a pipe before `done`, to keep only the lines that you want.
 
 [[invoice]]
 
@@ -55,21 +53,9 @@ for (int i = 1; i <= 5; i++) { System.out.println("number " + i); }
 
 This flaw has a name of its own: **IDOR**, *insecure direct object reference*. The address points straight at an object (`id=1003`), and nobody checks whose it is.
 
-## Repairing the shop
+## The missing question
 
-The tab **root@target** is open now. The shop is one Java file. Open it with `nano`, a simple text editor:
-
-```
-nano /srv/site/App.java
-```
-
-| Keys | It does |
-|---|---|
-| Control+W | searches for a text |
-| Control+O, then Enter | saves |
-| Control+X | leaves |
-
-Search for `Web.Reply invoice(`. This is the method, and the missing question is marked:
+The tab **root@target** is open now, and the shop is yours to repair. It is one Java file, `/srv/site/App.java`. This is the method that shows an invoice. The notes on the right are not in the file:
 
 ```java
 static Web.Reply invoice(Web.Request request) {
@@ -78,7 +64,7 @@ static Web.Reply invoice(Web.Request request) {
 
     int id = Integer.parseInt(request.query.getOrDefault("id", "0"));
     Invoice invoice = invoices.get(id);
-    if (invoice == null) return Web.page(404, …);          // does it exist?
+    if (invoice == null) return Web.page(404, "Invoice not found", "");   // does it exist?
 
                                                            // is it yours?  ◄── missing
 
@@ -86,15 +72,31 @@ static Web.Reply invoice(Web.Request request) {
 }
 ```
 
-An `Invoice` has the methods `id()`, `owner()`, `text()` and `euros()`. The owner is the name of the user, such as `"mia"`.
+| Piece | What it is |
+|---|---|
+| `user` | the name of who is asking, such as `"mia"` |
+| `invoice.owner()` | the name of the owner of the invoice |
+| `Web.page(404, "title", "text")` | a response: status code, title and text of the page |
 
-When you have written your line, save and run:
+## Write the line
+
+Open the file in the tab **root@target**:
 
 ```
-restart-site
+root@target:~# nano /srv/site/App.java
 ```
 
-If your code does not compile, it will show you the error and leave the shop as it was.
+You know `nano` from **Make the Shell Work for You**. One more key: **Control+W** searches for a text. Search for `Reply invoice(` and move with the arrows, because the mouse does not work there. Write your line, save with Control+O and Enter, and leave with Control+X.
+
+Then compile the shop and start it again:
+
+```
+root@target:~# restart-site
+```
+
+If your code does not compile, it shows you the error and leaves the shop as it was.
+
+A restart also forgets who had logged in. If you want to repeat your attack, **log in again first**. Without that, you will see nothing, and it does not mean that the hole is closed.
 
 [[fix]]
 
@@ -104,11 +106,13 @@ If your code does not compile, it will show you the error and leave the shop as 
 
 You have closed the hole. A good defender now asks: *did somebody use it?*
 
-The shop writes one line for each request. In the tab **root@target**:
+The shop writes one line for each request. Look at the first ones of last night:
 
 ```
-head -3 /var/log/site/last-night.log
+root@target:~# head -3 /var/log/site/last-night.log
 ```
+
+This is one of them, in pieces:
 
 ```
 2026-12-23T18:02:11Z  10.20.0.27  mia  GET  /invoice?id=1003  200
@@ -116,7 +120,7 @@ head -3 /var/log/site/last-night.log
         when             address  user        page          result
 ```
 
-The fields have one space between them. `cut` keeps only the ones you want:
+In the file there is only one space between the fields, so `cut` can choose them:
 
 ```
 cut  -d' '  -f3,5  file
@@ -124,16 +128,20 @@ cut  -d' '  -f3,5  file
       └───────── the fields are separated by a space
 ```
 
-You already know `sort`, `uniq -c` and `head`. `sort -u` is new: it sorts and removes the repeated lines (*unique*).
+You know `sort` and `uniq -c`. There is one more option: `sort -u` (*unique*) sorts and removes the repeated lines. It is useful when the same thing, done seventy times, should count only once.
 
 [[thief]]
 
-[[alarm]]
+## An alarm for the next time
 
 Nothing in those lines is an error. Every answer was `200 OK`. The attack is only visible when you compare **what each person does** with what is normal. That is a large part of the job in defence.
+
+[[alarm]]
 
 ## What you can do now
 
 You have done a complete security job: you found a flaw, proved it, explained the cause, repaired it without breaking the shop, and found who had used it before.
 
-This one deserves a good note in your notebook. Write it as if it were for somebody who has never seen the shop: it can be the first page of your portfolio.
+This one deserves a good note in your notebook. Write your five lines as if they were for somebody who has never seen the shop: they can be the first page of your portfolio.
+
+The next rooms of **First Attacks** are not built yet. Go on with **Python for Java Developers**.

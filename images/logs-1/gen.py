@@ -56,7 +56,7 @@ for i in range(11):
     c(utc0.replace(minute=30, second=1) + i * hour, "www-data", "/usr/local/bin/rotate-photos.sh")
 start = (entry + sec(420)).replace(second=1)
 start += timedelta(minutes=10 - start.minute % 10)
-for i in range(24): c(start + timedelta(minutes=10 * i), account, persist)
+for i in range(24): c(start + timedelta(minutes=10 * i), "root", persist)   # "sudo crontab -e" changes the list of root
 open("cron.log", "w").write("\n".join(x for _, x in sorted(cron)) + "\n")
 open("README.txt", "w").write("Records of the server 'lantern', night of 22 to 23 December 2026.\n\n"
   "auth.log    logins and use of sudo      LOCAL time (Madrid, UTC+1)\ncron.log    scheduled tasks             LOCAL time (Madrid, UTC+1)\n"

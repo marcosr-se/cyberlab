@@ -22,7 +22,8 @@ lab-flag walk > $H/notes/$day/flag.txt
 # a hidden file
 { echo "I hide things by putting a dot in front of the name."; lab-flag hidden; } > $H/.old-operator
 
-# a name with spaces
+# two names with spaces: the example of the lesson and the exercise
+echo "Milk, bread, batteries for the lamp." > "$H/shopping list.txt"
 { echo "Spaces in file names are a trap."; lab-flag spaces; } > "$H/read me first.txt"
 
 # station.log: thousands of lines, one flag, a variable number of errors

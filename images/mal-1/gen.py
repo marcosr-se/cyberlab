@@ -1,5 +1,5 @@
 """Everything here is inert: text files that play the part of malicious programs. None of them does anything."""
-import base64, os, random, shutil, sys
+import base64, os, random, struct, sys
 out = sys.argv[1]; os.makedirs(out, exist_ok=True); os.chdir(out)
 R = random.SystemRandom()
 name = lambda: R.choice(["quiet", "paper", "amber", "hollow", "silver"]) + R.choice(["river", "garden", "station", "bridge"]) + str(R.randint(10, 99)) + ".example"
@@ -13,8 +13,13 @@ key = R.randint(17, 120)
 data = [b ^ key for b in f"server={config};every=60;user=backup".encode()]
 open("invoice.py", "w").write(f"# Part of a program that somebody received as an invoice. The dangerous parts have been taken out.\nkey = {key}\nsettings = {data}\n\nprint(\"Loading your invoice...\")\n")
 
-shutil.copy("/usr/bin/true" if os.path.exists("/usr/bin/true") else "/bin/ls", "viewer.bin")
-with open("viewer.bin", "ab") as f: f.write(os.urandom(500) + b"\0" + b"\0".join([b"PaperBoat loader 2.1", b"User-Agent: viewer/1.0", b"http://" + server.encode() + b"/orders", mutex.encode(), b"C:\\Users\\kai\\projects\\boat\\loader.pdb"]) + b"\0" + os.urandom(300))
+# Only the header of a Windows program, so that the command "file" recognises it. After it there is noise and texts: there is no code.
+stub = b"!This program cannot be run in DOS mode.\r\r\n$"
+header = b"MZ" + b"\0" * 58 + struct.pack("<L", 128) + stub.ljust(64, b"\0") + b"PE\0\0" + struct.pack("<HHLLLHH", 0x8664, 0, 0, 0, 0, 240, 0x22) \
+  + struct.pack("<H", 0x20b) + b"\0" * 66 + struct.pack("<H", 2) + b"\0" * 170
+usual = [b"KERNEL32.dll", b"CreateFileW", b"ReadFile", b"CreateMutexW", b"CloseHandle", b"USER32.dll", b"MessageBoxW", b"WINHTTP.dll", b"WinHttpOpen"]
+texts = [b"PaperBoat loader 2.1", b"User-Agent: viewer/1.0", b"http://" + server.encode() + b"/orders", mutex.encode(), b"C:\\Users\\kai\\projects\\boat\\loader.pdb"]
+open("viewer.bin", "wb").write(header + os.urandom(500) + b"\0" + b"\0".join(usual) + b"\0" + os.urandom(500) + b"\0" + b"\0".join(texts) + b"\0" + os.urandom(300))
 
 # A family and its neighbours, to practise with rules
 os.makedirs("family"); os.makedirs("clean")

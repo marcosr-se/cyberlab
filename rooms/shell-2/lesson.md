@@ -24,6 +24,12 @@ Press **Start machine**.
 └───────── "-" is a file, "d" is a folder
 ```
 
+Skip the number before the owner, and the first line, `total`. Look at who has a home on this machine:
+
+```run
+ls -l /home
+```
+
 [[owner]]
 
 ## Three letters, three kinds of people
@@ -44,7 +50,7 @@ A dash means *no*. Linux asks three questions, in this order, and stops at the f
         └──────────────────────► use the last three
 ```
 
-In the example above, `marta` can read and write, people in the group `night` can only read, and the others can do nothing.
+For `notes.txt`, in the step above: `marta` can read and write, people in the group `night` can only read, and the others can do nothing.
 
 ## The same thing, in numbers
 
@@ -66,12 +72,14 @@ Common ones: `644` is a normal file that everybody can read. `600` is a private 
 
 A **group** is a list of users. It lets you share a file with some people and not with the rest.
 
-`id` says who you are and which groups you belong to:
+`id` says who somebody is and which groups they belong to. With no name, it talks about **you**:
 
 ```
-marta@target:~$ id
+student@target:~$ id marta
 uid=1002(marta) gid=1002(marta) groups=1002(marta)
 ```
+
+`uid` is her number as a user, `gid` is her main group, and `groups` has all of them. Marta is only in her own group.
 
 [[group]]
 
@@ -82,16 +90,24 @@ uid=1002(marta) gid=1002(marta) groups=1002(marta)
 | You type | It does |
 |---|---|
 | `chmod u+x file` | adds (`+`) the `x` for the owner (`u`, user) |
-| `chmod go-w file` | takes away (`-`) the `w` from the group and the others |
+| `chmod go-w file` | takes away (`-`) the `w` from the group (`g`) and the others (`o`) |
 | `chmod 640 file` | sets all nine letters at once |
 
-A **script** is a text file with orders for the shell. To run a script that is in your folder, write `./` before its name. It means *the one that is right here*.
+## Running a program of your own
+
+A **script** is a text file with commands for the shell. To run a script that is in your folder, write `./` before its name. It means *the one that is right here*:
+
+```
+./name-of-the-script
+```
+
+Why does `cat` not need it? A command is a program, and a program is a file: `cat` is `/usr/bin/cat`. The shell looks for programs in a few folders such as `/usr/bin`, and your home is not one of them.
 
 [[execute]]
 
 ## Borrowing root's power
 
-Sometimes a normal user needs to do one thing as root, for example restarting a service. `sudo` allows that: the administrator writes a list of who may run what, and `sudo` obeys the list.
+Sometimes a normal user needs to do one thing as root, for example turning a program off and on again. `sudo` allows that: the administrator writes a list of who may run what, and `sudo` obeys the list.
 
 ```
 sudo   cat   /root/file
@@ -99,7 +115,26 @@ sudo   cat   /root/file
  └─────────────────────── "do it as root"
 ```
 
-`sudo -l` (*list*) shows what **you** are allowed to do. It is one of the first things an attacker types after getting in, and one of the first lists that a defender checks.
+Three things have almost the same name:
+
+| Name | What it is |
+|---|---|
+| `/` | the root folder, where everything hangs from |
+| `root` | the user who can do everything |
+| `/root` | the home folder of that user |
+
+## What am I allowed to do?
+
+`sudo -l` (*list*) shows what **you** may do. It is one of the first things an attacker types after getting in, and one of the first lists that a defender checks. Its last line looks like this one, from another machine:
+
+```
+(root) NOPASSWD: /usr/bin/less /var/log/app.log
+  │       │        └─ the only command you may run, exactly as it is written
+  │       └────────── without a password
+  └────────────────── as this user
+```
+
+If you try anything else, `sudo` asks for a password. Here you do not have one: press Control+C to get out.
 
 [[sudo]]
 
@@ -107,18 +142,36 @@ sudo   cat   /root/file
 
 A program that is running is called a **process**. Each one belongs to a user and has a number, the **PID**.
 
-`ps aux` lists all of them:
+`ps aux` lists all of them. For now, look at three columns:
 
 ```
 USER   PID  %CPU %MEM    VSZ   RSS TTY  STAT START  TIME COMMAND
 root     1   0.0  0.0   2480  1204 ?    Ss   21:04  0:00 /sbin/docker-init -- …
-marta   41   0.0  0.0   4180  3010 ?    S    21:04  0:00 /bin/bash /usr/local/bin/…
- │       │                                                └─ the full command
+ │       │                                                └─ what is running
  │       └─ PID
  └─ whose it is
 ```
 
-In Java, you have seen `public static void main(String[] args)`. What is written after the name of the program goes into `args`. On Linux, those `args` are visible to **everybody** on the machine.
+`ps` cuts each line at the edge of your screen. After a pipe, the lines are complete:
+
+```run
+ps aux
+ps aux | grep sleep
+```
+
+`sleep` is a program that only waits. You will also see your own `grep` in the list, because it is a process too.
+
+## Everybody can read the command line
+
+In Java, you have seen `public static void main(String[] args)`. What is written after the name of the program goes into `args`:
+
+```
+/usr/bin/less   /var/log/app.log
+     │                 └─ args
+     └─────────────────── the program
+```
+
+The whole line, program and `args`, is the **command line** of the process. It is the last column of `ps aux`, and on Linux **everybody** on the machine can read it.
 
 [[process]]
 
@@ -138,4 +191,4 @@ The lab has just read your file as you, and then it has tried as each of the oth
 
 You can read a line of `ls -l`, say who can do what, change it, and list what is running and who runs it.
 
-Write your five lines in the notebook. Next in this trial comes **Talking to Machines**: leaving this computer and finding others.
+Write your five lines in the notebook. Next comes **Make the Shell Work for You**: programs of your own, so that the machine does the boring part.

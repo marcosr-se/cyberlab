@@ -14,7 +14,7 @@ const JS = "text/javascript", CSS = "text/css", FONT = "font/ttf";
 const FILES = {
   "/": ["public/index.html", "text/html"], "/app.js": ["public/app.js", JS], "/style.css": ["public/style.css", CSS],
   "/xterm.js": ["node_modules/@xterm/xterm/lib/xterm.js", JS], "/xterm.css": ["node_modules/@xterm/xterm/css/xterm.css", CSS],
-  "/fit.js": ["node_modules/@xterm/addon-fit/lib/addon-fit.js", JS],
+  "/fit.js": ["node_modules/@xterm/addon-fit/lib/addon-fit.js", JS], "/coach.js": ["public/coach.js", JS],
   "/mono.ttf": ["public/fonts/JetBrainsMono-Regular.ttf", FONT], "/mono-bold.ttf": ["public/fonts/JetBrainsMono-Bold.ttf", FONT],
   "/inter.ttf": ["public/fonts/Inter.ttf", FONT],
 };
@@ -57,6 +57,13 @@ const actions = {
     return { ok: true };
   },
   note({ room, body }) { of(room).note = String(body.note ?? "").slice(0, 50_000); save(); return { ok: true }; },
+  // A step without questions is finished when you say so.
+  read({ room, body }) {
+    const p = of(room), step = Number(body.step);
+    if (!room.steps[step]) return { error: "unknown step" };
+    p.read = [...new Set([...(p.read ?? []), step])]; save();
+    return { ok: true };
+  },
   review({ room }) {
     if (!of(room).completedAt) return { error: "Finish the room first." };
     prog.startReview(of(room)); save();
@@ -96,9 +103,11 @@ const taskActions = {
 function state() {
   const { stages, rooms: all } = catalog(), built = new Map(loadRooms().map((r) => [r.id, r]));
   const rooms = all.map((c) => {
-    const r = built.get(c.id), p = progress[c.id], tasks = r?.tasks ?? [];
-    return { id: c.id, stage: c.stage, title: c.title, about: r?.about ?? "", hours: c.hours, mode: c.mode, needs: c.needs, ready: !!r,
-      total: tasks.length, done: tasks.filter((t) => p?.tasks[t.id]?.done).length,
+    const r = built.get(c.id), p = progress[c.id], tasks = r?.tasks ?? [], finished = (t) => !!p?.tasks[t.id]?.done;
+    const sides = Object.groupBy(tasks, (t) => t.side ?? "learn");
+    return { id: c.id, stage: c.stage, title: c.title, about: r?.about ?? "", hours: c.hours, mode: c.mode, needs: c.needs, topic: c.topics[0], ready: !!r,
+      track: ["learn", "attack", "fix", "detect"].filter((s) => sides[s]).map((s) => [s, sides[s]]).map(([side, list]) => [side, list.filter(finished).length, list.length]),
+      total: tasks.length, done: tasks.filter(finished).length,
       points: tasks.reduce((a, t) => a + t.points, 0), earned: tasks.reduce((a, t) => a + (p?.tasks[t.id]?.earned ?? 0), 0),
       level: prog.level(p), due: r && prog.reviewTasks(r).length ? prog.dueAt(p) : null, reviewing: !!p?.review, note: p?.note ?? "" };
   });
@@ -110,10 +119,11 @@ function roomView(room, review) {
   const p = of(room);
   if (review && !p.review) return { error: "There is no review in progress." };
   const seen = prog.bucket(p, review), tasks = review ? prog.reviewTasks(room) : room.tasks;
-  return { id: room.id, title: room.title, about: room.about, hours: room.hours, review, machine: !!room.machine,
-    web: room.machine?.web ?? null, note: p.note, blocks: review ? tasks.map((t) => ({ task: t.id })) : room.blocks,
+  return { id: room.id, title: room.title, about: room.about, hours: room.hours, stage: room.stage, review, machine: !!room.machine,
+    web: room.machine?.web ?? null, note: p.note, read: p.read ?? [],
+    steps: review ? [{ title: "Without help", blocks: tasks.map((t) => ({ task: t.id })) }] : room.steps,
     terminals: (room.terminals ?? []).map((t, i) => ({ i, label: t.label, side: t.side, unlocked: unlocked(room, t) })),
-    tasks: Object.fromEntries(tasks.map((t) => [t.id, publicTask(t, seen[t.id], review)])) };
+    tasks: Object.fromEntries(tasks.map((t) => [t.id, publicTask(t, seen[t.id], review, isOn(room) ? machine.answers : {})])) };
 }
 
 function notebook() {
@@ -146,6 +156,7 @@ export async function handle(req, res) {
       const file = Object.hasOwn(FILES, url.pathname) && FILES[url.pathname];
       if (file) return send(200, fs.readFileSync(path.join(lab.ROOT, file[0])), file[1]);
       if (url.pathname === "/api/state") return send(200, state());
+      if (url.pathname === "/api/commands") return send(200, Object.fromEntries(loadRooms().map((r) => [r.id, r.commands])));
       if (url.pathname === "/api/notebook") return send(200, notebook(), "text/markdown");
     } else if (req.method !== "POST" || !ORIGINS.includes(req.headers.origin)) return send(403, { error: "bad origin" });
     const m = url.pathname.match(/^\/api\/room\/([\w-]+)(?:\/([a-z]+))?$/);

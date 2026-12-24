@@ -40,8 +40,8 @@ save("attack.csv", ["id,tactic,name,description",
  "T1053,Persistence,Scheduled Task/Job,A task that the clock of the system starts",
  "T1547,Persistence,Boot or Logon Autostart Execution,A program that starts with the computer or with the session",
  "T1136,Persistence,Create Account,A new account to come back later",
- "T1036,Defense Evasion,Masquerading,A name or a place chosen to look like something normal",
- "T1070,Defense Evasion,Indicator Removal,Deleting records or other traces",
- "T1071,Command and Control,Application Layer Protocol,Hiding the orders in normal web traffic",
- "T1041,Exfiltration,Exfiltration Over C2 Channel,Taking the data out through the same way as the orders"])
+ "T1036,Stealth,Masquerading,A name or a place chosen to look like something normal",
+ "T1070,Stealth,Indicator Removal,Deleting records or other traces",
+ "T1071,Command and Control,Application Layer Protocol,Hiding the instructions in normal web traffic",
+ "T1041,Exfiltration,Exfiltration Over C2 Channel,Taking the data out through the same way as the instructions"])
 print(f"rare={rare}\nbeacon={beacon}")

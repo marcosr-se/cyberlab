@@ -4,7 +4,7 @@ Servers on the internet are mostly Linux. The computers of a company are mostly 
 
 The questions are the ones that you already know: *who are the users, what may they do, what is running?* Only the names change.
 
-> **How this room works.** A real Windows does not fit in this lab. You have the lists that somebody exported from an invented computer, the one at reception, and the real **PowerShell**, which also runs on Linux. The orders of this room work the same on Windows.
+> **How this room works.** A real Windows does not fit in this lab. You have the lists that somebody exported from an invented computer, the one at reception, and the real **PowerShell**, which also runs on Linux. The commands of this room work the same on Windows.
 
 Press **Start machine**.
 
@@ -16,14 +16,17 @@ Press **Start machine**.
 | A person who administers | member of the group `sudo` | member of the group `Administrators` |
 | A path | `/home/ada/a.txt` | `C:\Users\ada\a.txt` |
 | Settings | text files in `/etc` | the **registry**, a big tree of keys and values |
-| Programs that run in the background | services (`systemd`) | services |
 | The usual shell | `bash` | PowerShell |
+
+The members of `sudo` and of `Administrators` can do **everything** on their computer. That is why those two lists are the first ones to check.
+
+In a Windows path, `C:` is the main disk, and `\` separates the folders.
 
 [[root]]
 
-## PowerShell: things, and not lines
+## PowerShell: a verb and a noun
 
-Type `pwsh` to open it, and `exit` to leave. Then go to the folder with the lists:
+`pwsh` opens PowerShell, and `exit` leaves it. Open it and go to the folder with the lists:
 
 ```
 student@target:~$ pwsh
@@ -31,29 +34,48 @@ PS /home/student> cd pc-reception
 PS /home/student/pc-reception> Get-ChildItem
 ```
 
-All the orders are a **verb and a noun**: `Get-ChildItem` lists the files, `Get-Content` reads one, `Get-Service` lists services.
+The commands are a **verb and a noun**. They do not care about capital letters:
 
-There is a big difference with `bash`. In `bash`, lines of text travel through the pipe, and you cut them with `cut` or `awk`. In PowerShell, **objects** travel, with their fields. It is very close to the streams of Java:
+| You type | It does | Like |
+|---|---|---|
+| `Get-ChildItem` | lists the files | `ls` |
+| `Get-Content FILE` | shows a file | `cat` |
+
+The lists are **CSV** files: tables written as text. The first line has the names of the columns, and commas separate the values:
 
 ```
-Import-Csv users.csv |                    users.stream()
-  Where-Object Enabled -eq True |           .filter(u -> u.enabled.equals("True"))
-  Select-Object Name                        .map(u -> u.name)
+PS /home/student/pc-reception> Get-Content users.csv
 ```
 
-| Piece | What it does |
-|---|---|
-| `Import-Csv file` | reads a table. Each row becomes an object |
-| `Where-Object FIELD -eq VALUE` | keeps the ones that match |
-| `Select-Object A, B` | keeps only those fields |
-| `Sort-Object FIELD` | sorts |
-| `Measure-Object` | counts: look at `Count` |
+## Things, and not lines
 
-The comparisons are written with letters: `-eq` (equal), `-ne` (not equal), `-like '*text*'` (contains) and `-notlike`. The `*` means *anything*. They do not care about capital letters.
+In `bash`, lines of text travel through the pipe, and you cut them with `cut` or `awk`. In PowerShell, **objects** travel, with their fields. It is very close to the streams of Java:
+
+| Piece | What it does | In Java |
+|---|---|---|
+| `Import-Csv FILE` | reads a table: each row becomes an object | `stream()` |
+| `Where-Object FIELD -eq VALUE` | keeps the rows that match | `filter(…)` |
+| `Select-Object FIELD, FIELD` | keeps only those fields | `map(…)` |
+| `Sort-Object FIELD` | sorts the rows | `sorted(…)` |
+| `Measure-Object` | counts: look at `Count` | `count()` |
+
+Try them, one more piece each time:
+
+```run
+Import-Csv users.csv
+Import-Csv users.csv | Where-Object Enabled -eq True
+Import-Csv users.csv | Where-Object Enabled -eq True | Select-Object Name
+```
+
+For two conditions, write `Where-Object` twice, with a pipe between them.
+
+If a value ends in `…`, it did not fit on the screen. Ask for fewer fields with `Select-Object`.
 
 ## Services
 
-A **service** starts with the computer and runs with nobody in front of it. Each one uses an account, the `StartName`. If somebody takes control of a service that runs as `LocalSystem`, that person has taken control of the computer. That is why it is good to know how many there are.
+A **service** starts with the computer and runs with nobody in front of it. In `services.csv`, the field `State` says whether it is running, and `StartName` says with which account.
+
+If somebody takes control of a service that runs as `LocalSystem`, that person has taken control of the computer. That is why it is good to know how many there are.
 
 [[system]]
 
@@ -74,6 +96,15 @@ S-1-5-21-1604012920-311576647-1801674531-500
 | `1000` or more | accounts created by people |
 
 Some administrators rename the first one, to make life harder for attackers. You already know what happens with things that are only hidden.
+
+`Where-Object` has more comparisons:
+
+| You write | It keeps the rows where the field |
+|---|---|
+| `-ne VALUE` | is not equal |
+| `-like '*TEXT*'` | contains the text. The `*` means *anything* |
+| `-like '*TEXT'` | ends in the text |
+| `-notlike 'TEXT*'` | does not start with the text |
 
 [[renamed]]
 
@@ -104,10 +135,18 @@ Everything written there starts when the user logs in. Many honest programs use 
 
 [[autorun]]
 
+## Three questions for any computer
+
+| The question | What you looked at here | On Linux |
+|---|---|---|
+| Who has power? | the group `Administrators` | the group `sudo`: `getent group sudo` shows its members |
+| What is running? | the services | `ps aux`, from **Who Can Do What** |
+| What comes back after a restart? | the key `Run` | you will see it in **What Happened Last Night** |
+
 [[compare]]
 
 ## What you can do now
 
 You can find your way around a list of accounts, groups, services and programs of a Windows computer, and ask it questions with PowerShell. The defence stage will come back to Windows with its records, the **event logs**.
 
-Write your five lines in the notebook. After this comes **Gate 1**.
+Write your five lines in the notebook. Next comes **Gate 1: Night Shift**: an exam with everything that you have learnt so far.
