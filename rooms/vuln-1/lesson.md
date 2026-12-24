@@ -219,7 +219,7 @@ You know what to repair today. First read what the authors say. The folder `advi
 ls advisories
 ```
 
-Read the one of `lantern-beacon` with `cat`. It is short, and it says which word you must not say.
+Read the one of `lantern-beacon` with `cat`. It is short, and it says which word is the problem.
 
 Now see it with your own eyes. Open the tab **hacker@attackbox**, which is outside, as the boats are:
 
@@ -249,8 +249,16 @@ On a normal server with internet, `apt update` and `apt upgrade` look for the ne
 
 Two things go wrong very often:
 
-1. **The settings.** This beacon has its own in `/etc/lantern/beacon.conf`, and the new package brings that file too. When `dpkg` sees two different files, it stops and asks. `N` keeps yours, and `Y` changes it for the new one, with the values of the factory. Think of what the boats need.
+1. **The settings.** This beacon has its own in `/etc/lantern/beacon.conf`, and the new package brings that file too. When `dpkg` sees that you have changed yours, it stops and asks. `N` keeps your file, and `Y` puts the new one in its place, with the values that everybody gets. Think of what the boats need.
 2. **The old program is still running.** The new version is on the disk, but the program in the memory is the old one until it starts again.
+
+The question ends like this:
+
+```
+*** beacon.conf (Y/I/N/O/D/Z) [default=N] ?
+```
+
+And this is the second mistake:
 
 ```
  dpkg -i ──►  disk: 2.2     memory: 2.1  ◄── still with the flaw
