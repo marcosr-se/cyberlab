@@ -38,6 +38,7 @@
 | logic-1 | `&`, `wait`, `uniq -d`, looking first and acting later, operations in one step (`Set.add`, `synchronized`), the two ends of a range, a program that logs its own decisions |
 | pass-1 | `hashlib`, a dictionary attack, salt, PBKDF2 and its rounds, `SecureRandom`, `MessageDigest.isEqual`, renewing old records at the login |
 | vuln-1 | CVE, CWE, CVSS, EPSS, KEV, `sort -t -k`, `dpkg -l` and `-i`, `zcat`, backporting, mitigations, `station restart` |
+| harden-1 | a checklist, `0.0.0.0` against `127.0.0.1`, `/etc/passwd` and `nologin`, `/etc/cron.d`, `ssh-keygen`, `ssh-copy-id`, `sshd -t`, `usermod -L -e 1`, `visudo`, least privilege, a list of hashes to compare later |
 | threat-1 | drawings with their borders of trust, STRIDE, the four answers to a threat, misuse stories, requirements that can be tested |
 
 ## Words

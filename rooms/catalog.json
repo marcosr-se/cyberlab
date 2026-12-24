@@ -271,7 +271,7 @@
    "stage": 2,
    "title": "From CVE to Decision",
    "hours": 2.0,
-   "mode": "LF",
+   "mode": "LFD",
    "kind": "own",
    "needs": [
     "gate-1"
