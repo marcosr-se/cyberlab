@@ -295,3 +295,5 @@ You can take a server that has grown for years, look at it from outside and from
 These three things come back in any job with servers: one change and one test, least privilege, and never closing the session that you have.
 
 Write your five lines in the notebook. Next comes **A Day in the SOC**: what happens when somebody tries those doors, and who is looking.
+
+And if the server is not yours but rented, the doors have other names: that room is **Someone Else's Computer**.
