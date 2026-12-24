@@ -1,0 +1,180 @@
+{
+ "about": "Five nights of messy notes, a director with five minutes and a programmer with a whole Monday: write the report that both can use.",
+ "machine": {
+  "targets": [
+   {
+    "name": "target",
+    "image": "report-1",
+    "ips": {
+     "front": 10
+    }
+   }
+  ]
+ },
+ "terminals": [
+  {
+   "label": "student@target",
+   "container": "target",
+   "user": "student",
+   "side": "learn"
+  }
+ ],
+ "commands": [
+  [
+   "## TITLE",
+   "in Markdown: a title. With more #, a smaller one",
+   "code"
+  ],
+  [
+   "**TEXT**",
+   "in Markdown: letters in bold",
+   "code"
+  ],
+  [
+   "1. TEXT",
+   "in Markdown: a line of a list with numbers",
+   "code"
+  ],
+  [
+   "Control+K",
+   "in nano: cuts the whole line",
+   "code"
+  ],
+  [
+   "Control+U",
+   "in nano: pastes what you have cut",
+   "code"
+  ]
+ ],
+ "tasks": [
+  {
+   "id": "readers",
+   "points": 10,
+   "review": true,
+   "answers": [
+    "VBVB",
+    "v b v b",
+    "v,b,v,b",
+    "v, b, v, b",
+    "v-b-v-b"
+   ],
+   "ask": "For whom is each sentence: **V** for Vera, or **B** for Bruno?\n\n1. *Today, a stranger can change the prices of the shop.*\n2. *Before you show the page, compare the owner of the invoice with the user who has logged in.*\n3. *The three repairs are about two days of work, and the first one can be done this afternoon.*\n4. *Repeat step 2 as `test1`, and expect \"Invoice not found\".*\n\nWrite the four letters together.",
+   "hints": [
+    "Which of the two decides about time and money? Which one opens the program on Monday?",
+    "To use the sentences 2 and 4, you need to have the code or the test accounts.",
+    "Number 1 says what can happen to the shop, and number 3 how long the repair takes. Both are for the same person."
+   ],
+   "solution": "**VBVB.** With 1 and 3, Vera can decide: it is serious, and it is cheap to repair. With 2 and 4, Bruno can work.\n\nIf you exchange them, both are lost. Vera does not know what the owner of an invoice is in a program, and Bruno does not learn anything from *a stranger can change the prices*."
+  },
+  {
+   "id": "proved",
+   "points": 15,
+   "review": true,
+   "answers": [
+    "ACD",
+    "a c d",
+    "a,c,d",
+    "a, c, d",
+    "a-c-d",
+    "acd."
+   ],
+   "ask": "Read the five nights. Which of these are **proven** by the notes, and are about something that is on the page?\n\n**A.** A customer can read the invoice of another one.\n**B.** The package `lantern-basket` has a critical flaw.\n**C.** A voucher can be used twice.\n**D.** The console of the team opens with the password of the manual.\n**E.** Somebody can guess the cookie of a session.\n**F.** The program of the mail is old.\n\nWrite the letters in alphabetical order, together.",
+   "hints": [
+    "For each one, look for two things in the notes: *we did this* and *we saw this*. A question is not a proof.",
+    "One of them is a machine that does not belong to Lantern. Another one has the words *perhaps* and *no time to try*.",
+    "About `lantern-basket`, Bruno answers half an hour after the scanner. Look at the end of the version, as in **From CVE to Decision**."
+   ],
+   "solution": "**ACD.**\n\n- **B** is not true. The version is `1.4.2-3+deb12u2`: Debian has put the repair in it, and the changelog has the number of the flaw. The scanner only looked at the `1.4.2`.\n- **E** is a *perhaps*. It may be a very good idea for the next test. Today it is not a finding.\n- **F** belongs to MailBoat, which has not signed anything. You opened that page by mistake, and you closed it.\n\nB was the only one with the word *CRITICAL* in the notes. It happens a lot: what a tool shouts is not always what matters."
+  },
+  {
+   "id": "stranger",
+   "points": 10,
+   "key": "stranger",
+   "review": true,
+   "ask": "One of the invoices that opened belongs to a **real** customer, so it cannot appear in the steps of your report. Which one? Answer only with its number.",
+   "hints": [
+    "Look for the night in which `test1` tries the numbers that come after its own invoice.",
+    "There are three numbers of invoices that night: the one of `test1`, the one of `test2` and another one.",
+    "Below that invoice there are a name, an email and an address, and then a line that starts with `!!`. `grep @ notes/*` finds the email."
+   ],
+   "solution": "`grep 'invoice?id' notes/*` shows the numbers that `test1` asked for, and `grep @ notes/*` shows the customer. The first of those numbers has the name and the email just below it.\n\nYour colleague did the right thing: stop, save nothing, and repeat the test with the invoice of `test2`. That second number is the one for the report."
+  },
+  {
+   "id": "title",
+   "points": 10,
+   "review": true,
+   "answers": [
+    "b"
+   ],
+   "ask": "Which title would you give to the finding of the invoices?\n\n**a)** IDOR in `/invoice` · **b)** Any customer can read the invoices of the other customers · **c)** Serious problem with the privacy of the shop · **d)** The programmer forgot to check the owner\n\nAnswer with the letter.",
+   "hints": [
+    "Which one can both Vera and Bruno understand?",
+    "One is a name for experts, another one could be about a hundred different flaws, and another one is about a person.",
+    "The good one says who can do what."
+   ],
+   "solution": "**b.** It says who (any customer), what (read) and whose (the invoices of the others). Vera understands it, and Bruno already knows what the repair has to stop.\n\n**a** is a good word to look for more information: put it inside the finding if you want. **c** is true and says nothing. **d** is probably true too, and it only makes an enemy."
+  },
+  {
+   "id": "vector",
+   "points": 15,
+   "review": true,
+   "answers": [
+    "NLPLN",
+    "n l p l n",
+    "n/l/p/l/n",
+    "n,l,p,l,n",
+    "n, l, p, l, n",
+    "AV:N/AC:L/AT:P/PR:L/UI:N"
+   ],
+   "ask": "Now the voucher: a customer logs in, and sends the same voucher in two requests that have to arrive **in the same instant**. Answer the first five questions, `AV`, `AC`, `AT`, `PR` and `UI`, and write only the five letters of the answers together. For the invoices it would be `NLNLN`.",
+   "hints": [
+    "It is almost the same as the invoices. Only one of the five answers changes.",
+    "From anywhere, without a defence to get past, with a normal account, without help. What is left is the question about something that has to happen at the same time.",
+    "The third one, `AT`: does it need something special? Here, yes."
+   ],
+   "solution": "**NLPLN.** Only `AT` changes, to `P`. Two requests have to arrive together, and the attacker cannot be sure of that: your notes say *twice, twice, once*. Winning a race is one of the examples that FIRST gives for this letter.\n\nThe whole line would be `CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N`, which gives a 2.3."
+  },
+  {
+   "id": "one",
+   "points": 25,
+   "check": {
+    "where": "target",
+    "script": "check-one.sh"
+   },
+   "ask": "In `~/job/report.md`, write the finding of **the invoices**, with its seven parts. Use one of the forms that are under `## Findings`. Save it and press the button.",
+   "hints": [
+    "Do not begin with the title. Write the steps first, with the notes of that night in front of you: as whom do you log in, which invoice do you ask for, whose is it, and what do you see?",
+    "For the severity, use the three pieces: your word, the number (you have it in the lesson) and your reason. For the repair, remember **Not Your Invoice**: which question was missing in the program?",
+    "The steps can be three lines: log in as `test1`; ask for the invoice that belongs to `test2`; it opens, and it should say that it does not exist. The repair: compare the owner of the invoice with the user who has logged in. And to check it: the same steps give a *no*, and `test2` still opens its own."
+   ],
+   "solution": "This is one way of writing it. Yours can be shorter, and in another style:\n\n> ### 2. Any customer can read the invoices of the other customers\n>\n> **Severity:** High (CVSS-B 7.1). It only needs a normal account and changing a number in the address. It is not Critical because nothing can be changed.\n>\n> **Where:** http://shop.lantern.example/invoice?id=NUMBER\n>\n> **Steps:**\n>\n> 1. Log in as test1. In /invoices there is only one, the <the invoice of test1>.\n> 2. In the address of that invoice, change the number to <the invoice of test2>, which belongs to test2.\n> 3. The invoice of test2 opens, with its name and its total. It should say \"Invoice not found\".\n>\n> **What is lost:** the name, the email and the address of the customers. The numbers go one after the other, so somebody could ask for all of them. We only opened one of our own.\n>\n> **Repair:** in the method that shows an invoice, compare its owner with the user who has logged in. If they are not the same, answer as if the invoice did not exist.\n>\n> **How to check the repair:** repeat the steps, and expect \"Invoice not found\". Then log in as test2, and check that the invoice <the invoice of test2> still opens.\n\nLook at *what is lost*. It says what somebody **could** do, and then what you **did**. They are two different things, and in a report they are never mixed."
+  },
+  {
+   "id": "whole",
+   "points": 35,
+   "check": {
+    "where": "target",
+    "script": "check-whole.sh"
+   },
+   "ask": "Finish the report: the other two findings, with the most serious one first, the summary for Vera, and the last section. Then press the button. It stops at the first thing that a reader would miss, so you will probably press it several times. That is normal: Iris also corrects hers four or five times.",
+   "hints": [
+    "Go back to your three letters, and put them in order: which one can be done by somebody without an account? That one is the first.",
+    "If the button complains about a word of the summary, do not look for another word for the same thing. Think of what happens to the shop because of it, and write that.",
+    "The console: the steps say where the password is (in the public manual), never what it is. The voucher: the two requests go at the same time, and it does not work always. The last section: why the finding of the scanner is not a flaw here, and that nobody tried the cookies."
+   ],
+   "solution": "These are the two findings and the last section of one good report. The summary is in the next question.\n\n> ### 1. Anybody can enter the console of the team with the password of the manual\n>\n> **Severity:** Critical (CVSS-B 9.3). No account is needed, the password is on a public page, and inside you can see all the customers and change the prices.\n>\n> **Where:** http://shop.lantern.example/manual and http://shop.lantern.example/console\n>\n> **Steps:**\n>\n> 1. Without logging in, open /manual and read the part \"The first day\". It has a user and a password.\n> 2. Open /console and use them.\n> 3. The page says \"Hello, admin\", and it shows the customers, the orders and a button to change the prices. (Picture in our folder. We did not press anything.)\n>\n> **What is lost:** a stranger can read the data of 1,248 customers and sell everything for one euro.\n>\n> **Repair:** change the password today. After that, take it out of the manual, and make the shop invent a different one for each installation the first time that it starts.\n>\n> **How to check the repair:** repeat the steps with the password of the manual. The console has to say \"Wrong user or password\", and the team has to be able to enter with the new one.\n\n---\n\n> ### 3. A gift voucher can be used twice if two requests arrive at once\n>\n> **Severity:** Medium. CVSS-B gives 2.3, Low, because only one number changes. We say Medium because anybody can repeat it with each voucher, and the shop pays 20 euros every time.\n>\n> **Where:** http://shop.lantern.example/voucher\n>\n> **Steps:**\n>\n> 1. Log in as test1 and look at the money in /account: 40 euros.\n> 2. Send the same voucher in two requests at the same time (two curl commands joined with &). It does not work always: try with three or four vouchers.\n> 3. Look at /account again. It says 80 euros, and it should say 60.\n>\n> **What is lost:** 20 euros for each voucher, as many times as somebody wants to try.\n>\n> **Repair:** look if the voucher is new and write it as used in one single step, with `used.add(code)`, before paying.\n>\n> **How to check the repair:** send the same voucher twenty times at once. Only one request is accepted, and the account goes up by 20 euros.\n\n---\n\n> ## Not proven, and not tested\n>\n> - The scanner says that <the number of the flaw> is in lantern-basket 1.4.2. It is not a flaw here: the version 1.4.2-3+deb12u2 already has the repair, and its changelog says so.\n> - The number of the session has only 12 letters. We had no time to look at how it is made. It would be good to do it next time.\n> - We did not test the mail or the payments, which belong to other companies. One night we opened the page of the mail by mistake, and we told Bruno."
+  },
+  {
+   "id": "summary",
+   "points": 10,
+   "ask": "Copy your summary for Vera here, and compare it with another one. (`cat report.md` shows the report, and you can select the text with the mouse.)",
+   "model": "> We tried for five nights to see and change what does not belong to us, as a customer could do. We found three problems.\n>\n> The most serious one: the page of the team opens with a password that anybody can read in the manual. A stranger could see all your customers and change the prices. Bruno already knows it.\n>\n> The second one: any customer can read the invoices of the others, with their name and their address. It is what worried you, and it is a small repair in the program.\n>\n> The third one costs money, but little by little: a gift voucher can sometimes be used twice.\n>\n> Our advice: change the password today, and repair the other two before the winter sales. We come back before 26 February to check it.\n\nNow read yours slowly, as Vera:\n\n- After the **first two sentences**, do you already know the worst thing?\n- Does it say what happens to the **customers** and to the **money**?\n- Does it say what to do **today**?\n- Is there a word that you would have to explain to your grandmother?\n- Is there a sentence that you can take out, and nobody would miss it? Take it out.\n\nIf yours is different and the five answers are good, yours is as good as this one."
+  },
+  {
+   "id": "safe",
+   "points": 10,
+   "ask": "Vera closes the report, and asks: *so, when Bruno repairs these three, are we safe?* What do you answer? Three or four sentences, without technical words.",
+   "model": "For example:\n\n> *You will be much better than last week: the three things that we know will be closed, and we will come back to check them. But I cannot tell you that there is nothing else. We looked at the shop for five nights, with two accounts, and we did not look at the mail or at the payments. What I can tell you is what we tried, and it is written there. The next good moment to look again is when you change something important.*\n\nA good answer says what is **better**, what you **did not look at**, and **when to look again**.\n\n*Yes* is false, and one day somebody will remember it. And *nobody is ever safe* is true, but it does not help anybody: Vera has asked you because she has to decide something."
+  }
+ ]
+}
