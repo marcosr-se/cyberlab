@@ -1,0 +1,298 @@
+## Too many problems, not enough time
+
+A **vulnerability scanner** is a program that visits every machine of a company. It makes a list of the programs that are old and have a known flaw. The list is always long, and nobody has time for all of it:
+
+```
+ 200 findings ──► ? ──► the 5 that you repair today
+                  ▲
+                  └── this room
+```
+
+Anybody can run a scanner. The work is to **choose**, and to be able to explain why.
+
+Press **Start machine**. You are on `target`, one of the machines of Lantern, and the scan of last night is in a folder:
+
+```run
+cd ~/scan
+ls
+cat README.txt
+```
+
+In this room the scanner, the packages and the flaws are invented. The way of deciding is the real one.
+
+## The name of a flaw
+
+A **package** is a program that is ready to install, with its version. When somebody finds a flaw in one, three texts help you:
+
+| Name | What it is | Example |
+|---|---|---|
+| **CVE** | the number of **one** flaw, in one program. Everybody in the world uses the same number | `CVE-2021-44228`, in a library of Java called Log4j |
+| **CWE** | a **kind** of mistake, which appears in many programs | `CWE-798`, a password written inside the program |
+| **Advisory** | what the authors say about a flaw: which versions have it, and what to do | *Update to version 2.2* |
+
+It is like cars: a CVE is the number plate of one car, and a CWE is the model.
+
+Here the numbers start with `LAB-`, and not with `CVE-`, so that nobody mixes them up with real ones.
+
+Look at the list. The first line has the names of the columns, as in the CSV files of **Windows for Linux People**:
+
+```run
+head -5 findings.csv
+wc -l findings.csv
+cat assets.csv
+```
+
+`assets.csv` says what each machine does, and if the internet can reach it. No scanner knows that. Somebody who works there has to write it.
+
+## CVSS: how bad could it be?
+
+**CVSS** is a mark from 0 to 10. It comes from questions such as: *can it be done through the network? Is an account needed? What is lost?*
+
+| CVSS | It is called |
+|---|---|
+| 0.1 to 3.9 | Low |
+| 4.0 to 6.9 | Medium |
+| 7.0 to 8.9 | High |
+| 9.0 to 10.0 | Critical |
+
+The current version of CVSS is 4.0. You will still see many marks made with version 3.1.
+
+The mark is about the **flaw**, and it does not know anything about **your** machine. That is the difference between two words:
+
+- **Severity**: how bad it could be. That is what CVSS measures.
+- **Risk**: how likely it is to happen to you, and what you would lose.
+
+A broken window on the tenth floor is severe. The open door in the street is the risk.
+
+To sort a CSV file, tell `sort` which column you want:
+
+```
+sort   -t','   -k7   -nr   findings.csv
+        │       │     └─ by number, the biggest first
+        │       └─────── by column 7
+        └─────────────── a comma separates the columns
+```
+
+This one sorts by the last column. You will see in a moment what it is:
+
+```run
+sort -t',' -k7 -nr findings.csv | head -5
+```
+
+[[highest]]
+
+[[why]]
+
+## Is somebody using it?
+
+Tens of thousands of flaws are published every year. Attackers use only a few of them. Two sources say which ones:
+
+| Name | What it says | Who makes it |
+|---|---|---|
+| **EPSS** | how **likely** it is that somebody uses the flaw in the next 30 days. From 0 to 1: `0.040` is 4 % | FIRST, the same organisation that looks after CVSS |
+| **KEV** | the flaws that somebody **has already used**, with proof (*Known Exploited Vulnerabilities*) | CISA, the cybersecurity agency of the United States |
+
+EPSS is a weather forecast. KEV is looking out of the window: it is already raining.
+
+Both are free, and both change every day. In your folder, the EPSS is in the last column of `findings.csv`, and `known-exploited.txt` does the job of the KEV list. It has flaws of the whole world, so most of them are not in your company.
+
+You need to look for each line of that file in the scan. You know the loop from **Make the Shell Work for You**. A pipe after `done` receives everything that the loop prints:
+
+```run
+for word in shop mail; do grep "$word" assets.csv; done | wc -l
+```
+
+To go through the lines of a file, put `$(cat FILE)` in the place of the words.
+
+[[known]]
+
+## The decision
+
+No number decides alone. You need four questions, and only the first one is about the flaw:
+
+```
+ how bad could it be?         CVSS ───────────┐
+ is somebody using it?        KEV, EPSS ──────┤
+ who can reach the machine?   the internet? ──┼──►  today, this month, or later
+ what does the machine do?    salaries? ──────┘
+```
+
+With them, each company writes its own rule **before** the scan, so that nobody discusses it every Monday. This is the rule of Lantern:
+
+| When | Which findings |
+|---|---|
+| **Today** | the flaw is on the known-exploited list, **and** the internet can reach the machine |
+| **This month** | the flaw is on the list, or its EPSS is 0.1 or more |
+| **Later**, with the normal updates | the rest |
+
+It is not a strange rule. Since June 2026, the offices of the US government follow one that is very similar, from CISA. It asks if the flaw is on the KEV list, if the internet can reach the machine, if the attack can be automated, and how much control it gives. The worst cases have three days.
+
+Sometimes the decision is to do nothing: that is called **to accept the risk**. It is a real decision, so it needs a name and a date. The machine that is turned off is a good example: *nobody turns it on before it is updated. Signed, Ada*.
+
+[[first]]
+
+## The rule, as a program
+
+The first two rows of that table are the **findings that matter**. Which machine has the most of them? With 60 lines you could count by hand. With 6,000 you could not.
+
+First, make a file without the line of names, because `cvss` is not a number:
+
+```run
+grep LAB findings.csv > rows.csv
+```
+
+Then type `nano choose.py`, and copy this program. The important part is missing:
+
+```
+known = open("known-exploited.txt").read()
+count = {}
+
+for line in open("rows.csv"):
+    flaw, machine, package, installed, fixed, cvss, epss = line.strip().split(",")
+    if ______________:
+        count[machine] = count.get(machine, 0) + 1
+
+print(max(count, key=count.get))
+```
+
+You know the dictionary that counts, and `in`, from **Python for Java Developers**. Three things are new:
+
+| Python | What it does | In Java |
+|---|---|---|
+| `split(",")` | cuts at the commas, and not at the spaces | `split(",")` |
+| `float("0.25")` | from text to a number with decimals | `Double.parseDouble("0.25")` |
+| `a or b` | true if one of the two is true | `a \|\| b` |
+
+[[machine]]
+
+## When the scanner is wrong
+
+The scanner only compares numbers: *you have 1.4.2, it was repaired in 1.4.9, so you have the flaw*. Often that is not true.
+
+A distribution such as **Debian**, the Linux of this machine, does not like surprises. When a flaw appears, it does not give you version 1.4.9, with all its changes. It takes **only the repair** and puts it in the version that you already had. This is called **backporting**:
+
+```
+ the authors    1.4.2 ─────────────────────► 1.4.9    the repair, and many other changes
+                                               │
+                                               │ only the repair
+                                               ▼
+ Debian         1.4.2-3 ───────────► 1.4.2-3+deb12u1   repaired too!
+```
+
+The number on the left has not changed, and the scanner looks no further. A finding that is not true is a **false positive**.
+
+The end of the version tells you more:
+
+| Piece | What it says |
+|---|---|
+| `1.4.2` | the version of the authors |
+| `-3` | the third time that Debian prepared it |
+| `+deb12u1` | the first update for Debian 12 after it came out |
+
+## Ask the machine
+
+`dpkg` is the program that installs the packages of Debian. `dpkg -l` (*list*) shows the version that you really have:
+
+```run
+dpkg -l lantern-beacon
+```
+
+Look at the last line. `ii` means that it is installed, and then come the name, the version, `all` (it works on any processor) and what it is.
+
+Each package also brings its **changelog**, the list of what changed in each version, with the newest one first. It is in `/usr/share/doc`, in a folder with the name of the package. It ends in `.gz` because it is compressed, and `zcat` is the `cat` for those files:
+
+```run
+zcat /usr/share/doc/lantern-beacon/changelog.Debian.gz
+```
+
+An update may be there for another reason. So look for the number of **your** flaw in the changelog.
+
+[[false]]
+
+A false positive is not deleted in silence. You write down why it is one, because the scanner will find it again tomorrow.
+
+## See it from outside
+
+You know what to repair today. First read what the authors say. The folder `advisories` has one file for each flaw of this machine:
+
+```run
+ls advisories
+```
+
+Read the one of `lantern-beacon` with `cat`. It is short, and it says which word you must not say.
+
+Now see it with your own eyes. Open the tab **hacker@attackbox**, which is outside, as the boats are:
+
+```
+hacker@attackbox:~$ nc target 5000
+```
+
+Type `LIGHT` and press Enter: that is the normal use. Connect again and type `DEBUG`. Anybody in the world can read that answer.
+
+A test like this one is useful twice: now, to know that the flaw is real, and later, to know that it is gone.
+
+## Update
+
+Open the tab **root@target**. The new packages are in a folder:
+
+```
+root@target:~# ls /srv/updates
+```
+
+`dpkg -i` (*install*) installs a package from a file. If there was an older version, the new one takes its place:
+
+```
+dpkg  -i  /srv/updates/NAME_VERSION_all.deb
+```
+
+On a normal server with internet, `apt update` and `apt upgrade` look for the new packages, download them and call `dpkg` for you.
+
+Two things go wrong very often:
+
+1. **The settings.** This beacon has its own in `/etc/lantern/beacon.conf`, and the new package brings that file too. When `dpkg` sees two different files, it stops and asks. `N` keeps yours, and `Y` changes it for the new one, with the values of the factory. Think of what the boats need.
+2. **The old program is still running.** The new version is on the disk, but the program in the memory is the old one until it starts again.
+
+```
+ dpkg -i ──►  disk: 2.2     memory: 2.1  ◄── still with the flaw
+ restart ──►  disk: 2.2     memory: 2.2
+```
+
+You know `station` from **Talking to Machines**. Here it has one more word, `station restart NAME`. With `systemctl` it is the same: `systemctl restart NAME`.
+
+When you finish, look again from outside with `nc`. Then press the button.
+
+[[update]]
+
+## When there is no repair
+
+The horn has a flaw too, and its column `fixed_in` says `none`. Read its advisory: the authors are still working on it.
+
+Doing nothing is not the only choice. A **mitigation** does not repair the flaw, but makes it harder to use:
+
+| Mitigation | Example |
+|---|---|
+| turn off the part that has the flaw | one line in the settings |
+| let fewer people reach it | close the port to the internet |
+| turn the whole program off | only if nobody needs it |
+
+A good mitigation lets people go on working. And it always has a **date**. Without one, everybody forgets it, and in three years nobody knows why that line is there.
+
+In the tab **root@target**, `nano` opens the settings. A note about a mitigation can be one line like this:
+
+```
+LAB-2026-0000 | what you have done | look at it again on 2027-01-31
+```
+
+[[mitigate]]
+
+## Three lines for the boss
+
+The person who pays for your time does not know what CVSS is, and does not need to. They need to know what you do, when, and what you leave as it is.
+
+[[boss]]
+
+## What you can do now
+
+You can take a long list of flaws and turn it into a short plan. You look at the severity, but you decide with the use, the place and the machine. You can recognise a false positive, update a package and check it from outside. And you know what to do when there is no repair.
+
+Write your five lines in the notebook. The next room is **Locking Down Linux**: the holes that no scanner calls a flaw, because somebody left them open on purpose. Later, **Code You Did Not Write** asks the same questions about the libraries inside a program.
