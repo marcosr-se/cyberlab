@@ -51,7 +51,7 @@
     { "id": "walk", "points": 10, "key": "walk",
       "ask": "One of the folders inside `notes` holds a file called `flag.txt`. Find it, read it and paste the flag here.",
       "hints": ["Go into `notes` and list what is inside.", "There are five folders, one for each day. Only one has an extra file. Try `ls` with the name of each folder.", "From your home: `ls notes/monday`, then the next day. When you see `flag.txt`, read it with `cat` and its path."],
-      "solution": "`ls notes/*` lists the five folders in one go. Then, with the right day, `cat notes/monday/flag.txt`." },
+      "solution": "`ls notes/*` lists the five folders in one go. Then `cat notes/DAY/flag.txt`, with the right day." },
     { "id": "hidden", "points": 10, "key": "hidden", "review": true,
       "ask": "The last operator hid a file in your home folder. Find it and paste its flag.",
       "hints": ["`ls` does not show everything.", "Which option of `ls` shows **a**ll files?", "Use `ls -a` in your home. Look for a name that starts with a dot and that is not one of the normal ones of the lesson."],

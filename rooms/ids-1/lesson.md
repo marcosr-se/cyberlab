@@ -72,7 +72,7 @@ Save it, load it, and look at the result:
 
 ```
 root@target:~# nft -f /etc/nftables.conf
-root@target:~# nft list ruleset
+root@target:~# nft list table inet wall
 ```
 
 > On a server that is far away, a mistake here can leave **you** outside. People keep a second terminal open for that reason. In this lab, you only need to press **Reset**.

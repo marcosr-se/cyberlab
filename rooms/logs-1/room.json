@@ -34,7 +34,7 @@
     { "id": "newuser", "points": 15, "key": "newuser", "side": "detect",
       "ask": "A few minutes later, the attacker prepared a second way in: a new account. What is its name?",
       "hints": ["To create an account you need `sudo`, and `sudo` writes down everything.", "`grep sudo auth.log`, and look at what comes after `COMMAND=`.", "The command that creates users is `useradd`: `grep useradd auth.log`"],
-      "solution": "`grep useradd auth.log`. The next line gives it administrator permissions with `usermod -aG sudo`." },
+      "solution": "`grep useradd auth.log`. The next line gives it administrator permissions with `usermod -aG sudo NAME`." },
     { "id": "persist", "points": 20, "key": "persist", "review": true, "side": "detect",
       "ask": "They also left something that runs by itself every few minutes. What is the full path of the program?",
       "hints": ["What runs by itself on Linux is a scheduled task, and there is a log for those.", "Look for what is not there before the attack: count the different tasks in `cron.log`.", "`grep -o 'CMD.*' cron.log | sort | uniq -c`. One of them lives in a hidden folder, inside a place for temporary files."],
