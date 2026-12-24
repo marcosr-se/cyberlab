@@ -140,7 +140,7 @@ An exception is a hole that you make yourself. The attacker can use it too, so m
 
 ## A rule of your own
 
-Nobody starts from an empty file. Copy a rule that works with `cp`, and change it.
+Nobody starts from an empty file. Copy a rule that works, and change the copy. `cp` can also give the copy another name, in the same folder: `cp OLD.yml NEW.yml`.
 
 Two details:
 

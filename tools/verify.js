@@ -10,6 +10,8 @@ import http from "node:http";
 import path from "node:path";
 import * as lab from "../lab.js";
 import { loadRooms, isCorrect, kind } from "../content.js";
+import { follow } from "./examples.js";
+import { parse } from "./taught.js";
 
 const log = fs.createWriteStream(path.join(lab.ROOT, "verify.log"));
 let bad = 0, good = 0;
@@ -68,6 +70,11 @@ async function isolation() {
   await lab.docker(["rm", "-f", "cyberlab-decoy"]);
 }
 
+// Every command that the lab teaches, and where what the terminals showed is kept.
+const names = new Set(loadRooms().flatMap((r) => r.commands.filter((c) => c[2] !== "code").flatMap(([usage]) => parse(usage).map(([name]) => name))));
+const SEEN = path.join(import.meta.dirname, "seen");
+fs.mkdirSync(SEEN, { recursive: true });
+
 async function terminalWorks(room) {
   try {
     const { stream, resize } = await lab.openTerminal(room.terminals[0], 80, 24);
@@ -120,6 +127,10 @@ async function solve(room) {
     const again = await lab.startRoom(room);
     const keys = Object.keys(live).filter((k) => /^FLAG/.test(live[k]));
     test("flags change on every start", keys.every((k) => again[k] && again[k] !== live[k]));
+    const seen = await follow(room, again, names, lab.openTerminal);
+    fs.writeFileSync(path.join(SEEN, `${room.id}.log`), seen.log);
+    if (seen.typed) test(`the lesson can be followed: ${seen.typed} commands typed`, !seen.wrong.length, seen.wrong.join("\n       "));
+    if (seen.doubts.length) say(`  to look at: ${seen.doubts.join("\n              ")}`);
   } catch (e) { test("the room starts", false, e.message); }
 }
 
@@ -127,7 +138,7 @@ async function solve(room) {
 const PASSED = path.join(lab.ROOT, ".verified.json");
 const passed = fs.existsSync(PASSED) ? JSON.parse(fs.readFileSync(PASSED, "utf8")) : {};
 const image = (n) => path.join(lab.ROOT, "images", n);
-const engine = [fs.readFileSync(path.join(lab.ROOT, "lab.js")), fs.readFileSync(import.meta.filename)].join("");
+const engine = ["lab.js", "tools/verify.js", "tools/examples.js"].map((f) => fs.readFileSync(path.join(lab.ROOT, f))).join("");
 const print = (...dirs) => lab.hashOf([image("base"), ...dirs], lab.ROOT) + createHash("sha256").update(engine).digest("hex").slice(0, 8);
 const prints = { isolation: print(image("attackbox")), ...Object.fromEntries(loadRooms().map((r) => [r.id,
   print(r.dir, ...(r.machine?.targets ?? []).map((t) => image(t.image)), ...(r.machine?.attackbox || r.machine?.web ? [image("attackbox")] : []))])) };

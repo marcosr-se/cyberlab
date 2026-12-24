@@ -18,7 +18,7 @@ Press **Start machine** and then **Open the website**. It is the page of a cinem
 
 Every browser can show the requests that it makes. In Safari, turn it on once: *Settings → Advanced → Show features for web developers*.
 
-1. In the page of the cinema, press **Option+Command+I** and open the *Network* tab.
+1. In the page of the cinema, press **Option+Command+I** (**F12** on Windows and Linux) and open the *Network* tab.
 2. Buy two tickets in the page.
 3. Click on the request called `buy`. In Safari, go to the end of *Headers*, to *Request Data*. In Chrome, open *Payload*.
 
@@ -44,7 +44,7 @@ The cinema sells you two tickets, and it does not notice that there was no brows
 
 ## Way two: stop it with Burp
 
-Burp goes on your Mac, not in the lab. Look for *Burp Suite Community Edition* on `portswigger.net`. It is free. Choose the version for Apple Silicon. When you open it, accept *Temporary project* and the default settings.
+Burp goes on your own computer, not in the lab. Look for *Burp Suite Community Edition* on `portswigger.net`. It is free. On a Mac with an Apple chip, choose the version for Apple Silicon. When you open it, accept *Temporary project* and the default settings.
 
 1. Go to **Proxy → Intercept** and press **Open browser**. That browser already goes through Burp.
 2. In that browser, open `http://127.0.0.1:8088/`.

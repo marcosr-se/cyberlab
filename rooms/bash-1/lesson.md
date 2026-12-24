@@ -160,7 +160,7 @@ Write this in it:
 echo "Hello, $1"
 ```
 
-| Keys (Control, not Cmd) | It does |
+| Keys (on a Mac too, Control and not Cmd) | It does |
 |---|---|
 | Control+O, then Enter | saves |
 | Control+X | leaves. If it asks *Save modified buffer?*, press Y and Enter |

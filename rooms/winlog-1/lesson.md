@@ -122,7 +122,9 @@ PowerShell accepts commands written in Base64, after the option `-EncodedCommand
 [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('SABpAA=='))
 ```
 
-From the inside to the outside: `FromBase64String` undoes the Base64, and `Unicode.GetString` turns the bytes into text. The `::` calls a static method: in Java it would be `Convert.fromBase64String("…")`.
+It prints `Hi`. From the inside to the outside: `FromBase64String` undoes the Base64, and `Unicode.GetString` turns the bytes into text. The `::` calls a static method: in Java it would be `Convert.fromBase64String("…")`.
+
+A real one is long, and the screen cuts it into several lines. Copy all of them: the spaces and the new lines in the middle do not matter.
 
 [[word]]
 

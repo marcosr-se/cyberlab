@@ -86,7 +86,7 @@ Open the file in the tab **root@target**:
 root@target:~# nano /srv/site/App.java
 ```
 
-You know `nano` from **Make the Shell Work for You**. One more key: **Control+W** searches for a text. Search for `Reply invoice(` and move with the arrows, because the mouse does not work there. Write your line, save with Control+O and Enter, and leave with Control+X.
+You know `nano` from **Make the Shell Work for You**. One more key: **Control+W** searches for a text. On Windows and Linux press **F6** instead, because there Control+W closes the page. Search for `Reply invoice(`, press Enter and move with the arrows, because the mouse does not work there. Write your line, save with Control+O and Enter, and leave with Control+X.
 
 Then compile the shop and start it again:
 

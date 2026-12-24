@@ -73,7 +73,7 @@ If a value ends in `…`, it did not fit on the screen. Ask for fewer fields wit
 
 ## Services
 
-A **service** starts with the computer and runs with nobody in front of it. In `services.csv`, the field `State` says whether it is running, and `StartName` says with which account.
+In **Talking to Machines**, a service was a program that listens on a port. On Windows, a **service** is any program that starts with the computer and runs with nobody in front of it. In `services.csv`, the field `State` says whether it is running, and `StartName` says with which account.
 
 If somebody takes control of a service that runs as `LocalSystem`, that person has taken control of the computer. That is why it is good to know how many there are.
 

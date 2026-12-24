@@ -62,7 +62,7 @@ cat
 
 There is no prompt, because `cat` is waiting for text. Press **Control+C**: it stops the command and brings the prompt back. The button **Stop**, below the terminal, does the same.
 
-Remember it: this key gets you out of almost anything. To copy text from the terminal, select it and press Cmd+C.
+Remember it: this key gets you out of almost anything. To copy text from the terminal, select it and press Cmd+C. Cmd+V pastes, here too. On Windows and Linux, they are Control+C, with the text selected, and Control+V.
 
 ## Moving around
 

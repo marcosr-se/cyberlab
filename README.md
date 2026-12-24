@@ -78,7 +78,7 @@ It is in `progress.json`, inside the folder of the lab, with your notes. Nothing
 | Command | What it does |
 |---|---|
 | `npm test` | the quick tests, without Docker |
-| `npm run verify` | starts each room that has changed, solves it by itself and checks that the lab is closed off |
+| `npm run verify` | starts each room that has changed, types its examples, solves it and checks that the lab is closed off |
 | `python3 tools/catalog.py tools/catalog.txt` | rebuilds the list of rooms |
 
 The solutions are in this repository, in `rooms/*/room.json`. Looking there before trying only spoils it for you.

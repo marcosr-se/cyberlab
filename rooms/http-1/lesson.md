@@ -64,7 +64,7 @@ curl -i http://target/forecast
 
 The line that starts with `<style>` is only the colours of the page. Ignore it.
 
-The button *Open the website* uses another address, `127.0.0.1:8088`, because your Mac is outside the lab's network. It is the same site.
+The button *Open the website* uses another address, `127.0.0.1:8088`, because your own computer is outside the lab's network. It is the same site.
 
 ## A number says how it went
 

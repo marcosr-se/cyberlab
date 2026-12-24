@@ -345,6 +345,12 @@ function connect() {
   box.replaceChildren();
   const t = (term = new Terminal({ fontFamily: "Mono, monospace", fontSize: 15, lineHeight: 1.15, cursorBlink: true, scrollback: 5000,
     theme: { background: "#070d0b", foreground: "#eef4f1", cursor: "#2bd46f", selectionBackground: "#2a5a41", green: "#2bd46f", red: "#ff8468", blue: "#5cc4ff", yellow: "#ffc65a", magenta: "#b7a6ff" } }));
+  // Windows and Linux copy and paste with Control, a key that the terminal wants for itself. Leave those two to the browser.
+  t.attachCustomKeyEventHandler((e) => {
+    if (/Mac/.test(navigator.platform) || !e.ctrlKey || e.altKey) return true;
+    if (e.key === "c" && t.hasSelection()) { setTimeout(() => t.clearSelection()); return false; }
+    return e.key.toLowerCase() !== "v";
+  });
   const fit = (t.fit = new FitAddon.FitAddon());
   t.loadAddon(fit);
   t.open(box);

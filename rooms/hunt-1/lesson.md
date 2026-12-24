@@ -79,7 +79,7 @@ A program that waits for instructions has to ask from time to time: *is there an
 
 Good programs do it too: the mail program, the updates. So the rhythm is only half of the answer. The other half is **where** it calls.
 
-You already suspect one computer. Start with its connections.
+You already suspect one computer: the one with the strange program. Its line in `startup.csv` says which one it is. Start with its connections.
 
 [[beacon]]
 

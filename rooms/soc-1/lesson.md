@@ -1,6 +1,6 @@
 ## Somebody has to look at the screen
 
-A **SOC** (*Security Operations Centre*) is the team that watches a company. Programs look at the records all the time, and when something fits a rule, they raise an **alert**. Then a person has to decide what it means.
+A **SOC** (*Security Operations Centre*) is the team that watches a company. Programs look at the records all the time, and when something fits a rule, it *sets off* an **alert**: a warning. Then a person has to decide what it means.
 
 That first person is called a **level 1 analyst**, and it is one of the most common first jobs in security. The decision is called **triage**, like in a hospital: *is it serious, can it wait, or is it nothing?*
 
@@ -83,9 +83,9 @@ The rules only find what somebody thought of before. From time to time you have 
 
 ## Fixing the alarm
 
-A rule that cries every day is worse than no rule, because it teaches the team to ignore it. Teams review their rules each month. They correct the ones that are wrong too often, for example by leaving their own scanner out.
+A rule that warns for nothing every day is worse than no rule, because it teaches the team to ignore it. Teams review their rules each month. They correct the ones that are wrong too often, for example by leaving their own scanner out.
 
-To find them, you count equal lines, as you did at the end of **First Shell**.
+To find them, you count equal lines, as you did in **First Shell**.
 
 [[noisy]]
 

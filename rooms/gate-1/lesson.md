@@ -6,7 +6,7 @@ There is no lesson here. There is a machine, a few questions, and everything tha
 - The first hint only tells you which rooms to look at. Try to use no more than that one.
 - When you are stuck for 20 minutes, open another hint. If you need several solutions, it is not a failure: it tells you which room to repeat before going on.
 
-Press **Start machine**. It is 21:55, and your shift is about to start.
+Press **Start machine**. It is 21:55, and your **shift** (your hours of work) is about to start: the night one.
 
 ## Find the way in
 
@@ -32,7 +32,7 @@ In a real job, nobody sees your terminal. They see what you write. This is half 
 
 ## What you can do now
 
-Look back at the first room: you did not know what `ls` was. Now you can find a machine, talk to it, get in, read what is inside and explain it.
+Look back at **First Shell**: you did not know what `ls` was. Now you can find a machine, talk to it, get in, read what is inside and explain it.
 
 If you needed some solutions, repeat those rooms first. There is no hurry.
 

@@ -7,7 +7,7 @@
     ["tcpdump -n -i eth0 -c 10", "stops after 10 packets"],
     ["tcpdump -n -i eth0 port 80", "only the packets of that port"],
     ["tcpdump -n -i eth0 -A -c 10", "also prints the content as text"],
-    ["host 10.13.37.20", "filter: everything to or from that machine", "code"],
+    ["host ADDRESS", "filter: everything to or from that machine", "code"],
     ["udp", "filter: only UDP (tcp is the other one)", "code"],
     ["'tcp and not port 80'", "filter: joins several, between single quotes", "code"],
     ["tcpdump -n -i eth0 -c 10 -w FILE", "writes the packets to a file"],

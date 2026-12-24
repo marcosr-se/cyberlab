@@ -109,10 +109,11 @@ cat /root/.ssh/authorized_keys
 |---|---|
 | `userdel -r NAME` | deletes an account and its folder |
 | `pkill -f TEXT` | stops the programs that have that text in their command |
+| `rm -r FOLDER` | deletes a folder and everything inside it |
 
 `userdel` may say *mail spool … not found*. It only means that the account had no mail.
 
-For the files and the folders, you have `rm` and `rm -r`. To take one line out of a file, open it with `nano`, go to that line and press **Control+K**.
+For one file, you have the `rm` of **First Shell**. To take one line out of a file, open it with `nano`, go to that line and press **Control+K**.
 
 [[clean]]
 

@@ -67,7 +67,7 @@ Now a general view. `-z conv,ip` makes a table of who talks to whom, and `-q` (*
 tshark -r capture.pcap -q -z conv,ip | head -20
 ```
 
-It is a lot. You need a thread to pull.
+It is a lot. You need a thread to pull: one strange thing that takes you to the next one.
 
 ## The first thread
 
@@ -102,7 +102,7 @@ Remember the three possible beginnings from **Talking to Machines**:
  SYN ──►      (nothing)    filtered
 ```
 
-In a filter, each flag is a field, and it is `1` or `0`:
+SYN, ACK and RST are the *flags* of TCP. (They have nothing to do with the `FLAG{…}` of this lab.) In a filter, each one is a field, and it is `1` or `0`:
 
 | Filter | It keeps |
 |---|---|

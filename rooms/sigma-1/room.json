@@ -10,6 +10,7 @@
     ["curl -T FILE ADDRESS", "sends the file out"],
     ["program|endswith: '/sh'", "the field ends with this; also contains and startswith", "code"],
     ["condition: selection and not filter", "takes the normal case away", "code"],
+    ["cp FILE NEW-NAME", "makes a copy with another name"],
     ["condition: one and two", "both blocks have to match", "code"]
   ],
   "tasks": [

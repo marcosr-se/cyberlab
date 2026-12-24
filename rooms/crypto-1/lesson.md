@@ -32,7 +32,7 @@ echo "boat" > boat.txt
 sha256sum boat.txt
 ```
 
-You get the hash, and then the name of the file. For all the files of a folder at once, `sha256sum FOLDER/*`.
+You get the same hash as in the drawing, and then the name of the file. For all the files of a folder at once, `sha256sum FOLDER/*`.
 
 [[hash]]
 
@@ -78,7 +78,7 @@ In **symmetric** encryption, the same key closes and opens the box. It is fast, 
  text ──► [ AES + key ] ──► nonsense ──► [ AES + the same key ] ──► text
 ```
 
-`openssl` is the all-purpose tool. The first line closes your file, and the second one opens it. Invent a password:
+`openssl` is the tool for all of this. The first line closes your file, and the second one opens it. Invent a password. To close, you type it twice:
 
 ```run
 openssl enc -aes-256-cbc -pbkdf2 -in boat.txt -out boat.enc

@@ -39,7 +39,7 @@
       "solution": "`curl -b \"role=staff\" http://target/lounge`" },
     { "id": "trust", "points": 15, "side": "attack",
       "ask": "The door and the lounge have the same mistake. In your own words, what is it? How would you repair the lounge?",
-      "model": "Both sites trust something that the visitor controls. The `disabled` of the form and the `role` in the cookie live in the visitor's computer, so the visitor can change them. The decision has to be made in the server with data that the server keeps: a cookie with a session, which is a long random number, and a table in the server that says which user it belongs to and what their role is." },
+      "model": "Both pages trust something that the visitor controls. The `disabled` of the form and the `role` in the cookie live in the visitor's computer, so the visitor can change them. The decision has to be made in the server with data that the server keeps: a cookie with a session, which is a long random number, and a table in the server that says which user it belongs to and what their role is." },
     { "id": "redirect", "points": 10, "key": "redirect",
       "ask": "`/old-news` looks empty with `curl`. Find out where it sends you, and paste the flag you find there.",
       "hints": ["Look at the status code of `/old-news` with `curl -i`.", "A code that starts with 3 means *go somewhere else*. The header `Location` says where.", "Ask for the address in `Location`. Or let `curl` follow it by itself with `-L`."],

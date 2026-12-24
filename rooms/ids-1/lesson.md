@@ -75,7 +75,7 @@ root@target:~# nft -f /etc/nftables.conf
 root@target:~# nft list ruleset
 ```
 
-> On a server that is far away, a mistake here can leave **you** outside. People keep a second terminal open for that reason. In this lab, you only need to restart the room.
+> On a server that is far away, a mistake here can leave **you** outside. People keep a second terminal open for that reason. In this lab, you only need to press **Reset**.
 
 [[wall]]
 

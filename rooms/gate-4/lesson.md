@@ -8,7 +8,7 @@ No lesson, and no path. You have a folder with everything that the company could
 - The first hint only says which room to look at.
 - After 20 minutes without moving forward, open a hint.
 
-**A piece of advice.** Before the first question, take a sheet of paper and draw three columns: *when (UTC)*, *what*, *where I saw it*. Fill it in as you go. In the last question it will be worth gold.
+**A piece of advice.** Before the first question, take a sheet of paper and draw three columns: *when (UTC)*, *what*, *where I saw it*. Fill it in as you go. In the last question it will save you a lot of work.
 
 Press **Start machine**.
 

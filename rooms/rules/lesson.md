@@ -23,7 +23,7 @@ The same actions against somebody else's machine can be a crime. So this comes f
 | Training platforms, such as TryHackMe or PortSwigger | Their rules allow it, on their practice machines |
 | A bug bounty or a paid test | A document says what you may test |
 
-A **bug bounty** is a programme in which a company invites people to look for flaws and may pay for them.
+A **bug bounty** is a programme in which a company invites people to look for **flaws** (mistakes in its security) and may pay for them.
 
 > **What the law says in Spain.** Article 197 bis of the Criminal Code punishes entering a system without authorisation by getting past its security measures. A password is a security measure, even a weak one. The penalty is 6 months to 2 years in prison. It does not require any damage, or that you copy anything. Good intentions are not a written exception.
 >

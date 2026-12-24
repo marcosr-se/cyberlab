@@ -137,10 +137,10 @@ You have found it by hand once. The second time, let a script do it. You know mo
 | `sort -u` | sorts, and removes the repeated lines (*unique*) |
 | `[ "$n" -ge 10 ]` | true when `n` is 10 or more (*greater or equal*) |
 
-Together they make a list. For example, all the names that somebody tried:
+Together they make a list. For example, all the names that somebody tried (`[a-z0-9]` is one small letter or digit):
 
 ```run
-grep -oE 'for [a-z]+' auth.log | sort -u
+grep -oE 'for [a-z0-9]+' auth.log | sort -u
 ```
 
 ## Your own detector

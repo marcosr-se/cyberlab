@@ -1,4 +1,5 @@
 // Tests that need no Docker and no open port: they call the server's own handler.
+import { script, solution } from "./examples.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -70,6 +71,13 @@ test("the shape of an answer helps with the format and gives nothing away", () =
 test("an old Docker, which cannot close off the machines, is refused", () => {
   assert.match(lab.oldDocker("27.5.1"), /28 or later/);
   assert.equal(lab.oldDocker("29.9.1"), "");
+});
+
+test("the verifier types a lesson as a student does", () => {
+  const lesson = "```run\nls\nnano a.sh\n```\n```\n#!/bin/bash\necho hi\n```\n[[q]]\n```\nstudent@target:~$ ./a.sh\nhi\n```";
+  assert.deepEqual(script(lesson), [{ prompt: "", command: "ls" }, { prompt: "", command: "nano a.sh" }, { file: "a.sh", text: "#!/bin/bash\necho hi\n" },
+    { task: "q" }, { prompt: "student@target:~$ ", command: "./a.sh" }]);
+  assert.deepEqual(solution({ solution: "`nmap target`, then `curl http://<address>/` and the word `open`" }, new Set(["nmap", "curl"])), ["nmap target"]);
 });
 
 test("the coach reads the terminal", () => {

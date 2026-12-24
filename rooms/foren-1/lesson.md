@@ -95,7 +95,9 @@ ls out
 
 ## What the disk knows about a file
 
-A disk also keeps the dates of each file, in **UTC**. `istat usb.img 6` shows everything that it knows about file number 6. The numbers are the ones of `fls`.
+A disk also keeps the dates of each file. `istat usb.img 6` shows everything that it knows about file number 6. The numbers are the ones of `fls`.
+
+Be careful with the time. A USB stick like this one keeps the time of the computer that wrote the file, and does not say which clock it was. The `(UTC)` that you will see is only what `istat` supposes.
 
 [[when]]
 

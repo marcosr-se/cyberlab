@@ -22,7 +22,7 @@
     { "id": "failed", "points": 15, "key": "failed", "review": true, "side": "detect",
       "ask": "One email says that it is from `lantern.example`, but it was sent from a machine that is not allowed to do so. Which file is it? Answer like `mail-7.eml`.",
       "hints": ["The mail server has already checked it, and it wrote the result in the headers.", "Which of the three checks is about the machine that sends? You want the one that did not pass.", "`grep 'spf=fail' *.eml`"],
-      "solution": "`grep 'spf=fail' *.eml`. The `From` is perfect, because it is only a text. SPF and DMARC are what give it away." },
+      "solution": "`grep 'spf=fail' *.eml`. The `From` is perfect, because it is only a text. SPF and DMARC are what shows that it is false." },
     { "id": "malware", "points": 20, "key": "malware", "side": "detect",
       "ask": "One email has an attachment. Without opening it, find out whether it is in `known-bad.txt`. Which name does it have on that list?",
       "hints": ["Which email has a line with `filename=`? Take the attachment out of it with `munpack`.", "Calculate its hash with `sha256sum`, and look for that hash in the list with `grep`.", "`sha256sum *.exe`, and then `grep <the 64 characters> known-bad.txt`. The name is after the hash."],
