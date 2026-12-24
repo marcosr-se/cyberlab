@@ -57,7 +57,7 @@ foren-1|What the Disk Knows|2.5|LD|data|mal-1|forensics|Evidencias en disco y me
 ir-1|The Worst Morning|3|LFD|own|foren-1|ir increport|Contener, limpiar, recuperar y contarlo
 gate-4|Gate 4: The Long Weekend|4|G|data|ir-1|ir increport logs chain|Investigación completa e informe de incidente
 #5|AppSec|Seguridad para quien programa: tu ventaja
-errors-1|When Errors Talk|1.5|AFD|own|access-1 logs-1|errors misconfig|Fallos mal gestionados y configuraciones por defecto
+errors-1|When Errors Talk|2|AFD|own|access-1 logs-1|errors misconfig|Fallos mal gestionados y configuraciones por defecto
 ssrf-1|The Obedient Server|2|AFD|own|cmd-1|ssrf|Hacer que el servidor pida lo que no debe
 xxe-1|Dangerous Documents|1.5|AFD|own|path-1|xxe|XML con entidades externas, en Java
 deser-1|Objects You Should Not Trust|2|AFD|own|cmd-1|deserialization|Deserialización insegura en Java
