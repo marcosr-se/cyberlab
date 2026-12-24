@@ -32,8 +32,9 @@ texts = [b"/usr/lib/firefox/firefox", b"https://weather.example/madrid", b"https
          b"PATH=/usr/local/bin:/usr/bin:/bin", b"/home/reception/.cache/helper --quiet --every 60", b"POST " + site.encode(), b"User-Agent: helper/1.0", b"cups-browsed", b"/usr/bin/gnome-shell"]
 def noise(size):
     # By pure chance, noise can write one of the words that the student looks for
-    while any(w in (n := os.urandom(size)) for w in (b"POST", b"http")): pass
-    return n
+    while True:
+        n = os.urandom(size)
+        if b"POST" not in n and b"http" not in n: return n
 mem = bytearray()
 for x in texts: mem += noise(R.randint(60_000, 200_000)) + b"\0" + x + b"\0"
 open(os.path.join(case, "memory.raw"), "wb").write(bytes(mem) + noise(90_000))
