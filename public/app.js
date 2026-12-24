@@ -49,13 +49,21 @@ const ICONS = {
   bug: '<ellipse cx="12" cy="14" rx="5" ry="6.5"/><path d="M9 8.5a3 3 0 0 1 6 0M12 8v12M7 12 3 10M7 15H2.5M7.5 18 4 20.5M17 12l4-2M17 15h4.5M16.5 18l3.5 2.5"/>',
   disk: '<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="4"/><path d="M12 10h.01M8 18h4"/>',
   siren: '<path d="M7 18v-6a5 5 0 0 1 10 0v6M4 21h16M4 18h16M12 2v2M4 5l1.5 1.5M20 5l-1.5 1.5"/>',
+  sort: '<path d="M4 6h16M4 11h11M4 16h7M18 11v9M15 17l3 3 3-3"/>',
+  secret: '<rect x="2.5" y="7" width="19" height="10" rx="2"/><path d="M7 12h.01M11 12h.01M15 12h.01M18.5 10v4"/>',
+  speech: '<path d="M4 4h16v12h-9l-5 4.5V16H4zM12 7.5v3.5M12 13.3h.01"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.5 2.5"/>',
+  pencil: '<path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14 6.5l3.5 3.5"/>',
+  pipe: '<circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="12" r="2.5"/><path d="M7.5 12h2M14.5 12h2M9.5 8.5h5v7h-5z"/>',
+  box: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>',
   flag: '<path d="M5 22V3M5 4h13l-3 4.5 3 4.5H5"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
   play: '<path d="M7 5v14l11-7z"/>',
 };
 const TOPICS = { law: "scale", linux: "shell", hardening: "lock", scripting: "code", networking: "nodes", traffic: "wave", http: "globe", proxy: "between",
   crypto: "key", windows: "window", access: "ticket", soc: "bell", logs: "lines", siem: "layers", sigma: "target", ids: "wire", phishing: "mail",
-  winlogs: "window", hunting: "glass", malware: "bug", forensics: "disk", ir: "siren" };
+  winlogs: "window", hunting: "glass", malware: "bug", forensics: "disk", ir: "siren",
+  vulnscan: "sort", passwords: "secret", errors: "speech", logic: "clock", threatmodel: "pencil", devsecops: "pipe", supplychain: "box" };
 const icon = (name) => h("span", { class: "icon", "aria-hidden": "true", html: `<svg viewBox="0 0 24 24">${ICONS[name] ?? ICONS.shell}</svg>` });
 const roomIcon = (r) => icon(r.mode.includes("G") ? "flag" : TOPICS[r.topic]);
 
@@ -229,7 +237,7 @@ function roomPage() {
     h("article", { class: "lesson" },
       h("div", { class: "title" }, roomIcon(r), h("div", {}, h("a", { href: "#/" }, state.stages.find((s) => s.n === room.stage).title), h("h1", {}, room.review ? `Review: ${room.title}` : room.title), h("p", {}, room.about),
         h("div", { id: "track" }, track(r), h("span", { class: "foot" }, kinds(r), h("span", {}, time(r.hours)))))),
-      need.length > 0 && !room.review && h("p", { class: "notice" }, "This room uses what you learn in ", need.map((n, i) => [i > 0 && " and ", h("a", { href: `#/room/${n.id}` }, n.title)]), ". Do that first."),
+      need.length > 0 && !room.review && h("p", { class: "notice" }, "This room uses what you learn in ", need.map((n, i) => [i > 0 && " and ", h("a", { href: `#/room/${n.id}` }, n.title)]), `. Do ${need.length > 1 ? "those" : "that"} first.`),
       all.map((s) => stepBox(s, all)), ending(),
       !room.review && h("section", { class: "notes" }, h("h2", {}, "Your notebook"),
         h("p", { class: "soft" }, "Five lines: the idea, the step that mattered, why it worked, how it is fixed, and what confused you."), note)),
