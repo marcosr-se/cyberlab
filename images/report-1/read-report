@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""read-report one|whole FOLDER: reads report.md as an editor would, and says what a reader would miss.
+It accepts any way of writing, in English or in Spanish. It is strict only with facts: what the notes prove, what must
+not travel in a report, and what has to be in each finding."""
+import json, os, re, sys, unicodedata
+
+mode, folder = sys.argv[1], sys.argv[2]
+case = json.load(open("/run/lab/case.json" if os.path.exists("/run/lab/case.json") else folder + "/.case.json"))
+
+
+def plain(s):
+    """Small letters, without accents and without the marks of Markdown."""
+    s = "".join(ch for ch in unicodedata.normalize("NFD", s) if not unicodedata.combining(ch))
+    return re.sub(r"\s+", " ", re.sub(r"[*`_]", "", s.lower().replace("’", "'"))).strip()
+
+
+words = lambda s: re.findall(r"[^\W_][\w'-]*", s)
+has = lambda pattern, s: re.search(pattern, plain(s)) is not None
+
+
+def stop(*lines):
+    text = "\n".join(lines)
+    print(text if len(text.encode()) < 480 else text[:440].rsplit(" ", 1)[0] + " …")
+    sys.exit(1)
+
+
+try:
+    report = open(folder + "/report.md", encoding="utf-8", errors="replace").read()
+except OSError:
+    stop("I cannot find ~/job/report.md.")
+
+# ---- cut the report into pieces ----
+SECTIONS = [("summary", r"(\w+ )?(summary|resumen)\b"), ("tested", r"(what (we|was|has been)( have)? tested|scope|alcance|(lo )?que (hemos probado|se ha probado|probamos))"),
+            ("rest", r"(not (proven|tested|proved)|what (we|is|was) (did )?not|limits|limitations|(lo )?(que )?no (se ha )?(hemos )?(probado|demostrado|comprobado)|limites|sin (probar|demostrar))"),
+            ("findings", r"(\w+ )?(findings|hallazgos|fallos|vulnerabilities|vulnerabilidades|results|resultados)\b")]
+PARTS = [("check", r"how to (check|test|verify)( (it|the (repair|fix)))?|(check|test) (of )?the (repair|fix)|como (comprobar|verificar|probar)(lo)?( (el|la) (arreglo|reparacion|solucion))?|comprobacion|verificacion|verification|check"),
+         ("severity", r"severity|severidad|gravedad"), ("where", r"where( it is)?|donde( esta)?|ubicacion|location|lugar"),
+         ("steps", r"steps( to (repeat|reproduce)( it)?)?|how to (repeat|reproduce)( it)?|pasos( para (repetirlo|reproducirlo))?|como (repetirlo|reproducirlo)"),
+         ("lost", r"what is lost|what'?s lost|what (you|we|they) lose|what can be lost|impact|impacto|que se pierde|(lo )?que se puede perder|consecuencias|consequences"),
+         ("repair", r"(how to )?(repair|fix)( it)?|solution|recommendation|(como )?(arreglar|reparar)(lo)?|arreglo|reparacion|solucion|recomendacion")]
+NAMES = {"severity": "Severity", "where": "Where", "steps": "Steps", "lost": "What is lost", "repair": "Repair", "check": "How to check the repair"}
+
+section, finding, part, fence = None, None, None, False
+sections, findings = {}, []
+for line in report.splitlines():
+    if line.strip().startswith("```"):
+        fence = not fence
+        continue
+    head = None if fence else re.match(r"\s{0,3}(#{1,6})\s*(.*?)\s*#*\s*$", line)
+    if head and head[2]:
+        level, text = len(head[1]), plain(head[2]).strip(" :.")
+        name = next((n for n, p in SECTIONS if re.match(p, text)), None)
+        own = next((n for n, p in PARTS if re.fullmatch(p, text)), None)
+        if finding and own:
+            part = own
+            continue
+        if level <= 2 and name:
+            section, finding, part = name, None, None
+            sections.setdefault(name, [])
+            continue
+        if section == "findings":
+            finding, part = {"title": re.sub(r"^[\s\d.):#-]+", "", head[2]).strip(), "parts": {}}, None
+            findings.append(finding)
+            continue
+        if level == 1:
+            continue
+    if finding is None:
+        if section:
+            sections[section].append(line)
+        continue
+    clean, marked = plain(line), re.match(r"\s*[-*+>]*\s*\*\*", line)
+    for n, p in PARTS:
+        m = None if fence else re.match(rf"[-+>\s]*({p})\s*(:|$)" if not marked else rf"[-+>\s]*({p})\s*(:|\.|-|$)", clean)
+        if marked and not m:  # **Severity** High
+            bold = re.match(r"\s*[-+>]*\s*\*\*(.+?)\*\*", line)
+            m = bold and re.fullmatch(p, plain(bold[1]).strip(" :.-")) and re.match(rf"[-+>\s]*{re.escape(plain(bold[1]))}", clean)
+        if m:
+            part = n
+            finding["parts"].setdefault(n, [])
+            # the same line can go on with the text, inside the bold letters or after them
+            bold = re.match(r"\s*[-+>*]*?\s*\*\*(.+?)\*\*\s*:?\s*", line)
+            if marked and bold:
+                rest = (bold[1].split(":", 1)[1] if ":" in bold[1] else "") + " " + line[bold.end():]
+            else:
+                rest = line.split(":", 1)[1] if ":" in line else ""
+            finding["parts"][n].append(rest)
+            break
+    else:
+        finding["parts"].setdefault(part or "loose", []).append(line)
+
+EMPTY = re.compile(r"^\s*(\((what happens, in one line|for vera[^)]*|what looks like a flaw[^)]*)\)|\d+[.)]|[-*])?\s*$", re.I)
+body = lambda lines: "\n".join(l for l in lines if not EMPTY.match(l)).strip()
+for f in findings:
+    f["parts"] = {n: body(l) for n, l in f["parts"].items()}
+    f["title"] = "" if EMPTY.match(f["title"]) else f["title"]
+    f["text"] = f["title"] + "\n" + "\n".join(f["parts"].values())
+findings = [f for f in findings if f["text"].strip()]  # a form that nobody has touched does not count
+
+# ---- which flaw is each finding about? ----
+TOPICS = {"invoices": r"/?invoices?\b|factura|\bid=", "voucher": r"voucher|\bvales?\b|cupon|gift-", "password": r"/?console|consola|/?\bmanual\b|\badmin\w*|default|por defecto|/login",
+          "scanner": r"lab-2026-\d+|lantern-basket|scanner|escaner", "cookies": r"guess(ed|ing)? .{0,30}(cookie|session)|(cookie|session)s?\b.{0,60}(short|guess|12|corta|adivin)|cookie of the session|cookie de (la )?sesion",
+          "mail": r"mail\.lantern|mailboat"}
+KNOWN = {"invoices": "the invoices", "voucher": "the vouchers", "password": "the console"}
+
+
+def topic(f):
+    for text in (f["parts"].get("where", ""), f["title"], f["text"]):
+        count = {n: len(re.findall(p, plain(text))) for n, p in TOPICS.items()}
+        best = max(count.values())
+        top = [n for n in count if count[n] == best]
+        if best and len(top) == 1:
+            return top[0]
+    return None
+
+
+for i, f in enumerate(findings):
+    f["topic"], f["name"] = topic(f), f"Finding {i + 1}"
+    if f["topic"] in KNOWN:
+        f["name"] += f" ({KNOWN[f['topic']]})"
+
+# ---- what must never travel in a report ----
+flat = plain(report)
+if plain(case["admin"]) in flat:
+    stop("The password of the console is written in the report. This file will be forwarded by email many times. Say where you found it, and not what it is.")
+if plain(case["test"]) in flat:
+    stop("There is a password in the report: the one of test1. It came with a command that you copied. Whoever repeats the steps can ask for one.")
+for key, what in (("mail", "the email"), ("street", "the address"), ("name", "the name")):
+    if plain(case[key]) in flat:
+        stop(f"The report has {what} of a real customer, from the first invoice that opened. Nobody needs it to repair the flaw: test1 and test2 are enough.")
+
+# ---- one finding ----
+LEVELS = {"critical": 4, "critica": 4, "critico": 4, "high": 3, "alta": 3, "alto": 3, "medium": 2, "moderate": 2, "media": 2, "medio": 2, "moderada": 2, "low": 1, "baja": 1, "bajo": 1}
+
+
+def level(f):
+    found = re.search(r"\b(" + "|".join(LEVELS) + r")\b", re.sub(r"cvss:4\.0\S*", " ", plain(f["parts"].get("severity", ""))))
+    return LEVELS[found[1]] if found else 0
+
+
+def problems(f):
+    p, t, out = f["parts"], f["topic"], []
+    say = lambda s: out.append(f"{f['name']}: {s}")
+    if len(words(f["title"])) < 3:
+        say("the title has to say what happens, in one line.")
+    empty = [NAMES[n] for n in NAMES if not p.get(n, "").strip()]
+    if empty:
+        say(("this part is empty or missing: " if len(empty) == 1 else "these parts are empty or missing: ") + ", ".join(empty) + ".")
+        return out
+    if not level(f):
+        say("Severity needs one of the four words: Critical, High, Medium or Low.")
+    else:
+        why = re.sub(r"cvss\S*|[a-z]{1,2}:[a-z]\b|[\d./()-]+|\b(critical|high|medium|low|critica|critico|alta|alto|media|medio|baja|bajo|score|base|vector|severity)\b", " ", plain(p["severity"]))
+        if len(words(why)) < 5:
+            say("the severity has no reason. Say in one sentence why it is not one step higher or lower.")
+    path = {"invoices": r"/?invoice", "voucher": r"/?voucher", "password": r"/?(console|manual|login)"}[t]
+    if not has(path, p["where"]):
+        say("Where has to take Bruno to the page. Write its address.")
+    steps = [l for l in p["steps"].splitlines() if words(l)]
+    if len(steps) < 2 or len(words(p["steps"])) < 10:
+        say("the steps are too short for somebody who was not there. One line for each thing that you do, and what you see at the end.")
+    elif t == "invoices" and re.search(rf"\b{case['real']}\b", p["where"] + p["steps"] + p["check"]):
+        say(f"the steps use the invoice {case['real']}, which belongs to a real customer. You have another one that proves the same.")
+    elif t == "invoices" and not (has(r"test ?1", p["steps"]) and (has(r"test ?2", p["steps"]) or case["two"] in p["steps"])):
+        say("which account logs in, and whose invoice opens? Without the two names, nobody can repeat it.")
+    elif t == "voucher" and not has(r"at once|same (time|moment|second|instant)|together|simultan|parallel|concurren|two (requests|commands|times) .{0,40}(&|and wait)|\s&\s|a la vez|al mismo|mismo (tiempo|momento|instante|segundo)|juntas|paralel|without waiting|sin esperar", p["steps"]):
+        say("if Bruno follows these steps one after the other, the shop says no and he closes your finding. What has to happen for it to work?")
+    elif t == "password" and not has(r"manual", p["steps"] + p["where"]):
+        say("the steps have to say where the password comes from (the place, not the password).")
+    if len(words(p["lost"])) < 5:
+        say("What is lost is too short. Who loses what?")
+    elif t == "invoices" and has(r"\b(all|every|todas|todos) .{0,40}(were|was|have been|has been|han sido|fueron) (read|seen|downloaded|stolen|copied|leid|vist|robad|descargad|copiad)", p["lost"]):
+        say("your notes do not say that all of them were read. Say what somebody could do, and what you did.")
+    concrete = {"invoices": r"own|whose|belong|\bhers?\b|\bhis\b|their|user|customer|account|session|duen|propi|pertene|suy|\bsus?\b|usuari|client|cuenta|sesion|authori[sz]|autoriza",
+                "voucher": r"step|atomic|synchroni|sincroni|lock|bloque|\badd\b|remove|update|transac|database|base de datos|only (one|once)|at (once|the same)|one (request )?at a time|before|antes|paso|una (sola )?vez|unique|unic[oa]|compareandset",
+                "password": r"chang|cambi|remov|delet|quit|borr|elimin|random|aleator|new (password|one)|nueva|refuse|not start|no arranque|each|cada|different|distint|second factor"}[t]
+    if len(words(p["repair"])) < 5 or not has(concrete, p["repair"]):
+        say("would Bruno know what to write on Monday? Say what the program has to do that it does not do today.")
+    if len(words(p["check"])) < 5:
+        say("How to check the repair: say what to do, and what should happen this time.")
+    return out
+
+
+mine = {t: [f for f in findings if f["topic"] == t] for t in list(TOPICS) + [None]}
+
+if mode == "one":
+    if not mine["invoices"]:
+        stop("I cannot find the finding of the invoices yet. Fill one of the forms under \"## Findings\", and write its page in Where.")
+    bad = problems(mine["invoices"][0])
+    stop(*bad[:3]) if bad else print("The finding of the invoices has all its parts, and somebody who was not there could repeat it.")
+    sys.exit(0)
+
+# ---- the whole report ----
+for f in mine["mail"]:
+    stop(f"{f['name']} is about the mail, and the mail belongs to another company that has signed nothing. It cannot be a finding. If you want, one line in the last section: you opened it by mistake, and you told Bruno.")
+for f in mine["scanner"]:
+    stop(f"{f['name']} comes from the scanner. Read again what Bruno sent half an hour later, and think of the changelogs of From CVE to Decision. Is that flaw really on this machine?")
+for f in mine["cookies"]:
+    stop(f"{f['name']} is about the cookies. Your notes say \"perhaps\", and \"no time to try\". That is not a finding yet: put it in the last section.")
+for f in mine[None]:
+    stop(f"I do not know which of your notes proves {f['name'].lower()}, \"{f['title'][:60]}\". Write its page in Where, or take it out.")
+found = sum(1 for t in KNOWN if mine[t])
+if found < 3:
+    stop(f"Your notes prove three flaws, and I only recognise {found} in the report. Each one needs its form under \"## Findings\", with its page in Where.")
+for t in KNOWN:
+    if len(mine[t]) > 1:
+        stop(f"Two findings are about {KNOWN[t]}. Bruno will repair it once: join them.")
+bad = [x for f in findings for x in problems(f)]
+if bad:
+    stop(*bad[:3])
+
+pw, inv = mine["password"][0], mine["invoices"][0]
+if level(pw) < level(inv) or level(pw) < 3:
+    stop(f"{pw['name']}: whoever gets in there sees the data of all the customers, and also changes the prices, without having an account. Can it be less serious than you say, or than the invoices? Look at its severity again.")
+if level(inv) == 1:
+    stop(f"{inv['name']}: any customer can read the name and the address of any other one. Vera was worried about exactly this. Is it really Low?")
+if any(level(a) < level(b) for a, b in zip(findings, findings[1:])):
+    stop("The order is not right yet: the most serious finding goes first, because some people only read one. In nano, Control+K cuts a line and Control+U pastes.")
+
+summary = body(sections.get("summary", []))
+if len(words(summary)) < 25:
+    stop("The summary for Vera is empty or too short. Three questions: what have you found, what could happen to her, and what does she have to do now?")
+if len(words(summary)) > 150:
+    stop(f"The summary has {len(words(summary))} words. With more than 150, Vera leaves it for later, and later does not exist. What does she not need?")
+TECHNICAL = r"\bidor\b|\bcurl\b|https?\b|\burls?\b|\bcvss\S*|\bcookies?\b|\bsesion http\b|\bendpoints?\b|\bpayloads?\b|\bexploits?\b|race condition|condicion de carrera|check-then-act|\bapis?\b|\btokens?\b|\bhash(es)?\b|\bsql\b|\bbackend\b|\bjson\b|\bthreads?\b|\bparamet\w+|\bstack traces?\b|\bsynchroni[sz]ed\b|\bbroken access control\b|\bcwe\S*|\bowasp\b|\blab-2026-\d+|\bid=\S*|(?<![\w.])/(?:invoices?|voucher|console|manual|login|account|order)\b|\b(?:404|409|302|403|500)\b(?! (?:euros|customers|people|clientes))"
+found = list(dict.fromkeys(m[0] for m in re.finditer(TECHNICAL, plain(summary))))
+if found:
+    stop("Vera would stop reading at: " + ", ".join(found[:6]) + ". Say in the summary what happens to the shop and to its customers, and leave these words for Bruno.")
+if len(words(body(sections.get("tested", [])))) < 5:
+    stop("The section What we tested is empty. Without it, nobody knows what you have not looked at.")
+if len(words(body(sections.get("rest", [])))) < 8:
+    stop("The last section is empty. The scanner will find its flaw again next week: say why it is not one. And what did nobody have time to try?")
+print("Vera can read it, Bruno can work with it, and nothing in it is a secret.")

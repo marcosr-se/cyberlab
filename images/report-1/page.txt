@@ -1,0 +1,16 @@
+PERMISSION TO TEST
+
+OWNER      Lantern Supplies
+TESTERS    Kettle: Iris and you. Nobody else
+QUESTION   Can a customer see or change what is not theirs?
+DATES      the nights of 11 to 15 January 2027, from 20:00 to 06:00 (Madrid)
+FROM       192.0.2.40, the address of Kettle
+
+IN         shop.lantern.example     198.51.100.10
+           stock.lantern.example    198.51.100.11   (how many lamps are left)
+OUT        everything else. Two examples, which belong to other companies:
+           mail.lantern.example     the company MailBoat
+           pay.tallship.example     the company Tallship, the payments
+
+THE END    report on 22 January · all that we leave behind is removed ·
+           a second look at the repairs before 26 February
