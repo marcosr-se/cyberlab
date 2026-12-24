@@ -4,7 +4,7 @@ export NUBE=/usr/local/lib/nube/nube.py STATE=/var/lib/nube/state.json
 python3 - <<'P'
 import json, os, subprocess, sys
 state = json.load(open(os.environ["STATE"]))
-site = next(b for b, d in state["buckets"].items() if "public/index.html" in d["objects"] or "old/labels-settings.ini" in d["objects"])
+site = state["roles"]["web-editor"]["policies"]["web-editor"]["Statement"][1]["Resource"][13:]
 arn, files = "arn:aws:s3:::" + site, state["buckets"][site]["objects"]
 def stop(text): print(text); sys.exit(1)
 def ask(rows):
@@ -21,7 +21,7 @@ team = "role/web-editor"
 each([(team, "GetObject", "drafts/new.txt"), (team, "PutObject", "drafts/new.txt"), (team, "PutObject", "public/index.html"), (team, "DeleteObject", "drafts/new.txt"), (team, "ListBucket", "")], True,
      lambda r, a: f"The website is fine, but the web team cannot work: {r[1]} on {r[2] or 'the bucket'} is not allowed to web-editor any more. A Deny for everybody is also for them.")
 # and now, what anybody can try
-private = [k for k in files if not k.startswith("public/")] + ["drafts/next-draft.txt", "old/another.zip", "publicity/plan.txt", "accounts.csv"]
+private = [k for k in files if not k.startswith("public/")] + ["drafts/next-draft.txt", "old/another.zip", "backup/another.zip", "publicity/plan.txt", "accounts.csv"]
 each([(None, "GetObject", k) for k in private], False, lambda r, a: f"The website works, but anybody can still read {r[2]}.")
 each([(None, "ListBucket", "", {"s3:prefix": p}) for p in ("", "public/", "drafts/", "old/")], False, lambda r, a: "The files are closed, but anybody can still ask for the list of their names. The browser never asks for that list.")
 each([(None, a, k) for a in ("PutObject", "DeleteObject") for k in ("public/index.html", "drafts/x.txt")], False, lambda r, a: f"Anybody can now do {r[1]} on {r[2]}. Visitors only read.")

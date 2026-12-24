@@ -22,15 +22,21 @@ site, shops, photos = R.sample(["lantern-window", "lantern-catalogue", "lantern-
 star, other, what = R.choice([("lantern-shop", "lantern-shoplifting", "cameras"), ("lantern-fair", "lantern-fairness", "complaints"),
                               ("lantern-lab", "lantern-labour", "contracts"), ("lantern-part", "lantern-partners", "deals")])
 buckets = {}
-def bucket(name, files, rule=None):
-    buckets[name] = {"created": stamp(day(R.randint(300, 1100))), "policy": rule, "objects": {k: {"time": stamp(day(R.randint(2, 200))), "text": t if t.endswith("\n") else t + "\n"} for k, t in files.items()}}
+def bucket(name, files, rule=None, when=lambda name: day(R.randint(2, 200))):
+    buckets[name] = {"created": stamp(day(R.randint(300, 1100))), "policy": rule, "objects": {k: {"time": stamp(when(k)), "text": t if t.endswith("\n") else t + "\n"} for k, t in sorted(files.items())}}
 
-numbers = R.sample(range(10400, 10480), 3)
+# The orders of each morning of the last month. The new ones of today come after them.
+last, month = 10120, []
+for back in range(33, 0, -1):
+    month.append((back, []))
+    for _ in range(R.randint(3, 9)): last += R.randint(1, 2); month[-1][1].append(last)
+numbers = sorted(R.sample(range(last + 1, last + 9), 3))
 people = R.sample([("Pere Vidal", "Harbour Street 4"), ("Ines Prado", "Mill Road 19"), ("Bruno Sala", "North Square 2"), ("Olga Rius", "Station Road 31"), ("Hugo Lago", "Lime Street 8")], 3)
 bucket("lantern-orders", {**{f"new/{n}.json": json.dumps({"number": n, "name": p[0], "street": p[1]}) for n, p in zip(numbers, people)},
-    **{f"cards/{n}.json": json.dumps({"number": n, "paid_with": "a card that ends in " + str(R.randint(1000, 9999))}) for n in numbers}, "labels/10399.txt": "10399\nMarta Gil\nBridge Street 1"},
-    policy(deny("s3:*", [s3("lantern-orders"), s3("lantern-orders", "*")], "OnlyEncrypted", Principal="*", Condition={"Bool": {"aws:SecureTransport": "false"}})))
-bucket("lantern-reports", {"2026-10.csv": "number\n10102", "2026-11.csv": "number\n10233"})
+    **{f"cards/{n}.json": json.dumps({"number": n, "paid_with": "a card that ends in " + str(R.randint(1000, 9999))}) for n in [x for _, orders in month for x in orders] + numbers}},
+    policy(deny("s3:*", [s3("lantern-orders"), s3("lantern-orders", "*")], "OnlyEncrypted", Principal="*", Condition={"Bool": {"aws:SecureTransport": "false"}})),
+    lambda name: day(next((back + 1 for back, orders in month if int(name[-10:-5]) in orders), 1), 19))
+bucket("lantern-reports", {"2026-10.csv": "number\n9870", "2026-11.csv": "number\n10034", "2026-12.csv": "number\n10120"}, when=lambda name: datetime(2026, int(name[5:7]), 1, 6, 0, R.randint(10, 50)))
 key, old = "NKEY" + word(16), secret()
 settings = f"""# Settings of the program that prints the labels
 orders  = lantern-orders
@@ -40,9 +46,10 @@ reports = lantern-reports
 key_id  = {key}
 secret  = {old}
 """
+leak = R.choice(["old", "backup", "tests"]) + "/" + R.choice(["labels-settings.ini", "settings-copy.ini", "settings-2025.ini"])
 drafts = R.sample(["january-prices.txt", "new-lamp-names.txt", "letter-to-customers.txt", "black-friday.txt"], 2)
 bucket(site, {"public/index.html": "<h1>Lantern</h1><p>Lamps since 1987.</p>", "public/style.css": "h1 { color: orange }", "public/img/lamp.svg": "<svg></svg>",
-    **{f"drafts/{d}": "Not published yet." for d in drafts}, "old/labels-settings.ini": settings},
+    **{f"drafts/{d}": "Not published yet." for d in drafts}, leak: settings},
     policy(allow(["s3:GetObject", "s3:ListBucket"], [s3(site), s3(site, "*")], "Website", Principal="*")))
 bucket(shops, {"prices-for-shops.csv": "lamp;price\ndesk;14\nfloor;31"},
     policy(allow("s3:GetObject", s3(shops, "*"), "OnlyFromTheOffice", Principal="*", Condition={"IpAddress": {"aws:SourceIp": "192.0.2.0/24"}})))
@@ -70,6 +77,7 @@ users = {"leo": user("leo", policy(allow(["s3:GetObject", "s3:PutObject"], s3(ph
          "sara": user("sara", policy(allow("s3:ListBucket", f"arn:aws:s3:::{star}*"), allow("s3:GetObject", f"arn:aws:s3:::{star}*/*"))),
          "omar": user("omar", omar),
          "labels": user("labels", policy(allow("s3:*", "*")), **{key: {"secret": old, "status": "Active", "created": "2023-03-02 09:14:20"}})}
+users["labels"]["created"] = "2023-03-02 09:13:41"
 roles = {"technician": role("technician", policy(allow("*", "*")), office),
          "web-editor": role("web-editor", policy(allow(["s3:GetObject", "s3:PutObject", "s3:DeleteObject"], s3(site, "*")), allow("s3:ListBucket", s3(site))), office),
          "labels": role("labels", policy(allow("s3:*", "*")), machines)}
@@ -80,24 +88,23 @@ desk = {n: f"192.0.2.{i}" for n, i in zip(["leo", "sara", "omar", "editor"], R.s
 calls = []
 def call(t, address, who, action, where, result="ok"): calls.append((t, f"{t:%Y-%m-%dT%H:%M:%SZ} {address} {who} {action} {where} {result}"))
 sec = lambda n: timedelta(seconds=n)
-number = 10120
-for back in range(33, 0, -1):
+for back, orders in month:
     t = day(back, 6).replace(minute=0, second=R.randint(1, 5)); call(t, server, "user/labels", "s3:ListBucket", s3("lantern-orders"))
-    for n in range(R.randint(3, 9)):
-        number += R.randint(1, 2); t += sec(R.randint(1, 3))
+    for number in orders:
+        t += sec(R.randint(1, 3))
         call(t, server, "user/labels", "s3:GetObject", s3("lantern-orders", f"new/{number}.json")); call(t + sec(1), server, "user/labels", "s3:PutObject", s3("lantern-orders", f"labels/{number}.txt"))
     if t.day == 1: call(t + sec(4), server, "user/labels", "s3:PutObject", s3("lantern-reports", f"{t:%Y-%m}.csv"))
     for _ in range(R.randint(18, 30)): call(day(back, R.randint(0, 23)), f"198.18.{R.randint(0, 255)}.{R.randint(1, 254)}", "nobody", "s3:GetObject", s3(site, R.choice(["public/index.html", "public/style.css", "public/img/lamp.svg"])))
     for _ in range(R.randint(0, 3)): call(day(back), desk["editor"], "role/web-editor", *R.choice([("s3:PutObject", s3(site, "public/index.html")), ("s3:PutObject", s3(site, "drafts/" + drafts[0])), ("s3:GetObject", s3(site, "drafts/" + drafts[1])), ("s3:ListBucket", s3(site))]))
     for n in ("leo", "sara", "omar"):
         if R.random() < .5: call(day(back), desk[n], "user/" + n, "s3:GetObject", s3(*{"leo": (photos, "2026/fair-02.txt"), "sara": (star, "list.txt"), "omar": ("lantern-office", min(f for f in files if f.startswith(allowed)))}[n]))
-t = day(R.randint(4, 12), 3)
-for action, where in [("s3:ListBucket", s3(site)), ("s3:GetObject", s3(site, "drafts/" + drafts[0])), ("s3:GetObject", s3(site, "old/labels-settings.ini"))]: call(t, stranger, "nobody", action, where); t += sec(R.randint(5, 40))
+night = R.randint(4, 12); t = day(night, 3)
+for action, where in [("s3:ListBucket", s3(site)), ("s3:GetObject", s3(site, "drafts/" + drafts[0])), ("s3:GetObject", s3(site, leak))]: call(t, stranger, "nobody", action, where); t += sec(R.randint(5, 40))
 t += sec(R.randint(200, 900))
 call(t, stranger, "user/labels", "s3:ListAllMyBuckets", "arn:aws:s3:::*"); t += sec(9)
 call(t, stranger, "user/labels", "iam:CreateUser", f"arn:aws:iam::{ACCOUNT}:user/backup", "AccessDenied"); t += sec(14)
 for b in ("lantern-orders", other): call(t, stranger, "user/labels", "s3:ListBucket", s3(b)); t += sec(R.randint(3, 20))
-for i in range(R.randint(9, 16)): call(t, stranger, "user/labels", "s3:GetObject", s3("lantern-orders", f"cards/{number - 3 * i}.json")); t += sec(1)
+for n in sorted((x for back, orders in month if back > night for x in orders), reverse=True)[:R.randint(9, 16)]: call(t, stranger, "user/labels", "s3:GetObject", s3("lantern-orders", f"cards/{n}.json")); t += sec(1)
 call(t, stranger, "user/labels", "s3:GetObject", s3(other, f"{what}-2026.txt"))
 bucket("lantern-trail", {"calls.log": "\n".join(x for _, x in sorted(calls))})
 
@@ -123,4 +130,4 @@ This machine is labels-1. Lantern rents it in Nube. Its address is {server}
 You have the role technician.
 """)
 readable = sum(nube.decide(state, nube.identity(state, "user", "omar"), "s3:GetObject", s3("lantern-office", f), {})[0] == "allowed" for f in files)
-for k, v in dict(folder=folder, star=other, count=readable, open=site, stranger=stranger).items(): print(f"{k}={v}")
+for k, v in dict(folder=folder, star=other, count=readable, open=leak, stranger=stranger).items(): print(f"{k}={v}")
