@@ -12,7 +12,8 @@ function Get-Text($identity) {
 }
 function Find-Row($rows, $identity) {
     $text = Get-Text $identity
-    $rows | Where-Object { $text -in $_.SamAccountName, $_.SID, (Get-Dn $_) } | Select-Object -First 1
+    # The short name of a computer ends in $, and nobody has to write it
+    $rows | Where-Object { $text -in $_.SamAccountName, $_.SID, (Get-Dn $_) -or "$text$" -eq $_.SamAccountName } | Select-Object -First 1
 }
 function Stop-NotFound($cmdlet, $identity) {
     $text = "Cannot find an object with identity: '$(Get-Text $identity)' under: '$Root'."

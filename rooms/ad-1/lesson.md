@@ -133,7 +133,7 @@ These two commands change a group:
 | `Add-ADGroupMember 'GROUP' -Members NAME` | puts somebody in |
 | `Remove-ADGroupMember 'GROUP' -Members NAME` | takes somebody out. It asks *Are you sure?*, and `Y` is yes |
 
-`NAME` can be a person or a group. If it has spaces, it needs quotes too.
+`NAME` is the `SamAccountName` of a person, or a group. If it has spaces, it needs quotes too.
 
 There is a rule for the groups with a lot of power: **people with their names, and no groups inside**. Then the list says the truth in one look, and nobody gets in through a side door.
 

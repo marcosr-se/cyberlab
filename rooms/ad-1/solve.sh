@@ -1,6 +1,6 @@
 cd ~/office
 p() { pwsh -NoProfile -NonInteractive -Command "$1" </dev/null; }
-echo "ticket=c"
+echo "ticket=b"
 echo "ou=$(p '(Get-ADUser nina).DistinguishedName' | cut -d, -f2 | cut -d= -f2)"
 echo "hidden=$(p "(Get-ADGroupMember 'Domain Admins' -Recursive).SamAccountName" | grep -vxFf approved-admins.txt)"
 echo "screen=$(p "(Import-Csv policies.csv | Where-Object LinkedTo -eq 'DC=lantern,DC=example' | Where-Object Setting -like '*screen*').Value")"
