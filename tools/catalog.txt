@@ -50,7 +50,7 @@ sigma-1|Rules That Catch|2.5|D|own|siem-1|sigma siem|Escribir reglas que detecte
 pcap-1|The Attack in Packets|2.5|D|data|net-2 logs-1|traffic|Investigar una captura de red completa
 ids-1|Tripwires|2|LFD|own|pcap-1|ids|Cortafuegos e IDS: qué ven y qué no
 phish-1|Hook, Line and Sinker|1.5|LD|data|soc-1|phishing|Analizar correos sospechosos sin abrirlos
-winlog-1|Windows Remembers|2.5|LD|data|win-1 logs-1|winlogs windows|Registros de Windows con muestras públicas
+winlog-1|Windows Remembers|2.5|LD|data|win-1 logs-1|winlogs windows|Los eventos de Windows que importan y cómo preguntarles con PowerShell
 hunt-1|Looking for Trouble|2|LD|data|sigma-1 winlog-1|hunting attck|Buscar sin alerta previa, con MITRE ATT&CK
 mal-1|Safe Dissection|2|LD|data|py-2|malware|Analizar un programa sin ejecutarlo, con muestras inofensivas
 foren-1|What the Disk Knows|2.5|LD|data|logs-1|forensics|Evidencias en disco y memoria, y cómo conservarlas

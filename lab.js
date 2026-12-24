@@ -80,10 +80,12 @@ export function networkArgs(net) {
     "-o", "com.docker.network.bridge.gateway_mode_ipv4=isolated", `cyberlab-${net}`];
 }
 
-export function runArgs({ name, image, ips, memory = "512m" }) {
+// `firewall` lets a machine change the rules of its own network card, and nothing else. Only the rooms about firewalls use it.
+export function runArgs({ name, image, ips, memory = "512m", firewall = false }) {
   const [net, host] = Object.entries(ips)[0];
   return ["run", "-d", "--init", "--name", `cyberlab-${name}`, "--hostname", name, "--label", LABEL,
-    "--network", `cyberlab-${net}`, "--ip", ipOf(net, host), "--network-alias", name, "--memory", memory, "--pids-limit", "512", `cyberlab/${image}`];
+    "--network", `cyberlab-${net}`, "--ip", ipOf(net, host), "--network-alias", name, "--memory", memory, "--pids-limit", "512",
+    ...(firewall ? ["--cap-add", "NET_ADMIN"] : []), `cyberlab/${image}`];
 }
 
 const machines = (m) => [...m.targets, ...(m.attackbox ? [ATTACKBOX] : [])];
@@ -136,6 +138,16 @@ async function collectAnswers(name) {
 export function runScript(where, file, user) {
   return docker(["exec", "-i", ...(user ? ["-u", user] : []), `cyberlab-${where}`,
     ...(file.endsWith(".py") ? ["python3", "-"] : ["bash", "-s"])], { input: fs.readFileSync(file), timeout: 180_000 });
+}
+
+// A check is one script, or several from different machines: all of them must say yes.
+export async function runCheck(room, check) {
+  let r;
+  for (const c of [check].flat()) {
+    r = await runScript(c.where, path.join(room.dir, c.script), c.user);
+    if (r.code !== 0) return r;
+  }
+  return r;
 }
 
 // ---- terminal: Docker Engine API over its local socket ----

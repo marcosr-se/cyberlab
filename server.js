@@ -87,7 +87,7 @@ const taskActions = {
   async check({ room, task, review }) {
     if (!task.check) return { error: "This task has no check." };
     if (!isOn(room)) return { error: "Start the machine first." };
-    const r = await lab.runScript(task.check.where, path.join(room.dir, task.check.script), task.check.user);
+    const r = await lab.runCheck(room, task.check);
     if (r.code === 0) prog.finish(of(room), room, task, { review });
     return { correct: r.code === 0, message: (r.out.trim() || r.err.trim()).slice(-500) };
   },

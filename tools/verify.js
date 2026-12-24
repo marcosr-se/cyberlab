@@ -90,9 +90,16 @@ async function solve(room) {
     const live = await lab.startRoom(room, (l) => log.write("    " + l + "\n"));
     say(`  started in ${seconds(t0)}`);
     await terminalWorks(room);
+    // A machine with a firewall can change its own network. Try to use that to get out: it must fail.
+    for (const t of room.machine.targets.filter((x) => x.firewall)) {
+      const gw = lab.ipOf("front", 1), own = lab.ipOf("front", 77);
+      await sh(t.name, `ip addr add ${own}/24 dev eth0; ip route add default via ${gw}`);
+      test(`${t.name} cannot get out, even with permission over its network card`, !(await connects(t.name, "1.1.1.1", 443)) && !(await connects(t.name, "host.docker.internal", 80)) && !(await connects(t.name, gw, 22)));
+      await sh(t.name, `ip route del default; ip addr del ${own}/24 dev eth0`);
+    }
     const where = room.terminals[0];
     const checks = room.tasks.filter((t) => t.check);
-    const run = (t) => lab.runScript(t.check.where, path.join(room.dir, t.check.script), t.check.user);
+    const run = (t) => lab.runCheck(room, t.check);
     for (const t of checks) test(`${t.id}: the check says no before the fix`, (await run(t)).code !== 0);
     const r = await lab.runScript(where.container, path.join(room.dir, "solve.sh"), where.user);
     const got = lab.parseAnswers(r.out);

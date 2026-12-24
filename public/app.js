@@ -78,7 +78,7 @@ function notebookPage() {
 function taskBox(t) {
   const msg = h("p", { class: "msg", role: "alert" });
   const send = async (action, body) => {
-    msg.textContent = action === "check" ? "Checking: using it normally first, then attacking it…" : "";
+    msg.textContent = action === "check" ? t.side === "detect" ? "Checking: trying it with new cases, good and bad…" : "Checking: using it normally first, then attacking it…" : "";
     const r = await post(room.id, action, { task: t.id, review: room.review, ...body });
     if (r.error || r.correct === false) { msg.textContent = r.error ?? r.message ?? "Not that. Look at it again."; return; }
     await refreshRoom(t.id);
@@ -86,7 +86,7 @@ function taskBox(t) {
   const submit = (action, field) => (e) => { e.preventDefault(); const f = e.target.elements[0]; send(action, field ? { [field]: f.value } : {}); };
   const label = "Your answer";
   const form = t.done ? null
-    : t.kind === "check" ? h("form", { onsubmit: submit("check") }, h("button", { class: "primary" }, "Check my fix"))
+    : t.kind === "check" ? h("form", { onsubmit: submit("check") }, h("button", { class: "primary" }, t.side === "detect" ? "Check my work" : "Check my fix"))
     : t.kind === "explain" ? h("form", { onsubmit: submit("explain", "text") }, h("textarea", { rows: 4, "aria-label": label }), h("button", { class: "primary" }, "Save and compare"))
     : h("form", { onsubmit: submit("answer", "answer") }, h("input", { "aria-label": label, autocomplete: "off", autocapitalize: "off", spellcheck: "false" }), h("button", { class: "primary" }, "Submit"));
   const left = t.hintsTotal - t.hints.length;

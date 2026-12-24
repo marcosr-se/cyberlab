@@ -804,7 +804,7 @@
     "winlogs",
     "windows"
    ],
-   "es": "Registros de Windows con muestras públicas"
+   "es": "Los eventos de Windows que importan y cómo preguntarles con PowerShell"
   },
   {
    "id": "hunt-1",

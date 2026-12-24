@@ -1,0 +1,30 @@
+{
+  "about": "No alert has gone off. Forty computers, and you believe that one of them is not well.",
+  "machine": { "targets": [ { "name": "target", "image": "hunt-1", "ips": { "front": 10 } } ] },
+  "terminals": [ { "label": "student@target", "container": "target", "user": "student", "side": "detect" } ],
+  "tasks": [
+    { "id": "rare", "points": 20, "key": "rare", "review": true, "side": "detect",
+      "ask": "`startup.csv` has the programs that start by themselves on each computer. One of them should not be there. Write its full path.",
+      "hints": ["What is on forty computers is normal. What is on only one deserves a look.", "Remove the name of the computer, so that equal programs are equal lines: `cut -d, -f2,3`. Then count them, with the smallest numbers first.", "`tail -n +2 startup.csv | cut -d, -f2,3 | sort | uniq -c | sort -n | head`. Three appear once. Look at the folder, the publisher and, letter by letter, the name."],
+      "solution": "`tail -n +2 startup.csv | cut -d, -f2,3 | sort | uniq -c | sort -n | head`. Three programs are on one computer only. Two have a known publisher and a normal folder. The third one lives in a hidden folder, nobody knows its publisher, and its name imitates a real one." },
+    { "id": "masquerade", "points": 10, "answers": ["T1036"], "review": true,
+      "ask": "`attack.csv` is a small piece of MITRE ATT&CK. Which **id** has the trick of giving a program a name that is almost the same as a good one?",
+      "hints": ["Read the column `description`.", "`grep -i name attack.csv`", "Its name comes from *masquerade*, a party with masks."],
+      "solution": "`T1036`, Masquerading." },
+    { "id": "autostart", "points": 10, "answers": ["T1547"], "review": true,
+      "ask": "And which id has the fact that this program starts by itself when somebody opens a session?",
+      "hints": ["There are three techniques of the tactic *Persistence*. Which one is about starting with the session?", "`grep Persistence attack.csv`", "It is not the one about the clock, and it is not the one about accounts."],
+      "solution": "`T1547`, Boot or Logon Autostart Execution. The same program uses two techniques: that is normal." },
+    { "id": "beacon", "points": 30, "key": "beacon", "review": true, "side": "detect",
+      "ask": "Some malicious programs call home **at regular intervals** to ask for orders. In `connections.csv`, which destination is called like that?",
+      "hints": ["If your suspicion is right, you already know which computer to look at.", "Look at the connections of that computer: `grep <computer> connections.csv`. For each destination, look at the minutes. Which one is like a clock?", "Every five minutes, more or less a few seconds, and always with almost the same number of bytes."],
+      "solution": "`grep ',<computer>,' connections.csv | cut -d, -f3 | sort | uniq -c` gives you the destinations, and then you look at the times of each one. People are irregular: they click three times and go for a coffee. Programs are not." },
+    { "id": "tool", "points": 30, "side": "detect", "check": { "where": "target", "script": "check-tool.sh", "user": "root" },
+      "ask": "Now without knowing the computer in advance. Finish `~/beacon.py` as the lesson says: it receives a file like `connections.csv` and prints each pair *computer destination* whose calls are **regular**. Regular means 20 calls or more, and that all the intervals are between 80 % and 120 % of the average.",
+      "hints": ["The program of the lesson already keeps the times of each pair. You need the list of differences: each time minus the previous one.", "`gaps = [b - a for a, b in zip(times, times[1:])]` gives the differences, and `average = sum(gaps) / len(gaps)`.", "The condition: `if len(times) >= 20 and min(gaps) > 0.8 * average and max(gaps) < 1.2 * average:`"],
+      "solution": "```python\nimport sys\nfrom datetime import datetime\n\ncalls = {}\nfor line in open(sys.argv[1]):\n    if line.startswith(\"time\"):\n        continue\n    when, computer, destination, size = line.strip().split(\",\")\n    seconds = datetime.strptime(when, \"%Y-%m-%dT%H:%M:%SZ\").timestamp()\n    calls.setdefault((computer, destination), []).append(seconds)\n\nfor (computer, destination), times in calls.items():\n    if len(times) < 20:\n        continue\n    gaps = [b - a for a, b in zip(times, times[1:])]\n    average = sum(gaps) / len(gaps)\n    if min(gaps) > 0.8 * average and max(gaps) < 1.2 * average:\n        print(computer, destination)\n```" },
+    { "id": "hypothesis", "points": 15,
+      "ask": "Choose another technique from `attack.csv` and write a hunt for it: the **hypothesis** (*if somebody had done X, I would see Y*), where you would look, and what would tell you that you are wrong.",
+      "model": "For example, with `T1136`, Create Account:\n\n**Hypothesis:** *if somebody had got into one of our servers, they would have created an account to come back, and it would not be on the list of Human Resources.*\n**Where:** *the list of users of each server, and the lines of `useradd` in `auth.log` of the last 30 days.*\n**How:** *compare the accounts with the list of employees and of services.*\n**I am wrong if:** *every account is on the list, and every `useradd` comes from the usual program.*\n\nA hunt that finds nothing is not a failure. You have checked something that you only believed, and if you save the question as a rule, nobody will have to do it by hand again." }
+  ]
+}

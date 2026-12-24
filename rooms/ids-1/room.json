@@ -1,0 +1,37 @@
+{
+  "about": "Close the doors that nobody should use, and put a guard that recognises trouble at the ones that stay open.",
+  "machine": { "attackbox": true, "web": "target", "targets": [
+    { "name": "target", "image": "ids-1", "ips": { "front": 10 }, "memory": "1g", "firewall": true },
+    { "name": "office", "image": "ids-1-office", "ips": { "front": 20 } } ] },
+  "terminals": [
+    { "label": "root@target", "container": "target", "user": "root", "side": "fix" },
+    { "label": "office@office", "container": "office", "user": "office", "side": "learn" },
+    { "label": "hacker@attackbox", "container": "attackbox", "user": "hacker", "side": "attack" }
+  ],
+  "tasks": [
+    { "id": "default", "points": 5, "answers": ["drop", "policy drop", "reject", "closed", "close"], "review": true,
+      "ask": "What should a firewall do with a packet that no rule talks about: `accept` or `drop`?",
+      "hints": ["Tomorrow somebody will install a new program that opens a port, and will not tell you.", "Which mistake is worse: that something good does not work, or that something bad gets in without anybody noticing?", "If it is closed by default, a forgotten door is a closed door."],
+      "solution": "`drop`. If you forget something good, somebody will complain in five minutes. If you forget something bad, nobody will tell you." },
+    { "id": "wall", "points": 35, "review": true, "side": "fix",
+      "check": [ { "where": "target", "script": "check-load.sh", "user": "root" }, { "where": "attackbox", "script": "check-outside.sh" }, { "where": "office", "script": "check-office.sh" }, { "where": "target", "script": "check-self.sh", "user": "root" } ],
+      "ask": "Write the firewall of `target` in `/etc/nftables.conf`, and load it with `nft -f /etc/nftables.conf`:\n\n- port **80**: for everybody\n- ports **22** and **9000**: only for the office, `10.13.37.20`\n- everything else: closed, the database on port **5432** too",
+      "hints": ["Two things: change the policy of the chain, and add two lines where it says *write your rules here*.", "The first line lets everybody into port 80: `tcp dport 80 accept`. The second one also needs who it comes from: `ip saddr …`.", "`policy drop;`, `tcp dport 80 accept` and `ip saddr 10.13.37.20 tcp dport { 22, 9000 } accept`"],
+      "solution": "```\n    type filter hook input priority 0; policy drop;\n    …\n    tcp dport 80 accept\n    ip saddr 10.13.37.20 tcp dport { 22, 9000 } accept\n```\nThe two lines that were already there matter a lot. Without `established`, the answers to what the machine asks for would not come in. Without `lo`, the shop could not talk to its own database." },
+    { "id": "scout", "points": 15, "key": "scout", "side": "detect",
+      "ask": "On `target`, in the folder `~/ids`, try the rule that is already written against the capture of this morning: `ids-try example.rules morning.pcap`. Which address does it warn about?",
+      "hints": ["Go to the folder first: `cd ~/ids`.", "Each line has two addresses, with an arrow between them.", "The one on the left of the arrow, without the port."],
+      "solution": "`cd ~/ids && ids-try example.rules morning.pcap`. The scanner says its name in the `User-Agent`. A careful attacker would change it, so this rule only catches the lazy ones. There are a lot of lazy ones." },
+    { "id": "admin", "points": 30, "review": true, "side": "detect", "check": { "where": "target", "script": "check-admin.sh", "user": "root" },
+      "ask": "Write your own rule in `~/ids/admin.rules`. It has to warn when somebody **from outside** asks for a page whose address **starts with** `/admin`. The office uses that page every day, so it must not set it off. Try it with `morning.pcap`.",
+      "hints": ["Copy the example: `cp example.rules admin.rules`. Change the message, the `sid`, and what it looks for.", "It no longer looks at `http.user_agent`. It looks at `http.uri`. And the content has to be at the beginning.", "`http.uri; content:\"/admin\"; startswith;`. The part `$EXTERNAL_NET any -> $HOME_NET any` already leaves the office out."],
+      "solution": "```\nalert http $EXTERNAL_NET any -> $HOME_NET any (msg:\"Somebody outside asks for the admin page\"; http.uri; content:\"/admin\"; startswith; sid:1000002; rev:1;)\n```\nWithout `startswith`, it would also warn about the article `/blog/administration-of-a-shop`." },
+    { "id": "blind", "points": 15, "side": "detect",
+      "ask": "Try your rule with `encrypted.pcap`. It is the same visitor, asking for the same pages, but with HTTPS. What happens, and why? What would you do so that you do not depend on that?",
+      "model": "There are no alerts. With HTTPS, the IDS only sees who talks to whom, when, and how much. The address of the page is inside, encrypted, and the rule has nothing to read.\n\nWhat you can do: look **where it is already decrypted**. The website itself knows which pages it is asked for, so its own log is the best place for this rule. Some companies also put a machine in front that opens the encryption and looks inside. And the IDS is still useful for what it does see: scans, strange destinations, regular calls.\n\nNo tool sees everything. That is why there are several, each one in a different place." },
+    { "id": "ips", "points": 5, "answers": ["ips", "an ips", "the ips"], "review": true,
+      "ask": "One of these two can cut the conversation by itself, and the other one only warns: IDS and IPS. Which one can cut?",
+      "hints": ["The last letter but one is a D or a P.", "D is for *detection*. What is the P for?", "Prevention."],
+      "solution": "The **IPS**, *prevention*. It seems better, but if it makes a mistake, it cuts off a real customer. That is why people start with detection, adjust the rules, and only then let it cut." }
+  ]
+}
