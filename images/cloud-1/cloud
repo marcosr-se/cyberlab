@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""The command of Nube, an invented cloud. Its words are the ones of the command "aws", so what you type here also works there."""
+import configparser, hashlib, hmac, json, os, subprocess, sys
+from pathlib import Path
+
+HELP = """cloud [--profile NAME | --no-sign-request] …
+
+  sts get-caller-identity                                       who am I?
+  s3 ls                                                         the buckets
+  s3 ls s3://BUCKET/FOLDER/  [--recursive]                      what is in one of them
+  s3 cp s3://BUCKET/FILE FILE                                   brings a file. With - in place of the last word, shows it
+  s3 cp FILE s3://BUCKET/FILE                                   takes a file there
+  s3 rm s3://BUCKET/FILE                                        deletes it
+  s3api get-bucket-policy --bucket BUCKET                       the policy of a bucket. Also delete-bucket-policy
+  s3api put-bucket-policy --bucket BUCKET --policy file://FILE
+  iam list-users | list-roles
+  iam list-user-policies --user-name NAME                       the names of the policies. Also list-role-policies --role-name
+  iam get-user-policy --user-name NAME --policy-name POLICY     Also get-role-policy --role-name
+  iam put-role-policy --role-name NAME --policy-name POLICY --policy-document file://FILE
+  iam get-role --role-name NAME
+  iam simulate-principal-policy --policy-source-arn ARN --action-names ACTION --resource-arns ARN
+  iam list-access-keys --user-name NAME
+  iam update-access-key --user-name NAME --access-key-id KEY --status Inactive
+  iam delete-access-key --user-name NAME --access-key-id KEY
+  ec2 describe-instances
+  ec2 associate-iam-instance-profile --instance-id ID --iam-instance-profile Name=ROLE"""
+
+def stop(text, code=252): print(text, file=sys.stderr); sys.exit(code)
+
+# ---- the words that were typed ----
+SWITCHES, LISTS = {"--no-sign-request", "--recursive", "--quiet"}, {"--action-names", "--resource-arns"}
+words, options, rest = [], {}, sys.argv[1:]
+while rest:
+    w = rest.pop(0)
+    if w in ("--help", "help"): print(HELP); sys.exit()
+    if not w.startswith("--"): words.append(w); continue
+    name, _, value = w.partition("=")
+    if name in SWITCHES: options[name] = True
+    elif value: options[name] = [value]
+    else:
+        options[name] = []
+        while rest and not rest[0].startswith("--") and (name in LISTS or not options[name]): options[name].append(rest.pop(0))
+        if not options[name]: stop(f"{name} needs a value after it. See: cloud help")
+used = {"--profile", "--no-sign-request", "--query", "--output", "--region"}
+def get(name, default=None):
+    used.add(name)
+    if name in options: return options[name] if name in LISTS or name in SWITCHES else options[name][0]
+    if default is None: stop(f"This command needs {name}. See: cloud help")
+    return default
+def document(name):
+    where = get(name)
+    if not where.startswith("file://"): stop(f"Write file:// before the name of the file: {name} file://{where}")
+    try: return json.loads(Path(where[7:]).read_text())
+    except OSError: stop(f"Unable to load the file {where[7:]}: it is not there.")
+    except json.JSONDecodeError as e: stop(f"{where[7:]} is not valid JSON. Line {e.lineno}, column {e.colno}: {e.msg}. Look at the commas and the brackets near there.")
+
+# ---- who is asking: first a key in the environment, then the file of keys, and at the end the role of this machine ----
+def credentials():
+    if get("--no-sign-request", False): return {"anonymous": True}
+    if os.environ.get("CLOUD_ACCESS_KEY_ID"): return {"key": os.environ["CLOUD_ACCESS_KEY_ID"], "secret": os.environ.get("CLOUD_SECRET_ACCESS_KEY", "")}
+    book, profile = configparser.ConfigParser(interpolation=None), get("--profile", "default")
+    book.read(os.environ.get("CLOUD_SHARED_CREDENTIALS_FILE", str(Path.home() / ".cloud/credentials")))
+    if profile in book: return {"key": book[profile]["cloud_access_key_id"], "secret": book[profile]["cloud_secret_access_key"], "token": book[profile].get("cloud_session_token")}
+    if profile != "default": stop(f"The config profile ({profile}) could not be found")
+    return {"machine": True}
+
+def ask(operation, **q):
+    extra = set(options) - used
+    if extra: stop(f"I do not know the option {sorted(extra)[0]} here. See: cloud help")
+    body, who = json.dumps({"operation": operation, **q}), credentials()
+    # The secret never travels: it signs the request, and Nube checks the signature.
+    if "secret" in who: who["signature"] = hmac.new(who.pop("secret").encode(), body.encode(), hashlib.sha256).hexdigest()
+    server = "/usr/local/lib/nube/nube.py"
+    server = ["sudo", "-n", "-u", "nube", server] if os.path.exists(server) else [sys.executable, str(Path(__file__).resolve().parent / "nube.py")]
+    p = subprocess.run(server, input=json.dumps({"body": body, **who}), capture_output=True, text=True)
+    if p.returncode: stop("Nube does not answer. " + p.stderr.strip()[-300:], 255)
+    r = json.loads(p.stdout)
+    if "error" in r: stop(f"\nAn error occurred ({r['error']}) when calling the {operation} operation: {r['text']}", 254)
+    return r["answer"]
+def show(x): print(json.dumps(x, indent=4, ensure_ascii=False))
+
+def place(text):
+    bucket, _, key = text[5:].partition("/")
+    if not bucket: stop("Which bucket? s3://BUCKET/FILE")
+    return bucket, key
+
+service, verb, words = (words + ["", ""])[0], (words + ["", ""])[1], words[2:]
+is_s3 = lambda w: w.startswith("s3://")
+if service == "sts" and verb == "get-caller-identity": show(ask("GetCallerIdentity"))
+elif service == "s3" and verb == "ls":
+    if not words:
+        for when, name in ask("ListBuckets"): print(when, name)
+    else:
+        bucket, key = place(words[0] if is_s3(words[0]) else "s3://" + words[0]); deep = get("--recursive", False)
+        folder, seen, found = key[:key.rfind("/") + 1], set(), ask("ListObjects", bucket=bucket, key=key)
+        for when, size, name in found:
+            inside = name[len(folder):].split("/")
+            if len(inside) > 1 and not deep:
+                if inside[0] not in seen: seen.add(inside[0]); print(f"{'PRE':>30} {inside[0]}/")
+            else: print(f"{when} {size:>10} {name if deep else inside[0]}")
+        if not found: sys.exit(1)
+elif service == "s3" and verb == "cp":
+    if len(words) != 2: stop("cp needs two places: from where, and to where. See: cloud help")
+    a, b = words
+    if is_s3(a) and is_s3(b): stop("Nube copies between this machine and a bucket, and not between two buckets.")
+    if is_s3(a):
+        bucket, key = place(a); text = ask("GetObject", bucket=bucket, key=key)
+        if b == "-": sys.stdout.write(text)
+        else:
+            to = Path(b) / key.split("/")[-1] if os.path.isdir(b) else Path(b)
+            to.write_text(text); print(f"download: {a} to {to}")
+    elif is_s3(b):
+        bucket, key = place(b)
+        if not key or key.endswith("/"): key += Path(a).name
+        try: text = sys.stdin.read() if a == "-" else Path(a).read_text()
+        except OSError: stop(f"The user-provided path {a} does not exist.")
+        ask("PutObject", bucket=bucket, key=key, text=text)
+        if not get("--quiet", False): print(f"upload: {a} to s3://{bucket}/{key}")
+    else: stop("One of the two places has to start with s3://")
+elif service == "s3" and verb == "rm" and words and is_s3(words[0]):
+    bucket, key = place(words[0]); ask("DeleteObject", bucket=bucket, key=key); print(f"delete: {words[0]}")
+elif service == "s3api" and verb == "get-bucket-policy": show(ask("GetBucketPolicy", bucket=get("--bucket")))
+elif service == "s3api" and verb == "put-bucket-policy": ask("PutBucketPolicy", bucket=get("--bucket"), policy=document("--policy"))
+elif service == "s3api" and verb == "delete-bucket-policy": ask("DeleteBucketPolicy", bucket=get("--bucket"))
+elif service == "iam" and verb in ("list-users", "list-roles"): show(ask("ListUsers" if verb == "list-users" else "ListRoles"))
+elif service == "iam" and verb == "list-user-policies": show(ask("ListUserPolicies", user=get("--user-name")))
+elif service == "iam" and verb == "list-role-policies": show(ask("ListRolePolicies", role=get("--role-name")))
+elif service == "iam" and verb == "get-user-policy": show(ask("GetUserPolicy", user=get("--user-name"), policy_name=get("--policy-name")))
+elif service == "iam" and verb == "get-role-policy": show(ask("GetRolePolicy", role=get("--role-name"), policy_name=get("--policy-name")))
+elif service == "iam" and verb == "put-user-policy": ask("PutUserPolicy", user=get("--user-name"), policy_name=get("--policy-name"), policy=document("--policy-document"))
+elif service == "iam" and verb == "put-role-policy": ask("PutRolePolicy", role=get("--role-name"), policy_name=get("--policy-name"), policy=document("--policy-document"))
+elif service == "iam" and verb == "get-role": show(ask("GetRole", role=get("--role-name")))
+elif service == "iam" and verb == "simulate-principal-policy": show(ask("SimulatePrincipalPolicy", principal=get("--policy-source-arn"), actions=get("--action-names"), resources=get("--resource-arns")))
+elif service == "iam" and verb == "list-access-keys": show(ask("ListAccessKeys", user=get("--user-name")))
+elif service == "iam" and verb == "update-access-key": ask("UpdateAccessKey", user=get("--user-name"), key=get("--access-key-id"), status=get("--status"))
+elif service == "iam" and verb == "delete-access-key": ask("DeleteAccessKey", user=get("--user-name"), key=get("--access-key-id"))
+elif service == "ec2" and verb == "describe-instances": show(ask("DescribeInstances"))
+elif service == "ec2" and verb == "associate-iam-instance-profile":
+    show(ask("AssociateIamInstanceProfile", instance=get("--instance-id"), profile=get("--iam-instance-profile").replace("Name=", "", 1)))
+else: stop(("I do not know that one.\n\n" if service else "") + HELP)
