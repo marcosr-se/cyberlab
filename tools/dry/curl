@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""The part of curl that the rooms use, talking to Dry.java through files. See tools/dry-site.sh"""
+import os, sys, time, urllib.parse as U, uuid, pathlib
+wire = pathlib.Path(os.environ["DRY_WIRE"])
+args, urls, data, heads, opt = sys.argv[1:], [], [], [], {}
+FULL = {"--data": "d", "--cookie": "b", "--cookie-jar": "c", "--user-agent": "A", "--header": "H", "--request": "X", "--output": "o", "--write-out": "w",
+        "--max-time": "m", "--silent": "s", "--include": "i", "--location": "L", "--fail": "f", "--get": "G", "--head": "I", "--show-error": "S", "--data-raw": "d"}
+while args:
+    a = args.pop(0)
+    if a == "--data-urlencode":
+        k, _, v = args.pop(0).partition("="); data.append(f"{k}={U.quote(v, safe='')}"); continue
+    if a in ("--connect-timeout", "--retry"): args.pop(0); continue
+    if a in FULL: a = "-" + FULL[a]
+    if a.startswith("--") or not a.startswith("-") or a == "-":
+        if a.startswith("--"): sys.exit(f"curl (dry): {a} is not simulated")
+        urls.append(a); continue
+    rest = a[1:]
+    while rest:
+        o, rest = rest[0], rest[1:]
+        if o in "dbcAHXowm":
+            v = rest or args.pop(0); rest = ""
+            if o == "d": data.append(v)
+            elif o == "H": heads.append(v)
+            else: opt[o] = v
+        elif o in "sSiLfGIvN": opt[o] = True
+        else: sys.exit(f"curl (dry): -{o} is not simulated")
+jar = {}
+def load(f):
+    if os.path.exists(f):
+        for l in open(f):
+            p = l.replace("#HttpOnly_", "").rstrip("\n").split("\t")
+            if len(p) == 7: jar[p[5]] = p[6]
+if "b" in opt:
+    if "=" in opt["b"]: jar.update(p.strip().split("=", 1) for p in opt["b"].split(";") if "=" in p)
+    else: load(opt["b"])
+out, code = open(opt["o"], "wb") if "o" in opt else sys.stdout.buffer, 0
+for url in urls:
+    method = opt.get("X") or ("HEAD" if "I" in opt else "POST" if data and "G" not in opt else "GET"); send = "&".join(data)
+    for hop in range(10):
+        u = U.urlsplit(url if "://" in url else "http://" + url); path = u.path or "/"
+        if not (wire / "up").exists(): code = 7; break
+        q = "&".join(x for x in (u.query, send if "G" in opt else "") if x)
+        head = [method, U.quote(path, safe="/%:@!$&'()*+,;=~-._") + ("?" + U.quote(q, safe="%:@!$&'()*+,;=/?~-._") if q else ""), f"Host: {u.netloc}", f"User-Agent: {opt.get('A', 'curl/7.88.1')}",
+                "Accept: */*", "X-dry-from: " + ("127.0.0.1" if u.hostname == "localhost" else "10.13.37.5")] + heads
+        if jar: head.append("Cookie: " + "; ".join(f"{k}={v}" for k, v in jar.items()))
+        body = send.encode() if method not in ("GET", "HEAD") and "G" not in opt else b""
+        if body: head.append("Content-Type: application/x-www-form-urlencoded")
+        name = uuid.uuid4().hex
+        (wire / (name + ".tmp")).write_bytes("\n".join(head).encode() + b"\n\n" + body); (wire / (name + ".tmp")).rename(wire / (name + ".req"))
+        res, end = wire / (name + ".res"), time.time() + float(opt.get("m", 20))
+        while not res.exists():
+            if time.time() > end: code = 28; break
+            time.sleep(0.004)
+        if code: break
+        top, _, page = res.read_bytes().partition(b"\n\n"); res.unlink(); lines = top.decode("latin-1").split("\n"); status = int(lines[0])
+        for l in lines[1:]:
+            k, _, v = l.partition(": ")
+            if k.lower() == "set-cookie":
+                n, _, val = v.split(";")[0].partition("=")
+                if "max-age=0" in v.lower(): jar.pop(n, None)
+                else: jar[n] = val
+        to = next((l.split(": ", 1)[1] for l in lines[1:] if l.lower().startswith("location: ")), None)
+        if "i" in opt or "I" in opt: out.write(("HTTP/1.1 %d\r\n" % status + "".join(l + "\r\n" for l in lines[1:]) + "\r\n").encode("latin-1"))
+        if "L" in opt and to and 300 <= status < 400: url = U.urljoin(url, to); method, send = "GET", ""; continue
+        if "f" in opt and status >= 400: code = 22
+        else: out.write(page)
+        break
+    if "w" in opt and not code: out.flush(); sys.stdout.write(opt["w"].replace("%{http_code}", str(status)).replace("\\n", "\n"))
+if "c" in opt:
+    with open(opt["c"], "w") as f: f.writelines(f"target\tFALSE\t/\tFALSE\t0\t{k}\t{v}\n" for k, v in jar.items())
+sys.exit(code)

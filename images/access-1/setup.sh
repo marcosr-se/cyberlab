@@ -24,9 +24,9 @@ chown root:www $D; chmod 640 $D
 install -d -o www -g www /var/log/site
 thief=$(shuf -n1 -e leo sara tom nina)
 busy=$(shuf -n1 -e $(printf '%s\n' leo sara tom nina | grep -v "$thief"))
-declare -A ip; n=20; for u in "${users[@]}"; do ip[$u]=10.20.0.$((n += 7)); done
+ip() { local n=20 u; for u in "${users[@]}"; do n=$((n + 7)); [ "$u" != "$1" ] || echo 10.20.0.$n; done; }
 own() { awk -F';' -v u="$1" '$2 == u { print $1 }' $D; }
-line() { echo "$1 ${ip[$2]} $2 GET $3 200"; }
+line() { echo "$1 $(ip "$2") $2 GET $3 200"; }
 clock() { printf '2026-12-23T%02d:%02d:%02dZ' $((18 + $1 / 3600)) $(($1 / 60 % 60)) $(($1 % 60)); }
 {
   for u in "${users[@]}"; do
