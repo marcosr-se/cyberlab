@@ -205,3 +205,12 @@ test("machines are isolated by construction", () => {
   const wall = lab.runArgs({ name: "target", image: "base", ips: { front: 10 }, firewall: true });
   assert.deepEqual(wall.filter((x) => !run.includes(x)), ["--cap-add", "NET_ADMIN"]);
 });
+
+test("the README says how many rooms are ready", () => {
+  const readme = fs.readFileSync(path.join(import.meta.dirname, "../README.md"), "utf8"), ready = new Set(loadRooms().map((r) => r.id));
+  const { stages, rooms } = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "../rooms/catalog.json"), "utf8"));
+  const count = stages.map((s) => rooms.filter((r) => r.stage === s.n)).map((all) => `${all.filter((r) => ready.has(r.id)).length} of ${all.length}`);
+  assert.deepEqual([...readme.matchAll(/\| (\d+ of \d+) \|/g)].map((m) => m[1]), count);
+  const hours = rooms.filter((r) => ready.has(r.id)).reduce((sum, r) => sum + r.hours, 0), said = Number(readme.match(/about (\d+) hours/)[1]);
+  assert.ok(Math.abs(said - hours) < 3, `the README says ${said} hours and the map says ${hours}`);
+});
