@@ -1,0 +1,1329 @@
+{
+ "stages": [
+  {
+   "n": 0,
+   "title": "Ground Rules",
+   "es": "Reglas, ley y cómo funciona el laboratorio"
+  },
+  {
+   "n": 1,
+   "title": "Foundations",
+   "es": "Linux, redes, web, scripts y criptografía desde cero"
+  },
+  {
+   "n": 2,
+   "title": "First Attacks",
+   "es": "Reconocimiento, contraseñas y los fallos web esenciales"
+  },
+  {
+   "n": 3,
+   "title": "Systems",
+   "es": "Del primer acceso al control de la máquina, y a cerrarla bien"
+  },
+  {
+   "n": 4,
+   "title": "Defence",
+   "es": "Detectar, investigar y responder"
+  },
+  {
+   "n": 5,
+   "title": "AppSec",
+   "es": "Seguridad para quien programa: tu ventaja"
+  },
+  {
+   "n": 6,
+   "title": "Enterprise",
+   "es": "Windows, Active Directory y nube"
+  },
+  {
+   "n": 7,
+   "title": "Professional",
+   "es": "Método, informes y proyectos que puedas enseñar"
+  }
+ ],
+ "rooms": [
+  {
+   "id": "rules",
+   "stage": 0,
+   "title": "Rules of Engagement",
+   "hours": 1.0,
+   "mode": "L",
+   "kind": "none",
+   "needs": [],
+   "topics": [
+    "law",
+    "principles"
+   ],
+   "es": "Qué es legal y qué no, los principios básicos y cómo tomar notas que luego sirvan"
+  },
+  {
+   "id": "shell-1",
+   "stage": 1,
+   "title": "First Shell",
+   "hours": 1.5,
+   "mode": "L",
+   "kind": "own",
+   "needs": [
+    "rules"
+   ],
+   "topics": [
+    "linux"
+   ],
+   "es": "Moverte, leer, buscar y filtrar en una terminal Linux"
+  },
+  {
+   "id": "shell-2",
+   "stage": 1,
+   "title": "Who Can Do What",
+   "hours": 1.5,
+   "mode": "LF",
+   "kind": "own",
+   "needs": [
+    "shell-1"
+   ],
+   "topics": [
+    "linux",
+    "hardening"
+   ],
+   "es": "Usuarios, permisos, procesos y sudo"
+  },
+  {
+   "id": "bash-1",
+   "stage": 1,
+   "title": "Make the Shell Work for You",
+   "hours": 2.0,
+   "mode": "L",
+   "kind": "own",
+   "needs": [
+    "shell-2"
+   ],
+   "topics": [
+    "scripting",
+    "linux"
+   ],
+   "es": "Variables, bucles y tuberías para automatizar"
+  },
+  {
+   "id": "net-1",
+   "stage": 1,
+   "title": "Talking to Machines",
+   "hours": 2.0,
+   "mode": "LF",
+   "kind": "own",
+   "needs": [
+    "shell-1"
+   ],
+   "topics": [
+    "networking"
+   ],
+   "es": "IP, puertos, TCP, UDP y DNS, vistos en máquinas reales"
+  },
+  {
+   "id": "net-2",
+   "stage": 1,
+   "title": "Watching the Wire",
+   "hours": 2.0,
+   "mode": "LD",
+   "kind": "own",
+   "needs": [
+    "net-1"
+   ],
+   "topics": [
+    "networking",
+    "traffic"
+   ],
+   "es": "Capturar tráfico y leerlo paquete a paquete"
+  },
+  {
+   "id": "http-1",
+   "stage": 1,
+   "title": "How the Web Talks",
+   "hours": 1.5,
+   "mode": "L",
+   "kind": "own",
+   "needs": [
+    "net-1"
+   ],
+   "topics": [
+    "http"
+   ],
+   "es": "Peticiones, cabeceras, cookies y formularios a mano"
+  },
+  {
+   "id": "proxy-1",
+   "stage": 1,
+   "title": "Between Browser and Server",
+   "hours": 1.5,
+   "mode": "L",
+   "kind": "own",
+   "needs": [
+    "http-1"
+   ],
+   "topics": [
+    "proxy",
+    "http"
+   ],
+   "es": "Parar una petición, cambiarla y ver qué pasa"
+  },
+  {
+   "id": "py-1",
+   "stage": 1,
+   "title": "Python for Java Developers",
+   "hours": 2.0,
+   "mode": "L",
+   "kind": "own",
+   "needs": [
+    "shell-1"
+   ],
+   "topics": [
+    "scripting"
+   ],
+   "es": "Python comparado con Java línea a línea"
+  },
+  {
+   "id": "py-2",
+   "stage": 1,
+   "title": "Small Tools, Big Help",
+   "hours": 2.0,
+   "mode": "L",
+   "kind": "own",
+   "needs": [
+    "py-1",
+    "net-1"
+   ],
+   "topics": [
+    "scripting",
+    "networking"
+   ],
+   "es": "Tus primeras herramientas de red y de lectura de logs"
+  },
+  {
+   "id": "crypto-1",
+   "stage": 1,
+   "title": "Hashes, Keys and Certificates",
+   "hours": 2.0,
+   "mode": "LF",
+   "kind": "own",
+   "needs": [
+    "shell-1"
+   ],
+   "topics": [
+    "crypto"
+   ],
+   "es": "Hash, cifrado simétrico y asimétrico, TLS y sus errores típicos"
+  },
+  {
+   "id": "win-1",
+   "stage": 1,
+   "title": "Windows for Linux People",
+   "hours": 2.0,
+   "mode": "L",
+   "kind": "data",
+   "needs": [
+    "shell-2"
+   ],
+   "topics": [
+    "windows"
+   ],
+   "es": "Cuentas, servicios, registro y PowerShell"
+  },
+  {
+   "id": "gate-1",
+   "stage": 1,
+   "title": "Gate 1: Night Shift",
+   "hours": 2.0,
+   "mode": "G",
+   "kind": "own",
+   "needs": [
+    "bash-1",
+    "net-2",
+    "proxy-1",
+    "py-2",
+    "crypto-1"
+   ],
+   "topics": [
+    "linux",
+    "networking",
+    "http"
+   ],
+   "es": "Examen sin guía de todo lo anterior"
+  },
+  {
+   "id": "recon-1",
+   "stage": 2,
+   "title": "Mapping a Target",
+   "hours": 2.0,
+   "mode": "LAD",
+   "kind": "own",
+   "needs": [
+    "net-2"
+   ],
+   "topics": [
+    "recon",
+    "nmap"
+   ],
+   "es": "Descubrir qué hay en una máquina y cómo se ve eso desde la defensa"
+  },
+  {
+   "id": "recon-2",
+   "stage": 2,
+   "title": "What You Leave Behind",
+   "hours": 1.5,
+   "mode": "LF",
+   "kind": "own",
+   "needs": [
+    "http-1"
+   ],
+   "topics": [
+    "recon"
+   ],
+   "es": "Lo que una empresa publica sin querer (empresa inventada)"
+  },
+  {
+   "id": "enum-1",
+   "stage": 2,
+   "title": "Hidden Doors",
+   "hours": 1.5,
+   "mode": "AFD",
+   "kind": "own",
+   "needs": [
+    "http-1"
+   ],
+   "topics": [
+    "discovery",
+    "misconfig"
+   ],
+   "es": "Páginas y copias olvidadas en un servidor web"
+  },
+  {
+   "id": "vuln-1",
+   "stage": 2,
+   "title": "From CVE to Decision",
+   "hours": 2.0,
+   "mode": "LF",
+   "kind": "own",
+   "needs": [
+    "recon-1"
+   ],
+   "topics": [
+    "vulnscan"
+   ],
+   "es": "CVE, CVSS, escáneres y qué arreglar primero"
+  },
+  {
+   "id": "access-1",
+   "stage": 2,
+   "title": "Not Your Invoice",
+   "hours": 1.5,
+   "mode": "AFD",
+   "kind": "own",
+   "needs": [
+    "proxy-1"
+   ],
+   "topics": [
+    "access"
+   ],
+   "es": "Ver datos de otro usuario, y cómo impedirlo"
+  },
+  {
+   "id": "sqli-1",
+   "stage": 2,
+   "title": "Trust No Input",
+   "hours": 2.0,
+   "mode": "AFD",
+   "kind": "own",
+   "needs": [
+    "http-1"
+   ],
+   "topics": [
+    "sqli"
+   ],
+   "es": "Inyección SQL y PreparedStatement"
+  },
+  {
+   "id": "sqli-2",
+   "stage": 2,
+   "title": "The Silent Database",
+   "hours": 2.0,
+   "mode": "AFD",
+   "kind": "own",
+   "needs": [
+    "sqli-1",
+    "py-2"
+   ],
+   "topics": [
+    "sqli"
+   ],
+   "es": "Inyección ciega y herramientas automáticas"
+  },
+  {
+   "id": "cmd-1",
+   "stage": 2,
+   "title": "One Command Too Many",
+   "hours": 1.5,
+   "mode": "AFD",
+   "kind": "own",
+   "needs": [
+    "http-1",
+    "shell-2"
+   ],
+   "topics": [
+    "cmdi"
+   ],
+   "es": "Inyección de comandos y cómo llamar a programas sin riesgo"
+  },
+  {
+   "id": "path-1",
+   "stage": 2,
+   "title": "Reading the Wrong File",
+   "hours": 1.5,
+   "mode": "AFD",
+   "kind": "own",
+   "needs": [
+    "http-1"
+   ],
+   "topics": [
+    "traversal"
+   ],
+   "es": "Salirse de la carpeta permitida"
+  },
+  {
+   "id": "upload-1",
+   "stage": 2,
+   "title": "Unwanted Guests",
+   "hours": 2.0,
+   "mode": "AFD",
+   "kind": "own",
+   "needs": [
+    "cmd-1"
+   ],
+   "topics": [
+    "upload"
+   ],
+   "es": "Subida de archivos y validación correcta"
+  },
+  {
+   "id": "auth-1",
+   "stage": 2,
+   "title": "Who Are You?",
+   "hours": 2.0,
+   "mode": "AFD",
+   "kind": "own",
+   "needs": [
+    "proxy-1",
+    "crypto-1"
+   ],
+   "topics": [
+    "auth"
+   ],
+   "es": "Inicio de sesión, sesiones y recuperación de cuenta"
+  },
+  {
+   "id": "xss-1",
+   "stage": 2,
+   "title": "Someone Else's Script",
+   "hours": 2.0,
+   "mode": "AFD",
+   "kind": "own",
+   "needs": [
+    "proxy-1"
+   ],
+   "topics": [
+    "xss"
+   ],
+   "es": "XSS reflejado y almacenado, escape y CSP"
+  },
+  {
+   "id": "csrf-1",
+   "stage": 2,
+   "title": "Clicks You Never Made",
+   "hours": 1.5,
+   "mode": "AFD",
+   "kind": "own",
+   "needs": [
+    "auth-1"
+   ],
+   "topics": [
+    "csrf"
+   ],
+   "es": "Peticiones forzadas, tokens y SameSite"
+  },
+  {
+   "id": "pass-1",
+   "stage": 2,
+   "title": "Hash Day",
+   "hours": 2.0,
+   "mode": "AFD",
+   "kind": "own",
+   "needs": [
+    "crypto-1"
+   ],
+   "topics": [
+    "passwords"
+   ],
+   "es": "Por qué se rompen los hashes malos y cómo guardarlos bien"
+  },
+  {
+   "id": "pass-2",
+   "stage": 2,
+   "title": "The Front Door",
+   "hours": 1.5,
+   "mode": "AFD",
+   "kind": "own",
+   "needs": [
+    "pass-1",
+    "recon-1"
+   ],
+   "topics": [
+    "passwords"
+   ],
+   "es": "Ataques al inicio de sesión, bloqueo y segundo factor"
+  },
+  {
+   "id": "juice-1",
+   "stage": 2,
+   "title": "Juice Shop Safari",
+   "hours": 3.0,
+   "mode": "A",
+   "kind": "embed",
+   "needs": [
+    "access-1",
+    "sqli-1",
+    "xss-1",
+    "auth-1"
+   ],
+   "topics": [
+    "access",
+    "sqli",
+    "xss",
+    "auth"
+   ],
+   "es": "Practicar sin guía en una tienda realista (OWASP Juice Shop)"
+  },
+  {
+   "id": "gate-2",
+   "stage": 2,
+   "title": "Gate 2: Harbor",
+   "hours": 3.0,
+   "mode": "G",
+   "kind": "own",
+   "needs": [
+    "recon-1",
+    "enum-1",
+    "path-1",
+    "pass-2",
+    "upload-1",
+    "sqli-2",
+    "csrf-1"
+   ],
+   "topics": [
+    "chain"
+   ],
+   "es": "Primera máquina completa sin guía: entrar, arreglar e informar"
+  },
+  {
+   "id": "shells-1",
+   "stage": 3,
+   "title": "Getting a Foothold",
+   "hours": 1.5,
+   "mode": "LAD",
+   "kind": "own",
+   "needs": [
+    "cmd-1"
+   ],
+   "topics": [
+    "shells"
+   ],
+   "es": "Qué es una shell remota, cómo se estabiliza y qué rastro deja"
+  },
+  {
+   "id": "privesc-1",
+   "stage": 3,
+   "title": "Climbing to Root I",
+   "hours": 2.0,
+   "mode": "AFD",
+   "kind": "own",
+   "needs": [
+    "shell-2",
+    "shells-1"
+   ],
+   "topics": [
+    "linprivesc"
+   ],
+   "es": "Sudo, SUID y tareas programadas mal configuradas"
+  },
+  {
+   "id": "privesc-2",
+   "stage": 3,
+   "title": "Climbing to Root II",
+   "hours": 2.0,
+   "mode": "AFD",
+   "kind": "own",
+   "needs": [
+    "privesc-1"
+   ],
+   "topics": [
+    "linprivesc"
+   ],
+   "es": "Servicios, capabilities y secretos olvidados"
+  },
+  {
+   "id": "harden-1",
+   "stage": 3,
+   "title": "Locking Down Linux",
+   "hours": 2.0,
+   "mode": "FD",
+   "kind": "own",
+   "needs": [
+    "privesc-2"
+   ],
+   "topics": [
+    "hardening"
+   ],
+   "es": "Auditar y endurecer un servidor con una lista profesional"
+  },
+  {
+   "id": "services-1",
+   "stage": 3,
+   "title": "Old Services, Open Doors",
+   "hours": 2.0,
+   "mode": "AFD",
+   "kind": "own",
+   "needs": [
+    "recon-1"
+   ],
+   "topics": [
+    "nmap",
+    "misconfig"
+   ],
+   "es": "Archivos compartidos y bases de datos expuestas"
+  },
+  {
+   "id": "cve-1",
+   "stage": 3,
+   "title": "A Known Hole",
+   "hours": 2.5,
+   "mode": "AFD",
+   "kind": "own",
+   "needs": [
+    "vuln-1",
+    "shells-1"
+   ],
+   "topics": [
+    "exploits",
+    "vulnscan"
+   ],
+   "es": "Leer un aviso, comprobarlo en el laboratorio y parchear"
+  },
+  {
+   "id": "msf-1",
+   "stage": 3,
+   "title": "Metasploit Without Magic",
+   "hours": 2.0,
+   "mode": "LA",
+   "kind": "own",
+   "needs": [
+    "cve-1"
+   ],
+   "topics": [
+    "metasploit"
+   ],
+   "es": "Qué hace la herramienta por dentro y cuándo usarla"
+  },
+  {
+   "id": "cms-1",
+   "stage": 3,
+   "title": "The WordPress Problem",
+   "hours": 2.0,
+   "mode": "AFD",
+   "kind": "own",
+   "needs": [
+    "enum-1",
+    "vuln-1"
+   ],
+   "topics": [
+    "cms"
+   ],
+   "es": "Aplicaciones conocidas, extensiones viejas y mantenimiento"
+  },
+  {
+   "id": "pivot-1",
+   "stage": 3,
+   "title": "Through the Wall",
+   "hours": 2.5,
+   "mode": "AFD",
+   "kind": "own",
+   "needs": [
+    "privesc-1",
+    "services-1"
+   ],
+   "topics": [
+    "pivoting"
+   ],
+   "es": "Llegar a una red interna y cómo la segmentación lo evita"
+  },
+  {
+   "id": "gate-3",
+   "stage": 3,
+   "title": "Gate 3: Foundry",
+   "hours": 4.0,
+   "mode": "G",
+   "kind": "own",
+   "needs": [
+    "privesc-2",
+    "pivot-1",
+    "cve-1",
+    "harden-1"
+   ],
+   "topics": [
+    "chain"
+   ],
+   "es": "Dos máquinas conectadas, sin guía"
+  },
+  {
+   "id": "soc-1",
+   "stage": 4,
+   "title": "A Day in the SOC",
+   "hours": 1.5,
+   "mode": "LD",
+   "kind": "data",
+   "needs": [
+    "net-2"
+   ],
+   "topics": [
+    "soc"
+   ],
+   "es": "Cómo se clasifica una alerta: real, falsa o urgente"
+  },
+  {
+   "id": "logs-1",
+   "stage": 4,
+   "title": "What Happened Last Night",
+   "hours": 2.0,
+   "mode": "D",
+   "kind": "data",
+   "needs": [
+    "soc-1",
+    "bash-1"
+   ],
+   "topics": [
+    "logs"
+   ],
+   "es": "Reconstruir una intrusión con los registros"
+  },
+  {
+   "id": "siem-1",
+   "stage": 4,
+   "title": "One Place for Every Log",
+   "hours": 2.5,
+   "mode": "LD",
+   "kind": "own",
+   "needs": [
+    "logs-1"
+   ],
+   "topics": [
+    "siem",
+    "logs"
+   ],
+   "es": "Buscar y montar alertas en Grafana y Loki"
+  },
+  {
+   "id": "sigma-1",
+   "stage": 4,
+   "title": "Rules That Catch",
+   "hours": 2.5,
+   "mode": "D",
+   "kind": "own",
+   "needs": [
+    "siem-1"
+   ],
+   "topics": [
+    "sigma",
+    "siem"
+   ],
+   "es": "Escribir reglas que detecten el ataque y no el tráfico normal"
+  },
+  {
+   "id": "pcap-1",
+   "stage": 4,
+   "title": "The Attack in Packets",
+   "hours": 2.5,
+   "mode": "D",
+   "kind": "data",
+   "needs": [
+    "net-2",
+    "logs-1"
+   ],
+   "topics": [
+    "traffic"
+   ],
+   "es": "Investigar una captura de red completa"
+  },
+  {
+   "id": "ids-1",
+   "stage": 4,
+   "title": "Tripwires",
+   "hours": 2.0,
+   "mode": "LFD",
+   "kind": "own",
+   "needs": [
+    "pcap-1"
+   ],
+   "topics": [
+    "ids"
+   ],
+   "es": "Cortafuegos e IDS: qué ven y qué no"
+  },
+  {
+   "id": "phish-1",
+   "stage": 4,
+   "title": "Hook, Line and Sinker",
+   "hours": 1.5,
+   "mode": "LD",
+   "kind": "data",
+   "needs": [
+    "soc-1"
+   ],
+   "topics": [
+    "phishing"
+   ],
+   "es": "Analizar correos sospechosos sin abrirlos"
+  },
+  {
+   "id": "winlog-1",
+   "stage": 4,
+   "title": "Windows Remembers",
+   "hours": 2.5,
+   "mode": "LD",
+   "kind": "data",
+   "needs": [
+    "win-1",
+    "logs-1"
+   ],
+   "topics": [
+    "winlogs",
+    "windows"
+   ],
+   "es": "Registros de Windows con muestras públicas"
+  },
+  {
+   "id": "hunt-1",
+   "stage": 4,
+   "title": "Looking for Trouble",
+   "hours": 2.0,
+   "mode": "LD",
+   "kind": "data",
+   "needs": [
+    "sigma-1",
+    "winlog-1"
+   ],
+   "topics": [
+    "hunting",
+    "attck"
+   ],
+   "es": "Buscar sin alerta previa, con MITRE ATT&CK"
+  },
+  {
+   "id": "mal-1",
+   "stage": 4,
+   "title": "Safe Dissection",
+   "hours": 2.0,
+   "mode": "LD",
+   "kind": "data",
+   "needs": [
+    "py-2"
+   ],
+   "topics": [
+    "malware"
+   ],
+   "es": "Analizar un programa sin ejecutarlo, con muestras inofensivas"
+  },
+  {
+   "id": "foren-1",
+   "stage": 4,
+   "title": "What the Disk Knows",
+   "hours": 2.5,
+   "mode": "LD",
+   "kind": "data",
+   "needs": [
+    "logs-1"
+   ],
+   "topics": [
+    "forensics"
+   ],
+   "es": "Evidencias en disco y memoria, y cómo conservarlas"
+  },
+  {
+   "id": "ir-1",
+   "stage": 4,
+   "title": "The Worst Morning",
+   "hours": 3.0,
+   "mode": "LFD",
+   "kind": "own",
+   "needs": [
+    "ids-1",
+    "hunt-1"
+   ],
+   "topics": [
+    "ir",
+    "increport"
+   ],
+   "es": "Contener, limpiar, recuperar y contarlo"
+  },
+  {
+   "id": "gate-4",
+   "stage": 4,
+   "title": "Gate 4: The Long Weekend",
+   "hours": 4.0,
+   "mode": "G",
+   "kind": "data",
+   "needs": [
+    "ir-1",
+    "sigma-1",
+    "phish-1",
+    "foren-1",
+    "mal-1"
+   ],
+   "topics": [
+    "ir",
+    "increport",
+    "logs",
+    "chain"
+   ],
+   "es": "Investigación completa e informe de incidente"
+  },
+  {
+   "id": "errors-1",
+   "stage": 5,
+   "title": "When Errors Talk",
+   "hours": 1.5,
+   "mode": "AFD",
+   "kind": "own",
+   "needs": [
+    "enum-1"
+   ],
+   "topics": [
+    "errors",
+    "misconfig"
+   ],
+   "es": "Fallos mal gestionados y configuraciones por defecto"
+  },
+  {
+   "id": "ssrf-1",
+   "stage": 5,
+   "title": "The Obedient Server",
+   "hours": 2.0,
+   "mode": "AFD",
+   "kind": "own",
+   "needs": [
+    "cmd-1"
+   ],
+   "topics": [
+    "ssrf"
+   ],
+   "es": "Hacer que el servidor pida lo que no debe"
+  },
+  {
+   "id": "xxe-1",
+   "stage": 5,
+   "title": "Dangerous Documents",
+   "hours": 1.5,
+   "mode": "AFD",
+   "kind": "own",
+   "needs": [
+    "path-1"
+   ],
+   "topics": [
+    "xxe"
+   ],
+   "es": "XML con entidades externas, en Java"
+  },
+  {
+   "id": "deser-1",
+   "stage": 5,
+   "title": "Objects You Should Not Trust",
+   "hours": 2.0,
+   "mode": "AFD",
+   "kind": "own",
+   "needs": [
+    "cmd-1"
+   ],
+   "topics": [
+    "deserialization"
+   ],
+   "es": "Deserialización insegura en Java"
+  },
+  {
+   "id": "jwt-1",
+   "stage": 5,
+   "title": "Tokens and Trust",
+   "hours": 2.0,
+   "mode": "AFD",
+   "kind": "own",
+   "needs": [
+    "auth-1"
+   ],
+   "topics": [
+    "auth",
+    "tokens"
+   ],
+   "es": "JWT y OAuth: errores habituales"
+  },
+  {
+   "id": "api-1",
+   "stage": 5,
+   "title": "APIs Without a Face",
+   "hours": 2.5,
+   "mode": "AFD",
+   "kind": "embed",
+   "needs": [
+    "access-1",
+    "jwt-1"
+   ],
+   "topics": [
+    "api"
+   ],
+   "es": "Fallos de API REST (VAmPI)"
+  },
+  {
+   "id": "logic-1",
+   "stage": 5,
+   "title": "Twice at the Same Time",
+   "hours": 2.0,
+   "mode": "AFD",
+   "kind": "own",
+   "needs": [
+    "proxy-1",
+    "py-2"
+   ],
+   "topics": [
+    "logic"
+   ],
+   "es": "Lógica de negocio y condiciones de carrera"
+  },
+  {
+   "id": "review-1",
+   "stage": 5,
+   "title": "Reading Code for Trouble",
+   "hours": 2.5,
+   "mode": "LF",
+   "kind": "own",
+   "needs": [
+    "sqli-1",
+    "xss-1",
+    "path-1"
+   ],
+   "topics": [
+    "codereview"
+   ],
+   "es": "Encontrar fallos leyendo Java, sin ejecutar nada"
+  },
+  {
+   "id": "pipeline-1",
+   "stage": 5,
+   "title": "Security in the Pipeline",
+   "hours": 2.5,
+   "mode": "LFD",
+   "kind": "own",
+   "needs": [
+    "review-1"
+   ],
+   "topics": [
+    "devsecops"
+   ],
+   "es": "Análisis automático y secretos en cada commit"
+  },
+  {
+   "id": "supply-1",
+   "stage": 5,
+   "title": "Code You Did Not Write",
+   "hours": 2.0,
+   "mode": "LFD",
+   "kind": "own",
+   "needs": [
+    "pipeline-1"
+   ],
+   "topics": [
+    "supplychain"
+   ],
+   "es": "Dependencias, SBOM y actualizaciones"
+  },
+  {
+   "id": "cont-1",
+   "stage": 5,
+   "title": "Containers Are Not Walls",
+   "hours": 2.5,
+   "mode": "LFD",
+   "kind": "own",
+   "needs": [
+    "privesc-2"
+   ],
+   "topics": [
+    "containers"
+   ],
+   "es": "Imágenes, permisos y errores de Docker"
+  },
+  {
+   "id": "llm-1",
+   "stage": 5,
+   "title": "Talking to the Machine",
+   "hours": 2.5,
+   "mode": "AFD",
+   "kind": "own",
+   "needs": [
+    "api-1"
+   ],
+   "topics": [
+    "ai"
+   ],
+   "es": "Inyección de prompts y agentes con demasiados permisos"
+  },
+  {
+   "id": "threat-1",
+   "stage": 5,
+   "title": "Thinking Before Coding",
+   "hours": 1.5,
+   "mode": "L",
+   "kind": "none",
+   "needs": [
+    "review-1"
+   ],
+   "topics": [
+    "threatmodel"
+   ],
+   "es": "Modelar amenazas de una aplicación antes de escribirla"
+  },
+  {
+   "id": "gate-5",
+   "stage": 5,
+   "title": "Gate 5: The Audit",
+   "hours": 4.0,
+   "mode": "G",
+   "kind": "own",
+   "needs": [
+    "threat-1",
+    "supply-1",
+    "ssrf-1",
+    "xxe-1",
+    "deser-1",
+    "logic-1",
+    "errors-1"
+   ],
+   "topics": [
+    "codereview",
+    "chain"
+   ],
+   "es": "Auditar una aplicación Java entera y entregar los parches"
+  },
+  {
+   "id": "cloud-1",
+   "stage": 6,
+   "title": "Someone Else's Computer",
+   "hours": 2.0,
+   "mode": "LF",
+   "kind": "own",
+   "needs": [
+    "crypto-1"
+   ],
+   "topics": [
+    "cloud"
+   ],
+   "es": "Identidades, permisos y almacenamiento en la nube"
+  },
+  {
+   "id": "cloud-2",
+   "stage": 6,
+   "title": "flaws.cloud",
+   "hours": 3.0,
+   "mode": "A",
+   "kind": "link",
+   "needs": [
+    "cloud-1"
+   ],
+   "topics": [
+    "cloud"
+   ],
+   "es": "Laboratorio externo gratuito de AWS"
+  },
+  {
+   "id": "ad-1",
+   "stage": 6,
+   "title": "The Company Directory",
+   "hours": 2.5,
+   "mode": "LF",
+   "kind": "data",
+   "needs": [
+    "win-1",
+    "crypto-1"
+   ],
+   "topics": [
+    "ad",
+    "windows"
+   ],
+   "es": "Qué es Active Directory y por qué manda en las empresas"
+  },
+  {
+   "id": "ad-2",
+   "stage": 6,
+   "title": "Reading an AD Attack",
+   "hours": 2.5,
+   "mode": "D",
+   "kind": "data",
+   "needs": [
+    "ad-1",
+    "winlog-1"
+   ],
+   "topics": [
+    "ad",
+    "winlogs"
+   ],
+   "es": "Reconocer los ataques conocidos en registros públicos"
+  },
+  {
+   "id": "winpriv-1",
+   "stage": 6,
+   "title": "Climbing on Windows",
+   "hours": 4.0,
+   "mode": "A",
+   "kind": "link",
+   "needs": [
+    "win-1",
+    "privesc-2"
+   ],
+   "topics": [
+    "winprivesc"
+   ],
+   "es": "Escalada en Windows, en una plataforma externa"
+  },
+  {
+   "id": "ad-3",
+   "stage": 6,
+   "title": "A Real Domain",
+   "hours": 10.0,
+   "mode": "A",
+   "kind": "link",
+   "needs": [
+    "ad-2",
+    "winpriv-1",
+    "pivot-1"
+   ],
+   "topics": [
+    "ad",
+    "pivoting"
+   ],
+   "es": "Dominio Windows real, en una plataforma externa"
+  },
+  {
+   "id": "method-1",
+   "stage": 7,
+   "title": "Scope and Method",
+   "hours": 1.5,
+   "mode": "L",
+   "kind": "none",
+   "needs": [
+    "gate-2"
+   ],
+   "topics": [
+    "process"
+   ],
+   "es": "Alcance, autorización por escrito y fases de un trabajo real"
+  },
+  {
+   "id": "report-1",
+   "stage": 7,
+   "title": "Nobody Reads Your Exploit",
+   "hours": 2.5,
+   "mode": "L",
+   "kind": "own",
+   "needs": [
+    "method-1"
+   ],
+   "topics": [
+    "reporting"
+   ],
+   "es": "Escribir un informe que alguien pueda usar"
+  },
+  {
+   "id": "grc-1",
+   "stage": 7,
+   "title": "Risk, Rules and Paper",
+   "hours": 2.0,
+   "mode": "L",
+   "kind": "none",
+   "needs": [
+    "vuln-1"
+   ],
+   "topics": [
+    "grc"
+   ],
+   "es": "Riesgo, ENS, NIS2 y RGPD, lo justo para un junior"
+  },
+  {
+   "id": "cap-1",
+   "stage": 7,
+   "title": "Capstone Red: Meridian",
+   "hours": 8.0,
+   "mode": "G",
+   "kind": "own",
+   "needs": [
+    "gate-3",
+    "report-1"
+   ],
+   "topics": [
+    "chain",
+    "reporting"
+   ],
+   "es": "Empresa de tres máquinas: prueba completa e informe"
+  },
+  {
+   "id": "cap-2",
+   "stage": 7,
+   "title": "Capstone Blue: Meridian",
+   "hours": 6.0,
+   "mode": "G",
+   "kind": "own",
+   "needs": [
+    "cap-1",
+    "gate-4"
+   ],
+   "topics": [
+    "chain",
+    "ir",
+    "siem"
+   ],
+   "es": "Defender esa misma empresa y detectar tu propio ataque"
+  },
+  {
+   "id": "cap-3",
+   "stage": 7,
+   "title": "Capstone Code: Real World",
+   "hours": 6.0,
+   "mode": "G",
+   "kind": "link",
+   "needs": [
+    "gate-5"
+   ],
+   "topics": [
+    "codereview",
+    "devsecops"
+   ],
+   "es": "Auditar un proyecto tuyo y proponer una mejora a uno libre"
+  },
+  {
+   "id": "career-1",
+   "stage": 7,
+   "title": "Show Your Work",
+   "hours": 3.0,
+   "mode": "L",
+   "kind": "none",
+   "needs": [
+    "cap-3",
+    "cap-2"
+   ],
+   "topics": [
+    "career"
+   ],
+   "es": "Portfolio, CV y entrevistas técnicas"
+  }
+ ]
+}

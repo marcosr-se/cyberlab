@@ -1,0 +1,5 @@
+#!/bin/bash
+# lab-flag NAME: prints a new flag and remembers it for the lab server.
+f="FLAG{$(od -An -N6 -tx1 /dev/urandom | tr -d ' \n')}"
+echo "$1=$f" >> /run/lab/answers
+echo "$f"

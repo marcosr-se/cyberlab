@@ -1,0 +1,20 @@
+{
+  "about": "What is legal, what is not, and how to use this lab.",
+  "tasks": [
+    { "id": "permission", "points": 10, "review": true, "answers": ["b"],
+      "ask": "A friend's website has a login page. You guess the password, get in, touch nothing and leave. Under Spanish law, is that:\n\n**a)** legal, because nothing was damaged · **b)** a crime, because you had no permission · **c)** legal, because the password was weak\n\nAnswer with the letter.",
+      "hints": ["Look at what the law protects: the data, or the door?", "Read the box about article 197 bis again. Does it ask for damage?", "The law says that getting in without authorisation is enough."],
+      "solution": "**b.** Getting past a security measure without authorisation is the crime. Damage is not required, and a weak password is still a security measure." },
+    { "id": "scope", "points": 10, "review": true, "answers": ["c"],
+      "ask": "A company runs a bug bounty. Its scope says `shop.example.com`. You find that `mail.example.com` looks vulnerable. What do you do?\n\n**a)** test it, it is the same company · **b)** test it gently · **c)** do not test it\n\nAnswer with the letter.",
+      "hints": ["What does the word *scope* mean?", "Is `mail.example.com` written in it?", "Permission covers exactly what is written, and nothing else."],
+      "solution": "**c.** Permission covers what the scope names. Outside it you have no authorisation, even with the same owner. You may ask them to widen the scope." },
+    { "id": "cia", "points": 10, "review": true, "answers": ["availability"],
+      "ask": "A hospital's computers are encrypted by criminals. Doctors cannot open any patient's history for two days. Which of the three goals was hit **first and most clearly**?",
+      "hints": ["There are three words. Which one is about being able to use the data?", "Nobody has read the data yet, as far as we know. Nobody can open it either.", "It is the A."],
+      "solution": "**Availability.** The data still exists, but nobody can use it. Confidentiality may be hit too, if the criminals also copied it." },
+    { "id": "own-words", "points": 10,
+      "ask": "In one or two sentences and in your own words: why does this lab make you fix and detect every attack, instead of only attacking?",
+      "model": "There is no single right answer. A good one says something like: *an attack shows that a hole exists, fixing it proves that I understood the cause, and detecting it is what most security jobs are about, because somebody will always get in somewhere.*" }
+  ]
+}

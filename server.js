@@ -1,0 +1,216 @@
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { WebSocketServer } from "ws";
+import * as lab from "./lab.js";
+import * as prog from "./progress.js";
+import { catalog, loadRooms, publicTask, isCorrect, kind } from "./content.js";
+
+const PORT = Number(process.env.PORT || 5180);
+const ORIGINS = [`http://localhost:${PORT}`, `http://127.0.0.1:${PORT}`];
+const HOSTS = ORIGINS.map((o) => o.slice(7));
+const PROGRESS = process.env.CYBERLAB_PROGRESS || path.join(lab.ROOT, "progress.json");
+const JS = "text/javascript", CSS = "text/css", FONT = "font/ttf";
+const FILES = {
+  "/": ["public/index.html", "text/html"], "/app.js": ["public/app.js", JS], "/style.css": ["public/style.css", CSS],
+  "/xterm.js": ["node_modules/@xterm/xterm/lib/xterm.js", JS], "/xterm.css": ["node_modules/@xterm/xterm/css/xterm.css", CSS],
+  "/fit.js": ["node_modules/@xterm/addon-fit/lib/addon-fit.js", JS],
+  "/mono.ttf": ["public/fonts/JetBrainsMono-Regular.ttf", FONT], "/mono-bold.ttf": ["public/fonts/JetBrainsMono-Bold.ttf", FONT],
+  "/inter.ttf": ["public/fonts/Inter.ttf", FONT],
+};
+const HEADERS = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
+  "Content-Security-Policy": `default-src 'self'; connect-src 'self' ws://localhost:${PORT} ws://127.0.0.1:${PORT}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'` };
+
+const progress = fs.existsSync(PROGRESS) ? JSON.parse(fs.readFileSync(PROGRESS, "utf8")) : {};
+function save() {
+  fs.writeFileSync(PROGRESS + ".tmp", JSON.stringify(progress, null, 2));
+  fs.renameSync(PROGRESS + ".tmp", PROGRESS);
+}
+const of = (room) => prog.roomProgress(progress, room.id);
+
+// One room at a time. status: off | starting | on | error
+const OFF = { room: null, status: "off", line: "", error: "", answers: {} };
+export const machine = { ...OFF };
+
+function start(room) {
+  Object.assign(machine, OFF, { room: room.id, status: "starting", line: "Checking Docker…" });
+  (async () => {
+    if (!(await lab.dockerReady())) throw new Error("Docker is not running. Open Docker Desktop, wait until it is ready and try again.");
+    machine.answers = await lab.startRoom(room, (l) => { machine.line = l.slice(0, 160); });
+    machine.status = "on";
+  })().catch((e) => Object.assign(machine, { status: "error", error: e.message }));
+}
+const isOn = (room) => machine.room === room.id && machine.status === "on";
+const unlocked = (room, t) => !t.after || !!of(room).tasks[t.after]?.done;
+
+const actions = {
+  start({ room }) {
+    if (!room.machine) return { error: "This room has no machine." };
+    if (machine.status === "starting") return { error: "A machine is already starting." };
+    start(room);
+    return { ok: true };
+  },
+  async stop() {
+    if (machine.status === "starting") return { error: "Wait until the machine has finished starting." };
+    await lab.stopAll();
+    Object.assign(machine, OFF);
+    return { ok: true };
+  },
+  note({ room, body }) { of(room).note = String(body.note ?? "").slice(0, 50_000); save(); return { ok: true }; },
+  review({ room }) {
+    if (!of(room).completedAt) return { error: "Finish the room first." };
+    prog.startReview(of(room)); save();
+    return { ok: true };
+  },
+};
+const taskActions = {
+  answer({ room, task, body, review }) {
+    if (kind(task) !== "answer") return { error: "This task is not a question." };
+    if (task.key && !isOn(room)) return { error: "Start the machine first: this answer changes every time." };
+    if (!isCorrect(task, body.answer, machine.answers)) return { correct: false };
+    prog.finish(of(room), room, task, { review });
+    return { correct: true };
+  },
+  explain({ room, task, body, review }) {
+    const text = String(body.text ?? "").trim().slice(0, 5000);
+    if (kind(task) !== "explain") return { error: "This task needs no explanation." };
+    if (text.length < 20) return { error: "Write at least one full sentence, in your own words." };
+    prog.finish(of(room), room, task, { review, text });
+    return { correct: true };
+  },
+  hint({ room, task, review }) {
+    if (review) return { error: "There are no hints in a review." };
+    prog.useHint(of(room), task, false);
+    return { ok: true };
+  },
+  reveal({ room, task, review }) { prog.finish(of(room), room, task, { review, revealed: true }); return { ok: true }; },
+  async check({ room, task, review }) {
+    if (!task.check) return { error: "This task has no check." };
+    if (!isOn(room)) return { error: "Start the machine first." };
+    const r = await lab.runScript(task.check.where, path.join(room.dir, task.check.script), task.check.user);
+    if (r.code === 0) prog.finish(of(room), room, task, { review });
+    return { correct: r.code === 0, message: (r.out.trim() || r.err.trim()).slice(-500) };
+  },
+};
+
+function state() {
+  const { stages, rooms: all } = catalog(), built = new Map(loadRooms().map((r) => [r.id, r]));
+  const rooms = all.map((c) => {
+    const r = built.get(c.id), p = progress[c.id], tasks = r?.tasks ?? [];
+    return { id: c.id, stage: c.stage, title: c.title, about: r?.about ?? "", hours: c.hours, mode: c.mode, needs: c.needs, ready: !!r,
+      total: tasks.length, done: tasks.filter((t) => p?.tasks[t.id]?.done).length,
+      points: tasks.reduce((a, t) => a + t.points, 0), earned: tasks.reduce((a, t) => a + (p?.tasks[t.id]?.earned ?? 0), 0),
+      level: prog.level(p), due: r && prog.reviewTasks(r).length ? prog.dueAt(p) : null, reviewing: !!p?.review, note: p?.note ?? "" };
+  });
+  const { answers, ...visible } = machine;
+  return { machine: visible, webPort: lab.WEB_PORT, stages: stages.map((s) => ({ n: s.n, title: s.title })), rooms };
+}
+
+function roomView(room, review) {
+  const p = of(room);
+  if (review && !p.review) return { error: "There is no review in progress." };
+  const seen = prog.bucket(p, review), tasks = review ? prog.reviewTasks(room) : room.tasks;
+  return { id: room.id, title: room.title, about: room.about, hours: room.hours, review, machine: !!room.machine,
+    web: room.machine?.web ?? null, note: p.note, blocks: review ? tasks.map((t) => ({ task: t.id })) : room.blocks,
+    terminals: (room.terminals ?? []).map((t, i) => ({ i, label: t.label, side: t.side, unlocked: unlocked(room, t) })),
+    tasks: Object.fromEntries(tasks.map((t) => [t.id, publicTask(t, seen[t.id], review)])) };
+}
+
+function notebook() {
+  return loadRooms().filter((r) => progress[r.id]?.note?.trim() || r.tasks.some((t) => progress[r.id]?.tasks[t.id]?.text))
+    .map((r) => {
+      const said = r.tasks.filter((t) => progress[r.id].tasks[t.id]?.text)
+        .map((t) => `**${t.ask}**\n\n${progress[r.id].tasks[t.id].text}`);
+      return [`# ${r.title}`, progress[r.id].note.trim(), ...said].filter(Boolean).join("\n\n");
+    }).join("\n\n---\n\n");
+}
+
+async function readBody(req) {
+  let s = "";
+  for await (const c of req) { s += c; if (s.length > 100_000) throw new Error("Request too large."); }
+  const data = s ? JSON.parse(s) : {};
+  if (typeof data !== "object" || data === null) throw new Error("Bad request.");
+  return data;
+}
+
+export async function handle(req, res) {
+  const send = (code, data, type) => {
+    res.writeHead(code, { ...HEADERS, "Content-Type": type ? (type === FONT ? type : type + "; charset=utf-8") : "application/json" });
+    res.end(type ? data : JSON.stringify(data));
+  };
+  try {
+    // A hostile website must not be able to drive the lab from your browser (DNS rebinding, CSRF).
+    if (!HOSTS.includes(req.headers.host)) return send(403, { error: "bad host" });
+    const url = new URL(req.url, ORIGINS[0]);
+    if (req.method === "GET") {
+      const file = Object.hasOwn(FILES, url.pathname) && FILES[url.pathname];
+      if (file) return send(200, fs.readFileSync(path.join(lab.ROOT, file[0])), file[1]);
+      if (url.pathname === "/api/state") return send(200, state());
+      if (url.pathname === "/api/notebook") return send(200, notebook(), "text/markdown");
+    } else if (req.method !== "POST" || !ORIGINS.includes(req.headers.origin)) return send(403, { error: "bad origin" });
+    const m = url.pathname.match(/^\/api\/room\/([\w-]+)(?:\/([a-z]+))?$/);
+    const room = m && loadRooms().find((r) => r.id === m[1]);
+    if (!room) return send(404, { error: "not found" });
+    if (req.method === "GET") {
+      const view = m[2] ? { error: "not found" } : roomView(room, url.searchParams.has("review"));
+      return send(view.error ? 404 : 200, view);
+    }
+    const body = await readBody(req), review = body.review === true;
+    if (Object.hasOwn(actions, m[2])) return send(200, await actions[m[2]]({ room, body }));
+    if (!Object.hasOwn(taskActions, m[2] ?? "")) return send(404, { error: "not found" });
+    if (review && !of(room).review) return send(400, { error: "There is no review in progress." });
+    const task = (review ? prog.reviewTasks(room) : room.tasks).find((t) => t.id === body.task);
+    if (!task) return send(400, { error: "unknown task" });
+    const result = await taskActions[m[2]]({ room, task, body, review });
+    save();
+    return send(200, result);
+  } catch (e) {
+    if (!res.headersSent) send(500, { error: e.message });
+  }
+}
+
+export function terminalAllowed(req) {
+  const url = new URL(req.url, ORIGINS[0]);
+  return HOSTS.includes(req.headers.host) && ORIGINS.includes(req.headers.origin) && url.pathname === "/term";
+}
+
+const size = (v, d) => Math.min(500, Math.max(2, Math.trunc(Number(v)) || d));
+
+async function terminal(ws, q) {
+  const room = loadRooms().find((r) => r.id === q.get("room")), t = room?.terminals?.[Number(q.get("t"))];
+  if (!t || !isOn(room) || !unlocked(room, t)) return ws.close(4000, "machine not running");
+  const waiting = [];
+  let term;
+  const receive = (raw) => {
+    if (!term) return waiting.push(raw);
+    let msg;
+    try { msg = JSON.parse(raw); } catch { return; }
+    if (typeof msg?.d === "string") term.stream.write(msg.d);
+    else if (msg?.c) term.resize(size(msg.c, 80), size(msg.r, 24));
+  };
+  ws.on("message", receive);
+  ws.on("error", () => {});
+  try { term = await lab.openTerminal(t, size(q.get("c"), 80), size(q.get("r"), 24)); }
+  catch (e) { return ws.close(4001, e.message.slice(0, 100)); }
+  term.stream.on("data", (d) => ws.readyState === 1 && ws.send(d));
+  term.stream.on("close", () => ws.close());
+  term.stream.on("error", () => ws.close());
+  ws.on("close", () => term.stream.destroy());
+  if (ws.readyState !== 1) return term.stream.destroy();
+  waiting.splice(0).forEach(receive);
+}
+
+export function createServer() {
+  const server = http.createServer(handle), wss = new WebSocketServer({ noServer: true, maxPayload: 1 << 20 });
+  server.on("upgrade", (req, socket, head) => {
+    if (!terminalAllowed(req)) return socket.destroy();
+    wss.handleUpgrade(req, socket, head, (ws) => terminal(ws, new URL(req.url, ORIGINS[0]).searchParams));
+  });
+  return server;
+}
+
+if (process.argv[1] === import.meta.filename) {
+  // A machine left on by a previous run has answers we no longer know: start clean.
+  if (await lab.dockerReady()) await lab.stopAll().catch((e) => console.error(e.message));
+  createServer().listen(PORT, "127.0.0.1", () => console.log(`Cyberlab: http://localhost:${PORT}`));
+}

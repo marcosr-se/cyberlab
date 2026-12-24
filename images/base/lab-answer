@@ -1,0 +1,3 @@
+#!/bin/bash
+# lab-answer NAME VALUE: remembers an answer that depends on this start.
+echo "$1=$2" >> /run/lab/answers

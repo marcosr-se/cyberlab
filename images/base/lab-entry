@@ -1,0 +1,11 @@
+#!/bin/bash
+# Prepares the machine once, with new answers, and then keeps it alive.
+set -e
+install -d -m 700 /run/lab
+if [ -x /lab/setup.sh ]; then
+  /lab/setup.sh
+  rm -f /lab/setup.sh
+fi
+[ -x /lab/services.sh ] && { /lab/services.sh & }
+touch /run/lab/ready
+exec sleep infinity

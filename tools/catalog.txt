@@ -1,0 +1,88 @@
+#0|Ground Rules|Reglas, ley y cómo funciona el laboratorio
+rules|Rules of Engagement|1|L|none||law principles|Qué es legal y qué no, los principios básicos y cómo tomar notas que luego sirvan
+#1|Foundations|Linux, redes, web, scripts y criptografía desde cero
+shell-1|First Shell|1.5|L|own|rules|linux|Moverte, leer, buscar y filtrar en una terminal Linux
+shell-2|Who Can Do What|1.5|LF|own|shell-1|linux hardening|Usuarios, permisos, procesos y sudo
+bash-1|Make the Shell Work for You|2|L|own|shell-2|scripting linux|Variables, bucles y tuberías para automatizar
+net-1|Talking to Machines|2|LF|own|shell-1|networking|IP, puertos, TCP, UDP y DNS, vistos en máquinas reales
+net-2|Watching the Wire|2|LD|own|net-1|networking traffic|Capturar tráfico y leerlo paquete a paquete
+http-1|How the Web Talks|1.5|L|own|net-1|http|Peticiones, cabeceras, cookies y formularios a mano
+proxy-1|Between Browser and Server|1.5|L|own|http-1|proxy http|Parar una petición, cambiarla y ver qué pasa
+py-1|Python for Java Developers|2|L|own|shell-1|scripting|Python comparado con Java línea a línea
+py-2|Small Tools, Big Help|2|L|own|py-1 net-1|scripting networking|Tus primeras herramientas de red y de lectura de logs
+crypto-1|Hashes, Keys and Certificates|2|LF|own|shell-1|crypto|Hash, cifrado simétrico y asimétrico, TLS y sus errores típicos
+win-1|Windows for Linux People|2|L|data|shell-2|windows|Cuentas, servicios, registro y PowerShell
+gate-1|Gate 1: Night Shift|2|G|own|bash-1 net-2 proxy-1 py-2 crypto-1|linux networking http|Examen sin guía de todo lo anterior
+#2|First Attacks|Reconocimiento, contraseñas y los fallos web esenciales
+recon-1|Mapping a Target|2|LAD|own|net-2|recon nmap|Descubrir qué hay en una máquina y cómo se ve eso desde la defensa
+recon-2|What You Leave Behind|1.5|LF|own|http-1|recon|Lo que una empresa publica sin querer (empresa inventada)
+enum-1|Hidden Doors|1.5|AFD|own|http-1|discovery misconfig|Páginas y copias olvidadas en un servidor web
+vuln-1|From CVE to Decision|2|LF|own|recon-1|vulnscan|CVE, CVSS, escáneres y qué arreglar primero
+access-1|Not Your Invoice|1.5|AFD|own|proxy-1|access|Ver datos de otro usuario, y cómo impedirlo
+sqli-1|Trust No Input|2|AFD|own|http-1|sqli|Inyección SQL y PreparedStatement
+sqli-2|The Silent Database|2|AFD|own|sqli-1 py-2|sqli|Inyección ciega y herramientas automáticas
+cmd-1|One Command Too Many|1.5|AFD|own|http-1 shell-2|cmdi|Inyección de comandos y cómo llamar a programas sin riesgo
+path-1|Reading the Wrong File|1.5|AFD|own|http-1|traversal|Salirse de la carpeta permitida
+upload-1|Unwanted Guests|2|AFD|own|cmd-1|upload|Subida de archivos y validación correcta
+auth-1|Who Are You?|2|AFD|own|proxy-1 crypto-1|auth|Inicio de sesión, sesiones y recuperación de cuenta
+xss-1|Someone Else's Script|2|AFD|own|proxy-1|xss|XSS reflejado y almacenado, escape y CSP
+csrf-1|Clicks You Never Made|1.5|AFD|own|auth-1|csrf|Peticiones forzadas, tokens y SameSite
+pass-1|Hash Day|2|AFD|own|crypto-1|passwords|Por qué se rompen los hashes malos y cómo guardarlos bien
+pass-2|The Front Door|1.5|AFD|own|pass-1 recon-1|passwords|Ataques al inicio de sesión, bloqueo y segundo factor
+juice-1|Juice Shop Safari|3|A|embed|access-1 sqli-1 xss-1 auth-1|access sqli xss auth|Practicar sin guía en una tienda realista (OWASP Juice Shop)
+gate-2|Gate 2: Harbor|3|G|own|recon-1 enum-1 path-1 pass-2 upload-1 sqli-2 csrf-1|chain|Primera máquina completa sin guía: entrar, arreglar e informar
+#3|Systems|Del primer acceso al control de la máquina, y a cerrarla bien
+shells-1|Getting a Foothold|1.5|LAD|own|cmd-1|shells|Qué es una shell remota, cómo se estabiliza y qué rastro deja
+privesc-1|Climbing to Root I|2|AFD|own|shell-2 shells-1|linprivesc|Sudo, SUID y tareas programadas mal configuradas
+privesc-2|Climbing to Root II|2|AFD|own|privesc-1|linprivesc|Servicios, capabilities y secretos olvidados
+harden-1|Locking Down Linux|2|FD|own|privesc-2|hardening|Auditar y endurecer un servidor con una lista profesional
+services-1|Old Services, Open Doors|2|AFD|own|recon-1|nmap misconfig|Archivos compartidos y bases de datos expuestas
+cve-1|A Known Hole|2.5|AFD|own|vuln-1 shells-1|exploits vulnscan|Leer un aviso, comprobarlo en el laboratorio y parchear
+msf-1|Metasploit Without Magic|2|LA|own|cve-1|metasploit|Qué hace la herramienta por dentro y cuándo usarla
+cms-1|The WordPress Problem|2|AFD|own|enum-1 vuln-1|cms|Aplicaciones conocidas, extensiones viejas y mantenimiento
+pivot-1|Through the Wall|2.5|AFD|own|privesc-1 services-1|pivoting|Llegar a una red interna y cómo la segmentación lo evita
+gate-3|Gate 3: Foundry|4|G|own|privesc-2 pivot-1 cve-1 harden-1|chain|Dos máquinas conectadas, sin guía
+#4|Defence|Detectar, investigar y responder
+soc-1|A Day in the SOC|1.5|LD|data|net-2|soc|Cómo se clasifica una alerta: real, falsa o urgente
+logs-1|What Happened Last Night|2|D|data|soc-1 bash-1|logs|Reconstruir una intrusión con los registros
+siem-1|One Place for Every Log|2.5|LD|own|logs-1|siem logs|Buscar y montar alertas en Grafana y Loki
+sigma-1|Rules That Catch|2.5|D|own|siem-1|sigma siem|Escribir reglas que detecten el ataque y no el tráfico normal
+pcap-1|The Attack in Packets|2.5|D|data|net-2 logs-1|traffic|Investigar una captura de red completa
+ids-1|Tripwires|2|LFD|own|pcap-1|ids|Cortafuegos e IDS: qué ven y qué no
+phish-1|Hook, Line and Sinker|1.5|LD|data|soc-1|phishing|Analizar correos sospechosos sin abrirlos
+winlog-1|Windows Remembers|2.5|LD|data|win-1 logs-1|winlogs windows|Registros de Windows con muestras públicas
+hunt-1|Looking for Trouble|2|LD|data|sigma-1 winlog-1|hunting attck|Buscar sin alerta previa, con MITRE ATT&CK
+mal-1|Safe Dissection|2|LD|data|py-2|malware|Analizar un programa sin ejecutarlo, con muestras inofensivas
+foren-1|What the Disk Knows|2.5|LD|data|logs-1|forensics|Evidencias en disco y memoria, y cómo conservarlas
+ir-1|The Worst Morning|3|LFD|own|ids-1 hunt-1|ir increport|Contener, limpiar, recuperar y contarlo
+gate-4|Gate 4: The Long Weekend|4|G|data|ir-1 sigma-1 phish-1 foren-1 mal-1|ir increport logs chain|Investigación completa e informe de incidente
+#5|AppSec|Seguridad para quien programa: tu ventaja
+errors-1|When Errors Talk|1.5|AFD|own|enum-1|errors misconfig|Fallos mal gestionados y configuraciones por defecto
+ssrf-1|The Obedient Server|2|AFD|own|cmd-1|ssrf|Hacer que el servidor pida lo que no debe
+xxe-1|Dangerous Documents|1.5|AFD|own|path-1|xxe|XML con entidades externas, en Java
+deser-1|Objects You Should Not Trust|2|AFD|own|cmd-1|deserialization|Deserialización insegura en Java
+jwt-1|Tokens and Trust|2|AFD|own|auth-1|auth tokens|JWT y OAuth: errores habituales
+api-1|APIs Without a Face|2.5|AFD|embed|access-1 jwt-1|api|Fallos de API REST (VAmPI)
+logic-1|Twice at the Same Time|2|AFD|own|proxy-1 py-2|logic|Lógica de negocio y condiciones de carrera
+review-1|Reading Code for Trouble|2.5|LF|own|sqli-1 xss-1 path-1|codereview|Encontrar fallos leyendo Java, sin ejecutar nada
+pipeline-1|Security in the Pipeline|2.5|LFD|own|review-1|devsecops|Análisis automático y secretos en cada commit
+supply-1|Code You Did Not Write|2|LFD|own|pipeline-1|supplychain|Dependencias, SBOM y actualizaciones
+cont-1|Containers Are Not Walls|2.5|LFD|own|privesc-2|containers|Imágenes, permisos y errores de Docker
+llm-1|Talking to the Machine|2.5|AFD|own|api-1|ai|Inyección de prompts y agentes con demasiados permisos
+threat-1|Thinking Before Coding|1.5|L|none|review-1|threatmodel|Modelar amenazas de una aplicación antes de escribirla
+gate-5|Gate 5: The Audit|4|G|own|threat-1 supply-1 ssrf-1 xxe-1 deser-1 logic-1 errors-1|codereview chain|Auditar una aplicación Java entera y entregar los parches
+#6|Enterprise|Windows, Active Directory y nube
+cloud-1|Someone Else's Computer|2|LF|own|crypto-1|cloud|Identidades, permisos y almacenamiento en la nube
+cloud-2|flaws.cloud|3|A|link|cloud-1|cloud|Laboratorio externo gratuito de AWS
+ad-1|The Company Directory|2.5|LF|data|win-1 crypto-1|ad windows|Qué es Active Directory y por qué manda en las empresas
+ad-2|Reading an AD Attack|2.5|D|data|ad-1 winlog-1|ad winlogs|Reconocer los ataques conocidos en registros públicos
+winpriv-1|Climbing on Windows|4|A|link|win-1 privesc-2|winprivesc|Escalada en Windows, en una plataforma externa
+ad-3|A Real Domain|10|A|link|ad-2 winpriv-1 pivot-1|ad pivoting|Dominio Windows real, en una plataforma externa
+#7|Professional|Método, informes y proyectos que puedas enseñar
+method-1|Scope and Method|1.5|L|none|gate-2|process|Alcance, autorización por escrito y fases de un trabajo real
+report-1|Nobody Reads Your Exploit|2.5|L|own|method-1|reporting|Escribir un informe que alguien pueda usar
+grc-1|Risk, Rules and Paper|2|L|none|vuln-1|grc|Riesgo, ENS, NIS2 y RGPD, lo justo para un junior
+cap-1|Capstone Red: Meridian|8|G|own|gate-3 report-1|chain reporting|Empresa de tres máquinas: prueba completa e informe
+cap-2|Capstone Blue: Meridian|6|G|own|cap-1 gate-4|chain ir siem|Defender esa misma empresa y detectar tu propio ataque
+cap-3|Capstone Code: Real World|6|G|link|gate-5|codereview devsecops|Auditar un proyecto tuyo y proponer una mejora a uno libre
+career-1|Show Your Work|3|L|none|cap-3 cap-2|career|Portfolio, CV y entrevistas técnicas

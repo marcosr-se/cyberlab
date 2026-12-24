@@ -1,0 +1,12 @@
+# Common ground for every target machine.
+FROM debian:bookworm-slim
+# man pages are part of the lessons, and the slim image throws them away by default.
+RUN rm -f /etc/dpkg/dpkg.cfg.d/docker && mkdir -p /usr/share/man/man1 \
+ && apt-get update && apt-get install -y --no-install-recommends \
+    procps nano vim-tiny less sudo openssh-server curl iproute2 file netcat-openbsd man-db bsdextrautils \
+    openjdk-17-jdk-headless \
+ && apt-get install -y --reinstall --no-install-recommends coreutils grep findutils \
+ && rm -rf /var/lib/apt/lists/* /etc/ssh/ssh_host_* && mkdir -p /run/sshd /lab
+COPY lab-entry lab-flag lab-answer /usr/local/sbin/
+RUN chmod 700 /usr/local/sbin/lab-*
+CMD ["/usr/local/sbin/lab-entry"]
