@@ -16,7 +16,7 @@ for id in "$@"; do
   T=$(mktemp -d "${TMPDIR:-/tmp}/site.XXXXXX"); mkdir -p "$T"/{bin,srv/site,log,lab,run,lib,home,wire}
   export DRY=$T DRY_WIRE=$T/wire
   # The paths of the machine, moved into the folder of the rehearsal
-  move() { /usr/bin/sed "s|/srv/site|@T/srv/site|g; s|/var/log/site|@T/log|g; s|/usr/local/lib/lab|@T/lib|g; s|/run/lab|@T/run|g; s|/lab/|@T/lab/|g; s|/home/|@T/home/|g; s|/root|@T/home|g; s|/tmp/|@T/|g; s|@T|$T|g"; }
+  move() { /usr/bin/sed "s|/srv/|@T/srv/|g; s|/var/log/site|@T/log|g; s|/usr/local/lib/lab|@T/lib|g; s|/run/lab|@T/run|g; s|/lab/|@T/lab/|g; s|/home/|@T/home/|g; s|/root|@T/home|g; s|/tmp/|@T/|g; s|@T|$T|g"; }
   for f in "images/$id"/*; do [ -f "$f" ] && move < "$f" > "$T/lab/${f##*/}"; done
   cp "$T"/lab/*.{java,csv,txt,json} "$T/srv/site/" 2>/dev/null
   sed 's|^\( *\)HttpServer server = .*|\1Dry.serve(this::answer);|; /^ *server\./d' images/base/Web.java | move > "$T/lib/Web.java"

@@ -337,6 +337,20 @@
    ]
   },
   {
+   "id": "cmd-1",
+   "stage": 2,
+   "title": "One Command Too Many",
+   "hours": 2.0,
+   "mode": "LAFD",
+   "kind": "own",
+   "needs": [
+    "xss-1"
+   ],
+   "topics": [
+    "cmdi"
+   ]
+  },
+  {
    "id": "sqli-2",
    "stage": 2,
    "title": "The Silent Database",
@@ -349,21 +363,6 @@
    ],
    "topics": [
     "sqli"
-   ]
-  },
-  {
-   "id": "cmd-1",
-   "stage": 2,
-   "title": "One Command Too Many",
-   "hours": 1.5,
-   "mode": "LAFD",
-   "kind": "own",
-   "needs": [
-    "http-1",
-    "shell-2"
-   ],
-   "topics": [
-    "cmdi"
    ]
   },
   {

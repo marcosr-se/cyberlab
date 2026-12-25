@@ -1,0 +1,170 @@
+{
+  "about": "The labels of a good customer lose half of their name. Find out why, repair it without a shell, and look at which programs the website started last night.",
+  "machine": {
+    "web": "target",
+    "targets": [
+      {
+        "name": "target",
+        "image": "cmd-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "root@target",
+      "container": "target",
+      "user": "root",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "head -2 FILE",
+      "only the first two lines"
+    ],
+    [
+      "sh -c \"LINE\"",
+      "starts a shell that reads that line and does it",
+      "code"
+    ],
+    [
+      "COMMAND & COMMAND",
+      "starts the first one, and goes on without waiting for it",
+      "code"
+    ],
+    [
+      "new ProcessBuilder(\"cp\", \"a\", \"b\")",
+      "Java: starts a program, with its pieces in a list",
+      "code"
+    ],
+    [
+      "PROGRAM -- TEXT",
+      "after the -- there are no more options, only text",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "two",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "b"
+      ],
+      "review": true,
+      "ask": "The shell reads the line `./label Fox & Sons`. What does it understand?\n\n**a)** One command, with a name of three words. · **b)** Two commands: `./label Fox`, and then `Sons`. · **c)** Two labels, one for *Fox* and one for *Sons*. · **d)** An error, and it does nothing.\n\nAnswer with the letter.",
+      "hints": [
+        "The `&` separates, like the `;`. Write what is on its left, and what is on its right.",
+        "On the right there is only one word. When a shell reads a word at the beginning of a command, what does it think that it is?",
+        "The name of a program. Remember the error: *Sons: not found*."
+      ],
+      "solution": "**b.** The label says *Fox* because the first command was only that. The second one failed because no program has that name.\n\nFor the family it was luck: their name is not the name of a program."
+    },
+    {
+      "id": "who",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "www"
+      ],
+      "ask": "What does the page show **below** the label of Ada? Only that word.",
+      "hints": [
+        "Write the whole line in the box of the labels, with its `;`.",
+        "`whoami` answers with a user. It is the user of the program that called the shell.",
+        "It is the user of the website, the same one as in **Who Can Do What** and in **Reading the Wrong File**."
+      ],
+      "solution": "`www`, the user of the website. The page has shown the answer of a command that a visitor chose.\n\nThis is the harmless way of proving it, and it is enough for a report."
+    },
+    {
+      "id": "label",
+      "points": 25,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-label.sh",
+          "user": "www"
+        }
+      ],
+      "review": true,
+      "ask": "Repair the method `label` so that no shell reads the name. Each label has to say exactly what the customer wrote: *Fox & Sons*, *O'Brien*, *The \"Blue\" Lamp*.",
+      "hints": [
+        "`ProcessBuilder` accepts as many pieces as you want, with commas between them. The first one is the program.",
+        "Which program do you want to start? Not `sh`. So the `\"sh\", \"-c\"` goes away.",
+        "`new ProcessBuilder(\"./label\", name)`: two pieces, with a comma, and without any `+`."
+      ],
+      "solution": "```java\nString label = run(new ProcessBuilder(\"./label\", name));\n```\n\nYou have removed code, and now it does more: any name works.\n\nThis exists in every language. In Python, for example, it is the difference between `subprocess.run([…])` with a list, and with `shell=True`."
+    },
+    {
+      "id": "dash",
+      "points": 15,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-dash.sh",
+          "user": "www"
+        }
+      ],
+      "review": true,
+      "ask": "Now make the labels that begin with a dash come out too, such as `-50 % today`.",
+      "hints": [
+        "You need one more piece in your list. It goes between the program and the name.",
+        "It is the sign that says *there are no more options after this*.",
+        "`new ProcessBuilder(\"./label\", \"--\", name)`"
+      ],
+      "solution": "```java\nString label = run(new ProcessBuilder(\"./label\", \"--\", name));\n```\n\nNot every program understands `--`. When one does not, do not let the text begin with a dash, or give it to the program in another way, for example in a file."
+    },
+    {
+      "id": "stock",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-stock.sh",
+          "user": "www"
+        }
+      ],
+      "review": true,
+      "ask": "Write the method `stock` again, without starting any program. It finds the lines of `stock.csv` that have the text, with capital letters or without them, and shows them as before.",
+      "hints": [
+        "You need a `StringBuilder`, the `for` of the lesson, and one question for each line.",
+        "`grep -i` ignores the capital letters. In Java, compare the two texts in small letters: `line.toLowerCase().contains(what.toLowerCase())`.",
+        "Each line that you keep needs its `\"\\n\"`. At the end, `Web.escape(lines.toString())`, because a `StringBuilder` is not a `String`."
+      ],
+      "solution": "```java\nString what = request.query.getOrDefault(\"what\", \"\");\nStringBuilder lines = new StringBuilder();\nfor (String line : Files.readAllLines(Path.of(\"stock.csv\")))\n    if (line.toLowerCase().contains(what.toLowerCase())) lines.append(line).append(\"\\n\");\nreturn Web.page(\"What is left\", \"<pre>\" + Web.escape(lines.toString()) + \"</pre>\");\n```\n\nNow *reading lamp* finds one line, and not a strange list. It is also faster: to start a program costs much more than to read a file of eight lines."
+    },
+    {
+      "id": "taken",
+      "points": 15,
+      "side": "detect",
+      "key": "taken",
+      "review": true,
+      "ask": "Last night, somebody read a file of the customers through the website. Which one? Write its full path.",
+      "hints": [
+        "In your list there are three programs that a shop of labels never needs. Two of them were for looking around.",
+        "`grep \" www sh \"` again, and now look for the program that reads files.",
+        "There is another line that reads the same folder, but it is of `root`, from `cron`, three times each night. That one is the backup."
+      ],
+      "solution": "`grep \" www sh -> cat\" /var/log/site/programs.log`.\n\n`cat` is not a bad program, and that file is read every night. What is strange is the **three things together**: the website, through a shell, reads the customers. That is why the record says who called each program."
+    },
+    {
+      "id": "alarm",
+      "points": 10,
+      "side": "detect",
+      "model": "One possibility:\n\n*Ring if the user* `www` *starts anything that is not* `./label`. *At any hour, even once.*\n\n- It does not matter how the attacker has written the text, or through which page they came in. To do something, they have to start something.\n- *Fox & Sons* and *Salt & Pepper* write an `&` every week. A rule about the address would ring with them.\n- Who could make it ring without being an attacker? You, on the day when the shop needs a new program. So the rule is changed together with the code.\n\nThe short list of what is normal is again better than the endless list of what is bad.",
+      "ask": "You have repaired the shop, so now it only starts `./label`, and without a shell. Write the rule that rings if something like this ever happens again. Why is it better than looking for `;` or `&` in the addresses?"
+    },
+    {
+      "id": "outside",
+      "points": 20,
+      "side": "attack",
+      "model": "Compare the pieces:\n\n> *The page that looks at the stock sends two values. One of them goes into a line that a shell reads. I added a second command to it, and the page answered with the name of the user of the website.*\n>\n> *With this, anybody can run commands in the machine with that user, without an account. It should be repaired today.*\n>\n> *Start the program with a list and without a shell. The two values are numbers, so turn them into numbers before anything else.*\n\nDid you say that **no account is needed**? It is the first thing that a boss wants to know. And did you see that the best repair here is the one of the news in **Reading the Wrong File**: a number cannot carry a command?",
+      "ask": "When you have solved the exercise of PortSwigger, write the finding for the programmer: where it was, how you proved it, what an attacker could do, and what they have to change."
+    }
+  ]
+}

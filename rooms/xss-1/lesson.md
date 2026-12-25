@@ -184,4 +184,4 @@ You can look at a page and ask of each text: *who has written this, and where do
 
 And tell Leo that nobody has attacked anything. It was his parenthesis.
 
-Write your five lines in the notebook.
+Write your five lines in the notebook. The next room is **One Command Too Many**. It is the last of this family, and the most serious one.
