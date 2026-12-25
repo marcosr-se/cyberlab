@@ -37,12 +37,12 @@
   ["Active Directory Basics", "https://tryhackme.com/room/winadbasics", "free"],
   ["Breaching Active Directory", "https://tryhackme.com/room/breachingad", "free"],
   ["Attacktive Directory", "https://tryhackme.com/room/attacktivedirectory", "free"],
-  ["Active Directory Hardening", "https://tryhackme.com/room/activedirectoryening", "free"],
+  ["Active Directory Hardening", "https://tryhackme.com/room/activedirectoryhardening", "paid"],
   ["Active Directory Enumeration & Attacks", "https://academy.hackthebox.com/course/preview/active-directory-enumeration--attacks", "paid"] ] },
 { "id": "out-exam", "after": "cap-1", "title": "Before a practical exam", "why": "Whole networks, one clock and a report. Do them as if it were the day.", "items": [
   ["Enterprise", "https://tryhackme.com/room/enterprise", "free"],
   ["Relevant", "https://tryhackme.com/room/relevant", "free"],
   ["Attacking Enterprise Networks", "https://academy.hackthebox.com/course/preview/attacking-enterprise-networks", "paid"],
-  ["Proving Grounds Practice: old machines of the OSCP+ exam", "https://www.offsec.com/products/proving-grounds/practice", "paid"] ] }
+  ["Proving Grounds Practice: old machines of the OSCP+ exam", "https://www.offsec.com/products/proving-grounds/", "paid"] ] }
 ]
 }
