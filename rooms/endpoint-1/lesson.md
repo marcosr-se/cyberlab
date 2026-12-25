@@ -29,7 +29,7 @@ Before that, use the list for something that nobody has done. `people.txt` has t
   the disk, in another computer ─────────► the files
 ```
 
-`nina.img` is a copy of her disk, like the one of the USB stick in **What the Disk Remembers**. You need no password and no special program:
+`nina.img` is a copy of her disk, like the one of the USB stick in **What the Disk Knows**. You need no password and no special program:
 
 ```run
 file -b nina.img
@@ -85,7 +85,7 @@ cryptsetup open --test-passphrase omar.img
 
 ## Getting rid of one
 
-Vera has a new laptop, and the old one is going to be sold. To delete the files does not delete them: you brought them back in **What the Disk Remembers**. There are three levels, and a guide of the American NIST, SP 800-88, that everybody quotes:
+Vera has a new laptop, and the old one is going to be sold. To delete the files does not delete them: you brought them back in **What the Disk Knows**. There are three levels, and a guide of the American NIST, SP 800-88, that everybody quotes:
 
 | Level | What is done | When |
 |---|---|---|
