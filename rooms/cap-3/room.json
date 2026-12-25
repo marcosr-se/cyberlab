@@ -1,0 +1,67 @@
+{
+  "about": "Two real programs: in one of yours you find, repair and leave a guard. To a free one you propose an improvement, with good manners.",
+  "tasks": [
+    {
+      "id": "think",
+      "points": 15,
+      "side": "learn",
+      "ask": "Paste here your page: the drawing in text, its borders, the three threats that worry you most, and which one you will look at first.",
+      "model": "```\n browser ──(1)──► web program ──(2)──► database\n                      │\n                      └──(3)──► folder with the files that people upload\n```\n\n**Borders:** (1), because anybody can write to me. And (3), because the files come from anybody, and then others open them.\n\n| Threat | Now | |\n|---|---|---|\n| a student opens the notes of another by changing the number of the address | I have never looked | **first** |\n| a file with a name such as `../../something` | the name is kept as it comes | second |\n| somebody tries passwords all night | there is no limit | third |\n\n(Does each threat say **who** loses **what**? *SQL injection* alone is not a threat: it is a technique.)"
+    },
+    {
+      "id": "found",
+      "points": 20,
+      "side": "detect",
+      "ask": "Paste your list of findings: where, what somebody could do, how serious it is, and how you found it (eyes, rule or list). Add also one that the tool marked and is **not** a flaw, and why.",
+      "model": "| Where | What | How serious | Found with |\n|---|---|---|---|\n| `NotesController`, line 58 | any user reads the note of another by changing the number | high | eyes |\n| `db.properties`, in the first commit | the password of the database. I have changed it already | high | the history |\n| `commons-…` 1.9 | a known flaw, in a part that I do not use | low, but I update it | the list |\n| `Search`, line 31 | *possible SQL injection* | **it is not one**: that text is a fixed list of mine, and no visitor writes in it | Semgrep |\n\nLook at the column on the right. The most serious one was not found by any tool. That sentence, said in an interview with your own example, is very good."
+    },
+    {
+      "id": "repair",
+      "points": 25,
+      "side": "fix",
+      "ask": "Paste the two pieces: the test that fails before, and the repair. (Only the lines that count.) And the link to the commits, if they are public.",
+      "model": "```java\n@Test void aStudentCannotReadTheNoteOfAnother() {\n    int note = notes.create(\"ana\", \"mine\");\n    assertEquals(404, get(\"/notes/\" + note, \"luis\").status());\n}\n```\n\n```java\n// before: SELECT * FROM notes WHERE id = ?\nSELECT * FROM notes WHERE id = ? AND owner = ?\n```\n\n*First commit: \"A test: a student cannot read the note of another (it fails)\". Second: \"Look for the note together with its owner\".*\n\nThree questions about yours: Does the test speak of **what the stranger does**, and not of how your method is called? Did you see it in red before? And have you looked at the brothers of that page: edit, delete, download?"
+    },
+    {
+      "id": "guard",
+      "points": 15,
+      "side": "fix",
+      "ask": "Paste your workflow. Which permissions does it have, and what happens when somebody proposes a change with the flaw inside?",
+      "model": "```yaml\nname: checks\non: [push, pull_request]\npermissions:\n  contents: read\njobs:\n  test:\n    runs-on: ubuntu-24.04\n    steps:\n      - uses: actions/checkout@<the forty characters>  # and its version, so that a person understands it\n      - run: ./mvnw -q test\n      - run: pipx run semgrep scan --config .semgrep --error\n```\n\n*It can only read. With the flaw inside, the test goes red, and the change cannot be joined, because I have marked in the settings that this check is compulsory.*\n\n(The last part is what almost everybody forgets: a check that is red and lets you through is a decoration.)"
+    },
+    {
+      "id": "choose",
+      "points": 10,
+      "side": "learn",
+      "ask": "Which project have you chosen, what do you propose, and what do its rules say about it?",
+      "model": "*Project:* a small library that reads files of dates, which I used in second year. 800 stars, and the last change is of three weeks ago.\n\n*Proposal:* there is no `SECURITY.md`, and in a public question somebody asks where to write about a flaw. I propose one of twelve lines.\n\n*Its rules:* `CONTRIBUTING` asks for one question before a change that is not a repair, so I will first open the question: *Would you like it?* It says nothing about AI. If I use it to correct my English, I will say so.\n\nA good project for a beginner is alive (changes this month), small (you can read it in an afternoon) and polite (look at how they answer others)."
+    },
+    {
+      "id": "tell",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "BDEF",
+        "B D E F",
+        "B,D,E,F",
+        "B, D, E, F",
+        "B-D-E-F"
+      ],
+      "review": true,
+      "ask": "You have found a real flaw in a free project. Put these steps in order, and leave out the ones that you must not do. Write the letters together.\n\n`A` Try it on the website of a company that uses the project.\n`B` Repeat it on your own computer, with the last version.\n`C` Open a public question with the title *Serious flaw!!*\n`D` Look in `SECURITY.md` for how they want to be told.\n`E` Send a private report: the version, the steps, what is lost.\n`F` Wait, answer their questions, and agree on a date to publish it.",
+      "hints": [
+        "Two of the six must not be done. Which one touches a computer that is not yours, and which one tells everybody before it is repaired?",
+        "Before you bother anybody, make sure that it is real, and that it has not been repaired already.",
+        "Four letters. The last one is about patience."
+      ],
+      "solution": "`BDEF`. **A** is a crime in many countries, although your intention is good: that company has not given you permission. **C** gives the flaw to everybody before there is a repair.\n\nThe agreed date usually comes when the repair is out, and many people use 90 days as the limit. If they never answer, INCIBE-CERT, in Spain, can help you to get in touch with them."
+    },
+    {
+      "id": "proposal",
+      "points": 20,
+      "side": "learn",
+      "ask": "Write the message of your proposal, before you send it. Then send it, and add the link.",
+      "model": "> **Add a SECURITY.md**\n>\n> In #212 somebody asked where to report a security problem, and today the only way is a public issue.\n>\n> This adds a file of 12 lines: which versions receive repairs (I took them from the README: please check it), and the private report of GitHub as the way to write to you. It needs that option to be switched on in *Settings*, which only you can do.\n>\n> It does not touch any code. If you prefer another text or an address of email, tell me and I will change it.\n\nWhy it works: the title says **what** it does. The first sentence says **why**, with a proof. It says what it does not touch, what it needs from them, and it leaves the door open. It does not say *I am learning*, nor *critical*, nor *please, it is for my CV*."
+    }
+  ]
+}

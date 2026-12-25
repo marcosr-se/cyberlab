@@ -1,0 +1,97 @@
+{
+  "about": "Three things that can be opened, one page, a conversation, and one minute in English: from this course to your first job.",
+  "tasks": [
+    {
+      "id": "doors",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "ASGP",
+        "A S G P",
+        "A,S,G,P",
+        "A, S, G, P",
+        "A-S-G-P"
+      ],
+      "ask": "Four pieces of real advertisements, a little changed. Which door is each one? `S` SOC, `A` AppSec, `P` pentest, `G` GRC. Write the four letters together.\n\n1. *You will help our teams to repair what the tools find in their code, and you will review designs.*\n2. *Shifts. First analysis of alerts, and escalation with its documentation.*\n3. *You will keep the evidence of the ENS and of ISO 27001, and speak with the suppliers.*\n4. *Tests on websites and networks of our customers, with a report and a presentation.*",
+      "hints": [
+        "Look at the verb of each one: help to repair, analyse, keep evidence, test.",
+        "The word *shifts* is almost always the same door.",
+        "The first one speaks with programmers. The last one, with customers."
+      ],
+      "solution": "`ASGP`. The name in the title of the advertisement helps very little: *cybersecurity consultant* can be any of the four. Read what the person does **on a Tuesday**."
+    },
+    {
+      "id": "publish",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "BD",
+        "B D",
+        "B,D",
+        "B, D",
+        "B-D"
+      ],
+      "ask": "Which of these may you publish? Write their letters together, in order.\n\n`A` How you solved a machine of a platform that is still active, and whose rules ask you not to tell it.\n`B` Your report of an exercise, without flags or answers, where the rules allow it.\n`C` A report of a real customer, with the name changed.\n`D` The rules of detection that you wrote, with invented data.\n`E` What came up in your certification exam.",
+      "hints": [
+        "Three of them belong to somebody else, or you have promised to keep quiet.",
+        "A customer recognises their own network, even with another name.",
+        "What is left was written by you, on something invented or allowed."
+      ],
+      "solution": "`BD`. **A**: many platforms only allow it when the machine has been retired. Read their rules. **C**: never, not even with the name changed. If you want to show how you write, use the one of a rehearsal. **E**: they take the certificate away from you.\n\nAnd a detail: whoever reads your things is deciding if they can trust you with secrets. What you choose **not** to publish is also part of your CV."
+    },
+    {
+      "id": "honest",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "BD",
+        "B D",
+        "B,D",
+        "B, D",
+        "B-D"
+      ],
+      "ask": "Which of these can you sign, if you have done this course with its machines and with an assistant? Write their letters together, in order.\n\n`A` *I built a cybersecurity laboratory with 100 machines.*\n`B` *I repaired 30 flaws in Java programs of a training laboratory. I can explain any of them.*\n`C` *Two years of experience in incident response.*\n`D` *I wrote these four rules. I used an assistant to review them, and the tests are mine.*",
+      "hints": [
+        "Who built the laboratory?",
+        "Are exercises experience? A company understands by *experience* that somebody trusted you with something real.",
+        "Two of them say exactly what happened."
+      ],
+      "solution": "`BD`. In A, the laboratory was built by others: say *I completed*. In C, they are exercises, and it is discovered in one question: *and which was your worst night?*\n\nD is stronger than hiding it. In 2027 everybody uses assistants: what they want to know is if you understand what comes out."
+    },
+    {
+      "id": "line",
+      "points": 20,
+      "side": "learn",
+      "ask": "Write three lines of your CV. In each one: what you did, with what, and what happened, with a number or with a link.",
+      "model": "- I found and repaired a flaw in my practice of second year that let one student read the notes of another. I wrote a test that proves it, and a check that runs on each change (Java, GitHub Actions). *link*\n- I wrote a report of 9 pages about a network of three machines of a training platform: the way in, the cheapest repair, and what would have been seen in the logs. *link*\n- I proposed a security policy for a free library with 800 stars. It was accepted in March. *link*\n\n(Cover the first three words of each of yours. Does it still say something that only **you** could say? And if there is a number: how would you prove it?)"
+    },
+    {
+      "id": "case",
+      "points": 20,
+      "side": "detect",
+      "ask": "A case, as in an interview. You have five minutes. *It is 08:15. The SIEM says that Nina's account has logged in to the mail from Lisbon at 07:52. Nina lives in Lugo. What do you do?* Use the order of the drawing.",
+      "model": "**What I see.** One successful login, from another country, 23 minutes ago. Nothing else yet.\n\n**What I think.** It could be somebody with her password. It could also be Nina on a trip, a VPN, or the telephone company, which sometimes goes out through another country. I do not know yet.\n\n**What I would look at**, from fast to slow: did it pass the second step, and which one? Is that device known? Where was she logged in from yesterday, and is there another session open now from Lugo? What has that session done: any new rule in the mailbox, any big download?\n\n**What I would do.** I call Nina, by telephone, and not by email. If she is in Lisbon, I write it down and close it, with the reason. If she is not, or if she does not answer and there is a new rule in the mailbox, I close all the sessions and block the account, I tell my shift lead, and I write the hour of each thing. I prefer to disturb Nina for ten minutes.\n\n(What they were looking at: did you say more than one explanation? Did you ask for something **before** blocking? Did you tell somebody? The right answer matters less.)"
+    },
+    {
+      "id": "dontknow",
+      "points": 10,
+      "side": "learn",
+      "ask": "They ask you something of which you know nothing. For example: *how does BGP work?* Write what you say.",
+      "model": "*I have not worked with it. I know that it is what the big networks use to tell each other which addresses can be reached through them, and that sometimes somebody announces addresses that are not theirs, by mistake or on purpose. How it decides between two ways, I could not tell you. If I needed it on Monday, I would begin with its RFC and with the report of a real incident. Is it something that you use here every day?*\n\nIt has four pieces: *I do not know it*, **the border** of what you do know, how you would find out, and a question. It takes twenty seconds, and it is one of the best answers of an interview.\n\n(If you know nothing at all, not even the border, leave that piece out. Do not fill it in.)"
+    },
+    {
+      "id": "minute",
+      "points": 20,
+      "side": "learn",
+      "ask": "Write your minute in English, 130 words at most. Four sentences or a few more: who you are, what can be seen, what you are looking for, why here.",
+      "model": "*I'm a second-year software engineering student, and what I enjoy most is finding out why a program can be trusted, or why it can't. Last year I took one of my own university projects, found that any student could read somebody else's notes, and fixed it, with a test and a check that runs on every change. It's on my GitHub, and I can walk you through it. I also spent a year working through a full security lab, mostly on the defence side, so I'm used to reading logs and writing reports that people can act on. I'm looking for an internship in application security, because it's where programming and security meet. And I applied here because your team publishes its own tools, and I've already broken one of them on my laptop.*\n\n(The last sentence can only be true if you have looked at the company for half an hour. That is the trick: it cannot be copied.)"
+    },
+    {
+      "id": "ask",
+      "points": 10,
+      "side": "learn",
+      "ask": "Write three questions that you will ask them. At least one has to help you to say no.",
+      "model": "1. *What did the last person who started in this job do in their first month?* (If nobody knows, there is no plan for you.)\n2. *Who would review my work, and how often?* (For a first job, it is the most important one: you learn from people, and not from a company.)\n3. *When there is an incident at night, who gets up, and how is it paid?* (This is the one that helps you to say no.)\n\nOthers that are good: *what would you like to be better here in a year?* · *when did you last say no to something for security reasons, and what happened?*\n\nThe one about money and hours can be asked too. With good manners, and without saying sorry."
+    }
+  ]
+}
