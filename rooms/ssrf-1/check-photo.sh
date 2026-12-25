@@ -10,5 +10,5 @@ try http://192.168.1.7:9100/ "Somebody pastes http://192.168.1.7:9100/, the prin
 try http://169.254.169.254/ "Somebody pastes http://169.254.169.254/, the machine that has the keys of the cloud, and the shop goes there."
 try http://my-lamps.example/ "Somebody pastes http://my-lamps.example/. It looks like a name of the street, and it is the name of a machine from inside."
 for a in http://short.example/z3 http://short.example/z4; do try $a "Somebody pastes $a. That machine is in the street, but its answer is «go there», and there is inside."; done
-for a in file:///etc/passwd ftp://photos.example/lamp.png hello "" "http://" "http://nobody.example/"; do [ "$(ask "$a")" != 500 ] || { echo "Somebody pastes «$a», and the page fails. It is only an address that is no good."; exit 1; }; done
+for a in file:///etc/passwd ftp://photos.example/lamp.png hello "" "http://" "http://nobody.example/"; do [ "$(ask "$a")" != 500 ] || { echo "Somebody pastes «${a}», and the page fails. It is only an address that is no good."; exit 1; }; done
 echo "The shop brings photos from the street, and it does not open the doors of the house."

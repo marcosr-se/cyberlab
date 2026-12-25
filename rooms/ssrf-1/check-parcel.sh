@@ -8,5 +8,5 @@ for a in http://192.168.1.20/ http://localhost:9000/ http://parcels.example@192.
   for p in from "$name"; do curl -s -m 5 -o /dev/null -G --data-urlencode "$p=$a" $U/parcel; done
   tail -n +$((from + 1)) $L | grep -v ' 192.0.2.44 ' | grep -q . && { echo "Somebody writes $a in the address of the page of the parcel, and the shop goes there."; exit 1; }
 done
-for a in ../track/77 "77/../../track/5" "77?x=1" "7 7" abc ""; do [ "$(curl -s -m 5 -o /dev/null -w '%{http_code}' -G --data-urlencode "$name=$a" $U/parcel)" != 500 ] || { echo "Somebody writes «$a» as the number of a parcel, and the page fails."; exit 1; }; done
+for a in ../track/77 "77/../../track/5" "77?x=1" "7 7" abc ""; do [ "$(curl -s -m 5 -o /dev/null -w '%{http_code}' -G --data-urlencode "$name=$a" $U/parcel)" != 500 ] || { echo "Somebody writes «${a}» as the number of a parcel, and the page fails."; exit 1; }; done
 echo "The page of the parcel only talks to our partner."
