@@ -181,4 +181,4 @@ You can read a line that starts a program, and say if a visitor can write in it.
 
 Tell Fox & Sons that the next parcel will have the three of them on the label.
 
-Write your five lines in the notebook.
+Write your five lines in the notebook. The next room is **Unwanted Guests**. There, a visitor does not send a text. They send a whole file.

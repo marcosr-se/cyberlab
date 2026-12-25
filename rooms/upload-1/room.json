@@ -1,0 +1,182 @@
+{
+  "about": "A customer sends a photo of her compass, and a dog comes out. Find out why, decide what may come in and with which name, and look at what arrived last night.",
+  "machine": {
+    "web": "target",
+    "targets": [
+      {
+        "name": "target",
+        "image": "upload-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "root@target",
+      "container": "target",
+      "user": "root",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "curl -F \"NAME=@FILE\" URL",
+      "sends a form with a file"
+    ],
+    [
+      "file FILE",
+      "says what a file is, from what is inside and not from its name"
+    ],
+    [
+      "grep -v WORD",
+      "only the lines that do not have that text"
+    ],
+    [
+      "grep -n WORD FILE",
+      "writes the number of each line too"
+    ],
+    [
+      "UUID.randomUUID()",
+      "Java: a long text that is never repeated",
+      "code"
+    ],
+    [
+      "Arrays.copyOf(data, 8)",
+      "Java: the first eight bytes",
+      "code"
+    ],
+    [
+      "Arrays.equals(a, b)",
+      "Java: are these two lists equal?",
+      "code"
+    ],
+    [
+      "X-Content-Type-Options: nosniff",
+      "a header: the browser must not guess what a file is",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "same",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "photo.png"
+      ],
+      "ask": "Which file do two of the customers share? Write its name, with its ending.",
+      "hints": [
+        "Look at what comes after the `;` in each line of the list.",
+        "Ada and Omar.",
+        "It is the most common name for a photo."
+      ],
+      "solution": "`photo.png`. Ada sent hers on Monday. On Tuesday, Omar sent one with the same name, and the shop wrote it on top of the other one.\n\nThe photo of Ada is not hidden. It has gone."
+    },
+    {
+      "id": "runs",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "c"
+      ],
+      "review": true,
+      "ask": "In one of those servers, a visitor leaves a file that is called `photo.php`, and then opens its address. What happens?\n\n**a)** The browser downloads it. · **b)** The page shows the text of the file. · **c)** The server runs what the visitor has written. · **d)** Nothing: it is not a photo.\n\nAnswer with the letter.",
+      "hints": [
+        "Who decides what to do with a file that ends in `.php`? Read the lines above again.",
+        "That server does not send it: it runs it. And who has written what is inside?",
+        "It is the end of **One Command Too Many**, and you arrive there by another way."
+      ],
+      "solution": "**c.** The visitor can write a program and has a server that runs it. It is as serious as a command injection.\n\nThis shop is in Java, and it does not run the files that it gives. The flaw is the same, and here it only becomes a page."
+    },
+    {
+      "id": "names",
+      "points": 25,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-names.sh",
+          "user": "www"
+        }
+      ],
+      "review": true,
+      "ask": "Repair the method `addPhoto`, so that the shop chooses the name of each file. All the photos have to come out as `image/png`, whatever their name was.",
+      "hints": [
+        "Only one line changes: the one that says `String file = …`. After it, everything uses `file` already.",
+        "The new name has two parts: something that is never repeated, and the ending of this wall.",
+        "`String file = UUID.randomUUID() + \".png\";`"
+      ],
+      "solution": "```java\nString file = UUID.randomUUID() + \".png\";\n```\n\nIn one line you have closed four doors: two photos with the same name, a name with `../`, an ending that a server could run, and a page in the address of the shop.\n\nIf you want to show the name that the customer gave to their photo, keep it in the list, as a text. It must not be the name of the file."
+    },
+    {
+      "id": "kind",
+      "points": 25,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-kind.sh",
+          "user": "www"
+        }
+      ],
+      "review": true,
+      "ask": "Before keeping the file, say no, with a `400`, to everything that is not a PNG photo, and to those that weigh more than 2 MB (2,000,000 bytes).",
+      "hints": [
+        "What is inside is in `photo.data()`, and it is a `byte[]`. So you know its `.length`.",
+        "You need an `if` with two reasons, above the line that writes the file. The answer can be a `Web.page(400, …)`, like the one that is already there.",
+        "`if (photo.data().length > 2_000_000 || !Arrays.equals(Arrays.copyOf(photo.data(), 8), PNG))`"
+      ],
+      "solution": "```java\nif (photo.data().length > 2_000_000 || !Arrays.equals(Arrays.copyOf(photo.data(), 8), PNG))\n    return Web.page(400, \"We need a photo in PNG, of up to 2 MB\", \"\");\n```\n\nIf the file has fewer than eight bytes, `copyOf` fills what is missing with zeros, so an empty file does not break anything.\n\nThe big websites go further: they open the photo and make a new one from it. What was hidden behind the photo stays outside."
+    },
+    {
+      "id": "guess",
+      "points": 10,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-guess.sh",
+          "user": "www"
+        }
+      ],
+      "review": true,
+      "ask": "Send each photo with the header that forbids the browser to guess.",
+      "hints": [
+        "It goes in the method `photo`, in the last line, where the reply goes out.",
+        "A reply can bring a header with `.header(\"Name\", \"value\")`.",
+        "`return new Web.Reply(200, Files.readAllBytes(file), type).header(\"X-Content-Type-Options\", \"nosniff\");`"
+      ],
+      "solution": "```java\nreturn new Web.Reply(200, Files.readAllBytes(file), type).header(\"X-Content-Type-Options\", \"nosniff\");\n```\n\nMost websites send it with all their pages, because it costs nothing. The big ones also give the files of their visitors **from another address**, so that nothing that arrives there is ever in the address of the shop."
+    },
+    {
+      "id": "odd",
+      "points": 15,
+      "side": "detect",
+      "key": "odd",
+      "review": true,
+      "ask": "One of those 24 files is a page that wants to deceive somebody. What is its name, with its ending?",
+      "hints": [
+        "`file *` says what each one is. Most of them say *PNG image data*.",
+        "Remove those with `grep -v`. Three lines are left.",
+        "One is empty, and one is a photo of another kind. The third one is *HTML*."
+      ],
+      "solution": "`file * | grep -v PNG` leaves three lines.\n\n- The empty one is a photo that stopped half way.\n- The JPEG is a photo, and somebody changed its ending by hand.\n- The page of HTML asks for the password again, and sends it to another website. In the address of the shop, many people would believe it. That is why somebody wants to have a page in **your** address."
+    },
+    {
+      "id": "alarm",
+      "points": 10,
+      "side": "detect",
+      "model": "One possibility:\n\n- A JPEG or an empty file: no alarm. It happens every day. If there are many, the page should explain better what it wants.\n- A file that begins with `<`, with a name that ends in `.png`: yes. A page does not get that name by accident.\n- A name with `../`, or that ends in `.php` or `.jsp`: yes, even once. Nobody has a photo that is called like that.\n\nTo be able to do it, the shop has to **write down why it says no**, with the name that the visitor gave. The name is not good for calling the file, and it is very good for the records.",
+      "ask": "Your repaired shop says no to some files. Which of those times deserve an alarm, and which ones are only a customer who has made a mistake? Write your rule."
+    },
+    {
+      "id": "outside",
+      "points": 20,
+      "side": "attack",
+      "model": "Compare the pieces:\n\n> *Where a customer changes their photo, the shop accepts any file, and not only photos. I sent a small program, and your server ran it. With it I read one file, and I stopped there.*\n>\n> *Anybody with an account could do the same, and read or change everything that the website can: the orders, the customers, the pages.*\n>\n> *Today: switch off the change of photo until it is repaired. Then: the shop chooses the name of each file, only accepts photos, and keeps them in a place where the server never runs anything.*\n\nDid you give them something that they can do **today**? The owner cannot write code, and can switch off a page.",
+      "ask": "When you have solved the exercise of PortSwigger, write the finding for the owner of that shop, who does not program: what could you do, why is it serious, and what do you recommend first?"
+    }
+  ]
+}
