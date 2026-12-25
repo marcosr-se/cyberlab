@@ -14,7 +14,7 @@ public class Chat {
     /** The yes to a conversation. */
     static class Open extends Web.Reply {
         final Listener listener;
-        Open(Listener listener) { super(101, new byte[0], "text/plain"); headers.clear(); this.listener = listener; }
+        Open(Listener listener) { super(101, new byte[0], "text/plain"); headers.clear(); header("Connection", "close"); this.listener = listener; }
     }
 
     public static Web.Reply open(Listener listener) { return new Open(listener); }
@@ -57,6 +57,7 @@ public class Chat {
             out.flush();
             return;
         }
+        head.delete(head.indexOf("Connection: close"), head.length());          // the port 80 hangs up, and this one does not
         out.write(text(head + "Upgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + accept(key) + "\r\n\r\n"));
         out.flush();
         for (String message; (message = read(in)) != null; ) {
