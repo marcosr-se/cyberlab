@@ -3,3 +3,5 @@ echo "line=$(grep -n "^$(cat /srv/site/secret.txt)\$" /root/files/words.txt | cu
 L=/var/log/site/cards.log
 echo "forger=$(grep -v ' HS256 ' $L | cut -d' ' -f2 | sort -u)"
 for c in $(cut -d' ' -f2,4 $L | sort -u | cut -d' ' -f2 | sort | uniq -c | sort -nr | head -3 | sed 's/.* //'); do echo "$(grep " HS256 $c " $L | cut -d' ' -f2 | uniq | wc -l) $c"; done | sort -nr | head -1 | sed 's/.* /stolen=/'
+echo "hidden=b"
+echo "aud=b"
