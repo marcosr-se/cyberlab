@@ -28,13 +28,19 @@ It is in English, written with simple words. It expects that you can program a l
 | Ground rules: what is legal and what is not | 1 of 1 |
 | Foundations: Linux, networks, the web, Python, cryptography, Windows | 12 of 12 |
 | First attacks: a shop, its passwords, SQL injection, paths, XSS, commands, uploads, sessions, CSRF, forgotten files, a second step, what a company publishes without knowing, the map of a machine, a blind injection read in the records, a whole shop without a guide, which update goes first, and an exam | 17 of 17 |
-| Systems: locking down a Linux server, throwing out somebody who is already inside, and the favours that root should not do | 3 of 10 |
-| Defence: records, SIEM, detection rules, captures, phishing, forensics, incident response | 13 of 13 |
-| AppSec: errors that talk, a server that goes where it is told, documents that give orders, objects from a stranger, signed tokens, APIs, assistants that obey an email, reading code, flaws of logic, checks on every commit, libraries, containers, threat models | 14 of 14 |
-| Enterprise: permissions in the cloud, the directory of a company | 3 of 6 |
-| Professional: permission and method, the report, risk and rules | 3 of 7 |
+| Systems: locking down a Linux server, throwing out somebody who is already inside, the favours that root should not do, running a scanner, WordPress, one network behind another, and an exam | 11 of 11 |
+| Defence: records, SIEM, detection rules, captures, Zeek, phishing, malware, Windows logs, disk and memory forensics, incident response, a queue of forty alerts, and an exam | 24 of 24 |
+| AppSec: errors that talk, a server that goes where it is told, documents that give orders, objects from a stranger, signed tokens, APIs, CORS, GraphQL, JavaScript, a mobile app, assistants that obey an email, reading code, flaws of logic, checks on every commit, libraries, containers, threat models, and an exam | 20 of 20 |
+| Enterprise: permissions in the cloud, infrastructure as code, Windows, Active Directory, Microsoft 365, the map of a network, certificates, who has which key | 12 of 12 |
+| Professional: permission and method, the report, risk, data, ISO 27001, recovery, getting the job, three big final cases and a mock exam | 12 of 12 |
 
-That is about 142 hours of work today. The rooms that are missing appear in the lab as planned.
+That is about 260 hours of work.
+
+## Certifications
+
+The page **Certifications** takes 16 exams, from Security+ and CC to CPTS and OSCP+, and shows for each point of the official programme the room where you learn it. Security+ also has a timed test: 90 questions in 90 minutes, from a bank of 154, with the reason of each answer and the rooms to go back to.
+
+What to expect: the rooms explain most of what Security+, CySA+ and CC ask for. For the practical exams of attack (CPTS, OSCP+) they are the base, and not enough alone. There is no real Windows machine here, and attacking is practised on the platforms that are made for it: the page **Practice** puts 158 of their exercises in order, most of them free.
 
 ## Install
 
