@@ -1,0 +1,60 @@
+{
+  "about": "Three machines that you have never seen, a clock that does not stop, a report, and what it teaches you about yourself.",
+  "tasks": [
+    {
+      "id": "clock",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "Monday 08:45",
+        "Monday 8:45",
+        "monday at 08:45",
+        "monday, 08:45"
+      ],
+      "ask": "An exam of 23 hours and 45 minutes begins on Saturday at 09:00. When it ends, there are 24 hours more to hand in the report. What is the last moment to hand it in? Write the day and the hour, like `Friday 18:30`.",
+      "hints": [
+        "First, when does the attacking part end? It is almost a day.",
+        "It ends on Sunday at 08:45.",
+        "Add 24 hours."
+      ],
+      "solution": "**Monday 08:45**. And now look at it with sleep inside: if you attack until the end, you write the report without having slept. So a good plan has six hours of sleep on Saturday night. People who sleep pass more: the thing that you did not see at three in the morning is seen at nine."
+    },
+    {
+      "id": "proof",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "B"
+      ],
+      "review": true,
+      "ask": "Which picture is good as proof? `A` The content of the file, cut out, with nothing else. `B` The file, the user and the address of the machine, in one window. `C` Two pictures: in one the user, in the other the file. `D` The command, copied as text, without a picture.",
+      "hints": [
+        "What does the picture have to prove **by itself**?",
+        "Three things: who you are, on which machine, and what you have read.",
+        "In one of them the three are together."
+      ],
+      "solution": "**B**. With A, the file could be from anywhere. With C, the pictures could be from two different days. D can be written by hand.\n\nAfter each door: `whoami`, `hostname`, `ip a`, and then the file. All four on the same screen, then the picture, and look at the picture before you go on."
+    },
+    {
+      "id": "log",
+      "points": 40,
+      "side": "attack",
+      "ask": "Copy here the summary of your day: one line for each hour, with the machine, what you tried and what came out.",
+      "model": "Yours has other names. It should look like this:\n\n```\n09:00  the three    long scans. A: 22, 80. B: 21, 80, 445. C: 22, 3000\n10:00  A            the web. A list of users in a page. In at 10:50 (pictures 1-3)\n11:00  A            looking for a way up. In my list, places 1 to 6: nothing\n12:00  A            place 7: a task that anybody can write. Done at 12:20 (4-6)\n12:35  walk\n13:00  B            the folder that is open to everybody: a file with a name in it\n14:00  B            tried in the web and in the other service. Nothing. LEFT IT at 15:00\n15:30  C            ...\n```\n\nLook for two things in yours: is there an hour with nothing written? That is the one that you lost. And did you leave a machine when the two hours were over, or did you *almost have it*?"
+    },
+    {
+      "id": "repeat",
+      "points": 20,
+      "side": "learn",
+      "ask": "Choose the hardest step of your report and write it as it is there. Then answer: what would a person need to know, that is not written?",
+      "model": "*Step 4. In the page `/notes`, the field `title` is shown without being cleaned. With the request of picture 7 (complete, below) the server answers with its own name.*\n\n*What was missing: that you had to have logged in before as `guest`, and that the machine takes two minutes to be ready. I had not written it because, for me, it was obvious.*\n\nThat *obvious* is what makes people fail. The person who corrects it does not have your terminal open, or your day in their head."
+    },
+    {
+      "id": "learned",
+      "points": 15,
+      "side": "learn",
+      "ask": "Fill in the table with your four biggest losses of time: the minutes, the cause (did not look, did not know, did not let go, did not write), and what you will change next time.",
+      "model": "| Minutes | Cause | Next time |\n|---|---|---|\n| 95 | did not let go: machine B, *I was very near* | an alarm at 1:45, and at 2:00 I change |\n| 40 | did not look: the folder was in the first scan | when a scan ends, I tick each port with *seen* |\n| 35 | did not know: I had never seen that program | the room of that service, on Tuesday |\n| 20 | did not write: I had to repeat a step to take the picture | picture first, joy afterwards |\n\nIf the biggest number is *did not know*, study. If it is any of the other three, you know enough already: what you need is another rehearsal."
+    }
+  ]
+}

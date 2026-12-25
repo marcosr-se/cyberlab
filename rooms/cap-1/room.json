@@ -1,0 +1,54 @@
+{
+  "about": "A whole job on somebody else's network: the page, the notes, the way through, the report and the meeting.",
+  "tasks": [
+    {
+      "id": "page",
+      "points": 15,
+      "side": "learn",
+      "ask": "Write the page of this job, before the first command: what is in, what is out, between which hours, what you will not do, and whom you call. Take the facts from the text of the room.",
+      "model": "**Job:** the machine `10.…` of the room *Internal*, of TryHackMe. (The address changes each time that it is started. I write the one of today, and I look at it twice.)\n\n**Who gives the permission:** TryHackMe, in its rules and in the text of the room, to whoever starts the machine.\n\n**In:** that address, all its ports, and whatever is found behind it that belongs to the same machine.\n\n**Out:** every other address of their network, the machines of other students, and their website.\n\n**What I will not do:** leave it without service on purpose, or try passwords without a limit outside this machine.\n\n**When:** Saturday, 09:00 to 13:00Z, and Sunday, the same.\n\n**If something strange happens:** I stop, I write the hour, and I ask in their help page.\n\n**What I will hand over:** a report and a summary of half a page, on Monday.\n\n(Look at the word *Out* in yours. The commonest accident in these platforms is one digit wrong in an address.)"
+    },
+    {
+      "id": "drawing",
+      "points": 15,
+      "side": "attack",
+      "ask": "Copy your drawing in text when you finish: machines, users, keys, and what opens what.",
+      "model": "Something like this. Yours has other names:\n\n```\nme ──80──► website ──(user of the blog)──► a user of the machine\n                                              │\n                                              ├─ a file with another password\n                                              │        │\n                                              │        ▼\n                                              └──► a second program, only from inside ──► administrator\n```\n\nThree questions to know if it is good:\n\n1. Does each arrow say **with what** it is crossed? An arrow without a name is a step that you will not be able to explain in the report.\n2. Is there a key with only one arrow? Did you try it in the other places too?\n3. Would you know how to draw it again tomorrow without looking?"
+    },
+    {
+      "id": "stuck",
+      "points": 10,
+      "side": "learn",
+      "ask": "When were you stuck for longest? Write what you believed, what the truth was, and what would have taken you out sooner.",
+      "model": "*From 10:20 to 11:50. I believed that the way was the login of the blog, because it was the first thing that I had seen. The truth was another path, two lines below in my own list. It would have taken me out: going back to the list after 30 minutes, and not after 90.*\n\nAlmost always it is one of these: something seen and not read, a key tried in one place only, or an idea loved too much. If you know which one is yours, the next network costs you half."
+    },
+    {
+      "id": "seen",
+      "points": 20,
+      "side": "detect",
+      "ask": "Choose the four most important steps of your way in. For each one: in which record it leaves something, what the line would say, and which rule would have warned.",
+      "model": "| Step | Where it is seen | What the line says | The rule |\n|---|---|---|---|\n| I looked for pages that are not linked | the access log of the web | hundreds of 404 from one address in a minute | more than 50 different 404 in a minute, from the same address |\n| I tried passwords in the login | the access log, and the one of the program | many POST to the same page, and one that answers in another way | 20 failures and then one success, same address |\n| I logged in on the machine with a user of the website | `auth.log` | `Accepted password` from an address never seen | the first login of a user from a new address |\n| I went through to the program that is only inside | the list of open conversations, and the record of that program | a conversation that begins in the machine itself, at an hour when nobody works | any login of an administrator in that program |\n\nAnd the honest sentence: *with the first and the third, they would have known in five minutes. With only the last one, too late.*\n\n(If in some step you have written *it would not be seen*, that is a finding too: a hole in what they watch.)"
+    },
+    {
+      "id": "story",
+      "points": 15,
+      "side": "learn",
+      "ask": "Tell the way from the first door to the last one, in five sentences at most, for somebody who does not know what a port is. The last one says which cut was the cheapest.",
+      "model": "*The blog of the company had a user with an easy password, and we came in as that person. From there it was possible to write a program of ours in one of its pages. On the machine we found a note with the password of another employee, who was using it in two places. With it we got to an internal program that nobody updates, and through it we were owners of everything. **The cheapest cut is the note:** without it, the way ends on the blog, and deleting it costs one minute.*\n\n(Count the commands in yours. There should be none. And is the last sentence something that the director can order today?)"
+    },
+    {
+      "id": "report",
+      "points": 40,
+      "side": "learn",
+      "ask": "Write the whole report in your notebook, and paste here the summary of the first page: half a page, for the director.",
+      "model": "**Summary.** Between the 6th and the 7th of February we looked at the machine that you asked for, from the internet, without any key. In four hours of work we managed to control it completely. An attacker with patience and with public tools could do the same.\n\n**What it means.** Whoever does it can read and change what is on the blog, use the machine to attack others, and read the data of the internal program.\n\n**What we ask you to do, in order:**\n1. **Today:** delete the note with the password, and change that password in the two places where it is used. (One person, ten minutes.)\n2. **This week:** a second step to log in to the blog, and update the internal program. (Two days.)\n3. **This month:** an alarm when somebody logs in from a new address. Nobody would have seen what we did.\n\n**What is well done:** the machine shows only two doors to the internet, and its system is up to date.\n\n**What we did not look at:** the program of the mail, for lack of time. We do not know if it is safe.\n\n(Yours is good if it has these five things: what was looked at, what it means, **three** things to do with their cost, something that is well done, and what was not looked at. And if you read a solution of somebody else for some step, it says so in the report.)"
+    },
+    {
+      "id": "tell",
+      "points": 15,
+      "side": "learn",
+      "ask": "Tell it out loud in fifteen minutes, with a clock. Then write: the question that you would not like to be asked, and your answer.",
+      "model": "*The question: so, if we do the three things, are we safe?*\n\n*The answer: from this way, yes, and I will come back to check it. From all of them, nobody can tell you that. We looked at one machine during four hours. What I can tell you is that the next one will find it much harder, and that you will notice.*\n\nOther bad ones, so that you have them prepared: *why did you not find this last year?* · *whose fault is it?* (nobody's: the note was there because there was no other place to keep it) · *and how much does it cost if we do nothing?*"
+    }
+  ]
+}
