@@ -12,7 +12,7 @@ public class Ask extends HttpExchange {
     public static void main(String[] a) throws Exception {
         Web.Request q = new Web.Request(new Ask(a[1]));
         Web.Reply r = switch (a[0]) { case "Orders" -> Orders.order(q); case "Stock" -> Stock.stock(q); case "Payments" -> Payments.pay(q); default -> Returns.returns(q); };
-        System.out.println(r.status + " " + r.body);
+        System.out.println(r.status + " " + new String(r.body, java.nio.charset.StandardCharsets.UTF_8));
     }
     public Headers getRequestHeaders() { return in; }
     public Headers getResponseHeaders() { return out; }
