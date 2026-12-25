@@ -7,7 +7,7 @@ settings = dict(line.strip().split("=", 1) for line in open("/etc/lantern/web.co
 
 
 class Window(http.server.BaseHTTPRequestHandler):
-    timeout = 20
+    timeout = 1  # whoever knocks without asking anything does not keep the door busy
 
     def version_string(self):
         return f"lantern-web/{VERSION}"

@@ -50,7 +50,7 @@ export function outside() {
     const lesson = built.has(r.id) ? fs.readFileSync(path.join(DIR, r.id, "lesson.md"), "utf8") : "";
     const links = once([...lesson.matchAll(/\[([^\]]+)\]\((https:[^)]+)\)/g)].map(([, title, url]) => item(title, url, "free")).filter((i) => i.by && new URL(i.url).pathname.split("/").filter(Boolean).length > 1));
     return [...(links.length ? [{ id: r.id, after: r.id, title: r.title, items: links }] : []),
-      ...blocks.filter((b) => b.after === r.id).map((b) => ({ ...b, items: once(b.items.map((i) => item(...i))) }))];
+      ...blocks.filter((b) => b.after === r.id).map((b) => ({ ...b, items: once(b.items.map((i) => (item(...i)))).map((i) => ({ ...i, by: i.by ?? "GitHub" })) }))];
   });
 }
 

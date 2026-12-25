@@ -62,7 +62,7 @@ hacker@attackbox:~$ nmap -sV target | grep open
 hacker@attackbox:~$ curl -i http://target/
 ```
 
-(`nmap` writes much more. With `grep` you keep only the lines of the open doors.)
+(`nmap` tries many questions, so give it up to a minute. It writes much more: with `grep` you keep only the lines of the open doors.)
 
 Two doors, and each one says its name and its version. For this kind of scan, that is all there is: what a program says about itself to a stranger. It is quick, and it needs no permission from the machine.
 

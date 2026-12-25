@@ -28,7 +28,8 @@
   ["Wreath", "https://tryhackme.com/room/wreath", "paid"] ] },
 { "id": "out-sqlmap", "after": "sqli-2", "title": "SQLMap", "why": "In The Silent Database you did it by hand. This is the tool that does it alone.", "items": [
   ["SQLMap Essentials", "https://academy.hackthebox.com/course/preview/sqlmap-essentials", "paid"] ] },
-{ "id": "out-windows", "after": "gate-3", "title": "Windows from the inside", "why": "Cyberlab has no real Windows: it would not fit in your computer. These machines are real.", "items": [
+{ "id": "out-memory", "after": "mem-1", "title": "Memories of other computers", "why": "Six real captures of memory, one harder than the other. They were made for students.", "items": [["MemLabs", "https://github.com/stuxnet999/MemLabs", "free"]] },
+    { "id": "out-windows", "after": "gate-3", "title": "Windows from the inside", "why": "Cyberlab has no real Windows: it would not fit in your computer. These machines are real.", "items": [
   ["Introduction to Windows Command Line", "https://academy.hackthebox.com/course/preview/introduction-to-windows-command-line", "see its page"],
   ["Windows PrivEsc", "https://tryhackme.com/room/windows10privesc", "free"],
   ["Windows PrivEsc Arena", "https://tryhackme.com/room/windowsprivescarena", "free"],
