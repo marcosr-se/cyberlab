@@ -101,7 +101,7 @@
         "That line begins with what the website wanted to do. The rest is what the visitor added.",
         "If it makes a label, it is `/label`. If it looks for something with `grep`, it is the page of what is left. The first lines of `App.java` have their paths."
       ],
-      "solution": "`ps axf` shows the family of the shell: its parent is a line `sh -c` that the website has written. If it begins with `./label`, the page is `/label`. If it begins with `grep -i`, it is `/stock`. `grep web.get /srv/site/App.java` shows the two paths."
+      "solution": "`ps axf` shows the family of the shell: its parent is a line `sh -c` that the website has written. If it begins with `./label`, the page is `/label`. If it looks for something in `stock.csv`, it is `/stock`. `grep web.get /srv/site/App.java` shows the two paths."
     },
     {
       "id": "hole",
@@ -158,7 +158,7 @@
       "hints": [
         "Has `ss -tnp` a line with `10.13.37.66`? Its PID is at the end of the line.",
         "`kill` and that number. If there are several shells, one `kill` for each one.",
-        "If they come back, number 2 or number 3 of the list is not done yet: look at your two last answers."
+        "If they come back at another port than your 80, number 2 or number 3 of the list is not done yet: look at your two last answers."
       ],
       "solution": "`ss -tnp`, then `kill` with the PID of each shell that talks with `10.13.37.66`, and `ss -tnp` again after ten seconds.\n\nOn a real server, before this you would also keep a copy of the memory and of the folder `/proc/PID` of that process. That belongs to **What the Disk Knows**."
     },

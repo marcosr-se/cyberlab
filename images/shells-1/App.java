@@ -9,7 +9,6 @@ import java.util.*;
 public class App {
 
     public static void main(String[] args) throws Exception {
-        System.setProperty("java.net.preferIPv4Stack", "true");
         Web web = new Web();
         web.get("/", safely(App::home));
         web.get("/label", safely(App::label));

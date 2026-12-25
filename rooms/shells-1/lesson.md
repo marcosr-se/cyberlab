@@ -209,6 +209,8 @@ ss -tnp
 
 If you had not hung up yet, **they are still there**. Read your own file: what does the second line of the chain say about a conversation that is already open? A firewall looks at who starts to talk. For the others, you have to go and find them.
 
+(You may also see the same address at **your port 80**. They go on sending their letter, and the website answers with a label. That is a visit, and a website is open to everybody.)
+
 [[cut]]
 
 ## What a call looks like the day after
