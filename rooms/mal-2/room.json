@@ -1,0 +1,203 @@
+{
+  "about": "A strange invoice arrives by email. Say what it does without opening it: its macro, two reports of a sandbox, a closed program, and a rule for the next one.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "mal-2",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "student@target",
+      "container": "target",
+      "user": "student",
+      "side": "detect"
+    }
+  ],
+  "commands": [
+    [
+      "unzip -l FILE",
+      "lists what is inside a zip, without taking it out"
+    ],
+    [
+      "unzip -p FILE PIECE",
+      "prints one piece of a zip on the screen"
+    ],
+    [
+      "for f in FOLDER/*; do COMMAND; done",
+      "repeats it for each file of the folder"
+    ],
+    [
+      "olevba -c FILE",
+      "the macro of a document, as text (not installed here)",
+      "code"
+    ],
+    [
+      "\"pmal\"[::-1]",
+      "the text from the end to the beginning: lamp",
+      "code"
+    ],
+    [
+      "Get-Content FILE -Stream Zone.Identifier",
+      "Windows: the label that says where a file came from",
+      "code"
+    ],
+    [
+      "python3 entropy.py FILE",
+      "how much disorder a file has, from 0 to 8"
+    ],
+    [
+      "$a = \"lamp\" nocase",
+      "YARA: capital letters do not matter",
+      "code"
+    ],
+    [
+      "any of ($x*)",
+      "YARA: at least one of the texts that begin with $x",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "box",
+      "points": 10,
+      "side": "detect",
+      "key": "box",
+      "review": true,
+      "ask": "One of the seven attachments is a **Word** document with a macro. Which one? Write its name, like `att-1234`.",
+      "hints": [
+        "You do not need to open any of them. In which file of the box does every macro live?",
+        "The boxes of Word have a folder `word`, and the ones of Excel a folder `xl`. Change the last word of the loop of the lesson, and take away the `-c`.",
+        "`for f in quarantine/*; do echo \"$f\"; unzip -l \"$f\" | grep vbaProject; done`. Two boxes have a macro, and only one of them is of Word."
+      ],
+      "solution": "`for f in quarantine/*; do echo \"$f\"; unzip -l \"$f\" | grep vbaProject; done`\n\nThe one with `word/vbaProject.bin`. The other one, with `xl/`, is the workbook of the accountants. The ending would have told you too, but an ending is only a name, and the box does not lie."
+    },
+    {
+      "id": "start",
+      "points": 10,
+      "side": "detect",
+      "key": "start",
+      "review": true,
+      "ask": "Which word makes the macro of `family/ours.txt` start by itself?",
+      "hints": [
+        "It is the name of the piece of code. What does Word look for?",
+        "It is in the line that begins with `Private Sub`.",
+        "`grep Sub family/ours.txt`, and compare the name with the first line of the table. The answer is without the brackets."
+      ],
+      "solution": "`grep Sub family/ours.txt`\n\nIt begins when the document is **closed**. The person reads, sees nothing strange, closes it, and forgets it. That is when the work begins."
+    },
+    {
+      "id": "program",
+      "points": 15,
+      "side": "detect",
+      "key": "program",
+      "review": true,
+      "ask": "Which program does the macro want to start? Write its name with its ending.",
+      "hints": [
+        "It is in the line of `StrReverse`: pieces first, and then turned round.",
+        "Copy what is between the brackets, change each `&` for a `+`, and put `[::-1]` behind.",
+        "`grep StrReverse family/ours.txt`. In `python3`: `print((\"<piece>\" + \"<piece>\")[::-1])`, with all the pieces, in the order of the macro."
+      ],
+      "solution": "`grep StrReverse family/ours.txt`, and in `python3`:\n\n```\nprint((\"<piece>\" + \"<piece>\" + \"<piece>\")[::-1])\n```\n\nIt is a program of Windows, signed by Microsoft. You know it from the table of **Every Program Leaves a Trail**: it is honest, and it is in bad company."
+    },
+    {
+      "id": "server",
+      "points": 20,
+      "side": "detect",
+      "key": "server",
+      "ask": "The numbers of `Array` are an address. To which **server** does it go? Write only the name, without `https://` and without what comes after the `/`.",
+      "hints": [
+        "Each number is a letter that has been moved. The line with `Chr` says how much.",
+        "Write a small program of one line, `undo.py`: the list of numbers between `[ ]`, and `chr(n - …)` for each one, as in the lesson.",
+        "`print(\"\".join([chr(n - <the number of the macro>) for n in [<the numbers>]]))`"
+      ],
+      "solution": "One line in `undo.py`, and you run it with `python3`:\n\n```\nprint(\"\".join([chr(n - <number>) for n in [<all the numbers>]]))\n```\n\nIt works on your screen like a text, and nobody has visited it. That is the difference between printing and running."
+    },
+    {
+      "id": "mark",
+      "points": 15,
+      "side": "detect",
+      "key": "mark",
+      "review": true,
+      "ask": "In which computer is there a copy of **this** document that Office would **not** block? Write its name, like `PC-EVA`.",
+      "hints": [
+        "First you need the hash of the document of the first question.",
+        "`sha256sum quarantine/<number>`, and look for that hash in `copies.csv`. The `zone_id` is the fourth column, between two commas.",
+        "`grep <hash> copies.csv | cut -d, -f1-5`. In one line there is nothing between the third comma and the fourth."
+      ],
+      "solution": "`sha256sum quarantine/<number>`, and then `grep <hash> copies.csv | cut -d, -f1-5`\n\nOnly one has no label, and its path explains it: `E:` is a USB stick. Nobody wanted to go round a protection. Somebody carried a file from one table to another.\n\nIn the same list there are other files without a label, such as the accounts. They were made at home, and nobody has to worry."
+    },
+    {
+      "id": "talk",
+      "points": 15,
+      "side": "detect",
+      "key": "talk",
+      "review": true,
+      "ask": "In the second report, with which name does the program that **the document brought** talk? Write it defanged, with each dot as `[.]`.",
+      "hints": [
+        "Do not look at the names first. Look at who asks for them.",
+        "The program is the last one of `[processes]`. It asks for the same name three times.",
+        "`grep <program> sandbox/second.txt`. The name is after the program. Change each `.` for `[.]`"
+      ],
+      "solution": "`grep <program> sandbox/second.txt`\n\nIt asks every sixty seconds: the heartbeat that you know from **Looking for Trouble**. And it is **not** the server of the macro. One brings the program, and the other one commands it. If you had only read the macro, you would have blocked half."
+    },
+    {
+      "id": "packed",
+      "points": 15,
+      "side": "detect",
+      "key": "packed",
+      "review": true,
+      "ask": "Which of the four programs is packed? Write `p1`, `p2`, `p3` or `p4`.",
+      "hints": [
+        "Look for several signs in the same one: the entropy, the names of the sections, the functions.",
+        "One has a high section, but it is photos. One has strange names, and they are calm. One has a single function, and nothing closed inside.",
+        "The one with an empty section, another one almost at 8, and four functions. Two of them are `LoadLibraryA` and `GetProcAddress`."
+      ],
+      "solution": "The one that has the three signs together. An empty section, waiting; another one almost at 8, which is what is closed; and four functions, the ones to open it.\n\nThe others have one sign each, and an explanation. The photos are already compressed. `.gfids` and `.00cfg` are put there by the tools of Microsoft. And a program of .NET always shows only one function.\n\nPacked does not mean bad either: some games and some small programs do it. It means that you need to see it open."
+    },
+    {
+      "id": "can",
+      "points": 15,
+      "side": "detect",
+      "key": "can",
+      "review": true,
+      "ask": "According to its functions, which of these things **could** the open program do? Write the letters together, in order, like `ABC`.\n\n**A** Follow the keyboard.\n\n**B** Take a picture of the screen.\n\n**C** Read what has been copied.\n\n**D** Make a service.\n\n**E** List the programs that are running.",
+      "hints": [
+        "Take the table of the lesson, and look for each row in `programs/unpacked.txt`.",
+        "`grep SetWindowsHookExW programs/unpacked.txt`, and the same with one function of each row.",
+        "There are three. `grep -E 'Hook|BitBlt|ClipboardData|CreateService|Toolhelp' programs/unpacked.txt` shows one line for each of them."
+      ],
+      "solution": "`grep -E 'Hook|BitBlt|ClipboardData|CreateService|Toolhelp' programs/unpacked.txt`\n\nThree lines, and three questions for the team. Which passwords were typed in that computer? What was on the screen? Is there something new? You do not know yet if it happened. But you know where to look first."
+    },
+    {
+      "id": "rule",
+      "points": 30,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-lure.sh",
+        "user": "root"
+      },
+      "review": true,
+      "ask": "Repair `~/document/lure.yar`. It has to find the three of `family/`, and new brothers that start with any of the four words of Word, and it has to be quiet with the four of `clean/` and with others like them.",
+      "hints": [
+        "Do not look for this document. Look for the three things at the same time: it starts by itself, it starts a program, it hides a text.",
+        "Four texts for the start, one for the program and one for the text turned round, all with `nocase`. In the condition, two `and`.",
+        "`$start1` to `$start4` are the four words of the table, `$run` is `Shell`, `$hide` is `StrReverse`. And `any of ($start*) and $run and $hide`. Try it with `yara lure.yar family` and `yara lure.yar clean`."
+      ],
+      "solution": "```\nrule Lure\n{\n    strings:\n        $start1 = \"AutoOpen\" nocase\n        $start2 = \"Document_Open\" nocase\n        $start3 = \"AutoClose\" nocase\n        $start4 = \"Document_Close\" nocase\n        $run = \"Shell\" nocase\n        $hide = \"StrReverse\" nocase\n    condition:\n        any of ($start*) and $run and $hide\n}\n```\n\nNo name, no server, no number. It describes **how they work**, and to escape from it they have to work in another way.\n\nIt has a limit, and you write it down: a family that hides its texts without `StrReverse` goes past it. And if one day an honest macro has the three things, you take out that one alone, by its hash, and not one of the three conditions."
+    },
+    {
+      "id": "note",
+      "points": 20,
+      "side": "learn",
+      "model": "**To: Ada. Today, first thing. TLP:AMBER.**\n\n**What it is.** A Word document that comes by email with the logo of a supplier. It has a macro. When the document is closed, it starts a program of Windows, which brings another one from the internet. That one stays in the computer, starts at each login, and calls home every minute. From its functions, it could follow what is typed there, or similar things. We have read it and we have seen it in a sandbox. We have not opened it here.\n\n**Who.** Four computers have a copy. Two people opened it. In one of them Office blocked it, because the file had the label of the internet. In the other one it came on a USB stick, without the label. **That is the one that worries me.**\n\n**Now, please.**\n1. Take that computer off the network, and do not switch it off. I want its memory.\n2. Block these two: `<server of the macro, with [.]>` and `<server of the program, with [.]>`. And look for who has asked for them since yesterday.\n3. Look in all the computers for the hash of the document, for the program in `AppData\\Roaming`, and for its name in the key `Run`.\n4. Delete the email from all the mailboxes, and keep one copy.\n\n**This week.** Macros blocked for everybody who does not need them, the rule that stops Office from starting programs, and my YARA rule on what olevba takes out of the attachments.\n\n**What we do not know.**\n- If the macro ran in that computer. I know that the document was **opened**. For the rest I need the records of Sysmon, or the disk.\n- What was on the stick, and in which other computers it has been.\n- If something was taken.\n- Who it is. It looks like two cases of other companies, and I would not say more than that.\n\n(Compare it with yours. Does it say *opened* where you only know *opened*? Can Ada do each thing without asking you? Is there an hour, or an order? And are the addresses defanged?)",
+      "ask": "Write to Ada, in half a page: what it is, who has it and who opened it, what she has to block and look for, and what we still do **not** know."
+    }
+  ]
+}
