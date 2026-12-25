@@ -874,7 +874,7 @@
    "mode": "LAFD",
    "kind": "own",
    "needs": [
-    "auth-1"
+    "deser-1"
    ],
    "topics": [
     "auth",

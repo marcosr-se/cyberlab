@@ -1,0 +1,223 @@
+{
+  "about": "Somebody who left a month ago still sees the takings of today. Read the card that opens the door, and teach the shop when not to believe it.",
+  "machine": {
+    "web": "target",
+    "targets": [
+      {
+        "name": "target",
+        "image": "jwt-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "root@target",
+      "container": "target",
+      "user": "root",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "head -c 32 /dev/urandom",
+      "32 bytes that nobody can predict"
+    ],
+    [
+      "Instant.now().getEpochSecond()",
+      "Java: the time of now, in seconds since 1970",
+      "code"
+    ],
+    [
+      "Long.parseLong(text)",
+      "Java: from a text to a big number",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "number",
+      "points": 10,
+      "side": "attack",
+      "key": "number",
+      "review": true,
+      "ask": "Which is the number of the card of Paul?",
+      "hints": [
+        "The card says it: open the piece in the middle, with the command of the lesson.",
+        "Look for `\"card\"`.",
+        "It is the number after `\"card\":`. It has four digits."
+      ],
+      "solution": "`cut -d. -f2 /root/files/paul.card | base64 -d`\n\nIt says *paul*, and *boss*. Try the whole card in the page, if you want: `curl -s -b \"card=$(cat /root/files/paul.card)\" http://localhost/takings`. There are the takings of today."
+    },
+    {
+      "id": "hidden",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "b"
+      ],
+      "review": true,
+      "ask": "A programmer wants to write in the card the telephone number of each person: *it is signed, so it is safe*. What do you say?\n\n**a)** Yes, a signature hides the text. · **b)** No: anybody who has the card can read it, and the signature only says that nobody has changed it. · **c)** Yes, because base64 is a cipher. · **d)** No, because a card cannot have numbers.\n\nAnswer with the letter.",
+      "hints": [
+        "Did you need any key to read the one of Paul?",
+        "Remember **Hashes, Keys and Certificates**: signing and hiding are different things.",
+        "What does the signature protect: that nobody reads it, or that nobody changes it?"
+      ],
+      "solution": "**b.** Think of the card as a postcard with a seal. Everybody who carries it can read it, and that includes the browser, the machines in the middle and the records.\n\nWrite in it as little as you can: who, until when, and for whom."
+    },
+    {
+      "id": "sign",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-sign.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Repair `read`: the shop looks always at the signature, and it does not matter what the card says about itself.",
+      "hints": [
+        "Do not make a list of forbidden ways. There is only one good one.",
+        "If you take the first half out of the `if`, what is left is what you want.",
+        "`if (!MessageDigest.isEqual(part[2].getBytes(), sign(part[0] + \".\" + part[1]).getBytes())) return null;`"
+      ],
+      "solution": "```java\nif (!MessageDigest.isEqual(part[2].getBytes(), sign(part[0] + \".\" + part[1]).getBytes())) return null;\nreturn Json.read(unpack(part[1]));\n```\n\nThe line of `way` is not needed any more. The best way of not believing something is not reading it.\n\nMany people add *if it is* `none`*, out*. Then somebody writes `nOnE`, or `HS512`, or `lamp`.\n\nIn a real program a library does this. The library also needs you to say **which way you accept**: look for that parameter, and do not leave it empty."
+    },
+    {
+      "id": "line",
+      "points": 10,
+      "side": "attack",
+      "key": "line",
+      "review": true,
+      "ask": "Somebody tries the words of `words.txt` in order, from the first line. In which try do they find the secret of the shop?",
+      "hints": [
+        "You already know the secret, so you only need the number of its line.",
+        "`grep -n` writes the number of the line. The word can also be a piece of a longer one: look for the whole line, between `^` and `$`.",
+        "`grep -n \"^WORD$\" /root/files/words.txt`"
+      ],
+      "solution": "`grep -n \"^$(cat /srv/site/secret.txt)$\" /root/files/words.txt`\n\nA normal computer tries millions of words in one second. This list is finished before you lift your finger. The real ones have thousands of millions."
+    },
+    {
+      "id": "secret",
+      "points": 15,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-secret.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Give the shop a secret that nobody finds in a list, and make it use it.",
+      "hints": [
+        "The command is in the lesson. The file is `/srv/site/secret.txt`.",
+        "The shop reads it when it starts.",
+        "`head -c 32 /dev/urandom | base64 > /srv/site/secret.txt`, and then `restart-site`."
+      ],
+      "solution": "`head -c 32 /dev/urandom | base64 > /srv/site/secret.txt`\n\nAnd then `restart-site`.\n\nThe secret is not in the program, and that is right: the program goes to the repository, and the secret does not. **Security in the Pipeline** is about that.\n\nIf the stockroom and the workshop also look at the cards, the three machines need the same secret, and any of the three can **make** cards. When that is a problem, the signature with two keys is better: one machine signs, and the others can only look."
+    },
+    {
+      "id": "end",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-end.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "From now on, a card is good for one hour. Write it in the card, look at it when it comes back, and do not accept the ones that do not say it.",
+      "hints": [
+        "Two places. In `make`, one more `says.put`. In `read`, keep what the card says in a variable, and look at it before you give it back.",
+        "In `make`: `says.put(\"exp\", Instant.now().getEpochSecond() + 3600);`. In `read`: `Map<String, String> says = Json.read(unpack(part[1])); String end = says.get(\"exp\");`",
+        "`if (end == null || Long.parseLong(end) < Instant.now().getEpochSecond()) return null;` and then `return says;`"
+      ],
+      "solution": "```java\n// in make\nsays.put(\"exp\", Instant.now().getEpochSecond() + 3600);\n\n// in read\nMap<String, String> says = Json.read(unpack(part[1]));\nString end = says.get(\"exp\");\nif (end == null || Long.parseLong(end) < Instant.now().getEpochSecond()) return null;\nreturn says;\n```\n\n`end == null` was the important half. All the cards that are in the drawers of the world today do not have an `exp`.\n\nOne hour is not much, and people do not want to log in twenty times. That is why many programs give two cards: a short one for the pages, and a long one, kept in a table, which is only good for asking for another short one."
+    },
+    {
+      "id": "role",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-role.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "In the page of the takings, use the role that the person has **today** in the list of the staff. If they are not in the list, they do not come in.",
+      "hints": [
+        "In `takings`, the card gives you the name. With the name, `person(…)` gives you the line of the list.",
+        "The role is in the position 1. And remember that `person` can give `null`.",
+        "`String[] person = person(card.get(\"name\")); if (person == null || !person[1].equals(\"boss\")) return …403…;`"
+      ],
+      "solution": "```java\nString[] person = person(card.get(\"name\"));\nif (person == null || !person[1].equals(\"boss\"))\n    return Web.page(403, \"This page is for the boss\", \"<p><a href=\\\"/\\\">Back</a></p>\");\n```\n\nIt is the lesson of **Not Your Invoice**, with another dress: the permission is decided by the shop, in the moment, for each page.\n\nNow you can take the role out of the card. What is not there cannot be old."
+    },
+    {
+      "id": "aud",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "b"
+      ],
+      "review": true,
+      "ask": "The card of the game is real, it has not ended, and the signature of the big company is perfect. Why does Lantern Supplies have to say no?\n\n**a)** Because the signature is of another company. · **b)** Because it says that it was made for the game, and not for this shop. · **c)** Because games are dangerous. · **d)** It does not have to: a good signature is enough.\n\nAnswer with the letter.",
+      "hints": [
+        "What does a signature say? That the big company wrote it. Does it say who it was for?",
+        "The question of the table is *was this card made for me?*",
+        "If the shop says yes, the owner of the game comes in with the name of all their players."
+      ],
+      "solution": "**b.** `aud` comes from *audience*: for whom it is. The shop has to compare it with its own name.\n\nIt is like a ticket for another cinema: it is not false, and it does not open this door."
+    },
+    {
+      "id": "forger",
+      "points": 10,
+      "side": "detect",
+      "key": "forger",
+      "review": true,
+      "ask": "Who made their own card? Write their address.",
+      "hints": [
+        "The shop signs all of them in the same way. Look for the lines that do not say it.",
+        "`grep -v`",
+        "`grep -v ' HS256 ' /var/log/site/cards.log`"
+      ],
+      "solution": "`grep -v ' HS256 ' /var/log/site/cards.log`\n\nThe name that is in those lines is not guilty of anything: it is only what the visitor wrote. Look also at the two `401` a little before. They tried with `HS256` first, and it did not work."
+    },
+    {
+      "id": "stolen",
+      "points": 20,
+      "side": "detect",
+      "key": "stolen",
+      "review": true,
+      "ask": "Which card was in two hands at the same time? Write its number.",
+      "hints": [
+        "`cut -d' ' -f2,4 /var/log/site/cards.log | sort -u | cut -d' ' -f2 | sort | uniq -c | sort -nr` tells you from how many addresses each card has been used. Three of them have two.",
+        "Look at those three, one by one: `grep ' NUMBER ' /var/log/site/cards.log`. In which one do the addresses go and come back?",
+        "In two of them there is a moment when the address changes, and the old one does not come again. The other one is the answer."
+      ],
+      "solution": "`cut -d' ' -f2,4 /var/log/site/cards.log | sort -u | cut -d' ' -f2 | sort | uniq -c | sort -nr | head -3`\n\nAnd then you look at each one. The owner of that card does not know anything. You have to call them, and look at how the card got out: a telephone, a computer of the library, a page like the ones of **Someone Else's Script**.\n\nIn the records there was the number of the card, and not the whole card. If somebody writes it whole, whoever reads the records can use it."
+    },
+    {
+      "id": "alarm",
+      "points": 10,
+      "side": "detect",
+      "model": "One possibility:\n\n*For each card, keep the addresses in order. Ring if an address comes back after another one has been used:* A, B, A*. If it happens more than two times, take that card out and ask the person to log in again.*\n\n- From home to the street is A, B. It does not ring.\n- Somebody who goes home again is A, B, A, one time. That is why it says *more than two*.\n- And another one, much easier: *any card that does not say* `HS256`*. One is enough, because our shop has never made one.*\n\nTo *take a card out* you need a small table with the numbers of the cards that are not good any more. It only has to remember them until their `exp`. So the end of the cards also makes this table short.",
+      "ask": "Write a rule for these records. It has to ring for the stolen card, and not for the people who go out of their house with the telephone."
+    },
+    {
+      "id": "outside",
+      "points": 20,
+      "side": "attack",
+      "model": "Compare the pieces:\n\n> **Anybody with an account can become the administrator**\n>\n> *The library is good, but it is asked to check each token in the way that the token itself says. I changed the first part to say that it had no signature, the name to the one of the administrator, and I took the signature out. The page of the administrators opened.*\n>\n> *Repair: when you call the library, give it the list of the ways that you accept, with only one in it. And add a test with a token without a signature: it has to be refused.*\n\nDid you blame the library? It was not its fault. And did you ask for a **test**? This mistake comes back very easily, when somebody updates something.",
+      "ask": "When you have solved the two exercises, write the finding of the second one for the programmer. They say: *it is not possible, we use a library that is very well known*."
+    }
+  ]
+}
