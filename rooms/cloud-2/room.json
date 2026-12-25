@@ -150,9 +150,9 @@
       "hints": [
         "The calls that put on a role are `AssumeRoleWithWebIdentity`.",
         "`grep` of that word, then the third word of each line with `awk`, and then `sort` and `uniq -c`. One of them only tried another role, and it could not.",
-        "`grep 'role/deploy' calls.log | awk '{print $3}' | sort | uniq -c`"
+        "`grep ':role/deploy' calls.log | awk '{print $3}' | sort | uniq -c`"
       ],
-      "solution": "`grep 'role/deploy' calls.log | awk '{print $3}' | sort | uniq -c`\n\nThere are three. The branch `main`, many times. Another branch of the same repository, once: somebody of the house who was trying something, and with the new policy they will not be able to. And one with another **owner**, which is the word before the `/`. It was chosen to look like yours, so that you would not see it here."
+      "solution": "`grep ':role/deploy' calls.log | awk '{print $3}' | sort | uniq -c`\n\nThe `:` leaves out the lines of who already has the role, which say `assumed-role`. There are three. The branch `main`, many times. Another branch of the same repository, once: somebody of the house who was trying something, and with the new policy they will not be able to. And one with another **owner**, which is the word before the `/`. It was chosen to look like yours, so that you would not see it here."
     },
     {
       "id": "took",
