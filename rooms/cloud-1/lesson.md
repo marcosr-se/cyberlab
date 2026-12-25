@@ -440,4 +440,4 @@ You can read a policy and say what it opens. You can close a bucket without clos
 
 The machine belonged to somebody else, but every flaw of this room was in the top box of the drawing. No program was broken. Somebody had written a permission in a hurry.
 
-Write your five lines in the notebook. If you have not done it yet, go to **A Day in the SOC**: somebody has to look at a record like this one every day, and decide which line matters.
+Write your five lines in the notebook. If you have not done it yet, go to **A Day in the SOC**: somebody has to look at a record like this one every day, and decide which line matters. Much later, after **Reading Code for Trouble**, you will come back to the cloud in **Who Else Fits Here?**, with permissions that look closed and are not.

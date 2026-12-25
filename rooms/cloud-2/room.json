@@ -1,0 +1,186 @@
+{
+  "about": "A star in the wrong place, a header that anybody can write, and a role that trusts all of GitHub. Read the conditions, repair them, and practise in two games outside.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "cloud-2",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "student@target",
+      "container": "target",
+      "user": "student",
+      "side": "learn"
+    }
+  ],
+  "commands": [
+    [
+      "try-policy FILE",
+      "asks a policy who can come in, and says what Lantern wants"
+    ],
+    [
+      "\"ArnLike\": {\"aws:PrincipalArn\": \"NAME\"}",
+      "a condition: only for who is called like that",
+      "code"
+    ],
+    [
+      "\"Null\": {\"aws:PrincipalArn\": \"false\"}",
+      "a condition: the key has to come",
+      "code"
+    ],
+    [
+      "\"StringEquals\": {\"…:sub\": \"repo:OWNER/NAME:ref:refs/heads/main\"}",
+      "a condition: only that branch of that repository of GitHub",
+      "code"
+    ],
+    [
+      "aws SERVICE COMMAND help",
+      "in the real AWS: what goes after that command",
+      "code"
+    ],
+    [
+      "aws sqs receive-message",
+      "in the real AWS: takes messages from a queue",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "verb",
+      "points": 5,
+      "side": "learn",
+      "answers": [
+        "aws lambda get-function-configuration"
+      ],
+      "ask": "A policy says `\"Principal\": \"*\"` and `\"Action\": \"lambda:GetFunctionConfiguration\"`. What is the command? Write `aws` and the two words that come after it.",
+      "hints": [
+        "Before the `:` is the service, and after it is the verb.",
+        "Each capital letter begins a new word. There are three.",
+        "`aws lambda`, and then the three words in small letters, with a `-` between them."
+      ],
+      "solution": "`aws lambda get-function-configuration`\n\nThe settings of a small program often have passwords in them. A permission that begins with *Get* does not break anything, and still it can be the worst one of the policy."
+    },
+    {
+      "id": "queue",
+      "points": 15,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-queue.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Repair `policies/queue.json`. The role `labels` **of Lantern** receives and deletes. The one with the same name in another account does not.",
+      "hints": [
+        "An ARN has the number of the account inside. What is there in this one?",
+        "`arn:aws:iam::*:role/labels` is the role `labels` of **any** account. The number of Lantern is in the first line of `README.txt`.",
+        "`nano policies/queue.json`, and put `111122223333` in the place of the `*` that is in the middle of the ARN. Then `try-policy` again."
+      ],
+      "solution": "The shortest one:\n\n```\n\"ArnLike\": {\"aws:PrincipalArn\": \"arn:aws:iam::111122223333:role/labels\"}\n```\n\nAnd the clearest one, without any condition:\n\n```\n\"Principal\": {\"AWS\": \"arn:aws:iam::111122223333:role/labels\"}\n```\n\nThe second one is better. `\"Principal\": \"*\"` plus a condition says *everybody, except those who do not…*, and one mistake in the condition opens it. The other one says a name, and one mistake closes it."
+    },
+    {
+      "id": "photos",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-photos.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Repair `policies/photos.json`: everybody can see `products/`, from any place, and only the role `website` of Lantern can read `clients/`.",
+      "hints": [
+        "There are two kinds of photo and two kinds of visitor, so you need two statements.",
+        "The first statement: everybody, `s3:GetObject`, only the files of `products/`, and without the condition. The second one: only the role `website`, with the files of `clients/`.",
+        "The resources are `arn:aws:s3:::lantern-photos/products/*` and `arn:aws:s3:::lantern-photos/clients/*`. The `Principal` of the second one is `{\"AWS\": \"arn:aws:iam::111122223333:role/website\"}`. Do not forget the comma between the two statements."
+      ],
+      "solution": "```\n\"Statement\": [\n  {\n    \"Effect\": \"Allow\",\n    \"Principal\": \"*\",\n    \"Action\": \"s3:GetObject\",\n    \"Resource\": \"arn:aws:s3:::lantern-photos/products/*\"\n  },\n  {\n    \"Effect\": \"Allow\",\n    \"Principal\": {\"AWS\": \"arn:aws:iam::111122223333:role/website\"},\n    \"Action\": \"s3:GetObject\",\n    \"Resource\": \"arn:aws:s3:::lantern-photos/clients/*\"\n  }\n]\n```\n\nThe condition did two bad things at once. It did not stop anybody who could write a header, and it did stop the app of the telephone, which has no page to come from.\n\nIn a real company, the two kinds of photo would go to two different buckets. Then nobody can be wrong about a folder."
+    },
+    {
+      "id": "open",
+      "points": 15,
+      "side": "detect",
+      "key": "open",
+      "review": true,
+      "ask": "One of the six queues of `old/` lets a stranger, without any key, read its messages. Which one? Write only the name, without `.json`.",
+      "hints": [
+        "For each one with `\"Principal\": \"*\"`: what does that key say in the call of a stranger? Go to the table of *When nothing comes*.",
+        "Look for a test with *Not*, for `ForAllValues`, or for a network that is too big. Only one of the six has something of that.",
+        "`grep -l 'Not\\|ForAllValues\\|0.0.0.0/0' old/*.json`"
+      ],
+      "solution": "`grep -l 'Not\\|ForAllValues\\|0.0.0.0/0' old/*.json` finds it, but only because you know what you are looking for. Read it again and say aloud why it is open:\n\n| It says | A stranger |\n|---|---|\n| `StringNotEquals` with an account | their account is `anonymous`, so it is not that one |\n| `ArnNotLike` with a name | they have no name, so it is not like that one |\n| `ForAllValues:StringEquals` with a name | they bring no name, so *all* of them are right |\n| `IpAddress` with `0.0.0.0/0` | they come from some address of the world |\n\nThe others look just as bad and they are closed: a `Deny` for everybody is not a door, and *any role of my account* leaves the strangers out."
+    },
+    {
+      "id": "deploy",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-deploy.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Repair `policies/deploy.json`: only the branch `main` of the repository `lantern/shop` can put on the role. A *pull request* cannot, because anybody can send one.",
+      "hints": [
+        "The policy looks at who the token is for. What does it not look at?",
+        "It needs one more key, next to the other one: `token.actions.githubusercontent.com:sub`. Its exact value is in the table of the lesson.",
+        "Inside `StringEquals`, after the line of `aud`, a comma, and then `\"token.actions.githubusercontent.com:sub\": \"repo:lantern/shop:ref:refs/heads/main\"`."
+      ],
+      "solution": "```\n\"StringEquals\": {\n  \"token.actions.githubusercontent.com:aud\": \"sts.amazonaws.com\",\n  \"token.actions.githubusercontent.com:sub\": \"repo:lantern/shop:ref:refs/heads/main\"\n}\n```\n\nIf you wrote it with `StringLike` and a `*`, look at where the star is:\n\n| Value | Who else fits |\n|---|---|\n| `repo:lantern*` | `lantern-lamps/shop`, and anybody can make that name today |\n| `repo:lantern/shop*` | `lantern/shop-old`, and whoever can write there |\n| `repo:lantern/shop:*` | the pull requests of strangers |\n\nIt is the same as *A star too early*, in another place."
+    },
+    {
+      "id": "outsider",
+      "points": 10,
+      "side": "detect",
+      "key": "outsider",
+      "review": true,
+      "ask": "Which repository, that is not of Lantern, has put on the role `deploy`? Write its owner and its name: `OWNER/NAME`.",
+      "hints": [
+        "The calls that put on a role are `AssumeRoleWithWebIdentity`.",
+        "`grep` of that word, then the third word of each line with `awk`, and then `sort` and `uniq -c`. One of them only tried another role, and it could not.",
+        "`grep 'role/deploy' calls.log | awk '{print $3}' | sort | uniq -c`"
+      ],
+      "solution": "`grep 'role/deploy' calls.log | awk '{print $3}' | sort | uniq -c`\n\nThere are three. The branch `main`, many times. Another branch of the same repository, once: somebody of the house who was trying something, and with the new policy they will not be able to. And one with another **owner**, which is the word before the `/`. It was chosen to look like yours, so that you would not see it here."
+    },
+    {
+      "id": "took",
+      "points": 10,
+      "side": "detect",
+      "key": "took",
+      "review": true,
+      "ask": "What did it take? Write only the name of the file, without its folder.",
+      "hints": [
+        "Find the address of that call, and look at everything that the same address did after it.",
+        "It tried several files. Which one says `ok` at the end?",
+        "`grep run-1 calls.log | grep GetObject`. It is the one that does not say `AccessDenied`."
+      ],
+      "solution": "`grep run-1 calls.log | grep GetObject`\n\nIt first asked who it was and which buckets there were. That is what a stranger does when they come in and do not know the house. Your own program never asks who it is.\n\nThe file was in the bucket of the **website**, in an old folder. It should not have been there, and the role could read it because it was *its* bucket. Write both things in the report."
+    },
+    {
+      "id": "six",
+      "points": 40,
+      "side": "attack",
+      "ask": "Solve at least three steps of The Big IAM Challenge. For each one, write four things: the line of the policy that opens it, who fits in it, the command that you built, and **the line that you would write in its place**.",
+      "model": "The flag is not what matters. The last column is what a company would pay you for:\n\n| Step | The line that opens it | Who fits | How I would write it |\n|---|---|---|---|\n| 1 | the list of the names, for `*` | anybody | everybody can read the files that are public, one by one. The list is only for the team |\n| … | | | |\n\nLook at your third column. If you have written *anybody* in all of them, be more exact: *anybody with an account of AWS*, *anybody who writes that ending*, *anybody who comes without a name*. They are different flaws, and they have different repairs.\n\nAnd write which step took you the longest, and what you did not know. If it was a service and not a policy, it is fine: next time you will ask `help` ten minutes earlier."
+    },
+    {
+      "id": "hunt",
+      "points": 30,
+      "side": "detect",
+      "ask": "Play The Cloud Hunting Games as far as you can. Then write the timeline: when, who, from where and what, from the first door to the email. And at the end, the **one** change that would have stopped it earliest.",
+      "model": "Compare the pieces:\n\n| When | Who | From where | What |\n|---|---|---|---|\n| the last thing, that everybody saw | | | the email |\n| … | | | |\n| the first thing, that nobody saw | | | the first door |\n\nMost people write it from the end to the beginning, because that is how it is discovered. For the report, turn it round.\n\nAbout the one change: is it at the **first** door, or in the last one? Changing the password that was stolen is necessary, and it does not stop the next one. Did you go back until there was no step before?\n\nIf you did not finish, write where you stopped and what you would look for next. In a real case that is a good handover, and nobody finishes alone."
+    }
+  ]
+}

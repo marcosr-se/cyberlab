@@ -73,7 +73,7 @@ threat-1|Thinking Before Coding|1.5|L|none|logic-1 pass-1|threatmodel|Modelar am
 gate-5|Gate 5: The Audit|4|G|own|llm-1 threat-1 supply-1|codereview chain|Auditar una aplicación Java entera y entregar los parches
 #6|Enterprise|Windows, Active Directory y nube
 cloud-1|Someone Else's Computer|2|LFD|own|crypto-1 harden-1|cloud|Identidades, permisos y almacenamiento en la nube
-cloud-2|flaws.cloud|3|A|link|cloud-1|cloud|Laboratorio externo gratuito de AWS
+cloud-2|Who Else Fits Here?|4|LAFD|own|cloud-1 jwt-1 review-1|cloud|Permisos con condiciones que parecen cerrados, y dos juegos de Wiz con AWS de verdad
 ad-1|The Company Directory|2.5|LF|data|win-1 crypto-1|ad windows|Qué es Active Directory y por qué manda en las empresas
 ad-2|Reading an AD Attack|2.5|D|data|ad-1 winlog-1|ad winlogs|Reconocer los ataques conocidos en registros públicos
 winpriv-1|Climbing on Windows|4|A|link|win-1 privesc-2|winprivesc|Escalada en Windows, en una plataforma externa

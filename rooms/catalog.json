@@ -1033,12 +1033,14 @@
   {
    "id": "cloud-2",
    "stage": 6,
-   "title": "flaws.cloud",
-   "hours": 3.0,
-   "mode": "A",
-   "kind": "link",
+   "title": "Who Else Fits Here?",
+   "hours": 4.0,
+   "mode": "LAFD",
+   "kind": "own",
    "needs": [
-    "cloud-1"
+    "cloud-1",
+    "jwt-1",
+    "review-1"
    ],
    "topics": [
     "cloud"

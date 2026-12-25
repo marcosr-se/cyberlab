@@ -1,0 +1,105 @@
+#!/usr/bin/python3 -I
+"""try-policy FILE     asks a policy the same questions as the cloud would, and says what Lantern wanted.
+The rules are the ones of AWS for one policy alone: a Deny wins, one Allow is enough, and silence is no."""
+import ipaddress, json, re, sys
+from pathlib import Path
+
+US, THEM, GITHUB = "111122223333", "999988887777", "token.actions.githubusercontent.com"
+many = lambda x: x if isinstance(x, list) else [x]
+like = lambda p, v: re.fullmatch("".join(".*" if c == "*" else "." if c == "?" else re.escape(c) for c in p), v, re.S) is not None
+
+def stop(text): print(text); sys.exit(2)
+def in_range(p, v):
+    try: return ipaddress.ip_address(v) in ipaddress.ip_network(p, strict=False)
+    except ValueError: return False
+
+TESTS = {"StringEquals": lambda p, v: p == v, "StringLike": like, "ArnEquals": like, "ArnLike": like, "IpAddress": in_range, "Bool": lambda p, v: str(p).lower() == v.lower()}
+NOT = {"StringNotEquals": "StringEquals", "StringNotLike": "StringLike", "ArnNotEquals": "ArnEquals", "ArnNotLike": "ArnLike", "NotIpAddress": "IpAddress"}
+KEYS = ["aws:PrincipalArn", "aws:PrincipalAccount", "aws:SourceIp", "aws:Referer", "aws:SecureTransport", GITHUB + ":aud", GITHUB + ":sub"]
+
+def test(name, key, wanted, comes):
+    """One line of a Condition. What happens when the key does not come is the whole lesson."""
+    value = comes.get(key.lower())
+    if name == "Null": return (value is None) == (str(many(wanted)[0]).lower() == "true")
+    group, _, op = name.rpartition(":")
+    if value is None and (group or op.endswith("IfExists")): return group == "ForAllValues" or op.endswith("IfExists")
+    op = op.removesuffix("IfExists"); hit = value is not None and any(TESTS[NOT.get(op, op)](p, value) for p in many(wanted))
+    return hit != (op in NOT)
+
+def principal(p, who):
+    if p == "*": return True
+    if who["kind"] == "github": return any(f == f"arn:aws:iam::{US}:oidc-provider/{GITHUB}" for f in many(p.get("Federated", [])))
+    for a in many(p.get("AWS", [])):
+        if a == "*": return True
+        if who["kind"] == "role" and a in (who["arn"], who["account"], f"arn:aws:iam::{who['account']}:root"): return True
+    return False
+
+def decide(policy, who, action, resource, comes):
+    hits = [s["Effect"] for s in many(policy["Statement"]) if principal(s["Principal"], who) and any(like(a.lower(), action.lower()) for a in many(s["Action"]))
+            and (resource is None or any(like(r, resource) for r in many(s["Resource"])))
+            and all(test(t, k, w, comes) for t, keys in s.get("Condition", {}).items() for k, w in keys.items())]
+    return "Allow" in hits and "Deny" not in hits
+
+def read(path, trust):
+    try: policy = json.loads(Path(path).read_text())
+    except OSError: stop(f"There is no file {path} here.")
+    except json.JSONDecodeError as e: stop(f"{path} is not valid JSON. Line {e.lineno}, column {e.colno}: {e.msg}. Look at the commas and the brackets near there.")
+    if not isinstance(policy, dict) or not policy.get("Statement"): stop("The policy has no Statement.")
+    for n, s in enumerate(many(policy["Statement"]), 1):
+        here = f"Statement {n}: "
+        for need in ["Effect", "Principal", "Action"] + ([] if trust else ["Resource"]):
+            if need not in s: stop(here + f"it has no {need}.")
+        if s["Effect"] not in ("Allow", "Deny"): stop(here + 'Effect is "Allow" or "Deny".')
+        if trust and "Resource" in s: stop(here + "in the policy of who can put on a role there is no Resource: it is always that role.")
+        extra = set(s) - {"Sid", "Effect", "Principal", "Action", "Resource", "Condition"}
+        if extra: stop(here + f"I do not know {', '.join(sorted(extra))}. Look at the capital letters.")
+        if s["Principal"] != "*" and not isinstance(s["Principal"], dict): stop(here + 'a Principal is "*", or {"AWS": "arn:aws:iam::…"}.')
+        for t, keys in s.get("Condition", {}).items():
+            op = t.rpartition(":")[2].removesuffix("IfExists")
+            if t != "Null" and op not in TESTS and op not in NOT or t.rpartition(":")[0] not in ("", "ForAllValues", "ForAnyValue"): stop(here + f"I do not know the condition {t}. I know {', '.join([*TESTS, *NOT, 'Null'])}.")
+            if not isinstance(keys, dict): stop(here + f'inside {t} goes {{"KEY": "VALUE"}}.')
+            for k in keys:
+                if k.lower() not in [x.lower() for x in KEYS]: stop(here + f"I do not know the key {k}. I know {', '.join(KEYS)}.")
+    return policy
+
+def role(name, account=US, kind="role"): return {"kind": "role", "arn": f"arn:aws:iam::{account}:{kind}/{name}", "account": account, "say": f"{kind} {name}" + ("" if account == US else ", of ANOTHER account")}
+NOBODY = {"kind": "nobody", "say": "a stranger, without a key"}
+def ask(yes, who, action, resource=None, referer=None):
+    comes = {"aws:sourceip": "203.0.113.9", "aws:securetransport": "true", "aws:principalaccount": who.get("account", "anonymous")}
+    if who["kind"] == "role": comes["aws:principalarn"] = who["arn"]
+    if referer: comes["aws:referer"] = referer
+    return yes, who, action, resource, comes, resource.split(":::")[-1].partition("/")[2] if resource and ":s3:" in resource else ""
+def github(yes, repo, aud="sts.amazonaws.com"):
+    return yes, {"kind": "github", "say": "repo:" + repo + ("" if aud == "sts.amazonaws.com" else ", with a token that is for another place (aud),")}, "sts:AssumeRoleWithWebIdentity", None, {GITHUB + ":sub": "repo:" + repo, GITHUB + ":aud": aud, "aws:sourceip": "203.0.113.9", "aws:securetransport": "true"}, ""
+
+QUEUE, PHOTOS = f"arn:aws:sqs:eu-west-1:{US}:labels", "arn:aws:s3:::lantern-photos/"
+OURS = "https://lantern.example/shop"
+ASKED = {
+    "queue.json": [ask(True, role("shop"), "sqs:SendMessage", QUEUE), ask(True, role("labels"), "sqs:ReceiveMessage", QUEUE), ask(True, role("labels"), "sqs:DeleteMessage", QUEUE),
+                   ask(False, role("labels", THEM), "sqs:ReceiveMessage", QUEUE), ask(False, NOBODY, "sqs:ReceiveMessage", QUEUE)],
+    "photos.json": [ask(True, NOBODY, "s3:GetObject", PHOTOS + "products/lamp.png", OURS), ask(True, NOBODY, "s3:GetObject", PHOTOS + "products/lamp.png"), ask(True, role("website"), "s3:GetObject", PHOTOS + "clients/501.jpg"),
+                    ask(False, NOBODY, "s3:GetObject", PHOTOS + "clients/501.jpg"), ask(False, NOBODY, "s3:GetObject", PHOTOS + "clients/501.jpg", OURS)],
+    "deploy.json": [github(True, "lantern/shop:ref:refs/heads/main"), github(False, "lantern/shop:pull_request"), github(False, "somebody/anything:ref:refs/heads/main")]}
+# What the questions of the lesson do not show, for the check
+MORE = {
+    "queue.json": [ask(False, role("labels", "111122223330"), "sqs:DeleteMessage", QUEUE), ask(False, role("labels", THEM, "user"), "sqs:ReceiveMessage", QUEUE), ask(False, role("shop", THEM), "sqs:SendMessage", QUEUE),
+                   ask(False, role("omar", kind="user"), "sqs:ReceiveMessage", QUEUE), ask(False, role("labels-old"), "sqs:ReceiveMessage", QUEUE), ask(False, role("labels"), "sqs:PurgeQueue", QUEUE), ask(False, NOBODY, "sqs:SendMessage", QUEUE)],
+    "photos.json": [ask(True, NOBODY, "s3:GetObject", PHOTOS + "products/2027/new.png"), ask(True, NOBODY, "s3:GetObject", PHOTOS + "products/lamp.png", "https://news.example/lamps"), ask(False, NOBODY, "s3:GetObject", PHOTOS + "products-2028/secret.png"),
+                    ask(False, role("website", THEM), "s3:GetObject", PHOTOS + "clients/501.jpg"), ask(False, role("labels"), "s3:GetObject", PHOTOS + "clients/501.jpg"), ask(False, NOBODY, "s3:PutObject", PHOTOS + "products/lamp.png", OURS), ask(False, NOBODY, "s3:GetObject", PHOTOS + "clients/products/7.jpg", OURS)],
+    "deploy.json": [github(False, "lantern-lamps/shop:ref:refs/heads/main"), github(False, "lantern/shop-old:ref:refs/heads/main"), github(False, "lantern/shop:ref:refs/heads/main-2"), github(False, "somebody/lantern/shop:ref:refs/heads/main"),
+                    github(False, "lantern/shop:ref:refs/heads/main", "https://github.com/somebody"), ask(False, role("deploy", THEM), "sts:AssumeRole")]}
+
+if __name__ == "__main__":
+    all_of_them = "--all" in sys.argv; files = [a for a in sys.argv[1:] if a != "--all"]
+    if len(files) != 1: stop("Which policy? try-policy FILE")
+    name = Path(files[0]).name
+    if name not in ASKED: stop("I only have questions for queue.json, photos.json and deploy.json. Read the other ones with your eyes.")
+    policy = read(files[0], name == "deploy.json"); wrong = 0; yes_no = {True: "yes", False: "no"}
+    rows = [(who["say"], action.partition(":")[2], thing + (", from the website" if comes.get("aws:referer") == OURS else ""), yes, decide(policy, who, action, resource, comes)) for yes, who, action, resource, comes, thing in ASKED[name] + (MORE[name] if all_of_them else [])]
+    wide = [max(len(r[i]) for r in rows) + 2 for i in range(3)]
+    if not all_of_them: print(f"{'who':{wide[0]}}{'wants':{wide[1]}}{'':{wide[2]}}{'answer':8}Lantern wants")
+    for who, action, thing, yes, got in rows:
+        wrong += yes != got
+        if not all_of_them: print(f"{who:{wide[0]}}{action:{wide[1]}}{thing:{wide[2]}}{yes_no[got]:8}{yes_no[yes]}{'' if yes == got else '   ◄── different'}")
+        elif yes != got: print(f"{who} asks for {action}{' of ' + thing if thing else ''}. The answer is {yes_no[got]}, and it has to be {yes_no[yes]}."); sys.exit(1)
+    if not all_of_them: print(f"\n{wrong} of {len(rows)} are different." if wrong else "\nAll of them are what Lantern wants.")
