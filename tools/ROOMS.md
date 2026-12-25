@@ -78,6 +78,7 @@
 | siem-2 | the same question in SPL and in KQL: search, keep, count, order; `timechart` and `bin`, `has` against `contains`, counting different people, translating a rule, one address with many people behind it |
 | soar-1 | MTTD and MTTR, what a machine may do alone, a playbook in Python with four limits (ours, for how long, a brake, what happens when it breaks), `elif`, `is None`, who can cause the alert, a model that believes what the attacker wrote |
 | endpoint-1 | an inventory, a disk that is read without a password, LUKS and its slots (`cryptsetup`), getting rid of a disk, antivirus against EDR, isolating, BYOD and MDM, DLP and `[0-9]{4}`, traps (honeytokens) |
+| resil-1 | RPO and RTO, a copy that is tried (`tar tzf`, `xzOf`, `xzf -C`), a program of copies that does not lie, 3-2-1 and a copy that nobody can change, what is switched on first, RAID is not a copy, a drill around a table |
 | threat-1 | drawings with their borders of trust, STRIDE, the four answers to a threat, misuse stories, requirements that can be tested |
 
 ## Words

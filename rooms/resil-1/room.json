@@ -1,0 +1,150 @@
+{
+  "about": "The server room has burned, and there are seven copies that say OK. Find a good one, bring the shop back, and make the next copy tell the truth.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "resil-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {"label":"student@target","container":"target","user":"student","side":"fix"}
+  ],
+  "commands": [
+    ["tail -1 FILE","only the last line"],
+    ["tar tzf FILE.tgz","tells what is inside, without taking it out"],
+    ["tar xzOf FILE.tgz NAME","shows one of the files that are inside"],
+    ["tar xzf FILE.tgz -C FOLDER","takes everything out, into that folder"],
+    ["date +%F","the date of today: 2027-09-04"],
+    ["tar czf FILE.tgz -C FOLDER NAMES","puts those files of that folder into one"]
+  ],
+  "tasks": [
+    {
+      "id": "good",
+      "points": 15,
+      "side": "detect",
+      "key": "good",
+      "review": true,
+      "ask": "Which is the **newest** copy that is complete? Write its date, as it is in the name (`2027-09-04`).",
+      "hints": [
+        "Begin with the newest one, and go back. Ask the three questions of each one.",
+        "`tar tzf` tells you if it opens and if there are three files. `tar xzOf FILE orders.csv | tail -1` tells you if it reaches the end.",
+        "They are broken in three ways: some do not open, in others the orders are missing, and others are cut in the middle."
+      ],
+      "solution": "For each one, from the newest to the oldest: `tar tzf copies/2027-09-10.tgz`, and then `tar xzOf copies/2027-09-10.tgz orders.csv | tail -1`. The first one that ends in `END` is the one.\n\nThe most dangerous one is the one that was cut in the middle. It opens, it has its three files, and it looks like a copy."
+    },
+    {
+      "id": "lost",
+      "points": 10,
+      "side": "learn",
+      "key": "lost",
+      "review": true,
+      "ask": "The copies are made at 03:00. How many **hours** of orders have been lost for ever?",
+      "hints": [
+        "From the night of the good copy to the hour of the fire, in `fire.txt`.",
+        "Count the whole days, and multiply by 24. Then the hours from 03:00 to the fire.",
+        "For example, from day 4 at 03:00 to day 6 at 10:00 there are 2 × 24 + 7 = 55."
+      ],
+      "solution": "The days between the two dates, by 24, plus the hours from 03:00 to the fire.\n\nThe company believed that its RPO was one day, because there was a copy every night. The real one was this. The number is not decided by the clock of the copies, but by the last one that opens."
+    },
+    {
+      "id": "restore",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-restore.sh"
+      },
+      "ask": "Take the good copy out into `~/fire/shop`.",
+      "hints": [
+        "It is the third command of the table.",
+        "You are in `~/fire`, so the folder is called `shop`.",
+        "`tar xzf copies/DATE.tgz -C shop`, with its date in place of `DATE`."
+      ],
+      "solution": "`tar xzf copies/DATE.tgz -C shop`, with its date. And then look at it: `ls -l shop` and `tail -1 shop/orders.csv`.\n\nIn a real one, before you open the shop again: who writes to the customers whose orders are not in the copy?"
+    },
+    {
+      "id": "script",
+      "points": 25,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-script.sh"
+      },
+      "ask": "Repair `~/fire/backup.sh`. It writes `OK` only if the copy opens and the orders reach the line `END`. If not, it writes something else and ends with `exit 1`.",
+      "hints": [
+        "The `if` of the lesson, with two commands: the `tar czf` that is already there, and another one that looks inside.",
+        "The second one is what you did by hand, with `grep -q` at the end so that it answers yes or no: `tar xzOf FILE orders.csv | tail -1 | grep -q \"^END\"`.",
+        "`if tar czf ~/fire/copies/$day.tgz -C ~/fire/shop orders.csv customers.csv shop.conf && tar xzOf ~/fire/copies/$day.tgz orders.csv | tail -1 | grep -q \"^END\"; then`, and inside the line of the `OK`. Then `else`, another message, `exit 1` and `fi`."
+      ],
+      "solution": "```bash\n#!/bin/bash\nday=$(date +%F)\ncopy=~/fire/copies/$day.tgz\nif tar czf $copy -C ~/fire/shop orders.csv customers.csv shop.conf && tar xzOf $copy orders.csv | tail -1 | grep -q \"^END\"; then\n  echo \"$day 03:00 backup OK\" >> ~/fire/copies/backup.log\nelse\n  echo \"$day 03:00 backup FAILED\" >> ~/fire/copies/backup.log\n  exit 1\nfi\n```\n\nIt reads the copy that it has just written, and not the original. That is the difference between *I have copied* and *it can be recovered*. And `2>/dev/null` is gone: if there is an error, we want to read it."
+    },
+    {
+      "id": "burnt",
+      "points": 10,
+      "side": "detect",
+      "key": "burnt",
+      "ask": "Which system had its three copies in the building of the fire, and is lost for ever?",
+      "hints": [
+        "Which places are inside? The server room, the cellar and the cupboard.",
+        "For each system, look for one line that is outside.",
+        "`grep -E 'cloud|Porto' places.csv` leaves the ones that have something outside. One of the five is missing."
+      ],
+      "solution": "The only one without a line in `cloud` or in `Porto`. It had three copies, and two kinds of place. What failed was the 1."
+    },
+    {
+      "id": "locked",
+      "points": 10,
+      "side": "detect",
+      "key": "locked",
+      "review": true,
+      "ask": "And which one survives the fire, but not somebody who comes in with the password of the administrator?",
+      "hints": [
+        "Now look at the last column.",
+        "Somebody inside the network can delete everything that says `yes`.",
+        "It is the only system that does not have any `no`."
+      ],
+      "solution": "The only one whose three copies say `yes`. It has one outside, in Porto, and it is on the same network: for whoever has the password, it is next door.\n\nA fire and a person are different enemies. Distance protects you from the first one, and a lock from the second one."
+    },
+    {
+      "id": "order",
+      "points": 10,
+      "side": "learn",
+      "key": "order",
+      "ask": "In which order do you bring them back? Write the five letters together.",
+      "hints": [
+        "Look at the column `needs`: what does not need anything goes first.",
+        "Two of them need the database. Which one can wait longer?",
+        "Network, accounts, database, shop, charts."
+      ],
+      "solution": "The network, the accounts, the database, the shop, and at the end the charts.\n\nThe shop is the most important one, and it is the fourth. If you begin with what shouts the loudest, you switch it on three times."
+    },
+    {
+      "id": "mirror",
+      "points": 5,
+      "side": "learn",
+      "answers": [
+        "C"
+      ],
+      "review": true,
+      "ask": "At noon somebody deletes the table of the customers by mistake. What brings it back? **A** The two disks that say the same. **B** The second server. **C** The copy of last night. **D** The battery.",
+      "hints": [
+        "What do the first two do with every change?",
+        "They copy it at once. Also the mistakes.",
+        "Only one of the four remembers how it was yesterday."
+      ],
+      "solution": "**C**, and it brings back the customers of last night, not the ones of this morning. The mirror and the second server did their work very well: they deleted the table too."
+    },
+    {
+      "id": "drill",
+      "points": 20,
+      "side": "learn",
+      "ask": "Prepare an hour around a table for Lantern. Write: the story, in three or four lines; who has to be there; four questions that you would ask, in order; and how you will know if it has gone well.",
+      "model": "**The story.** Tuesday, 08:10. The files of the server open with an ending that nobody knows, and there is a text that asks for money. The person who calls you is in the warehouse, and cannot print the labels.\n\n**Who.** Ada (computers), Tom (warehouse), somebody from accounts, and the director. Without the director it is of no use: she decides whether to stop the shop.\n\n**The questions.**\n1. *What do you do in the first ten minutes, and who calls whom? Where do you have that telephone number?*\n2. *The mail does not work. How do you tell sixty people not to switch on their computers?*\n3. *Ada wants to recover the copy of last night. How do you know that they were not already inside last night?*\n4. *It will take two days. What do we tell the customers, and who writes it? How do the parcels leave today?*\n\n**How I will know.** Not if they answer everything. If there are three things written that nobody had thought of, each one with a name and a date. And if the same question has an answer in six months.\n\n(Did you ask something that a technician cannot answer? If the four are technical, the room is missing half of the people.)"
+    }
+  ]
+}
