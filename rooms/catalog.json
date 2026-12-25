@@ -342,11 +342,11 @@
    "id": "path-1",
    "stage": 2,
    "title": "Reading the Wrong File",
-   "hours": 1.5,
+   "hours": 2.0,
    "mode": "LAFD",
    "kind": "own",
    "needs": [
-    "http-1"
+    "sqli-1"
    ],
    "topics": [
     "traversal"

@@ -1,0 +1,175 @@
+{
+  "about": "A link with a mistake shows the private papers of the office. Follow the path, close it in three ways, and find out which paper went out last night.",
+  "machine": {
+    "web": "target",
+    "targets": [
+      {
+        "name": "target",
+        "image": "path-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "root@target",
+      "container": "target",
+      "user": "root",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "grep -A 5 WORD FILE",
+      "also shows the 5 lines after each one that it finds"
+    ],
+    [
+      "folder.resolve(\"lamp.txt\")",
+      "Java: a path, and another one after it",
+      "code"
+    ],
+    [
+      "path.normalize()",
+      "Java: does the walk, and removes the ..",
+      "code"
+    ],
+    [
+      "path.startsWith(folder)",
+      "Java: is this path inside that folder?",
+      "code"
+    ],
+    [
+      "Files.isRegularFile(path)",
+      "Java: is there a file there, and not a folder?",
+      "code"
+    ],
+    [
+      "chmod 750 FOLDER",
+      "the owner everything, the group read and go in, the others nothing"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "where",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "/srv/site/news/2.txt"
+      ],
+      "review": true,
+      "ask": "Somebody writes `/manual?file=guides/../../news/2.txt`. Which file does the shop open? Write the full path, from `/srv`.",
+      "hints": [
+        "Begin in `/srv/site/manuals`, and take the pieces one by one: `guides`, `..`, `..`, `news`, `2.txt`.",
+        "After `guides` and the first `..` you are again where you began.",
+        "The second `..` takes you to `/srv/site`. From there: `news`, and then `2.txt`."
+      ],
+      "solution": "`/srv/site/news/2.txt`. The first `..` only undoes `guides`. The second one is the one that goes out.\n\nSo you cannot just look at how the text **begins**: this one begins well."
+    },
+    {
+      "id": "starts",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "c"
+      ],
+      "review": true,
+      "ask": "What do lines 1 and 2 say?\n\n**a)** The two say `true`. · **b)** The two say `false`. · **c)** 1 says `false`, and 2 says `true`. · **d)** 1 says `true`, and 2 says `false`.\n\nAnswer with the letter.",
+      "hints": [
+        "For line 2, put one text below the other and compare the letters from the beginning.",
+        "For line 1, the question is: is the first folder called exactly `manuals`?",
+        "The text begins with those seven letters. The folder has another name."
+      ],
+      "solution": "**c.** For the text, `manuals-draft` begins with `manuals`, and that is true. For the path, they are two different folders.\n\nThis is a real mistake, and it is in the history of many programs. In Java, compare a `Path` with a `Path`."
+    },
+    {
+      "id": "manual",
+      "points": 25,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-manual.sh",
+          "user": "www"
+        }
+      ],
+      "review": true,
+      "ask": "Repair the method `manual`. The five manuals have to open, also the two guides, and nothing outside their folder may come out. For anything else the answer is the `404` that the shop already has.",
+      "hints": [
+        "You need two things: the walk, `.normalize()`, on the line of `resolve`, and one more reason for the `404`.",
+        "The `404` has an `if` already. Add your question to it, with an `||`: *if it is not inside, or it is not a file*.",
+        "`Path file = MANUALS.resolve(name).normalize();` and then `if (!file.startsWith(MANUALS) || !Files.isRegularFile(file))`."
+      ],
+      "solution": "```java\nPath file = MANUALS.resolve(name).normalize();\nif (!file.startsWith(MANUALS) || !Files.isRegularFile(file)) return Web.page(404, \"We do not have that manual\", \"\");\n```\n\nThe answer is the same `404` as for a manual that does not exist. If you said *you cannot read that*, you would be telling the visitor that there is something there."
+    },
+    {
+      "id": "news",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-news.sh",
+          "user": "www"
+        }
+      ],
+      "review": true,
+      "ask": "Repair the method `news`, so that a page can only be a number. The three pages have to open as before.",
+      "hints": [
+        "You have seen the piece that you need in **Trust No Input**, in the method `product`, with the `id`.",
+        "`Integer.parseInt(…)` gives you an `int`, or fails with a `NumberFormatException`. Look at what the method `safely` does with it.",
+        "Change only the first line: `int page = Integer.parseInt(request.query.getOrDefault(\"page\", \"1\"));`"
+      ],
+      "solution": "```java\nint page = Integer.parseInt(request.query.getOrDefault(\"page\", \"1\"));\n```\n\nThe line of the `Path` does not change, and it still has its two `+`. They are safe now: an `int` cannot have a `..` inside.\n\nThe type does the work. This is the strongest repair of the three, and also the shortest."
+    },
+    {
+      "id": "office",
+      "points": 15,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-office.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Close the papers of the office with permissions. The website, which is the user `www`, must not read them. Nina and Leo, who are in `team`, still have to.",
+      "hints": [
+        "You can close the folder: whoever cannot go into it cannot read anything inside.",
+        "`chmod` with three numbers: everything for the owner, read and go in for the group, nothing for the others.",
+        "For a folder, read and go in is 4 + 1. So the numbers are 7, 5 and 0."
+      ],
+      "solution": "`chmod 750 /srv/site/office`. One command, and it also protects the papers that they write tomorrow.\n\nIt would be better still to take that folder out of the website, to another place of the machine. Why were the papers of the office next to the public pages? Usually nobody knows. Somebody put them there on a day with a lot of work."
+    },
+    {
+      "id": "taken",
+      "points": 15,
+      "side": "detect",
+      "key": "taken",
+      "review": true,
+      "ask": "Which paper of the office went out last night? Write the full path of the file, from `/srv`.",
+      "hints": [
+        "The two addresses are in the list that you made. One has its dots written as dots, and the other one does not.",
+        "Change each `%2e` into a dot and each `%2f` into a `/`, and write it on paper. Then do the walk from `/srv/site/manuals`.",
+        "It is `/srv/site/office/` and the name that comes at the end of that address."
+      ],
+      "solution": "The address was `%2e%2e%2foffice%2f…`, which is `../office/…`. It had a `200`, so the paper went out.\n\nSomebody else made a lot more noise, with eight attempts, and got a `404` every time. And if you only search for `..`, you find that one, and the harmless link of the forum. The one that matters had no dots to see."
+    },
+    {
+      "id": "alarm",
+      "points": 10,
+      "side": "detect",
+      "model": "One possibility:\n\n*For each address that asks for a file: first turn the `%` into its characters, then do the walk, and only then look. Ring if it ends outside the folder.*\n\n- If you look **before** turning the characters, `%2e%2e%2f` goes past.\n- If you only look for `..`, the old link of the forum rings every week, and one day nobody reads the alarm any more.\n\nAnd the best place for it is not in the records. Your repaired line already knows when somebody has tried to go out: it is the moment when it says no. One `System.err.println` there, with the address of the visitor, is an alarm that is almost never wrong.",
+      "ask": "The team wants to know it on the same night if this happens again. Write a rule in plain words: what does it look at, and what does it have to do **before** it looks? Who could make it ring without being an attacker?"
+    },
+    {
+      "id": "outside",
+      "points": 20,
+      "side": "attack",
+      "model": "Compare the pieces:\n\n> *The address that brings the photos, `/image?filename=…`, accepts a path and not only a name. With some `../` before the name, it gives any file of the machine that the website can read. I got the list of users, `/etc/passwd`, and I stopped there.*\n>\n> *Build the path, normalize it, and check that it is still inside the folder of the photos before you open it. If you can, use the number of the product, and not a name of a file.*\n\nDid you say that you **stopped there**? In a real job, one file is enough proof. To read more would be to read what is not yours.",
+      "ask": "When you have solved the exercise of PortSwigger, write it for the programmer of that shop: which address had the flaw, what did you get, and what do they have to change? They know how to program, and they have never heard of this."
+    }
+  ]
+}

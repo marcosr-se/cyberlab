@@ -22,7 +22,7 @@ access-1|Not Your Invoice|1.5|AFD|own|proxy-1|access|Ver datos de otro usuario, 
 sqli-1|Trust No Input|2.5|LAFD|own|access-1|sqli|Inyección SQL y PreparedStatement. Se ataca en PortSwigger
 sqli-2|The Silent Database|2|LAD|data|sqli-1 py-2|sqli|Inyección ciega: qué es y cómo se reconoce en los registros. Se ataca en PortSwigger
 cmd-1|One Command Too Many|1.5|LAFD|own|http-1 shell-2|cmdi|Inyección de comandos y cómo llamar a programas sin riesgo. Se ataca en PortSwigger
-path-1|Reading the Wrong File|1.5|LAFD|own|http-1|traversal|Salirse de la carpeta permitida. Se ataca en PortSwigger
+path-1|Reading the Wrong File|2|LAFD|own|sqli-1|traversal|Salirse de la carpeta permitida. Se ataca en PortSwigger
 upload-1|Unwanted Guests|2|LAFD|own|cmd-1|upload|Subida de archivos y validación correcta. Se ataca en PortSwigger
 auth-1|Who Are You?|2|LAFD|own|proxy-1 crypto-1|auth|Inicio de sesión, sesiones y recuperación de cuenta. Se ataca en PortSwigger
 xss-1|Someone Else's Script|2|LAFD|own|proxy-1|xss|XSS reflejado y almacenado, escape y CSP. Se ataca en PortSwigger
