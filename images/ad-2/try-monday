@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Lets one Monday go by with your files, without touching any domain.
+
+    try-monday services     with accounts.csv
+    try-monday power        with members.csv, rights.csv, templates.csv and logon.csv"""
+import csv, os, sys
+from datetime import date
+HERE = os.path.expanduser("~/domain"); what = sys.argv[1] if len(sys.argv) > 1 else ""; judge = "--judge" in sys.argv
+if what not in ("services", "power"): sys.exit(__doc__)
+def table(name):
+    try: rows = list(csv.DictReader(open(f"{HERE}/{name}", newline="", encoding="utf-8-sig"), skipinitialspace=True))
+    except OSError: sys.exit(f"{name} is not there any more. Press Reset, and begin again.")
+    for n, r in enumerate(rows, 2):
+        if None in r or None in r.values(): sys.exit(f"{name}, line {n}: it has {'too many' if None in r else 'too few'} commas. The first line of the file says which columns there are.")
+    return [{k.strip(): v.strip() for k, v in r.items()} for r in rows if any(r.values())]
+low = lambda x: " ".join(x.lower().split()); works, broken, wrong = [], [], []
+def test(ok, yes, no): (works if ok else broken).append(yes if ok else no)
+services = table("services.csv"); trap = open(f"{HERE}/traps.txt").read().split("\n")[2].split()[0]
+
+if what == "services":
+    acc = {}
+    for n, r in enumerate(table("accounts.csv"), 2):
+        a = low(r["Account"])
+        if a in acc: sys.exit(f"accounts.csv, line {n}: {r['Account']} is there twice.")
+        for col, ok in (("PreAuthentication", ("required", "not required")), ("Delegation", None), ("SupportedEncryptionTypes", ("0x4", "0x8", "0x10", "0x18", "0x1c", "not set")), ("Kind", ("person", "admin", "emergency", "service", "gmsa", "trap"))):
+            if ok and low(r[col]) not in ok: sys.exit(f"accounts.csv, line {n}: {col} cannot be {r[col] or 'empty'}. It can be: {', '.join(ok)}.")
+        if low(r["Delegation"]) not in ("none", "any service") and not low(r["Delegation"]).startswith("only "): sys.exit(f"accounts.csv, line {n}: Delegation is None, Any service, or Only and the name of a service, such as Only cifs/SRV-COPIES.")
+        try: r["day"] = date.fromisoformat(r["PasswordLastSet"])
+        except ValueError: sys.exit(f"accounts.csv, line {n}: PasswordLastSet has to be a date such as 2027-02-05.")
+        acc[a] = r
+    today = date(2027, 2, 5)
+    for s in services:
+        a = low(s["Account"]); r = acc.get(a); name = f"{s['Account']} ({s['What']})"
+        if not r: broken.append(f"{name} does not start: its account is not in accounts.csv"); continue
+        gmsa = low(r["Kind"]) == "gmsa"; to = low(r["Delegation"]); need = low(s["OpensForPeople"])
+        if low(r["Kind"]) not in ("service", "gmsa"): broken.append(f"{name} does not start: its account is not of a service any more"); continue
+        if gmsa and s["CanBeManaged"] != "yes": broken.append(f"{name} does not start: this program does not know what a gMSA is"); continue
+        fits = need == "-" or to == "any service" or need in to[5:].split()
+        test(fits, f"{name} starts", f"{name} starts, but it cannot open {s['OpensForPeople']} for the person who asks")
+        if to == "any service": wrong.append(f"{s['Account']} can still act for anybody in any service.")
+        elif to != "none" and (need == "-" or to[5:].split() != [need]): wrong.append(f"{s['Account']} can act for people in a place where it is not needed. services.csv says which one it needs.")
+        if low(r["SupportedEncryptionTypes"]) in ("0x4", "0x1c"): wrong.append(f"{s['Account']} still accepts tickets with RC4.")
+        if r["day"] > today: wrong.append(f"The password of {s['Account']} is from tomorrow. Today is 2027-02-05.")
+        elif s["CanBeManaged"] == "yes" and not gmsa: wrong.append(f"{s['Account']} could be a gMSA, and a person still looks after its password.")
+        elif not gmsa and (today - r["day"]).days > 365: wrong.append(f"The password of {s['Account']} is from {r['day'].year}. Whoever saw it that year still has it.")
+    for a, r in acc.items():
+        if low(r["PreAuthentication"]) != "required": wrong.append(f"DC-1 still answers {r['Account']} without asking for a proof first.")
+        if low(r["Delegation"]) != "none" and a not in {low(s["Account"]) for s in services}: wrong.append(f"{r['Account']} can act for other people, and it is not a service.")
+    test(all(p in acc and low(acc[p]["Kind"]) in ("person", "admin") for p in "ada carla ada-admin carla-admin ada-srv mia leo tom nina vera".split()), "everybody logs in", "somebody cannot log in: a person is not in accounts.csv any more, or has another Kind")
+    if low(acc.get(trap, {"Kind": ""})["Kind"]) != "trap": wrong.append("The trap is not there any more. Read traps.txt: it has to stay as it was.")
+    count = f"{len(wrong)} things that an account does not need"; good = "All the programs start, and none of their accounts has more than it needs."
+else:
+    member = {}
+    for r in table("members.csv"): member.setdefault(low(r["Group"]), set()).add(low(r["Member"]))
+    def inside(g, seen=()): return {y for m in member.get(low(g), ()) if m not in seen for y in ({m} | inside(m, (*seen, m)))}
+    rights, logon = table("rights.csv"), {low(r["Group"]): r for r in table("logon.csv")}; tpl = {low(r["Template"]): r for r in table("templates.csv")}
+    sync = next(s["Account"] for s in services if s["Account"].startswith("MSOL_")); da = inside("Domain Admins")
+    for a in ("ada-admin", "carla-admin"): test(a in da, f"{a} can repair the domain", f"{a} is not in Domain Admins, and somebody has to be able to repair the domain")
+    test("administrator" in da, "the account for emergencies is in its place", "the account Administrator is not in Domain Admins: it is the one for emergencies")
+    test("svc-backup" in inside("Copies") | da, "svc-backup makes the copies", "svc-backup cannot read the folders of SRV-FILES tonight. A group exists for that, and rights.csv says which one")
+    test("ada-srv" in inside("Server Admins"), "ada-srv looks after the servers", "nobody looks after the servers: ada-srv is not in Server Admins")
+    test({"ada", "carla"} <= inside("IT Support"), "ada and carla help the people of the office", "ada and carla have to be in IT Support to help the people of the office")
+    can = lambda who, t: low(logon.get(low(who), {}).get("Tier" + t, "no")) == "yes"
+    for g, t, w in (("Domain Admins", "0", "on DC-1"), ("Server Admins", "1", "on the servers"), ("IT Support", "2", "on the computers of the office")): test(can(g, t), f"{g} can work {w}", f"{g} cannot log in {w} any more")
+    repl = [r for r in rights if low(r["Right"]).startswith("replicating directory changes")]; who = {low(r["Account"]) for r in repl}
+    test("domain controllers" in who and "administrators" in who, "a second domain controller could copy the directory", "Domain Controllers and Administrators need to copy the directory: it is how a second DC is made")
+    test(low(sync) in who, "the accounts go to the cloud", f"{sync} cannot take the accounts to the cloud any more")
+    test(any(low(r["Account"]) == "copies" and low(r["Right"]) == "read" for r in rights), "the group Copies reads SRV-FILES", "the group Copies cannot read SRV-FILES any more")
+    test(any(low(r["Account"]) == "it support" and low(r["Right"]) == "reset password" for r in rights), "IT Support helps whoever forgets a password", "IT Support cannot help whoever forgets a password")
+    for t in ("computer", "user", "web server"): test(t in tpl and low(tpl[t]["WhoCanAsk"]) == {"computer": "domain computers", "user": "domain users", "web server": "server admins"}[t], f"the certificates of {t} arrive", f"the template {t} has changed, and it was right")
+    w = tpl.get("web server", {}); test(low(w.get("NameInside", "")) == "supply in the request", "a new website gets its certificate", "the certificate of a website needs the name of the website, and the directory does not know it")
+    risky = next((r for n, r in tpl.items() if n not in ("computer", "user", "web server")), None)
+    test(risky and low(risky["WhoCanAsk"]) == "domain users", "the people get their certificate to work from home", "the people cannot ask for the certificate with which they work from home")
+    for a in sorted(da - {"ada-admin", "carla-admin", "administrator"}): wrong.append(f"{a} is still in Domain Admins, and is not an account only for looking after the domain.")
+    if can("Domain Admins", "1") or can("Domain Admins", "2"): wrong.append("Domain Admins can still log in outside tier 0 (logon.csv).")
+    if any(can(g, t) for g, t in (("Server Admins", "0"), ("Server Admins", "2"), ("IT Support", "0"), ("IT Support", "1"))): wrong.append("In logon.csv, a group can log in on a tier that is not its own.")
+    pu = inside("Protected Users")
+    for a in ("ada-admin", "carla-admin"):
+        if a not in pu: wrong.append(f"{a} is not in Protected Users.")
+    for a in sorted(pu):
+        if a.startswith(("svc-", "gmsa", "msol")) or a == "administrator" or a.startswith("domain "): wrong.append(f"{a} should not be in Protected Users: it is for people. Leave out the services, and the account for emergencies.")
+    for x in sorted(who - {"domain controllers", "administrators", low(sync)}): wrong.append(f"{x} can still copy the whole directory (rights.csv).")
+    if risky and low(risky["NameInside"]) == "supply in the request" and low(risky["ManagerApproval"]) != "yes" and low(risky["ProvesWho"]) == "a person": wrong.append(f"With the template {risky['Template']}, anybody can still ask for a certificate with the name of somebody else.")
+    if low(w.get("WhoCanAsk", "")) == "domain users": wrong.append("Anybody can ask for the certificate of a website.")
+    count = f"{len(wrong)} pieces of power are where they should not be"; good = "The work goes on, and the big power is in few hands and few computers."
+
+if judge:
+    print(f"It does not work any more: {broken[0]}." if broken else wrong[0] if wrong else good); sys.exit(bool(broken or wrong))
+for x in works: print("WORKS   ", x)
+for x in broken: print("BROKEN  ", x)
+print(f"({len(broken)} broken. {count})")

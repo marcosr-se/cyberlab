@@ -1,0 +1,198 @@
+{
+  "about": "One password opens the whole company. Look after the tickets, the accounts of the programs and the big keys, and find who asked for every door in one minute.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "ad-2",
+        "ips": {
+          "front": 10
+        },
+        "memory": "1g"
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "student@target",
+      "container": "target",
+      "user": "student",
+      "side": "learn"
+    }
+  ],
+  "commands": [
+    [
+      "$e | Where-Object FIELD -eq '0x17'",
+      "a value that looks like a number needs its quotes"
+    ],
+    [
+      "$e | Select-Object -Last 3",
+      "only the last three"
+    ],
+    [
+      "try-monday services",
+      "a program of this lab: a Monday with your accounts"
+    ],
+    [
+      "try-monday power",
+      "the same, with your groups, rights, templates and tiers"
+    ],
+    [
+      "Set-ADAccountControl NAME -DoesNotRequirePreAuth $false",
+      "on a real domain: the proof is needed again",
+      "code"
+    ],
+    [
+      "Set-ADUser NAME -KerberosEncryptionType AES128, AES256",
+      "on a real domain: only AES",
+      "code"
+    ],
+    [
+      "New-ADServiceAccount",
+      "on a real domain: makes a gMSA",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "doors",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "NNKK"
+      ],
+      "review": true,
+      "ask": "`N` is NTLM and `K` is Kerberos. Write the four letters together, in the order of the sentences.\n\n1. The server does not know if the answer of Nina is good, so it asks DC-1.\n2. Nina opens a folder by its number, `\\\\10.20.0.7`, and it works.\n3. In the morning, DC-1 gives Nina something that is good for ten hours.\n4. The server opens what Nina brings with its own key, and does not ask anybody.",
+      "hints": [
+        "Look at the two drawings. In which one does the server talk to DC-1?",
+        "The third one is the ticket to come in. The fourth one is the ticket for a service.",
+        "The first two are of the same way, and the last two of the other one."
+      ],
+      "solution": "`NNKK`. In NTLM the server has to ask each time. In Kerberos Nina brings a ticket, and the server can read it alone, because it is closed with its key.\n\nThe second one is the reason why NTLM never disappears by itself: nobody decides to use it. Somebody writes a number and not a name, and Windows helps, with the old way."
+    },
+    {
+      "id": "rc4",
+      "points": 15,
+      "side": "detect",
+      "key": "rc4",
+      "review": true,
+      "ask": "Yesterday, one service still received tickets with RC4. Which one? Write its `ServiceName`.",
+      "hints": [
+        "It is a field of the event 4769.",
+        "You look for the type of RC4, and you do not care who asked. The value goes between quotes.",
+        "`$e | Where-Object Id -eq 4769 | Where-Object TicketEncryptionType -eq '0x17' | Select-Object ServiceName -Unique`"
+      ],
+      "solution": "`$e | Where-Object Id -eq 4769 | Where-Object TicketEncryptionType -eq '0x17' | Select-Object ServiceName -Unique`. It is only one, and `accounts.csv` says why: its `SupportedEncryptionTypes` is `0x4`. Somebody wrote it many years ago, for a program that is not there any more.\n\nThe people who asked for those tickets have nothing to do with it. The one who decides the kind of key is the account of the **service**."
+    },
+    {
+      "id": "ntlm",
+      "points": 10,
+      "side": "detect",
+      "key": "ntlm",
+      "review": true,
+      "ask": "One person still uses NTLM. Which account is it?",
+      "hints": [
+        "There is one event that only happens with NTLM.",
+        "It is the 4776. Which account does it have, and from which computer?",
+        "`$e | Where-Object Id -eq 4776 | Select-Object TargetUserName, Workstation -Unique`"
+      ],
+      "solution": "`$e | Where-Object Id -eq 4776 | Select-Object TargetUserName, Workstation -Unique`. One account, always from its own computer, during the working day. It does not look like a thief. It looks like a shortcut on the desktop that opens a folder by its number.\n\nThe event does not say **to which** server the person was going. For that you look at the 4624 of the servers. Then the repair takes one minute: a shortcut with the name. If you had switched NTLM off without looking, it would have been a telephone call."
+    },
+    {
+      "id": "services",
+      "points": 25,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-services.sh"
+      },
+      "ask": "Repair `accounts.csv`. Each program has to start on Monday, and its account cannot have anything that it does not need: a gMSA if the program can use one, a new password if it cannot, always the proof, only AES, and delegation only where `services.csv` says it. The trap stays as it is.",
+      "hints": [
+        "Go by columns, and not by accounts. First `PreAuthentication`, which is one word on one line. Then the ones that accept RC4, and then `Delegation`.",
+        "For the passwords, look at `CanBeManaged`. If it is `yes`, the `Kind` is `gMSA`. If it is `no`, `PasswordLastSet` is `2027-02-05`, because you have just changed it. `try-monday services` says how many things are left.",
+        "The account with `Any service` needs to open files for other people: `OpensForPeople` says where, so write `Only cifs/SRV-FILES`. The one with `0x4` goes to `0x18`, and the one with `Not required`, to `Required`."
+      ],
+      "solution": "Five accounts have an old password, and three of those also have one more trouble:\n\n- `Not required` becomes `Required`.\n- `0x4` becomes `0x18`.\n- `Any service` becomes `Only cifs/SRV-FILES`. If you wrote `None`, the page cannot open the files of the person who asks.\n- With `CanBeManaged` `yes`, the `Kind` is `gMSA`. The others have a new password, with the date of today.\n\nAnd the most important habit is the second table, `services.csv`. Without a list that says what each account is for, nobody dares to touch any of them, and that is how they get to be thirteen years old."
+    },
+    {
+      "id": "tier",
+      "points": 15,
+      "side": "detect",
+      "key": "tier",
+      "review": true,
+      "ask": "Yesterday, an administrator of the domain (an account that ends in `-admin`) logged in on a computer of tier 2. On which computer? Write its name.",
+      "hints": [
+        "When somebody logs in, their computer asks for the ticket to come in: 4768. The example looked for `-srv`.",
+        "You will see two addresses. One is of `ADMIN-1`. Look for the other one in `computers.csv`, without the coat `::ffff:`.",
+        "`$e | Where-Object Id -eq 4768 | Where-Object TargetUserName -like '*-admin' | Select-Object TimeCreated, TargetUserName, IpAddress`, and then `Import-Csv computers.csv | Where-Object Address -eq ADDRESS`"
+      ],
+      "solution": "`$e | Where-Object Id -eq 4768 | Where-Object TargetUserName -like '*-admin' | Select-Object TimeCreated, TargetUserName, IpAddress` shows the logins, and `Import-Csv computers.csv | Select-Object Name, Address, Tier` says which computer has each address.\n\nIt was at lunch time. Somebody asked for a favour, and it was faster with the big account. For some hours, the key of the whole company was in the memory of a computer where emails arrive. Nobody did it with bad intention, so the rule cannot be only a paper: the computers have to say no."
+    },
+    {
+      "id": "power",
+      "points": 25,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-power.sh"
+      },
+      "ask": "Repair `members.csv`, `rights.csv`, `templates.csv` and `logon.csv`. `Domain Admins` has only the three accounts that Ada decided, and they log in only on tier 0. `ada-admin` and `carla-admin` are in `Protected Users`. Nobody copies the directory without a reason, and nobody can choose the name of their certificate to log in. And on Monday everybody works.",
+      "hints": [
+        "In `members.csv` two members of `Domain Admins` go out. One of them is a program, and it was reading the folders thanks to that. Look in `rights.csv` for the group that exists for it.",
+        "A group with a new member is a new line: `Protected Users,ada-admin`. In `rights.csv` one line goes out: the fourth one that can copy the directory. In `logon.csv` you change two words.",
+        "In `members.csv`, delete `Domain Admins,ada` and `Domain Admins,svc-backup`, and add `Copies,svc-backup`. In `templates.csv`, in the template that proves `a person`, change `Supply in the request` to `From the directory`. The one of `Web Server` stays."
+      ],
+      "solution": "- `members.csv`: out go `Domain Admins,ada` and `Domain Admins,svc-backup`. In come `Copies,svc-backup`, `Protected Users,ada-admin` and `Protected Users,carla-admin`.\n- `rights.csv`: out goes the line of `Replicating Directory Changes All` that is not of `Domain Controllers`, `Administrators` or `MSOL_…`.\n- `templates.csv`: the template for people takes the name from the directory. In the one of the websites, the name has to be written by somebody, and only `Server Admins` can ask for it. The same setting, and there it is right.\n- `logon.csv`: `Domain Admins,yes,no,no`.\n\nThe program of the copies did not need to be an administrator of the company. It needed to **read some folders**. Almost always it is like that: the power was given on a Friday, because it was the only thing that worked at the first try."
+    },
+    {
+      "id": "twice",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "c"
+      ],
+      "review": true,
+      "ask": "Why is the password of `krbtgt` changed twice, with more than ten hours in between?\n\n**a)** The first time, Windows only tries it. · **b)** Because there are two kinds of tickets, and each one has its password. · **c)** With one change, a ticket made with the old password still comes in. And the wait lets the honest tickets of today run out before. · **d)** So that nobody can guess it.\n\nAnswer with the letter.",
+      "hints": [
+        "Look at the drawing. After the first change, which passwords does DC-1 know?",
+        "And if you do the two changes in the same minute, what happens to the ticket of Nina, from this morning?",
+        "The first change does not throw away the old password. The second one does."
+      ],
+      "solution": "**c.** After one change, the old password is still the one *before*. After two, it is gone.\n\nIf you do both at once, it also works against a thief. But all the tickets of the company die at the same time, and some services will need a restart. When there is a thief inside, somebody has to decide which one of the two things is worse."
+    },
+    {
+      "id": "odd",
+      "points": 15,
+      "side": "detect",
+      "key": "odd",
+      "review": true,
+      "ask": "One account did not behave like a person yesterday: it asked for tickets for many **different** services in less than a minute. Which account is it? Write only the name, without what comes after the `@`.",
+      "hints": [
+        "Do not count events. Count different services for each account.",
+        "`Select-Object TargetUserName, ServiceName -Unique` leaves each pair once. And then you group by one of the two fields.",
+        "`$e | Where-Object Id -eq 4769 | Select-Object TargetUserName, ServiceName -Unique | Group-Object TargetUserName | Sort-Object Count | Select-Object -Last 3 Count, Name`"
+      ],
+      "solution": "`$e | Where-Object Id -eq 4769 | Select-Object TargetUserName, ServiceName -Unique | Group-Object TargetUserName | Sort-Object Count | Select-Object -Last 3 Count, Name`. A person opens two or three doors, the same ones every day. `ada-srv` opens four, because it is her work. This one knocked at all of them, one after the other.\n\nThe account belongs to somebody honest. But a person does not do that with their hands. It is a program that is making a list, with a password that is not its own."
+    },
+    {
+      "id": "where",
+      "points": 10,
+      "side": "detect",
+      "key": "where",
+      "ask": "From which computer was it done? Write its name.",
+      "hints": [
+        "The trap helps: who asked for a ticket for that account, and from which address?",
+        "`$e | Where-Object ServiceName -eq NAME`, with the name that is in `traps.txt`. Look at `IpAddress`.",
+        "Take the address without `::ffff:`, and look for it in `computers.csv`."
+      ],
+      "solution": "The account of the trap appears in one single line of the whole day. Its `IpAddress` is in `computers.csv`, and it is **not** the computer of that person.\n\nSo there are two things to do now: isolate that computer, without switching it off, and change the password of that account. Then the question that matters: *which passwords of services did it try to take home?* All the ones of that minute. The accounts with a gMSA can be calm. The ones with a password from 2014 are changed this afternoon, one by one, with the person who uses each program.\n\nOne line of a trap has said the same as all the counting. That is why it is worth having one."
+    },
+    {
+      "id": "week",
+      "points": 20,
+      "side": "learn",
+      "ask": "Ada has five days, from Monday to Friday. Write in which order she does the things of this room, what stays for later, and why. For each day, say how she will know that nothing has broken.",
+      "model": "First, two rules to put them in order: **what closes the most with the least danger of breaking something** goes first, and nothing is switched off without having looked at who uses it.\n\n**What is happening does not wait for Monday.** Today, Friday: isolate the computer, change the password of that person, and change the old passwords of the programs, one by one.\n\n| Day | What | Why here | How she knows that it goes well |\n|---|---|---|---|\n| **Monday** | Out of `Domain Admins`: `ada` and the program of the copies. Out of the list who can copy the directory: who should not be there | These are the biggest pieces of power, and they are only permissions: they take one minute and can be put back in one minute | The copies of that night have finished. She tries to open one |\n| **Tuesday** | The administrators log in only on tier 0, and by rule, not by promise. `carla-admin` in Protected Users | It stops the big key from travelling. One person first, and the account for emergencies outside | Carla works one day with it. On Wednesday, `ada-admin` |\n| **Wednesday** | The template of the certificates. The proof of the account that did not ask for it. The delegation of the page of the orders | Three checkboxes, each one with one program behind it | She opens an order as Nina, prints a label, and asks for a certificate |\n| **Thursday** | The accounts of the programs: first the one with RC4, which goes to AES. Then one gMSA, only one | It can stop a program, so it is done in the morning and with the person who uses it | The program starts again, and 4769 says `0x12` |\n| **Friday** | Nothing is changed. She writes down what she did, puts an alert on the trap and on the group `Domain Admins`, and makes the first change of `krbtgt` early in the morning | Nobody breaks a company on a Friday afternoon | People log in as always |\n\n**For later, with a date:** the second change of `krbtgt` (next week, after more than ten hours), the other gMSAs (one each week), and NTLM: first the shortcut of that person, then a month of audit, then off.\n\nDo you have another order? It can be good. Compare the reasons: did you begin with what is **happening**, and not with the most interesting thing? Is there a way back for each change? Did you leave NTLM for the end, with an audit before? If `krbtgt` was your Monday, think: it does not help much while the thief can still copy the directory again on Tuesday."
+    }
+  ]
+}
