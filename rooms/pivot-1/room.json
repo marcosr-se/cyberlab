@@ -177,7 +177,7 @@
         "The count has three lines. Two of them are normal: ours, and the updates.",
         "It is the one with more than two hundred questions, all different."
       ],
-      "solution": "The one with more than two hundred. `security.debian.example` is asked for again and again, always the same. Here each question is different, because each one carries another piece.\n\nLook at the length as well: a name for people has ten or fifteen letters. This rule, *many different names below the same domain*, is one of the first that you should have in a SIEM."
+      "solution": "The one with more than two hundred. `security.debian.example` is asked for again and again, always the same. Here each question is different, because each one carries another piece.\n\nLook at the length as well: a name for people has ten or fifteen letters. This rule, *many different names below the same domain*, is one of the first alarms that a company should have."
     },
     {
       "id": "plan",

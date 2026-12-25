@@ -1,0 +1,154 @@
+{
+  "about": "A server that nobody has looked after, and a stranger who was there last night. Close it, follow them, and then two machines without a guide.",
+  "machine": {
+    "attackbox": true,
+    "web": "target",
+    "targets": [
+      {
+        "name": "target",
+        "image": "gate-3",
+        "ips": {
+          "front": 10
+        },
+        "memory": "768m"
+      }
+    ]
+  },
+  "terminals": [
+    {"label":"root@target","container":"target","user":"root","side":"fix"},
+    {"label":"hacker@attackbox","container":"attackbox","user":"hacker","side":"attack"}
+  ],
+  "commands": [
+
+  ],
+  "tasks": [
+    {
+      "id": "doors",
+      "points": 30,
+      "side": "fix",
+      "check": [
+        {
+          "where": "attackbox",
+          "script": "check-ports.sh",
+          "user": "hacker"
+        },
+        {
+          "where": "target",
+          "script": "check-ssh.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Close the four things: two doors that should not answer from outside, and two ways of coming in by SSH. The website has to go on saying how many pieces have been ordered today.",
+      "hints": [
+        "Rooms: **Locking Down Linux** and **Old Services, Open Doors**.",
+        "`ss -ltnp` gives you the doors, and `station list` who is behind. For SSH, look at the files of `/etc/ssh/sshd_config.d` too.",
+        "The service of the party: `station disable NAME`. The memory: `bind 127.0.0.1` in `/etc/redis/memory.conf`, and `station restart memory`. SSH: `PermitRootLogin no` and `PasswordAuthentication no`, and `station restart ssh`."
+      ],
+      "solution": "```\nstation disable NAME                       # the party of 2019\nnano /etc/redis/memory.conf                 # bind 127.0.0.1\nstation restart memory\nnano /etc/ssh/sshd_config.d/foundry.conf    # the two lines, on no\nsshd -t\nstation restart ssh\n```\n\nThe memory forgets everything when it starts again. On this server it is filled again in a second. On a real one, you would warn before.\n\nAnd before you close the passwords, you looked at whether Ada had her key. Did you?"
+    },
+    {
+      "id": "up",
+      "points": 45,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-up.sh",
+        "user": "root"
+      },
+      "review": true,
+      "ask": "Close the six ways of becoming root. Ada, Nina, Leo and Tom have to go on doing what `README.txt` says, and the work of the night has to be done.",
+      "hints": [
+        "Rooms: **Climbing to Root I** and **Climbing to Root II**. Three ways are of each one.",
+        "Look at: the rules of `sudo`, the letter `s`, the pieces of `getcap`, who can change what root runs at night, who can write where root looks for its programs, and a password in an old file.",
+        "`cat /etc/sudoers.d/*` · `find / -perm -4000 -type f 2>/dev/null | sort | diff /root/clean.txt -` · `getcap -r /` · `ls -l /opt/foundry` · `cat /etc/profile.d/tools.sh` · `grep -ri chpasswd /opt`"
+      ],
+      "solution": "| The way | The repair |\n|---|---|\n| Nina reads the log with `sudo less` | delete her rule, and give her the file: `chown nina` on the log, or a group |\n| `/usr/local/bin/seek` has the letter `s` | `chmod u-s`. Leo can already see the drawings, because he is of the office |\n| `pack` has a piece of root | `setcap -r`. At night it is started by root, who does not need it |\n| the office can change `night.sh` | `chown root:root` and `chmod 755` |\n| the office can write in `/srv/tools`, and root looks there first | `chown -R root:root` and `chmod 755` |\n| the password of root, in a file of the first day | a new one with `passwd`, and `chmod 700` on the folder |\n\nIn the last one, two steps. Changing only the permissions leaves the password in the memory of whoever has read it."
+    },
+    {
+      "id": "came",
+      "points": 15,
+      "side": "detect",
+      "key": "came",
+      "review": true,
+      "ask": "From which address did the stranger come in?",
+      "hints": [
+        "Room: **The Front Door**. There is an address that makes much more noise, and it is not that one.",
+        "Look for the ones that did get in: `Accepted`. How does Ada come in?",
+        "`grep 'Accepted password' /var/log/foundry/ssh.log`"
+      ],
+      "solution": "`grep 'Accepted password' /var/log/foundry/ssh.log`\n\nThe other one tried hundreds of times and got nothing. It is a robot, and every server of the internet has one. This one tried about twenty times, only with `tom`: somebody knew the name."
+    },
+    {
+      "id": "way",
+      "points": 20,
+      "side": "detect",
+      "key": "way",
+      "ask": "Which program or file did they use to become root? Write its whole path.",
+      "hints": [
+        "Rooms: **Climbing to Root I**, and its table of who starts whom.",
+        "Look for a shell of root that was not started by a login. Which program started it?",
+        "`grep ' root ' /var/log/foundry/programs.log | grep 'sh$'`. The name that is before the arrow is the one. If you do not know where it is, `type -a NAME`, or look at what Tom did just before."
+      ],
+      "solution": "`grep ' root ' /var/log/foundry/programs.log | grep 'sh$'`\n\nBefore the arrow is the parent: `seek` is in `/usr/local/bin`, `night.sh` in `/opt/foundry`, and a `df` that starts a shell is not the one of Linux, but another one in `/srv/tools`.\n\nIt is one of the six that you have just closed. When you repair, write what you find **before** you change it: you have been walking on the footprints."
+    },
+    {
+      "id": "call",
+      "points": 15,
+      "side": "detect",
+      "key": "call",
+      "ask": "Once they were root, the machine called somebody and went on talking for hours. Write the address and the port, for example `192.0.2.7:80`.",
+      "hints": [
+        "Room: **Getting a Foothold**, its table of shapes.",
+        "Order `calls.log` by the seconds.",
+        "`sort -k5 -n /var/log/foundry/calls.log | tail -3`. The updates of six in the morning last little, and receive a lot."
+      ],
+      "solution": "`sort -k5 -n /var/log/foundry/calls.log | tail -3`\n\nHours, few bytes, and more out than in. If the port was 53 or 443, it was chosen so that you would think of names or of a website. The name of a port promises nothing."
+    },
+    {
+      "id": "back",
+      "points": 15,
+      "side": "detect",
+      "key": "back",
+      "review": true,
+      "ask": "What did they leave, so that they could come back? Write the whole path of the file.",
+      "hints": [
+        "Rooms: **Climbing to Root I** and **Locking Down Linux**: tasks of the night, and files of keys.",
+        "In `programs.log`, look at what root's shell did before it finished.",
+        "`grep ' root sh ' /var/log/foundry/programs.log`. The last line has a path at the end."
+      ],
+      "solution": "`grep ' root sh ' /var/log/foundry/programs.log`\n\nIf it was a file of `/etc/cron.d`, it had the name of something of the system, so that nobody would look twice. If it was the file of the keys of Ada, there was one more line, and SSH would have opened to them with every honour."
+    },
+    {
+      "id": "close",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-back.sh",
+        "user": "root"
+      },
+      "ask": "Leave them without a way back: what they put there, and what they knew.",
+      "hints": [
+        "Room: **Locking Down Linux**.",
+        "The first one is the file of the last question. In the keys of Ada, only one line belongs to her. The second one: with what did they come in?",
+        "Delete the file, or the line that ends in `backup@foundry`. And Tom: `usermod -L tom`, or a new password with `passwd tom`."
+      ],
+      "solution": "`rm` of the file of `/etc/cron.d`, or `nano /home/ada/.ssh/authorized_keys` and take away the line that is not hers. And `usermod -L tom` until you speak to him.\n\nYou had already forbidden the passwords in SSH. But people use the same one in the mail and in the bank: Tom has to know.\n\nAnd something that an exam does not ask and life does: somebody has been **root** here. In a real case this machine is made again from zero, and you will see how in **The Day After the Fire**."
+    },
+    {
+      "id": "outside",
+      "points": 40,
+      "side": "attack",
+      "ask": "For each one of the two machines: how long it took you, the moment when you were lost for the longest time, what opened the way, and what its administrator should repair, in order.",
+      "model": "What matters is the **lost time**. For example:\n\n| | Machine 1 | Machine 2 |\n|---|---|---|\n| total | 1 h 50 | 2 h 35 |\n| lost for longest | 40 min, on a page that had nothing | 1 h, because I did not look at **all** the ports |\n| what opened it | an old copy that anybody could download | a password used twice |\n| repair first | that copy, and the version of the program | the password, and the rule of `sudo` |\n\nThen read a written solution of each one, now that you have finished. What did they look at first, that you looked at last? Put it in your list.\n\nIf you could not finish one: it is normal, and it is not a zero. Write how far you got, and come back in two weeks. In the exam of a certification you will also have machines that do not open, and the ones who pass are the ones who change in time to another one."
+    },
+    {
+      "id": "report",
+      "points": 40,
+      "side": "learn",
+      "ask": "Write one page for the director of Lantern, who tomorrow has to say yes or no to joining the foundry to the network. What do you recommend? What happened last night, what have you repaired, and what do you not know?",
+      "model": "Compare the pieces:\n\n> **Do not join it tomorrow. In a week, yes, with a new server.**\n>\n> *Last night somebody from outside was in this server for several hours, with complete control. They came in with the password of an employee, which they guessed at the twentieth attempt.*\n>\n> *From here they could read the orders of three months, with names, addresses and telephones. I have no proof that they copied them, and I cannot rule it out. The conversation with the outside carried little, about the size of a photo.*\n>\n> *Today I have closed four doors and six ways of getting full control, I have taken away what they left so that they could come back, and I have stopped the account that they used. The foundry has gone on working.*\n>\n> *Even so, I do not trust this machine: whoever has had complete control may have hidden something that I have not seen. I propose to make a new one from zero, which is two days, and to pass only the orders and the drawings to it.*\n>\n> *Two things are not mine to decide: whether we have to tell the customers and the agency of data protection, for which there are 72 hours, and who talks to Tom. It is not his fault. The server accepted passwords.*\n\nIs the recommendation in the **first** line? Did you say what you do not know? If you did not know the one of the 72 hours, it does not matter: it comes in **Risk, Rules and Paper**."
+    }
+  ]
+}

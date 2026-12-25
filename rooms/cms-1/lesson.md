@@ -90,7 +90,7 @@ cat who-writes.txt
 
 [[admin]]
 
-You have three traces of the same visit. So it is not a case of maintenance any more. It is an incident, and it is handled as in **The Worst Morning**: keep first, then close, and then clean. In a CMS there is one more rule. **You do not clean file by file.** You will always leave one. You bring the original of WordPress and of each extension, and from the old one you keep only the photos and the texts, after looking at them.
+You have three traces of the same visit. So it is not a case of maintenance any more. It is an incident, and there is an order: keep first, then close, and then clean. You will do it slowly in **The Worst Morning**. In a CMS there is one more rule. **You do not clean file by file.** You will always leave one. You bring the original of WordPress and of each extension, and from the old one you keep only the photos and the texts, after looking at them.
 
 ## Settings that nobody touches
 

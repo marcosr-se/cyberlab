@@ -54,6 +54,7 @@
 | api-1 | an API and its verbs, `curl -H`, `curl -X`, only what is shown goes out, only what may change comes in, an old version with other rules, who still uses it |
 | review-1 | reading code without running it: the doors, the places that hurt, going backwards, protections that do not protect, what is missing, a note for a colleague |
 | llm-1 | one text for rules and data, tools for each task, a yes from a person, the permission of whoever asks, the answer of a model is the text of a stranger |
+| gate-3 | nothing new: the exam. Two doors and two ways in, six ways to become root, a night in four records, and two machines without a guide in TryHackMe |
 | gate-5 | nothing new: the exam. Seven mistakes next to protections that seem enough, versions number by number, an audit |
 | shells-1 | the three wires of a shell (`/proc/PID/fd`), a door and a call, `ss -tnp`, `ps axf`, `kill PID`, the firewall for what goes out (`nft`, `ip daddr`), the shape of a call in the records, what a stranger asks first |
 | privesc-1 | what else a favour of root can do: `sudo` (another file, another program, any words), the letter `s` and `find -perm -4000` against a clean list, the thread of `cron` to its end; `chgrp`, `chown -R`, `chmod u-s`, `usermod -aG`, `ls -ld`; the parent of a shell of root |

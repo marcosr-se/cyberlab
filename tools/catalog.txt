@@ -40,7 +40,7 @@ services-1|Old Services, Open Doors|2|LAFD|own|privesc-2|nmap misconfig|Archivos
 services-2|The Quiet Protocols|2|LAFD|own|services-1|nmap misconfig services|SNMP, correo, DNS y NFS: lo que cuentan de más y cómo cerrarlos. Se ataca fuera
 cms-1|The WordPress Problem|2|LFD|data|services-2 vuln-1|cms|Aplicaciones conocidas, extensiones viejas y mantenimiento. Se ataca fuera
 pivot-1|Through the Wall|2.5|LFD|own|cms-1|pivoting|Cómo la segmentación protege una red interna, y cómo viajan los archivos entre máquinas. Se ataca fuera
-gate-3|Gate 3: Foundry|4|G|link|pivot-1|chain|Examen: máquinas sin guía en una plataforma externa, y un informe
+gate-3|Gate 3: Foundry|5|G|own|pivot-1|chain|Examen: un servidor abandonado que cerrar, quién estuvo anoche, y dos máquinas sin guía en TryHackMe
 #4|Defence|Detectar, investigar y responder
 soc-1|A Day in the SOC|1.5|LD|data|gate-1|soc|Cómo se clasifica una alerta: real, falsa o urgente
 logs-1|What Happened Last Night|2|D|data|soc-1|logs|Reconstruir una intrusión con los registros

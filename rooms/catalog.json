@@ -589,9 +589,9 @@
    "id": "gate-3",
    "stage": 3,
    "title": "Gate 3: Foundry",
-   "hours": 4.0,
+   "hours": 5.0,
    "mode": "G",
-   "kind": "link",
+   "kind": "own",
    "needs": [
     "pivot-1"
    ],
