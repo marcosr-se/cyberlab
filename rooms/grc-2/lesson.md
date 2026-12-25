@@ -159,4 +159,4 @@ You can tell a policy from a procedure, call each control by its two surnames, a
 
 None of this appears in a film, and in many companies it is half of the job. Whoever can do both halves is worth a lot.
 
-Write your five lines in the notebook. If you like this half, the certificate that asks for it first is Security+, and in the page *Certifications* you can see which points you already have.
+Write your five lines in the notebook. This half goes on in **What Is This Data Worth?**, and then, in **Show Me the Evidence**, an auditor comes. The certificate that asks for it first is Security+: in the page *Certifications* you can see which points you already have.

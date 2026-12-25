@@ -1,0 +1,163 @@
+{
+  "about": "An auditor at the door: what a certificate covers, the statement of applicability, findings, six frameworks, DORA and the law of AI.",
+  "tasks": [
+    {
+      "id": "scope",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "C"
+      ],
+      "review": true,
+      "ask": "A company offers you a program for the salaries. It shows an ISO 27001 certificate, of this year, accredited. The scope says: *development of the mobile application, office of Porto*. What does it tell you about the servers where your salaries will be? **A** They are safe. **B** They are safe, but only in Porto. **C** Nothing. **D** Somebody has tried to break into them.",
+      "hints": [
+        "What does the certificate look at? It is written in the scope.",
+        "Are the servers of the salaries *development of the mobile application*?",
+        "An audit is not a test of intrusion either."
+      ],
+      "solution": "**C**, nothing. The certificate is real, and it talks about something else. Ask for the scope before you ask for the logo, and then: *and who audits the servers?*"
+    },
+    {
+      "id": "soa",
+      "points": 15,
+      "side": "detect",
+      "answers": [
+        "CD",
+        "C D",
+        "C,D",
+        "C, D",
+        "C-D"
+      ],
+      "ask": "You are Irene. Which **two** lines of the table do you mark? Write their letters together, in order.",
+      "hints": [
+        "Take the lines one by one. Is there a reason? If it is done, would its evidence convince you?",
+        "A control can be left out. What must it have, then? Compare D with E.",
+        "And in the lines that are *done*: which one shows a result with a date, and which one only says a sentence?"
+      ],
+      "solution": "`CD`. In **C** there is a sentence, not evidence: *show me the last file that you recovered, and when*. In **D** a control is left out without saying why. And no reason would do: Lantern sells an app that Leo writes, so writing safe code does apply.\n\n**E** is well left out, with its reason. (And the day when Leo takes on somebody from outside, that line has to change.) **F** is honest: it is not done, and it has a name and a date."
+    },
+    {
+      "id": "sample",
+      "points": 15,
+      "side": "detect",
+      "answers": [
+        "3",
+        "three"
+      ],
+      "ask": "The rule says 24 hours at most. In how many of the eight was it **not** followed? Write the number.",
+      "hints": [
+        "For each line, add 24 hours to the first date. Is the second one later?",
+        "2, 4 and 5 are closed on the next day, but before 24 hours have gone by.",
+        "Look at 3, 6 and 8. The last one, slowly: from 18:00 to 18:45 of the next day."
+      ],
+      "solution": "**3**: number 3 (almost two days), number 6 (more than five weeks) and number 8 (24 hours and 45 minutes).\n\nThe eighth is only 45 minutes, and it counts too. You do not decide whether the rule is good: you look at whether it is followed. If 24 hours are too few, the company can change the rule. What it cannot do is have one and do another thing."
+    },
+    {
+      "id": "finding",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "ABC",
+        "A B C",
+        "A,B,C",
+        "A, B, C",
+        "A-B-C"
+      ],
+      "review": true,
+      "ask": "What do you call each one? `A` major nonconformity, `B` minor nonconformity, `C` opportunity. Write the three letters together.\n\n1. The rule of the internal audits exists. Nobody has done one, ever.\n2. Of 30 changes, 29 have the approval of the owner. One, from a Sunday, does not.\n3. The register of risks is correct and up to date. It is an Excel sheet with 14 colours that only Ada understands.",
+      "hints": [
+        "Which one is all right, and only annoying?",
+        "Which one works, and failed one day?",
+        "And in which one is something that the standard asks for simply not there?"
+      ],
+      "solution": "`ABC`. Without internal audits, the wheel has no *CHECK*: the system cannot correct itself, and it is major. One change of 30 is a bad Sunday: minor. And the fourteen colours are advice, with affection."
+    },
+    {
+      "id": "six",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "IDGSPC",
+        "I D G S P C",
+        "I,D,G,S,P,C",
+        "I, D, G, S, P, C",
+        "I-D-G-S-P-C"
+      ],
+      "review": true,
+      "ask": "Which word of the NIST CSF is each one? `G` govern, `I` identify, `P` protect, `D` detect, `S` respond, `C` recover. Write the six letters together.\n\n1. The list of all the computers, with their owner.\n2. An alarm when somebody logs in at 4 in the morning.\n3. The directors sign how much risk they accept.\n4. Taking the infected computer off the network.\n5. The second step to log in.\n6. Bringing the shop back from the copy of last night.",
+      "hints": [
+        "Order them in time: before, during, after.",
+        "The list tells you what you have. The alarm tells you that something is happening.",
+        "The fourth one stops it. The last one gets the company up again."
+      ],
+      "solution": "`IDGSPC`. Now do it with a company that you know, and count how many things it has under each word. Almost all of them have a lot in *protect* and very little in *detect* and *recover*. That is what the map is for."
+    },
+    {
+      "id": "which",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "CABD",
+        "C A B D",
+        "C,A,B,D",
+        "C, A, B, D",
+        "C-A-B-D"
+      ],
+      "review": true,
+      "ask": "Which one do you open first? `A` CIS Controls, `B` SOC 2, `C` PCI DSS, `D` ENS. Write the four letters together.\n\n1. The shop is going to keep card numbers by itself. (Try to talk them out of it.)\n2. A workshop of six people asks you what to do on Monday, and in what order.\n3. A customer from Boston wants to see what you do with their data, looked at by somebody from outside.\n4. The council of Lugo wants to buy the app.",
+      "hints": [
+        "Which one is about cards, and which one is a law about public administrations?",
+        "Which one is a list in order, for whoever begins?",
+        "The one that is left is a report that the companies of the United States ask for."
+      ],
+      "solution": "`CABD`. For the first one, the best answer is that a company of payments keeps the cards, and that the numbers never touch Lantern. What you do not have, nobody audits."
+    },
+    {
+      "id": "dora",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "Tuesday 09:00",
+        "Tuesday 9:00",
+        "tuesday at 09:00",
+        "tuesday at 9:00",
+        "tuesday, 09:00"
+      ],
+      "review": true,
+      "ask": "A bank learns of a strange thing on **Monday at 09:00**. On **Tuesday at 07:00** it decides that it is a serious incident. Until when can it send the first notification? Write the day and the hour, like `Monday 13:30`.",
+      "hints": [
+        "There are two limits. Calculate both.",
+        "Four hours after deciding: Tuesday 11:00. And 24 hours after learning of it?",
+        "The one that comes first wins."
+      ],
+      "solution": "**Tuesday 09:00**. The four hours would give until 11:00, but the 24 hours end earlier. They have two hours left, and not four.\n\nThat is why deciding fast matters too. And do you remember the ones of the GDPR? If there is personal data, that other clock is also running, for another authority."
+    },
+    {
+      "id": "ai",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "THRF",
+        "T H R F",
+        "T,H,R,F",
+        "T, H, R, F",
+        "T-H-R-F"
+      ],
+      "review": true,
+      "ask": "Which level is each one? `F` forbidden, `H` high risk, `T` transparency, `R` the rest. Write the four letters together.\n\n1. The chat of the shop, which answers *where is my order?*\n2. A program that reads the CVs and throws away the worst half.\n3. A filter that sends the spam to its folder.\n4. A town that gives points to its neighbours for how they behave, and takes services away from the ones who have few.",
+      "hints": [
+        "Do not think about how it works, but about what it decides, and about whom.",
+        "One of them only has to say that it is a machine.",
+        "The last one is the example of the table. And the CVs decide who gets a job."
+      ],
+      "solution": "`THRF`. The second one is the one that reaches normal companies without noticing: they buy a program *to save time with the CVs*, and they have bought a system of high risk."
+    },
+    {
+      "id": "hotel",
+      "points": 20,
+      "side": "learn",
+      "ask": "The hotels ask: *Do you have a penetration test done every year by an outside company? (yes / no / comments)*. Lantern has never had one. What Lantern does have: the tests that run on every change of the code, the review of the invoices of each week, and 6,000 euros in the budget of this year. Vera says: *put yes, we will do it this year*. Write the answer to the hotels, and what you say to Vera.",
+      "model": "**To the hotels.** No, not until today. What we do: every change of the code goes through automatic tests of security before it is published, and each week we check that one customer cannot see the invoices of another. The first test done by an outside company is in the budget of this year. It will be done before 30 June, on the shop and the app, and after that, every year. We will send you the summary, and the date when each serious finding was repaired.\n\n**To Vera.** If we put *yes*, it is false today, and that sheet goes with a contract of five years. The day when something happens, their lawyer will ask for the report of the test, and we will have two problems instead of one. With this answer we also look better: whoever reads 40 of these sheets knows that nobody has 180 *yes*. And now I need you to do something: I need the 6,000 euros in March, and not in November, because we have just promised a date.\n\n(Look at your answer. Does the *no* come first, without hiding? Is there a date that you can keep? And did you say anything that you could not prove tomorrow at ten?)"
+    }
+  ]
+}
