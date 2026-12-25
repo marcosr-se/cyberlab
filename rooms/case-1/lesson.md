@@ -52,7 +52,7 @@ An attack does not set off *one* alert. It sets off five small ones, with five d
 What joins them is a **value** that appears in both: a person, an address, a domain, a file. You pull from one, and new ones come out:
 
 ```
-  a name ──► 4 alerts, and in them an address ──► 2 more, and in them another address ──► …
+  a name ──► 4 alerts, and in them a domain and two addresses ──► more alerts ──► …
 ```
 
 You know the tool from **Who Is Out There**: a list of words in a file, and `grep -F -w -f`. Try it with a value that does **not** work:
