@@ -1,0 +1,3 @@
+#!/bin/bash
+# chat ORIGIN MESSAGE    plays the browser of Mia, in a page of that website
+exec java -XX:TieredStopAtLevel=1 -cp /usr/local/lib/lab Chat "$@"

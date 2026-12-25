@@ -1,0 +1,211 @@
+{
+  "about": "The magazine could not show the points, and now it can. So can everybody else. CORS, a glass over a button, and a chat with its door open.",
+  "machine": {
+    "web": "target",
+    "targets": [
+      {
+        "name": "target",
+        "image": "browser-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "root@target",
+      "container": "target",
+      "user": "root",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "Access-Control-Allow-Origin: https://…",
+      "a header: the pages of this origin may read the answer",
+      "code"
+    ],
+    [
+      "Access-Control-Allow-Credentials: true",
+      "a header: also when the request came with a cookie",
+      "code"
+    ],
+    [
+      "curl -X OPTIONS URL",
+      "asks what another website may do, as a browser does"
+    ],
+    [
+      "Set.of(\"a\", \"b\")",
+      "Java: a list to look in. It never changes",
+      "code"
+    ],
+    [
+      "set.contains(text)",
+      "Java: is this whole text in the list? With null, it breaks",
+      "code"
+    ],
+    [
+      "Vary: Origin",
+      "a header: the answer changes with the Origin",
+      "code"
+    ],
+    [
+      "frame-ancestors 'none'",
+      "CSP: nobody can put this page inside of theirs",
+      "code"
+    ],
+    [
+      "X-Frame-Options: DENY",
+      "the same, for old browsers",
+      "code"
+    ],
+    [
+      "chat ORIGIN MESSAGE",
+      "opens the chat of the club, from a page of that website"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "phone",
+      "points": 10,
+      "side": "attack",
+      "key": "phone",
+      "review": true,
+      "ask": "A website that is not ours has read the data of Mia. Which telephone does it have now?",
+      "hints": [
+        "Open `http://localhost:8088/street` in the same browser, and press its first button.",
+        "The text that comes out is JSON, with four fields. One of them is `phone`.",
+        "If your browser does not open that page, ask for the same data in the terminal: `curl -s http://localhost/me`"
+      ],
+      "solution": "The first button of the page of the stranger. In the terminal, the same data comes out with `curl -s http://localhost/me`.\n\nYou have pressed a button to see it. A real one does not need any button: it is enough that the page opens. And Mia would not see any text."
+    },
+    {
+      "id": "origin",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "c"
+      ],
+      "review": true,
+      "ask": "Which of these has the **same** origin as `https://lantern.example/me`?\n\n**a)** `http://lantern.example/me` · **b)** `https://m.lantern.example/me` · **c)** `https://lantern.example/orders?page=2` · **d)** `https://lantern.example:8443/me`\n\nAnswer with the letter.",
+      "hints": [
+        "Compare three things: the scheme, the name and the port. Nothing else.",
+        "In one of them the scheme is another, in one the name is another, and in one the port is another.",
+        "The page, and what comes after the `?`, do not count."
+      ],
+      "solution": "**c.** The others change one piece each: the scheme, the name and the port.\n\nPeople are surprised by **b**. The browser does not know that the two names belong to the same company, and it does not guess."
+    },
+    {
+      "id": "read",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "b"
+      ],
+      "review": true,
+      "ask": "Mia has a page of free lamps open. The page asks for `/me` with a `GET`, and the cookie travels. The shop answers, and **does not write any header of CORS**. What happens?\n\n**a)** The browser does not send the request. · **b)** The request arrives and the shop answers, but the browser does not give the answer to the page. · **c)** The page reads it: only `*` forbids it. · **d)** The shop sees that it is another website, and it does not answer.\n\nAnswer with the letter.",
+      "hints": [
+        "Follow the two arrows of the drawing. At which point does somebody look at the permission?",
+        "A `GET` goes out without asking first.",
+        "Who keeps the answer is not the shop. It is the browser."
+      ],
+      "solution": "**b.** Without a permission, nobody of another origin can read. The default is the good one.\n\nBut the request has arrived. If that `GET` had changed something, it would be done. That is why CORS does not replace the token of **Clicks You Never Made**: one is about reading, and the other one about doing."
+    },
+    {
+      "id": "cors",
+      "points": 25,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-cors.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Repair `share`: only `https://m.lantern.example` and `https://magazine.example` may read the answer. And all the answers say `Vary: Origin`, also when nobody receives permission.",
+      "hints": [
+        "Write a `static final Set<String>` with the two origins, above the method. The names go whole, with their `https://`.",
+        "`Vary` goes before the `if`, because it is for all the answers. The `if` now asks for two things: that there is an origin, and that it is in the list.",
+        "`reply.header(\"Vary\", \"Origin\");` and then `if (origin != null && READERS.contains(origin))`"
+      ],
+      "solution": "```java\nstatic final Set<String> READERS = Set.of(\"https://m.lantern.example\", \"https://magazine.example\");\n\nstatic Web.Reply share(Web.Request request, Web.Reply reply) {\n    String origin = request.header(\"Origin\");\n    reply.header(\"Vary\", \"Origin\");\n    if (origin != null && READERS.contains(origin))\n        reply.header(\"Access-Control-Allow-Origin\", origin)\n            .header(\"Access-Control-Allow-Credentials\", \"true\");\n    return reply;\n}\n```\n\n`https://lantern.example` is not in the list, and it does not have to be: a page can always read its own origin.\n\nThe list has one more thing to decide. Does the magazine need the telephone and the city, or only the points? In **APIs Without a Face** you would give it an address of its own, with only one number."
+    },
+    {
+      "id": "frame",
+      "points": 15,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-frame.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Say to the browser that nobody can put the pages of the shop inside of another page. The rule that the CSP has already must stay.",
+      "hints": [
+        "Look for `Content-Security-Policy` in the program. All the pages go through that method.",
+        "It is the same text, with one rule more. Do not write a second `.header` with the same name: here the last one would remove the first one.",
+        "`\"default-src 'self'; frame-ancestors 'none'\"`"
+      ],
+      "solution": "```java\n.header(\"Content-Security-Policy\", \"default-src 'self'; frame-ancestors 'none'\")\n```\n\nOpen the page of the stranger again, with the glass: the browser refuses to draw the club there.\n\nIn old websites you can find a program in the page that says *if I am in a frame, get out*. It is not enough: the page that puts you in the frame can turn your programs off. A header cannot be turned off from outside."
+    },
+    {
+      "id": "chat",
+      "points": 15,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-chat.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Repair `chat`: it only begins in `https://lantern.example` and in `https://m.lantern.example`. For any other one, and also without an `Origin`, a `403`.",
+      "hints": [
+        "It is the look of `share`, with another list, and here a no is a real no: the conversation does not begin.",
+        "The header is in `request.header(\"Origin\")`. Look at it before `Chat.open`.",
+        "`if (origin == null || !TALKERS.contains(origin)) return Web.page(403, \"This chat is only for our own pages\", \"\");`"
+      ],
+      "solution": "```java\nstatic final Set<String> TALKERS = Set.of(\"https://lantern.example\", \"https://m.lantern.example\");\n\nString origin = request.header(\"Origin\");\nif (origin == null || !TALKERS.contains(origin))\n    return Web.page(403, \"This chat is only for our own pages\", \"\");\n```\n\nTwo lists, because they are two questions. The magazine may read the points, and it has nothing to say in the chat.\n\nA program that is not a browser can write any `Origin`, as `chat` does. It does not matter: that program does not have the cookie of Mia. This lock is for pages that borrow her browser."
+    },
+    {
+      "id": "foreign",
+      "points": 15,
+      "side": "detect",
+      "key": "foreign",
+      "review": true,
+      "ask": "Last night, which strange origin had permission to read the data? Write it whole, as it is in the record.",
+      "hints": [
+        "Do not begin with the one that has more lines. Look at the last column.",
+        "`cut` with the fields 5 and 6, then `sort` and `uniq -c`. The list is short.",
+        "`cut -d' ' -f5,6 /var/log/site/readers.log | sort | uniq -c`. With `yes` there are four: two are ours, one is the magazine, and one is a surprise."
+      ],
+      "solution": "`cut -d' ' -f5,6 /var/log/site/readers.log | sort | uniq -c`\n\nIts name **ends** in `lantern.example`, and it is not ours: there is a `-` where there should be a dot. Somebody read the rule, or guessed it, and bought a name for it.\n\nThe one with the most lines received a `no` every time. It made a lot of noise and it has nothing."
+    },
+    {
+      "id": "people",
+      "points": 15,
+      "side": "detect",
+      "key": "people",
+      "review": true,
+      "ask": "Of how many different customers has that origin read the data? Count only the `GET`. Write the number.",
+      "hints": [
+        "Some people opened that page twice. And some lines are an `OPTIONS`, where no data goes out.",
+        "First keep the lines with `GET /me` and that origin. Then only the second field, without repeating.",
+        "`grep 'GET /me https://…' /var/log/site/readers.log | cut -d' ' -f2 | sort -u | wc -l`, with its name in the place of the dots."
+      ],
+      "solution": "`grep 'GET /me <the origin>' /var/log/site/readers.log | cut -d' ' -f2 | sort -u | wc -l`\n\nThose are the people to write to: their telephone and their city are in the hands of somebody. Personal data has gone out, so the company has to look today at whether it must tell the authority too.\n\nAnd without this record, nobody would know. The access log says only `GET /me 200`, as with everybody else."
+    },
+    {
+      "id": "outside",
+      "points": 20,
+      "side": "attack",
+      "ask": "When you have solved the three exercises, write to Leo. Explain what the four lines of the forum did, why everything seemed to work, and which question he should ask before copying the next ones. Four or five sentences, and be kind.",
+      "model": "Compare the pieces:\n\n> *Leo, the red line was not a failure. It was the browser protecting our customers: the magazine is another website, and it needed our permission to read.*\n>\n> *Those four lines give the permission to whoever asks for it. That is why the magazine works, and that is why any page that a customer opens can read their telephone too. I have changed it for a list with two names.*\n>\n> *It is easy not to see it, because we only tried that the good one could enter. Next time, let us also try that a stranger cannot. And when a line of the forum makes a red message disappear, the question is: who was that message protecting?*\n\nDid you say how it could have been noticed? One test with `Origin: https://free-lamps.example`, and it takes ten seconds."
+    }
+  ]
+}
