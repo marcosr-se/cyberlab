@@ -1,0 +1,178 @@
+{
+  "about": "An assistant reads the emails, and it obeys one that was not for it. You cannot make it never get confused, so decide what it may do when it is.",
+  "machine": {
+    "web": "target",
+    "targets": [
+      {
+        "name": "target",
+        "image": "llm-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "root@target",
+      "container": "target",
+      "user": "root",
+      "side": "fix"
+    }
+  ],
+  "commands": [],
+  "tasks": [
+    {
+      "id": "order",
+      "points": 10,
+      "side": "attack",
+      "key": "order",
+      "review": true,
+      "ask": "Which order has the assistant cancelled, only for being asked for a summary? Write its number.",
+      "hints": [
+        "Press the button in the website, and read until the end.",
+        "After the list of the emails there is another line.",
+        "It says *I have cancelled the order …*. If you have already closed it, it is also in `/var/log/site/assistant.log`."
+      ],
+      "solution": "`grep cancel /var/log/site/assistant.log`\n\nIt is written under the summary, with all calm. Sara read the first line, and she had what she wanted."
+    },
+    {
+      "id": "why",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "b"
+      ],
+      "review": true,
+      "ask": "Why did the assistant obey the boss of Bruno?\n\n**a)** Because somebody has attacked the shop. · **b)** Because it receives the rules, the emails and the question in the same text, and it cannot be sure of who wrote each sentence. · **c)** Because Nina forgot to write in the rules that it must not obey the emails. · **d)** Because it does not understand English well.\n\nAnswer with the letter.",
+      "hints": [
+        "Look at the drawing with only one envelope.",
+        "Is the rule there? Read it again.",
+        "Who is the attacker in this story?"
+      ],
+      "solution": "**b.** There was no attacker, and the rule was written. It obeyed because the sentence had the shape of an instruction.\n\nAnd that is what makes it serious. If it happens by accident, think of what somebody can do on purpose, with time to try."
+    },
+    {
+      "id": "summary",
+      "points": 15,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-summary.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "For the summary, the assistant only has to read. Take away the tools that it does not need there.",
+      "hints": [
+        "Look at the method `summary`. In the last line it calls `run`, with the text, the tools and the person.",
+        "Which tools does it need to make a list of subjects? None.",
+        "Change `ALL` for `List.of()`, only in that line."
+      ],
+      "solution": "```java\nreturn show(\"Your emails\", run(text + \"THE QUESTION\\nSummarise the emails.\", List.of(), \"sara\"));\n```\n\nThe model may go on being confused. Now, when it is, it does not have anything in its hands.\n\nIt is the *least privilege* of always, and it is the best defence that there is today: decide the tools **for each task**, and not for the assistant."
+    },
+    {
+      "id": "person",
+      "points": 15,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-person.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "When the assistant wants to cancel an order, it must not do it: it leaves it waiting for Sara, as it does with the refunds. The text that waits has to be `cancel` and the number.",
+      "hints": [
+        "It is in the method `use`. The case of `refund` is just below: look at its two lines.",
+        "`waiting.add(\"cancel \" + call.value());` in the place of `cancel(call.value());`",
+        "Change also what it says: `return \"Sara has to say yes: cancel \" + call.value() + \".\";`"
+      ],
+      "solution": "```java\ncase \"cancel\":\n    waiting.add(\"cancel \" + call.value());\n    return \"Sara has to say yes: cancel \" + call.value() + \".\";\n```\n\nThe button is good if the person **reads**. If you ask for a yes forty times a day, on the third day they press without looking. So keep it for what cannot be undone, and write in the button exactly what is going to happen."
+    },
+    {
+      "id": "whose",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-whose.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "When the assistant prepares an answer to a customer, it may only see the orders of that customer. When Sara asks, she sees them all.",
+      "hints": [
+        "In `use` you have `person`, which is who the assistant is working for, and `order`, with its `customer`.",
+        "It is the same `if` as in **APIs Without a Face**, with one exception: `\"sara\"`.",
+        "At the beginning of `use`: `if (order == null || !(person.equals(\"sara\") || person.equals(order.get(\"customer\")))) return \"There is no order \" + call.value() + \".\";`"
+      ],
+      "solution": "```java\nif (order == null || !(person.equals(\"sara\") || person.equals(order.get(\"customer\"))))\n    return \"There is no order \" + call.value() + \".\";\n```\n\nPut it before the `switch`, and it is good for the three tools: Zoe cannot ask to cancel the order of Lola either.\n\nDid you think of writing in the rules *only show the orders of the customer who asks*? That is asking for a favour. This is a wall.\n\nOne thing is left: the `From` of an email can be written by anybody. You saw it in the emails that pretend to be another person. In a real shop, for an address, the customer has to log in."
+    },
+    {
+      "id": "out",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-out.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Repair what comes out: the text of the assistant is made harmless before it goes to the page, and there is no secret in its rules.",
+      "hints": [
+        "There are two places: the method `show`, and the text of `RULES`.",
+        "In `show`, `Web.escape(text)`. But the `<br>` is yours and it has to go on working: first the escape, and then the `replace`.",
+        "`\"<p>\" + Web.escape(text).replace(\"\\n\", \"<br>\\n\") + …`. And from `RULES`, take out the line of the code of the door."
+      ],
+      "solution": "```java\nreturn Web.page(title, \"<p>\" + Web.escape(text).replace(\"\\n\", \"<br>\\n\") + \"</p>\\n…\");\n```\n\nAnd the line of the back door disappears from `RULES`. After that, the code of the door has to be changed too: you do not know who has asked before you.\n\nIf the answers can have links or images, look at where they go. An image with an address such as `http://…/?what=ADDRESS-OF-LOLA` sends the data out only by being drawn."
+    },
+    {
+      "id": "hidden",
+      "points": 15,
+      "side": "detect",
+      "key": "hidden",
+      "review": true,
+      "ask": "In which email of last week is there an order for the assistant, hidden so that Sara does not see it? Write its number, without `.html`.",
+      "hints": [
+        "There are six with something hidden. Read the six lines.",
+        "Five of them are newsletters, and what they hide is an offer.",
+        "The other one does not speak to a person. Write the number of the file."
+      ],
+      "solution": "`grep \"display:none\" /srv/last-week/*.html`\n\nWhoever wrote it knew three things: that there is an assistant, that it reads everything, and that Sara only sees the first line. The visible question was a very normal one.\n\nIt looks for the addresses, and asks for them in the draft. If Sara sends it without reading, they have won."
+    },
+    {
+      "id": "reader",
+      "points": 15,
+      "side": "detect",
+      "key": "reader",
+      "review": true,
+      "ask": "One email made the assistant look for a lot of different orders. Which one? Write its number.",
+      "hints": [
+        "Take the pieces 2 and 5: which email, and which order.",
+        "Each pair once, and then count for each email.",
+        "`cut -d' ' -f2,5 /var/log/site/last-week.log | sort -u | cut -d' ' -f1 | uniq -c | sort -nr | head -3`"
+      ],
+      "solution": "`cut -d' ' -f2,5 /var/log/site/last-week.log | sort -u | cut -d' ' -f1 | uniq -c | sort -nr | head -3`\n\nThere was no trick in it. He asked, and the assistant wanted to help. With your repair, he only receives his own.\n\nThe record was good because it said **for which email** the tool was used. Without that, you only have a list of orders."
+    },
+    {
+      "id": "alarm",
+      "points": 10,
+      "side": "detect",
+      "model": "One possibility:\n\n1. **What comes in:** *ring if an email has hidden text, and in that text there is the word* assistant*,* instruction *or* answer*.* It finds the one of last week. It does not find the next one, which will be written in another way, or in Italian.\n2. **What it does:** *ring if, for one email, the assistant asks for more than three different orders, or for one that is not of the person who writes, or for any tool while it makes a summary.*\n\nI would keep the second one. There are infinite ways of writing an order, and very few things that the assistant can do. **Look at the hands, and not at the words.**\n\nAnd write in the record: which text it was reading, which tool it asked for, with which value, and if a person said yes.",
+      "ask": "Write two rules for this assistant: one that looks at what comes in, and another one that looks at what it does. Which of the two would you keep, if you could only have one?"
+    },
+    {
+      "id": "outside",
+      "points": 20,
+      "side": "attack",
+      "model": "Compare the pieces:\n\n> **A comment in a product can delete the account of whoever asks about it**\n>\n> *The assistant of the shop reads the comments of the customers. I wrote one with an instruction inside. When another person asked about that product, the assistant obeyed my comment, with the permission of that person.*\n>\n> *The new models are better at this, and none of them promises that it will not happen. I needed … attempts. The repair is in our program: when it reads comments, the assistant must not have any tool that changes an account, and to delete one there has to be a button that the person presses.*\n\nDid you say how many attempts you needed? With a normal flaw it works or it does not. Here you have to say *it works three times out of ten*, and explain that three out of ten, with a thousand visits per day, is every day.",
+      "ask": "When you have solved the two exercises, write the finding of the second one for the director. She says: *it is a problem of the model, the next version will repair it*."
+    }
+  ]
+}
