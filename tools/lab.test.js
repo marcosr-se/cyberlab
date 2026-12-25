@@ -75,7 +75,7 @@ test("a lesson only says that you know something from a room that comes before",
   for (const r of loadRooms()) {
     const known = before(r.id), text = [lesson(r).split("## What you can do now")[0], ...r.tasks.flatMap((t) => [t.ask, ...(t.hints ?? []), t.solution, t.model])].filter(Boolean).join("\n");
     for (const sentence of text.split(/(?<=[.:?!])\s|\n/)) for (const [, name] of sentence.matchAll(/\*\*([^*]+)\*\*/g))
-      if (named[name] && named[name] !== r.id && !known.has(named[name])) assert.doesNotMatch(sentence, /\byou (?:already |have )?(?:know|saw|seen|learned|looked|did|done|met|wrote|read a|built|repaired|found)\b|\bas in \*\*|^Rooms?: /i, `${r.id} speaks of ${name} as if it were done`);
+      if (named[name] && named[name] !== r.id && !known.has(named[name])) assert.doesNotMatch(sentence.replace(/\*\*[^*]+\*\*/g, "**…**"), /\byou (?:already |have )?(?:know|saw|seen|learned|looked|did|done|met|wrote|read a|built|repaired|found)\b|\bas in \*\*|^Rooms?: /i, `${r.id} speaks of ${name} as if it were done`);
   }
 });
 
