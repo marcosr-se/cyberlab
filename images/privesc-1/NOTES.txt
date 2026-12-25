@@ -1,0 +1,8 @@
+LANTERN, HEAD OFFICE. The favours of root, and what they are for
+
+leo, nina    write the text of the screen in the entrance: /etc/lantern/banner.txt
+tom          makes the copy of the orders on Fridays
+mia          is an intern, and reads /var/log/lantern/error.log every morning. With show-log
+ada          starts the website again when it stops
+
+at 3:30      root tidies up by itself: /opt/lantern/nightly.sh

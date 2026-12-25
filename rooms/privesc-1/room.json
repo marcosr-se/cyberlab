@@ -1,0 +1,176 @@
+{
+  "about": "Root does favours to five people of the office, and one of them became root yesterday. Read each favour, make it as small as the work needs, and find out who climbed.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "privesc-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {"label":"root@target","container":"target","user":"root","side":"fix"},
+    {"label":"mia@target","container":"target","user":"mia","side":"attack"}
+  ],
+  "commands": [
+    ["tar -czf FILE.tgz FOLDER","packs a folder into one file, like a zip"],
+    ["chgrp GROUP FILE","gives a file to a group"],
+    ["passwd --status","whether your account has a password"],
+    ["find / -perm -4000 -type f","the programs that always run as their owner"],
+    ["chmod u-s FILE","takes away the letter s: the program runs as whoever starts it"],
+    ["chmod u+s FILE","puts the letter s"],
+    ["usermod -aG GROUP NAME","adds somebody to a group, and keeps the others"],
+    ["ls -ld FOLDER","the permissions of the folder itself, not of what is inside"],
+    ["chown -R root:root FOLDER","changes the owner and the group of a folder and everything in it"],
+    ["chown USER:GROUP FILE","the same, for one file"]
+  ],
+  "tasks": [
+    {
+      "id": "rule",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "c"
+      ],
+      "review": true,
+      "ask": "Which of these four rules of `sudo` gives **only** what it seems to give?\n\n**a)** `/usr/bin/nano /etc/motd` · **b)** `/usr/bin/tar *` · **c)** `/usr/local/sbin/station restart website` · **d)** `/usr/bin/less /var/log/app.log`\n\nAnswer with the letter.",
+      "hints": [
+        "Use the table: another file, another program, any words.",
+        "`nano` and `less` are in the table, and a `*` too.",
+        "Only one of them does one thing, with words that are already written."
+      ],
+      "solution": "**c.** One program that does one thing, with its words already chosen.\n\n`nano` can open any other file once it is inside. `less` too, and you have seen how it starts a program. And with `tar *` anybody can put `/etc/shadow` in a copy of their own, besides many other things."
+    },
+    {
+      "id": "sudo",
+      "points": 20,
+      "side": "fix",
+      "review": true,
+      "check": [
+        {
+          "where": "target",
+          "script": "check-sudo.sh",
+          "user": "root"
+        }
+      ],
+      "ask": "Make the favours of `leo`, `nina` and `tom` as small as their work. Leo and Nina write `banner.txt`. Tom makes the copy with `sudo /usr/local/sbin/save-orders`. Nobody else can change the text.",
+      "hints": [
+        "Leo and Nina do not need root. They are in the group `signs`: give the file to that group, and let the group write in it. Then their two rules are not needed.",
+        "`chgrp signs /etc/lantern/banner.txt`, and `chmod 664` for the same file.",
+        "The rule of Tom stays, with another command: `tom ALL=(root) NOPASSWD: /usr/local/sbin/save-orders`. Change it with `visudo -f /etc/sudoers.d/tom`."
+      ],
+      "solution": "```\nchgrp signs /etc/lantern/banner.txt\nchmod 664 /etc/lantern/banner.txt\nrm /etc/sudoers.d/leo /etc/sudoers.d/nina\nvisudo -f /etc/sudoers.d/tom\n```\n\nAnd in the file of Tom, only this line: `tom ALL=(root) NOPASSWD: /usr/local/sbin/save-orders`.\n\nThree rules have become one, and the three of them work as before. There is also a way of editing one file of root with `sudo`, called `sudoedit`: it opens a copy as you, and not as root. It is useful when a file cannot belong to a group."
+    },
+    {
+      "id": "odd",
+      "points": 10,
+      "side": "detect",
+      "key": "odd",
+      "review": true,
+      "ask": "Two programs with the letter `s` were not here on the clean day. One of them is in `NOTES.txt`. Write the whole path of the other one.",
+      "hints": [
+        "The lines of `diff` that begin with `>` are only in the list of today.",
+        "`show-log` is the one of the notes. So, the other line.",
+        "Write only the path, without the `>`."
+      ],
+      "solution": "```\nfind / -perm -4000 -type f 2>/dev/null | sort > now.txt\ndiff clean.txt now.txt\n```\n\nThe path seems normal, in a folder where nobody looks. That is the idea of whoever put it there. In this lab it is a copy of a program that does nothing. A real one would be a copy of a shell: a way of being root again, on any day, without asking for anything.\n\nIf you did not have the clean list, you could ask the packages of Debian which files are theirs. But the list is much better, and it costs one line on the first day."
+    },
+    {
+      "id": "prove",
+      "points": 15,
+      "side": "attack",
+      "key": "prove",
+      "ask": "As **Mia**, without `sudo`, read `/root/safe.txt`. It has a flag: paste it.",
+      "hints": [
+        "Can Mia read that file with `cat`? Try. Who is the program `show-log` when it runs?",
+        "`show-log` shows the end of the file that you give it. Any file.",
+        "`show-log /root/safe.txt`"
+      ],
+      "solution": "`show-log /root/safe.txt`, in the tab of Mia.\n\nThe program was made to show one log, and it is a copy of `tail` with the letter `s`. It is root for everybody, and it opens whatever you ask for. A finding needs no more than this: one harmless file that Mia should not see."
+    },
+    {
+      "id": "suid",
+      "points": 20,
+      "side": "fix",
+      "review": true,
+      "check": [
+        {
+          "where": "target",
+          "script": "check-suid.sh",
+          "user": "root"
+        }
+      ],
+      "ask": "Leave this machine with only the programs of the clean day running as root. Mia has to be able to read `error.log` as herself, and nobody else in the office.",
+      "hints": [
+        "Three things: the program that nobody knows, the `s` of `show-log`, and the group of Mia.",
+        "`ls -l /var/log/lantern/error.log` says which group may read it. It is `adm`.",
+        "`usermod -aG adm mia`, then `chmod u-s /usr/local/bin/show-log`, and `rm` for the other program."
+      ],
+      "solution": "`rm` and the path of the unknown program. Then:\n\n```\nchmod u-s /usr/local/bin/show-log\nusermod -aG adm mia\n```\n\n`show-log` still works for Mia, and now it is only Mia who opens the file. If she asks for `/root/safe.txt`, the answer is *Permission denied*.\n\nTo open the log with `chmod 644` was quicker. But it has the telephones of the customers, and then the whole office would read them."
+    },
+    {
+      "id": "task",
+      "points": 15,
+      "side": "detect",
+      "key": "task",
+      "review": true,
+      "ask": "Every night, root runs everything that there is in one folder, and the people of the office can write in it. Write the whole path of the folder.",
+      "hints": [
+        "`cat /opt/lantern/nightly.sh`: there are two things that it starts.",
+        "One is a file of root. The other one is a line with a `for`: which folder does it go through?",
+        "Check it with `ls -l /srv/shared`: the group of that folder has a `w`."
+      ],
+      "solution": "`cat /opt/lantern/nightly.sh` has the line `for job in …`, and `ls -l /srv/shared` shows that the group `office` may write in that folder.\n\nThe task was right, and the program was right. The hole was one step further down. That is why you follow the thread to the end."
+    },
+    {
+      "id": "jobs",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-jobs.sh",
+          "user": "root"
+        }
+      ],
+      "ask": "Repair it: nobody but root can put or change a job of the night, and the small jobs are still done.",
+      "hints": [
+        "Who owns the folder, and who owns each file inside? Look at the two things.",
+        "`chown -R root:root` and the folder. Then look at the permissions: the group had a `w` in the folder.",
+        "`chmod 755` for the folder. Test it: `bash /opt/lantern/nightly.sh`, and then `cat /var/lib/lantern/orders.txt` says `3`."
+      ],
+      "solution": "`chown -R root:root` and the folder, and then `chmod 755` and the folder.\n\nOne of the jobs was also a file of Tom. If you only repair the folder, Tom can still write inside his file, and root would run it. Another good answer is to move the jobs to `/opt/lantern`, where everything is of root, and to change the line in `nightly.sh`."
+    },
+    {
+      "id": "climbed",
+      "points": 15,
+      "side": "detect",
+      "key": "climbed",
+      "review": true,
+      "ask": "Yesterday, a favour of `sudo` finished in a shell of root. Which account asked for it? Write only the name.",
+      "hints": [
+        "First the moment: `grep \" sh$\" /var/log/lantern/programs.log`. Which one is not of `cron`?",
+        "Then the favour: in `/var/log/auth.log`, the lines of `sudo` a little before that time.",
+        "The last line of `sudo` before the shell, with the same program that is the parent of the shell."
+      ],
+      "solution": "```\ngrep \" sh$\" /var/log/lantern/programs.log\ngrep sudo /var/log/auth.log\n```\n\nThe first one shows a shell of root whose parent is an editor or `tar`. The second one has the favours: the last one before that time is the answer.\n\nAfter the shell, `programs.log` shows the rest: *who am I*, *what is in the folder of root*, and a program with the letter `s`, to come back another day."
+    },
+    {
+      "id": "alarm",
+      "points": 10,
+      "side": "detect",
+      "model": "A good one:\n\n*Ring if root starts a shell, and its parent is not* `cron`*, SSH or* `su`.\n\n- It would have rung yesterday, a minute after the favour.\n- It does not depend on the program: tomorrow it may be another one of the list.\n- On a normal day it is silent. If it rings with a program of yours, you have found a favour that is too big.\n\nAnd a second one, that costs nothing: every night, compare the list of the programs with `s` with the one of the clean day. If there is one more, ring.\n\n*Ring when somebody uses* `sudo` is not good: here it would ring twenty times a day, and nobody would look at it.",
+      "ask": "Write a rule that would have rung yesterday, and that does not ring on a normal day. What does it look at?"
+    },
+    {
+      "id": "outside",
+      "points": 20,
+      "side": "attack",
+      "model": "For example:\n\n> *The program* `find` *has the letter* `s`*. It looks for files, but it can also start a program for each file that it finds, and that program is root too. With this, any account of the machine can become root.*\n>\n> *Take away the letter with* `chmod u-s`*. If somebody needs to look in the folders of root, give them a group, or one program that looks only there.*\n\nHave you said **what the program does besides its work**? It is the sentence that a colleague needs, because they already know what `find` is for. And have you given them another way of doing the work? Without it, the letter `s` will be back in a week.",
+      "ask": "Choose one exercise that you have solved outside. Write the finding for the administrator: what the favour was for, what else the program could do, and what you would put in its place."
+    }
+  ]
+}
