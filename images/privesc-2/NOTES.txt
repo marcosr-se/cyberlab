@@ -1,0 +1,6 @@
+LANTERN, THE WAREHOUSE. What there is in this machine
+
+website      port 80. Says if the warehouse is open. It runs as www
+panel        127.0.0.1:9090, only for inside. Shows the notes of the day, /srv/notes, which anybody may read
+the backup   root makes it every night with the program "pack"
+/srv/tools   small programs of the office. Everybody uses them: today, boxes

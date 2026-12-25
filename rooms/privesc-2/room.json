@@ -1,0 +1,195 @@
+{
+  "about": "The warehouse has no strange rule and no strange letter, and an intern can still be root in ten minutes. Find what somebody has left behind, and repair it without stopping anybody.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "privesc-2",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {"label":"root@target","container":"target","user":"root","side":"fix"},
+    {"label":"mia@target","container":"target","user":"mia","side":"attack"}
+  ],
+  "commands": [
+    ["grep -ri WORD FOLDER","looks in all the files of a folder, capitals or not"],
+    ["passwd NAME","changes the password of somebody, if you are root"],
+    ["runuser -u NAME -- PROGRAM","starts a program as another user; only for root"],
+    ["exec PROGRAM","in a script: and now be this program","code"],
+    ["getcap -r /","which programs have a piece of root"],
+    ["setcap -r FILE","takes those pieces away from a program"],
+    ["echo $PATH","the folders where the shell looks for programs, in order"],
+    ["type -a NAME","all the places where there is a program with that name","code"],
+    ["export PATH=$PATH:/FOLDER","adds a folder at the end of that list"]
+  ],
+  "tasks": [
+    {
+      "id": "secret",
+      "points": 15,
+      "side": "detect",
+      "key": "secret",
+      "review": true,
+      "ask": "One of those lines is a real password, the one of `root`. In which file is it? Write its whole path.",
+      "hints": [
+        "The examples say *write it here*, and the rules only talk about passwords. Which one gives a user and a word?",
+        "The name of the folder says that it is something old.",
+        "What comes before the first `:` of the line is the path of the file."
+      ],
+      "solution": "`grep -ri password /opt /srv /etc/lantern 2>/dev/null`\n\nThe line `password=` with a word and a number is in an old script, from the day when they moved to this machine. Open it with `cat`, and you see for whom it is: `user=root`.\n\nThe others open nothing: a text with rules, an example to copy, and a file of settings that only says **where** the key is. That last one is how it has to be done."
+    },
+    {
+      "id": "rotate",
+      "points": 15,
+      "side": "fix",
+      "review": true,
+      "check": [
+        {
+          "where": "target",
+          "script": "check-secret.sh",
+          "user": "root"
+        }
+      ],
+      "ask": "Make that password worth nothing, and make sure that nobody in the office can read the file any more.",
+      "hints": [
+        "Two things: the password first, and the file after.",
+        "`passwd root` asks for the new one twice.",
+        "Then `rm` for the file, or `chmod 600` and `chown root:root`."
+      ],
+      "solution": "`passwd root`, and then `rm` with the path of the file.\n\nThe order is important when you do it on a real server: with the file deleted and the password still alive, everything seems repaired, and whoever has copied it can still come in.\n\nA script that needs a password reads it from a file that only its user can open, like `stock.key` here."
+    },
+    {
+      "id": "inside",
+      "points": 15,
+      "side": "attack",
+      "key": "inside",
+      "ask": "As **Mia**, use the panel to read `/root/safe.txt`. It has a flag: paste it.",
+      "hints": [
+        "The first page of the panel says how to ask for a file.",
+        "The address ends with `/show?file=` and the path of the file that you want.",
+        "`curl 'http://127.0.0.1:9090/show?file=/root/safe.txt'`"
+      ],
+      "solution": "`curl 'http://127.0.0.1:9090/show?file=/root/safe.txt'`, in the tab of Mia.\n\nMia cannot open that file. The panel can, because it is root, and it does it for anybody who asks. It is the same idea as `show-log`, with a port instead of a letter `s`."
+    },
+    {
+      "id": "panel",
+      "points": 20,
+      "side": "fix",
+      "review": true,
+      "check": [
+        {
+          "where": "target",
+          "script": "check-panel.sh",
+          "user": "root"
+        }
+      ],
+      "ask": "Make the panel run as the user `panel`. It has to go on showing the notes of the day.",
+      "hints": [
+        "The file is `/etc/station/services/panel`, and it has only one line that matters.",
+        "`exec runuser -u panel -- java …`, and the rest of the line stays the same.",
+        "After saving, `station restart panel`. Then ask for the notes with `curl http://127.0.0.1:9090/show`."
+      ],
+      "solution": "```\nexec runuser -u panel -- java -Xmx64m -cp /opt/panel Panel\n```\n\nAnd `station restart panel`.\n\nThe page still accepts any path, and in **Reading the Wrong File** you learned to repair that too. If you had time, you would do both. But if you can do only one today, this one is better: it also protects you from the flaws of the panel that nobody has found yet."
+    },
+    {
+      "id": "pieces",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "b"
+      ],
+      "review": true,
+      "ask": "Which of these pieces can you give to a program without giving it the whole machine?\n\n**a)** `cap_dac_override` · **b)** `cap_net_bind_service` · **c)** `cap_setuid`\n\nAnswer with the letter.",
+      "hints": [
+        "For each one, think of the worst thing that you could do with it.",
+        "If you can become any user, which one would you choose?",
+        "And if you can write any file? Only one of the three cannot take you to root."
+      ],
+      "solution": "**b.** With it, a program can open port 80, and that is all.\n\nWith `cap_setuid` you become root, which is also a user. With `cap_dac_override` you can write yourself a rule of `sudo`, or read all the passwords."
+    },
+    {
+      "id": "caps",
+      "points": 20,
+      "side": "fix",
+      "review": true,
+      "check": [
+        {
+          "where": "target",
+          "script": "check-caps.sh",
+          "user": "root"
+        }
+      ],
+      "ask": "One of the two programs has a piece that it should not have. Take it away. The website and the backup of the night have to go on.",
+      "hints": [
+        "The website needs its small piece. What does the other program have?",
+        "Who starts `pack`, and as which user? Look at `/opt/lantern/backup.sh` and at `/etc/cron.d/backup`.",
+        "Root starts it, and root does not need any piece. `setcap -r /usr/local/bin/pack`"
+      ],
+      "solution": "`setcap -r /usr/local/bin/pack`\n\n`pack` is a copy of `tar`, and with that piece it could put any file of the machine in a copy, for anybody. Mia included.\n\nAnd nobody needed it: at night, root starts it, and root has all the pieces. Somebody tried it once by hand, it said *Permission denied*, and this was the quickest way of making it be quiet."
+    },
+    {
+      "id": "trap",
+      "points": 15,
+      "side": "detect",
+      "key": "trap",
+      "review": true,
+      "ask": "In `/srv/tools` there is a program with the name of a normal command of Linux. Which name is it?",
+      "hints": [
+        "`ls -l /srv/tools`: two of the names are in `NOTES.txt`. Look at the dates too.",
+        "Take the one that you do not expect, and try `type -a` with it.",
+        "If `type -a` shows two places, the first one is the trap."
+      ],
+      "solution": "`ls -l /srv/tools`\n\n`today` and `boxes` are of the office. The third program has the name of a command that you know, and `type -a` shows it twice: first the one of this folder, and then the real one.\n\nRead it with `cat`: it does something of its own, and then it starts the real one. That is why nobody notices."
+    },
+    {
+      "id": "path",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-tools.sh",
+          "user": "root"
+        }
+      ],
+      "ask": "Repair the folder of the tools: only root can put programs where root looks for them, the trap goes away, and the office still has `today` and `boxes`.",
+      "hints": [
+        "Three things: the program of the stranger, the owner and the permissions of the folder, and the place of the folder in the list.",
+        "`rm` for the first one. `chown -R root:root /srv/tools` and `chmod 755 /srv/tools` for the second one.",
+        "In `/etc/profile.d/tools.sh`: `export PATH=$PATH:/srv/tools`"
+      ],
+      "solution": "```\nchown -R root:root /srv/tools\nchmod 755 /srv/tools\nnano /etc/profile.d/tools.sh\n```\n\nAnd `rm` for the trap. In the file, the line is `export PATH=$PATH:/srv/tools`: first the folders of the system, and the one of the office at the end.\n\nWith the folder in the hands of root, the order does not matter so much. But if one day somebody opens the folder again, nobody can take the place of `ls` any more. Two walls are better than one."
+    },
+    {
+      "id": "looker",
+      "points": 15,
+      "side": "detect",
+      "key": "looker",
+      "review": true,
+      "ask": "Yesterday, one account asked the machine a lot of different questions in a very short time. Which account? Only its name.",
+      "hints": [
+        "`cut -d' ' -f2,5` gives you the user and the program of each line.",
+        "Then `sort -u`, so that each pair is there only once. After that, count how many lines each user has.",
+        "`cut -d' ' -f2,5 /var/log/lantern/programs.log | sort -u | cut -d' ' -f1 | uniq -c`: one of the numbers is much bigger."
+      ],
+      "solution": "`cut -d' ' -f2,5 /var/log/lantern/programs.log | sort -u | cut -d' ' -f1 | uniq -c`\n\nAlmost everybody uses from four to eight programs in a day. One account has used about thirty. Look at its lines, and you will see how it began: with `curl`, it brought a script, and then `bash` did it all.\n\nAda also looks for programs with the letter `s`. But she does it once a week, and compares it with the clean list: that is her work."
+    },
+    {
+      "id": "list",
+      "points": 15,
+      "side": "learn",
+      "model": "Compare yours with this one. The order is from the quickest to the slowest:\n\n1. Who am I, and in which groups? `id`\n2. What can I ask for? `sudo -l`\n3. Which programs are root for everybody? The letter `s`, and `getcap -r /`\n4. What does root do alone? `/etc/cron.d`, and the thread to the end, with its folders\n5. What is there only for inside? `ss -ltn`, and who runs it\n6. What has somebody forgotten? Passwords in files that I can read\n7. Where can I write, that somebody else trusts? The folders of `$PATH`\n\nFor each line, **what am I looking for?** is more important than the command. And the same list is for the two sides: with it you climb, and with it you look after a server.\n\nKeep it. In the exams of this work, everybody takes a list like this one, and the best list is the one that you have written.",
+      "ask": "Write your own list, for the next time that you are in a machine as a small user: which questions do you ask, in which order, and what are you looking for with each one? Include the three favours of the last room."
+    },
+    {
+      "id": "outside",
+      "points": 20,
+      "side": "attack",
+      "model": "For example:\n\n> *What I saw first: a program with* `cap_setuid`*, in the answer of* `getcap`*. It cost me twenty minutes to find it, because I spent the first fifteen on the passwords.*\n>\n> *What the administrator should do: take the piece away, and compare the list of* `getcap` *each night with the one of the first day, as with the letter* `s`*.*\n>\n> *What I change in my list:* `getcap` *goes up, to the third place.*\n\nThe last sentence is the most valuable one. After each machine, the list gets better.",
+      "ask": "After the exercise without a guide: which question of your list opened the way, how long did it take you, and what do you change in the list? And what should its administrator repair?"
+    }
+  ]
+}
