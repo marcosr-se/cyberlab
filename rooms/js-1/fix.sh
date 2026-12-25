@@ -1,4 +1,4 @@
-cd ~/shop
+cd /home/student/shop
 for f in chat.js stats.js map.js; do
   h=$(openssl dgst -sha256 -binary approved/$f | base64)
   sed "s|/$f\">|/$f\" integrity=\"sha256-$h\" crossorigin=\"anonymous\">|" pay.html > new.html; cat new.html > pay.html

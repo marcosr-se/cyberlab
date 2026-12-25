@@ -1,4 +1,4 @@
-cd ~/shop
+cd /home/student/shop
 for f in $(cut -d' ' -f2,3 hashes.txt | sort -u | cut -d' ' -f1 | uniq -c | grep ' 2 ' | awk '{print $2}'); do grep -q "$f" changes.txt || bad=$f; done
 echo "file=$bad"
 h=$(grep " $bad " hashes.txt | tail -1 | cut -d' ' -f3)

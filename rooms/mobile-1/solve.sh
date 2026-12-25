@@ -1,4 +1,4 @@
-cd ~/phone
+cd /home/student/phone
 M=app/resources/AndroidManifest.xml; J=app/sources/com/bluefin/lanternhome
 echo "extra=$(grep -o 'permission\.[A-Z_]*' $M | cut -d. -f2 | grep -vE 'INTERNET|CAMERA|POST_NOTIFICATIONS')"
 echo "door=$(grep 'exported="true" />' $M | grep -oE '[A-Za-z]+Activity')"

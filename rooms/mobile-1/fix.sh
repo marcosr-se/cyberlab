@@ -1,4 +1,4 @@
-cd ~/phone/app/resources
+cd /home/student/phone/app/resources
 grep -vE 'READ_CONTACTS|ACCESS_FINE_LOCATION|RECORD_AUDIO|READ_CALENDAR|android:debuggable|android:usesCleartextTraffic' AndroidManifest.xml \
   | sed -e 's/allowBackup="true"/allowBackup="false"/' -e '/ResetActivity/s/"true"/"false"/' -e '/GuestActivity/s/"true"/"false"/' -e '/HolidayActivity/s/"true"/"false"/' > ../new.xml
 cat ../new.xml > AndroidManifest.xml; rm ../new.xml
