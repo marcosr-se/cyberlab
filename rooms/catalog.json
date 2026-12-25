@@ -832,7 +832,7 @@
    "mode": "LAFD",
    "kind": "own",
    "needs": [
-    "cmd-1"
+    "gate-2"
    ],
    "topics": [
     "ssrf"
@@ -846,7 +846,7 @@
    "mode": "LAFD",
    "kind": "own",
    "needs": [
-    "path-1"
+    "ssrf-1"
    ],
    "topics": [
     "xxe"

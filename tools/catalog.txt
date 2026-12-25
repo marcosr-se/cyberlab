@@ -58,8 +58,8 @@ ir-1|The Worst Morning|3|LFD|own|foren-1|ir increport|Contener, limpiar, recuper
 gate-4|Gate 4: The Long Weekend|4|G|data|ir-1|ir increport logs chain|Investigación completa e informe de incidente
 #5|AppSec|Seguridad para quien programa: tu ventaja
 errors-1|When Errors Talk|2|AFD|own|access-1 logs-1|errors misconfig|Fallos mal gestionados y configuraciones por defecto
-ssrf-1|The Obedient Server|2|LAFD|own|cmd-1|ssrf|Que el servidor no pida lo que no debe. Se ataca en PortSwigger
-xxe-1|Dangerous Documents|1.5|LAFD|own|path-1|xxe|XML con entidades externas, en Java. Se ataca en PortSwigger
+ssrf-1|The Obedient Server|2|LAFD|own|gate-2|ssrf|Que el servidor no pida lo que no debe. Se ataca en PortSwigger
+xxe-1|Dangerous Documents|1.5|LAFD|own|ssrf-1|xxe|XML con entidades externas, en Java. Se ataca en PortSwigger
 deser-1|Objects You Should Not Trust|2|LAFD|own|cmd-1|deserialization|Deserialización insegura en Java. Se ataca en PortSwigger
 jwt-1|Tokens and Trust|2|LAFD|own|auth-1|auth tokens|JWT y OAuth: errores habituales. Se ataca en PortSwigger
 api-1|APIs Without a Face|2.5|AFD|embed|access-1 jwt-1|api|Fallos de API REST (VAmPI)

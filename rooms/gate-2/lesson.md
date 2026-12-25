@@ -82,4 +82,4 @@ At the beginning of this stage, somebody saw an invoice that was not theirs, and
 
 It is the first half of the work of a web tester, and it is the whole work of a programmer who does things well.
 
-Write your five lines in the notebook. If a room has cost you two hints or more here, repeat it this week. Then begin with **Systems**.
+Write your five lines in the notebook. If a room has cost you two hints or more here, repeat it this week. After that, go on with **The Obedient Server**, which is the same kind of work: a shop, a customer who has seen something strange, and a few lines of Java.

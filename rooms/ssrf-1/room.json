@@ -1,0 +1,180 @@
+{
+  "about": "A customer pastes the address of a photo in his own house, and he sees a page from inside of yours. Teach the shop where it may not go.",
+  "machine": {
+    "web": "target",
+    "targets": [
+      {
+        "name": "target",
+        "image": "ssrf-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "root@target",
+      "container": "target",
+      "user": "root",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "text.matches(\"[0-9]+\")",
+      "Java: true if the whole text is digits",
+      "code"
+    ],
+    [
+      "URI.create(text)",
+      "Java: reads an address, and knows its pieces",
+      "code"
+    ],
+    [
+      "address.isSiteLocalAddress()",
+      "Java: is it an address from inside of a network?",
+      "code"
+    ],
+    [
+      "address.isLoopbackAddress()",
+      "Java: is it this same machine?",
+      "code"
+    ],
+    [
+      "throw new IOException(\"TEXT\")",
+      "Java: stops here, and whoever called decides",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "code",
+      "points": 10,
+      "side": "attack",
+      "key": "code",
+      "review": true,
+      "ask": "Which code does Omar see? Write the four numbers.",
+      "hints": [
+        "Paste the same address as Omar, in the box of the photo.",
+        "It is the whole address, with `http://` and with the `/` at the end.",
+        "The page that comes is called *Stock panel of Lantern Supplies*. The code is in it."
+      ],
+      "solution": "`http://192.168.1.20/` in the box of the photo.\n\nIt is the code of the back door of the shop, and a customer has seen it by mistake. It has to be changed today, before the program is repaired."
+    },
+    {
+      "id": "who",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "b"
+      ],
+      "review": true,
+      "ask": "When Omar presses the button, which machine connects to `192.168.1.20`?\n\n**a)** The browser of Omar. · **b)** The server of the shop. · **c)** The computer of Omar with the photos. · **d)** None: it is only a text.\n\nAnswer with the letter.",
+      "hints": [
+        "Look at the drawing: from where does the second arrow begin?",
+        "If it were the browser of Omar, which page would he see?",
+        "He saw the panel of the shop, so it was somebody who is inside of the shop."
+      ],
+      "solution": "**b.** For the panel, the visit came from the shop, that is, from a friend. In its records there is no trace of Omar.\n\nSo the walls between the street and the house are worth very little if there is somebody inside who opens for whoever asks."
+    },
+    {
+      "id": "cloud",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "c"
+      ],
+      "review": true,
+      "ask": "The shop rents its machine in the cloud. Somebody asks for the photo `http://169.254.169.254/`. What is the worst thing that can happen?\n\n**a)** The page is slow. · **b)** They see the name of the machine. · **c)** They receive the keys of the machine, and with them they do from their house everything that the shop may do in the cloud. · **d)** Nothing: it is not an address of the internet.\n\nAnswer with the letter.",
+      "hints": [
+        "Read the last line of the table.",
+        "That service gives something to whoever asks *from inside*. Who is asking?",
+        "With those keys it is not necessary to go through the shop any more."
+      ],
+      "solution": "**c.** It is what makes a small mistake with photos one of the most expensive ones. The clouds have added another lock to that service, which asks for a header first. It is a good help, and it does not replace the repair."
+    },
+    {
+      "id": "parcel",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-parcel.sh",
+          "user": "www"
+        }
+      ],
+      "review": true,
+      "ask": "Repair the page of the parcel: from the visitor, only the number. Change the link of the front page too.",
+      "hints": [
+        "In `home`, the link can be `/parcel?number=1042`. In `parcel`, take `number` and not `from`.",
+        "Before you use it: `if (!number.matches(\"[0-9]+\")) return Web.page(400, \"That is not the number of a parcel\", \"\");`",
+        "`fetch(\"http://parcels.example/track/\" + number)`"
+      ],
+      "solution": "```java\n<a href=\"/parcel?number=1042\">Where is my parcel 1042?</a>\n…\nString number = request.query.getOrDefault(\"number\", \"\");\nif (!number.matches(\"[0-9]+\")) return Web.page(400, \"That is not the number of a parcel\", \"\");\n…\nStreet.Answer answer = fetch(\"http://parcels.example/track/\" + number);\n```\n\nMany people leave the address in the link, and add *it has to begin with* `http://parcels.example`. Then somebody writes `http://parcels.example@192.168.1.20/`. In an address, what is before the `@` is a user, and the machine is what comes after.\n\nReading an address by hand is difficult, and here nobody needed to do it."
+    },
+    {
+      "id": "photo",
+      "points": 30,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-photo.sh",
+          "user": "www"
+        }
+      ],
+      "review": true,
+      "ask": "Repair the trip of the photos: anywhere in the street, and never inside. It does not matter how they write it, or how many jumps there are.",
+      "hints": [
+        "In `fetch` there is a loop: each turn is a trip. If you look only before the loop, what happens with the second trip?",
+        "The line goes after `Street.lookup` and before `Street.get`, inside of the loop.",
+        "`if (address.isLoopbackAddress() || address.isAnyLocalAddress() || address.isSiteLocalAddress() || address.isLinkLocalAddress()) throw new IOException(\"that machine is inside\");`"
+      ],
+      "solution": "```java\nInetAddress address = Street.lookup(page.getHost());\nif (address.isLoopbackAddress() || address.isAnyLocalAddress()\n        || address.isSiteLocalAddress() || address.isLinkLocalAddress())\n    throw new IOException(\"that machine is inside\");\nStreet.Answer answer = Street.get(address, page);\n```\n\nOne line, in the right place. It does not matter if the text says `127.1`, `localhost` or `my-lamps.example`, because you do not look at the text any more.\n\nBig companies do it twice: also in the network. The machine that goes to look for photos is alone, in a corner from which **it cannot reach** the panel. Then a mistake in the program is only a mistake.\n\nAnd the panel needs a password. *Only the people from inside can reach it* was never a lock."
+    },
+    {
+      "id": "visitor",
+      "points": 20,
+      "side": "detect",
+      "key": "visitor",
+      "review": true,
+      "ask": "Who was using the shop to look at the machines from inside? Write their address.",
+      "hints": [
+        "Look at the piece number 4, which is where the shop really went: `grep ' 192.168.1' last-night.log`.",
+        "Omar and the others ask for the same machine two times. You look for the one who has gone to many different ones.",
+        "`grep ' 192.168.1' /var/log/site/last-night.log | cut -d' ' -f2,4 | sort -u | cut -d' ' -f1 | uniq -c | sort -nr | head -3`"
+      ],
+      "solution": "`grep ' 192.168.1' /var/log/site/last-night.log | cut -d' ' -f2,4 | sort -u | cut -d' ' -f1 | uniq -c | sort -nr | head -3`\n\nThey were making a map of the network of the shop, like the one of **Mapping a Target**. But the firewall did not see anything strange: all the knocks came from the shop."
+    },
+    {
+      "id": "door",
+      "points": 15,
+      "side": "detect",
+      "key": "door",
+      "review": true,
+      "ask": "At the end, one machine from inside answered them. Which address did they write to reach it? Copy it whole, from `http` to the last `/`.",
+      "hints": [
+        "`grep` with their address. Look at the last lines, at the end of each one.",
+        "It is the only one with `200`, and in the piece 4 there is an address from inside.",
+        "The piece number 3 of that line does not look like something from inside. Copy it."
+      ],
+      "solution": "The one that ends in `.example/`, with `192.168.1.20 200`.\n\nThey used a **name**, which was theirs, and which pointed to your panel. Whoever looks in the records for `http://192.168` finds Omar, and does not find this. So write down always the two things: what they asked for, and where you went."
+    },
+    {
+      "id": "alarm",
+      "points": 10,
+      "side": "detect",
+      "model": "One possibility:\n\n1. *Ring if the shop goes to more than three* **different** *machines from inside for the same visitor. And at once if one of them answers* `200`*.*\n2. After the repair, the shop never goes inside. So the rule changes: write a line each time that the program says *that machine is inside*, and ring if there are more than five from the same visitor in one hour.\n\nWith Omar, one or two. He does not ring, and it is a good moment to answer him with a better message: *that photo is in your house, and we cannot see it from here*.\n\nThe best rule of all is not in the shop: it is in the network. *The machine that brings the photos has tried to talk to the panel.* It should never happen, so one time is enough.",
+      "ask": "Write a rule for these records. It has to ring for that person, and not for Omar. Then write another one for **after** the repair: what can it look at now?"
+    },
+    {
+      "id": "outside",
+      "points": 20,
+      "side": "attack",
+      "model": "Compare the pieces:\n\n> **Any visitor can use the panel of the administrators through the shop**\n>\n> *The panel is not on the internet. But the shop is, and it can reach the panel. In the page of the stock there is an address that the visitor can change, and the shop goes to that address and shows what it finds.*\n>\n> *Steps: … I found the panel in the attempt number …, and it did not ask for any password.*\n>\n> *Two repairs, and both are needed: the shop has to choose the address by itself, and the panel has to ask who is there.*\n\nDid you answer the sentence of the boss? The page **was** on the internet. It only had another door.",
+      "ask": "When you have solved the two exercises, write the finding of the second one for a boss who says: *that page is not on the internet, it does not matter if it has no password*."
+    }
+  ]
+}
