@@ -1,0 +1,175 @@
+{
+  "about": "Who attacks a company like yours, with which tricks, and in which order. And how to use what happened to others before it happens to you.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "threats-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {"label":"student@target","container":"target","user":"student","side":"detect"}
+  ],
+  "commands": [
+    ["cut -c1-110 FILE","keeps only the first 110 characters of each line"],
+    ["grep -F -w -f LIST FILE","looks for all the words of a list, as they are, and whole"]
+  ],
+  "tasks": [
+    {
+      "id": "door",
+      "points": 10,
+      "side": "detect",
+      "key": "door",
+      "review": true,
+      "ask": "By which door do they come into the **small** companies most often? Write it as it is in the file.",
+      "hints": [
+        "First keep only the lines of the small companies. Then count, as in the example.",
+        "The size is between two commas, so `grep ',small,' sector.csv` keeps only those lines.",
+        "`grep ',small,' sector.csv | cut -d, -f4 | sort | uniq -c | sort -nr`. The first line."
+      ],
+      "solution": "`grep ',small,' sector.csv | cut -d, -f4 | sort | uniq -c | sort -nr`\n\nFor everybody together it is `phishing`, because the large companies fill the list. For yours it is another one. If you had read only the total, you would have spent the money of the year on the wrong door."
+    },
+    {
+      "id": "honest",
+      "points": 10,
+      "key": "honest",
+      "side": "detect",
+      "ask": "One of the eight is honest. Write its number.",
+      "hints": [
+        "Which of them does not ask for anything?",
+        "Ask each one: is there hurry, fear, a boss, a favour or curiosity? And what does it want me to do?",
+        "`grep 'You do not have to do anything' messages/*.txt` also writes the name of the file."
+      ],
+      "solution": "The email of Ada: she had already said it in person, it does not ask for anything, and it tells you how to check it without using the email.\n\nAnd the person with the two coffees? Perhaps it is true, and starts today. That is why you do not say *you are a thief*. You say *of course, let us call Leo*."
+    },
+    {
+      "id": "money",
+      "points": 15,
+      "key": "money",
+      "side": "detect",
+      "review": true,
+      "ask": "In one of the eight, the address, the mailbox and the three checks of the servers are all good. Which one is it?",
+      "hints": [
+        "The three checks belong to email. There are only two emails.",
+        "One is the honest one. In the other one, what changes?",
+        "It is the one of the supplier of glass, about the new bank account."
+      ],
+      "solution": "The one of the supplier of glass, a **business email compromise**. Somebody is inside the real mailbox of Vera. They have read the conversation, and have waited for the day of the invoice.\n\nThere is nothing technical to find in it. What stops it is a rule of the office: *a new account is always confirmed by telephone, with the number that we already had*. Look at the last line of the email: it asks Omar not to do exactly that."
+    },
+    {
+      "id": "families",
+      "points": 15,
+      "key": "families",
+      "side": "detect",
+      "review": true,
+      "ask": "Write four letters together, in this order: the **worm**, the **trojan**, the **rootkit** and the **wiper**.",
+      "hints": [
+        "Do not look for the names, because they are not there. Look for what each one does.",
+        "The worm travels alone. The trojan does something useful too. The rootkit makes the computer lie.",
+        "Two cases ask for money. In one of them the key worked. The wiper is the other one."
+      ],
+      "solution": "The one that goes from one computer to the next by itself, the one that turns photos into PDF, the one that lies about itself, and the one that kept no key.\n\nBetween the ransomware and the wiper there is one question, and it is worth a lot of money: *does the key exist?* For whoever pays, the note is the same."
+    },
+    {
+      "id": "chain",
+      "points": 15,
+      "key": "chain",
+      "side": "detect",
+      "ask": "Put the attack on Glow in order. Write the seven letters together, from the first one to the last one.",
+      "hints": [
+        "Take the table, and for each step look for its sentence.",
+        "Before the email arrives there are two things: finding out who pays the invoices, and preparing the document.",
+        "After it runs for the first time: it stays, it asks for orders, and at the end it does what they came for."
+      ],
+      "solution": "They read the website, prepare the document, send it, somebody opens it, it copies itself, it asks for orders, and it takes the list.\n\nLook at the first two: they happen outside, and you will never see them in your records. From the third one on, there is always a line somewhere."
+    },
+    {
+      "id": "break",
+      "points": 5,
+      "answers": [
+        "6",
+        "six"
+      ],
+      "side": "detect",
+      "review": true,
+      "ask": "In **Looking for Trouble** you wrote a program that finds heartbeats. In which step would it have stopped this attack? Write its number.",
+      "hints": [
+        "What did that program look for? Calls that are always the same time apart.",
+        "One of the sentences of Glow has a clock in it.",
+        "*Every five minutes, it asks a server outside*: that is Command and Control."
+      ],
+      "solution": "In the 6, **Command and Control**. It is late: they are inside, and the program will start again tomorrow. But it is still before the 7, and the 7 is the one that comes out in the newspaper."
+    },
+    {
+      "id": "victim",
+      "points": 20,
+      "key": "victim",
+      "side": "detect",
+      "ask": "One indicator appears in more than thirty computers, and the list itself says why. The other one appears in only one computer. Which computer is it?",
+      "hints": [
+        "Count how many times each name appears: `cut -d' ' -f3`, and then `sort | uniq -c`.",
+        "There are two names. One ends in `-cdn.example`: look for it in `indicators.csv`, and read its date, its trust and its note.",
+        "`grep -F -w -f ~/values.txt dns.log | grep -v cdn | cut -d' ' -f2 | sort -u`"
+      ],
+      "solution": "```\ngrep -F -w -f ~/values.txt dns.log | cut -d' ' -f3 | sort | uniq -c\ngrep -F -w -f ~/values.txt dns.log | grep -v cdn | cut -d' ' -f2 | sort -u\n```\n\nThe other name was seen once, in 2024, with low trust, and it belongs to a company that serves half the world. If you had blocked the whole list without looking, forty people would have had broken pages this morning."
+    },
+    {
+      "id": "fresh",
+      "points": 20,
+      "key": "fresh",
+      "side": "detect",
+      "ask": "There is a server of Grey Heron in `dns.log` that is **not** in the list. Write its whole name.",
+      "hints": [
+        "All the names of the list have the same shape: a word, a hyphen, some digits and an ending.",
+        "`grep -E 'invoice-[0-9]+' dns.log` finds everything that has that shape. The one that you already know is there too.",
+        "`grep -E 'invoice-[0-9]+' dns.log | cut -d' ' -f3 | sort -u` leaves two names. One of them is not in `indicators.csv`."
+      ],
+      "solution": "```\ngrep -E 'invoice-[0-9]+' dns.log | cut -d' ' -f3 | sort -u\n```\n\nOf the two, the one that `indicators.csv` does not have. It is another computer, and nobody had told you about it. The list found one case, and the habit found two.\n\nBe careful with the shape: only `invoice` would have accused `invoices.lantern.example`, which is yours, and a page with templates. And now it is your turn: this name goes back to the sector, with today's date."
+    },
+    {
+      "id": "corner",
+      "points": 5,
+      "answers": [
+        "infrastructure",
+        "the infrastructure"
+      ],
+      "side": "detect",
+      "ask": "You went from the first computer to the second one, which you did not know about. Which corner of the drawing took you there?",
+      "hints": [
+        "What did you look for in `dns.log`: a person, a program or a server?",
+        "It is one of the two corners in the middle.",
+        "The names of its servers are the corner on the left."
+      ],
+      "solution": "**Infrastructure**: from a victim to the servers of the group, and from the servers to another victim. With the hash of the document you would have done the same walk through **capability**."
+    },
+    {
+      "id": "label",
+      "points": 5,
+      "answers": [
+        "TLP:CLEAR",
+        "CLEAR",
+        "TLP CLEAR"
+      ],
+      "side": "learn",
+      "review": true,
+      "ask": "You would like to write about this case in your portfolio, where anybody can read it. Which label does the report need?",
+      "hints": [
+        "In a portfolio, who is the reader?",
+        "`TLP:GREEN` is for the community, and a page on the internet is for everybody.",
+        "It is the last one of the table."
+      ],
+      "solution": "`TLP:CLEAR`. With any other one, you ask whoever wrote it. Or you do what the good portfolios do: you tell the *method*, with invented names and data, like these."
+    },
+    {
+      "id": "profile",
+      "points": 15,
+      "side": "learn",
+      "ask": "Write that paragraph: who is interested in a company like Lantern, how they usually come in, what happened this week, and **one** thing that you ask for. No word that the boss would have to look up.",
+      "model": "Small companies like ours are attacked above all by criminals who want money, and they do not choose us: they try everybody. In our sector, the most common way in is not the false email. It is the door that we have seen in the cases of other small companies, so I would begin there.\n\nThis week, two of our computers have asked for servers of a group that has attacked another company that sells lamps. We have separated them, and we are looking at what they did.\n\nI ask for one thing: that from tomorrow no payment goes to a new account without a telephone call to the number that we already had. It costs nothing, and one email of this week would have taken 18,400 euros from us.\n\n(Compare it with yours. Is there one request, and not five? Did you say what you know, and also what you do not know yet?)"
+    }
+  ]
+}

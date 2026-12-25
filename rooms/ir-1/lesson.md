@@ -156,4 +156,4 @@ This is not decided by the technician. But the clock starts when you say *I have
 
 You have handled an incident from the beginning to the end: you kept the evidence, closed the ways in, cleaned up in the right order, recovered from the right copy, and explained it.
 
-This report is one of the best pages that you can have in a portfolio. Save it, and write your five lines in the notebook. After this comes **Gate 4: The Long Weekend**.
+This report is one of the best pages that you can have in a portfolio. Save it, and write your five lines in the notebook. After this comes **Who Is Out There**: who they are, and who will be next.
