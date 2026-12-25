@@ -1,6 +1,7 @@
 #!/bin/bash
 set -e
 install -d -o www -g www /var/log/site
+install -o www -g www -m 644 /dev/null /var/log/site/emails.log     # empty until somebody asks for a new password
 # Last night's sessions. Some people change of address (from the wifi of home to the telephone), and some press "back" after they leave.
 names=($(shuf -e ada iker omar nina ruth paul jon eva max sofia luis ines hugo carla dario noa alba bruno))
 last=($(seq 2 250 | shuf -n 40))
