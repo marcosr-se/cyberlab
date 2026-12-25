@@ -1,6 +1,6 @@
 <img src="assets/cover.png" alt="Cyberlab: attack it, repair it, catch it">
 
-# Cyberlab
+# `>cyberlab_`
 
 Learn cybersecurity from zero on your own computer: short lessons, machines that you are allowed to break, and a terminal in the browser.
 
@@ -86,3 +86,7 @@ The solutions are in this repository, in `rooms/*/room.json`. Looking there befo
 ## License
 
 [MIT](LICENSE). The fonts have their own free licenses, in `public/fonts`.
+
+---
+
+Made by [`>mr_`](https://github.com/marcosr-se)
