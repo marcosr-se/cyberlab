@@ -11,7 +11,7 @@
 
   The rooms of the other stages leave that chain and use what is in their `needs`, and in the `needs` of those:
 
-  `access-1 crypto-1 py-2 → pass-1` · `access-1 → sqli-1 → path-1 → xss-1 → cmd-1 → upload-1` · `upload-1 pass-1 → auth-1 → csrf-1 → enum-1 → pass-2 → recon-2 → recon-1` · `gate-1 → vuln-1` · `gate-1 → harden-1` · `access-1 logs-1 → errors-1` · `errors-1 py-2 → logic-1` · `errors-1 sigma-1 → pipeline-1` · `pipeline-1 vuln-1 → supply-1` · `logic-1 pass-1 → threat-1` · `supply-1 harden-1 → cont-1` · `crypto-1 harden-1 → cloud-1` · `win-1 crypto-1 → ad-1` · `threat-1 vuln-1 → method-1 → report-1 → grc-1`
+  `access-1 crypto-1 py-2 → pass-1` · `access-1 → sqli-1 → path-1 → xss-1 → cmd-1 → upload-1` · `upload-1 pass-1 → auth-1 → csrf-1 → enum-1 → pass-2 → recon-2 → recon-1 → sqli-2` · `gate-1 → vuln-1` · `gate-1 → harden-1` · `access-1 logs-1 → errors-1` · `errors-1 py-2 → logic-1` · `errors-1 sigma-1 → pipeline-1` · `pipeline-1 vuln-1 → supply-1` · `logic-1 pass-1 → threat-1` · `supply-1 harden-1 → cont-1` · `crypto-1 harden-1 → cloud-1` · `win-1 crypto-1 → ad-1` · `threat-1 vuln-1 → method-1 → report-1 → grc-1`
 
 - Inside a room, a question uses only what is **above** it. A hint guides: it is never the only place where a command, an option, a symbol or an idea is explained. The same goes for solutions.
 - If something was taught many rooms ago, remind it in one short sentence, with the title of that room in bold. Do not teach it twice.
@@ -45,6 +45,7 @@
 | pass-2 | brute force, spraying and stuffing, a lock that hurts the owner, `request.address`, `429`, the code of the telephone (TOTP), no session before the second step |
 | recon-2 | metadata with `exiftool` (`-GPSPosition`, `-all=`), notes in HTML, the public list of certificates, `grep -e`, what has to be a secret and what does not, looking only at yourself |
 | recon-1 | what a permission says, a wide map and then a slow one, `nmap -oN`, `0.0.0.0` against `127.0.0.1`, `diff`, who makes a map in the records of a firewall |
+| sqli-2 | blind injection: the answer yes or no, and the clock; working out from the records what was taken, `split("|")` |
 | errors-1 | stack traces as a stranger reads them, `400` and `500`, defaults, a reference number in the page and in the log, `UUID`, `grep -A` |
 | logic-1 | `&`, `wait`, `uniq -d`, looking first and acting later, operations in one step (`Set.add`, `synchronized`), the two ends of a range, a program that logs its own decisions |
 | pass-1 | `hashlib`, a dictionary attack, salt, PBKDF2 and its rounds, `SecureRandom`, `MessageDigest.isEqual`, renewing old records at the login |

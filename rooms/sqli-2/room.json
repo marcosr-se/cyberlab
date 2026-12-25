@@ -1,0 +1,108 @@
+{
+  "about": "A page that only answers yes or no, and somebody who asked it fifty questions. Find out in the records exactly what they took.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "sqli-2",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "student@target",
+      "container": "target",
+      "user": "student",
+      "side": "detect"
+    }
+  ],
+  "commands": [
+    [
+      "line.split(\"|\")",
+      "Python: cuts a line at each |"
+    ],
+    [
+      "smallest.get(place, 999)",
+      "Python: the value of that key, or 999 if it is not there"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "halves",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "6"
+      ],
+      "review": true,
+      "ask": "There are 64 possible letters, and each question throws away half of them. How many questions do you need to know which one it is?",
+      "hints": [
+        "After the first question there are 32 left. After the second one, 16.",
+        "Go on dividing by two until there is only one.",
+        "32, 16, 8, 4, 2, 1. Count them."
+      ],
+      "solution": "**6.** With a thousand possibilities there are ten, and with a million, twenty.\n\nYou know this as *binary search*. Here it is what makes a *yes or no* so expensive."
+    },
+    {
+      "id": "taken",
+      "points": 30,
+      "side": "detect",
+      "key": "taken",
+      "review": true,
+      "ask": "That night, which code did they take? Write the eight characters.",
+      "hints": [
+        "The line that is missing begins with `if number < …`. For a place that is not in the dictionary yet, use a very high number: `smallest.get(place, 999)`.",
+        "If it is smaller, `smallest[place] = number`.",
+        "`if number < smallest.get(place, 999):` and, inside of it, `smallest[place] = number`. Look at the spaces: the first one goes below `number = …`, inside of the other `if`."
+      ],
+      "solution": "```\n        if number < smallest.get(place, 999):\n            smallest[place] = number\n```\n\nIt took them fifty questions and less than five minutes. The code of the discount has to be changed today, and now you can also say what they did **not** ask for: in the records there is no other question.\n\nThis is the good side of a clean record. Without the answer in each line, you could only say *something was taken*."
+    },
+    {
+      "id": "clock",
+      "points": 25,
+      "side": "detect",
+      "key": "clock",
+      "review": true,
+      "ask": "Which address was talking to the clock of the newsletter?",
+      "hints": [
+        "Count two things for each address: how many answers of 3000 milliseconds or more, and how many quick ones. Two dictionaries, or two times the same program.",
+        "The office only has quick ones, and the train has almost only slow ones, each one with a different time. In the five minutes of the copy, each address appears one time.",
+        "You look for the one that has many of the two kinds. Their slow ones are almost the same: three seconds and a little."
+      ],
+      "solution": "```python\nquick = {}\nslow = {}\nfor line in open(\"newsletter.log\"):\n    pieces = line.strip().split(\"|\")\n    address = pieces[1]\n    if int(pieces[5]) >= 3000:\n        slow[address] = slow.get(address, 0) + 1\n    else:\n        quick[address] = quick.get(address, 0) + 1\n\nfor address in slow:\n    if slow[address] > 5 and quick.get(address, 0) > 5:\n        print(address, quick[address], slow[address])\n```\n\nSometimes the train comes out too, because some of its answers are a little under three seconds. Look at the times of each one with `grep`. The times of a bad line are all different. The times of a *wait three seconds* are not: 3010, 3024, 3017.\n\nA machine that waits because it has been told to is much more exact than the real world."
+    },
+    {
+      "id": "cure",
+      "points": 10,
+      "side": "fix",
+      "answers": [
+        "c"
+      ],
+      "review": true,
+      "ask": "Which change repairs the two pages?\n\n**a)** That the two always answer the same. · **b)** That the pages never take more than one second. · **c)** That the text of the visitor never becomes part of the SQL: a `?` in its place. · **d)** To forbid the words `AND` and `SELECT`.\n\nAnswer with the letter.",
+      "hints": [
+        "The newsletter already always answered the same.",
+        "If you take away one of the four ways to talk, what happens with the other three?",
+        "Which one did you use in **Trust No Input**?"
+      ],
+      "solution": "**c.** The same line as always, `prepareStatement` with a `?`. Then *12 AND 1 = 1* is only a strange number of an item, and there is no question.\n\n**a)** and **b)** only make the conversation slower: the page would go on obeying. **d)** throws out the customer Andrés, and there are many other ways to write it.\n\nAnd the *yes or no* also teaches how to decide what is urgent. A flaw is not measured by what the page shows, but by **who decides what the database does**."
+    },
+    {
+      "id": "alarm",
+      "points": 10,
+      "side": "detect",
+      "model": "One possibility:\n\n1. **The stock.** *Ring if in `item` there is anything that is not a number.* A customer never writes it by hand, so it can ring the first time. That would have been one minute before the first letter.\n2. **The newsletter.** *Ring if the same address receives, in ten minutes, more than five answers under one second and more than five over three seconds.*\n\nDid you think of the train, the office and the copy of the night? The second rule leaves the three alone: each one has only one kind of answer.\n\nAnd a third one that is worth having, without any trick: *ring if the same address asks for the same page more than forty times in five minutes*. Blind means **many requests**. It is the only thing that whoever does it cannot hide.",
+      "ask": "Write two rules, one for each page. The second one cannot look at any text."
+    },
+    {
+      "id": "outside",
+      "points": 20,
+      "side": "attack",
+      "model": "Compare the pieces:\n\n> **Any visitor can read the passwords of the customers through a page that does not show any data**\n>\n> *The page changes a little when a condition is true. With that difference it is possible to ask the database anything, letter by letter. I needed around … requests and … minutes to read the password of one account.*\n>\n> *Repair: the value must arrive to the database as a value, with a parameter. To hide the difference is not enough: the time would still be there.*\n>\n> *While it is not repaired: look for that page in the records, with many requests from one address.*\n\nThe number of requests is important. It tells the defender what to look for, and it tells the boss that *difficult* here means five minutes.",
+      "ask": "When you have solved the exercise of PortSwigger, write the finding for that meeting. The title has to answer *it only says yes or no*. Include how many requests you needed."
+    }
+  ]
+}

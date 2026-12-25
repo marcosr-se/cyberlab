@@ -307,21 +307,6 @@
    ]
   },
   {
-   "id": "sqli-2",
-   "stage": 2,
-   "title": "The Silent Database",
-   "hours": 2.0,
-   "mode": "LAD",
-   "kind": "data",
-   "needs": [
-    "sqli-1",
-    "py-2"
-   ],
-   "topics": [
-    "sqli"
-   ]
-  },
-  {
    "id": "upload-1",
    "stage": 2,
    "title": "Unwanted Guests",
@@ -436,6 +421,20 @@
    "topics": [
     "recon",
     "nmap"
+   ]
+  },
+  {
+   "id": "sqli-2",
+   "stage": 2,
+   "title": "The Silent Database",
+   "hours": 2.0,
+   "mode": "LAD",
+   "kind": "data",
+   "needs": [
+    "recon-1"
+   ],
+   "topics": [
+    "sqli"
    ]
   },
   {

@@ -169,4 +169,4 @@ You can make the map of a machine that you have permission to look at, read it w
 
 It is also how every serious test begins, and every exam of the ones that you want to do. The people who fail them almost never fail because of a difficult trick. They fail because they left one door without looking at it.
 
-Write your five lines in the notebook.
+Write your five lines in the notebook. In the next room, **The Silent Database**, there is no machine to look at. Only the records of a night, and a page that says yes or no.

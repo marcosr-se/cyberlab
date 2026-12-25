@@ -20,7 +20,6 @@ sqli-1|Trust No Input|2.5|LAFD|own|access-1|sqli|Inyección SQL y PreparedStatem
 path-1|Reading the Wrong File|2|LAFD|own|sqli-1|traversal|Salirse de la carpeta permitida. Se ataca en PortSwigger
 xss-1|Someone Else's Script|2|LAFD|own|path-1|xss|XSS reflejado y almacenado, escape y CSP. Se ataca en PortSwigger
 cmd-1|One Command Too Many|2|LAFD|own|xss-1|cmdi|Inyección de comandos y cómo llamar a programas sin riesgo. Se ataca en PortSwigger
-sqli-2|The Silent Database|2|LAD|data|sqli-1 py-2|sqli|Inyección ciega: qué es y cómo se reconoce en los registros. Se ataca en PortSwigger
 upload-1|Unwanted Guests|2|LAFD|own|cmd-1|upload|Subida de archivos y validación correcta. Se ataca en PortSwigger
 pass-1|Hash Day|2|LAF|own|access-1 crypto-1 py-2|passwords|Por qué se rompen los hashes malos y cómo guardarlos bien
 auth-1|Who Are You?|2.5|LAFD|own|upload-1 pass-1|auth|Inicio de sesión, sesiones y recuperación de cuenta. Se ataca en PortSwigger
@@ -29,6 +28,7 @@ enum-1|Hidden Doors|2|LAFD|own|csrf-1|discovery misconfig|Páginas y copias olvi
 pass-2|The Front Door|2|LAFD|own|enum-1|passwords|Ataques al inicio de sesión, bloqueo y segundo factor. Se ataca en PortSwigger
 recon-2|What You Leave Behind|2|LF|own|pass-2|recon|Lo que una empresa publica sin querer (empresa inventada)
 recon-1|Mapping a Target|2|LAD|own|recon-2|recon nmap|Descubrir qué hay en una máquina y cómo se ve eso desde la defensa
+sqli-2|The Silent Database|2|LAD|data|recon-1|sqli|Inyección ciega: qué es y cómo se reconoce en los registros. Se ataca en PortSwigger
 juice-1|Juice Shop Safari|3|A|embed|access-1 sqli-1 xss-1 auth-1|access sqli xss auth|Practicar sin guía en una tienda realista (OWASP Juice Shop)
 gate-2|Gate 2: Harbor|3|G|own|recon-1 enum-1 path-1 pass-2 upload-1 sqli-2 csrf-1|chain|Examen: ejercicios sorpresa en PortSwigger, y arreglo e informe aquí
 #3|Systems|Del primer acceso al control de la máquina, y a cerrarla bien
