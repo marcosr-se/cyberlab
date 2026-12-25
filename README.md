@@ -27,7 +27,7 @@ It is in English, written with simple words. It expects that you can program a l
 |---|---|
 | Ground rules: what is legal and what is not | 1 of 1 |
 | Foundations: Linux, networks, the web, Python, cryptography, Windows | 12 of 12 |
-| First attacks: a shop, its passwords, SQL injection, paths, XSS, commands, uploads, which update goes first | 8 of 17 |
+| First attacks: a shop, its passwords, SQL injection, paths, XSS, commands, uploads, sessions, which update goes first | 9 of 17 |
 | Systems: locking down a Linux server | 1 of 10 |
 | Defence: records, SIEM, detection rules, captures, phishing, forensics, incident response | 13 of 13 |
 | AppSec: errors that talk, flaws of logic, checks on every commit, libraries, containers, threat models | 6 of 14 |

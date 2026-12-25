@@ -1,0 +1,164 @@
+{
+  "about": "Mia pressed Log out in the library, and somebody was in her account. Repair the way out, the door that talks too much, and the back door that nobody was looking at.",
+  "machine": {
+    "web": "target",
+    "targets": [
+      {
+        "name": "target",
+        "image": "auth-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "root@target",
+      "container": "target",
+      "user": "root",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "sessions.remove(number)",
+      "Java: takes something out of a Map",
+      "code"
+    ],
+    [
+      "codes.remove(user, code)",
+      "Java: takes out that exact pair, and says if it was there",
+      "code"
+    ],
+    [
+      "map.values().removeIf(user::equals)",
+      "Java: takes out everything that belongs to one user",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "still",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "mia"
+      ],
+      "ask": "Whose account do you see? Write only the name.",
+      "hints": [
+        "Do the whole thing in the browser: log in, press **Log out**, and then open `/account`.",
+        "The answer is in the title of the page.",
+        "It is the person who has just left."
+      ],
+      "solution": "`mia`. The page said *See you soon*, and the session went on as if nothing had happened.\n\nNobody had seen it, because the person who logs out never looks back."
+    },
+    {
+      "id": "logout",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-logout.sh",
+          "user": "www"
+        }
+      ],
+      "review": true,
+      "ask": "Repair the method `logout`, so that the session of the person who leaves is worth nothing. Their other sessions, for example the one of their telephone, have to stay open.",
+      "hints": [
+        "Look at the method `account`: how does it know the number of the session of this visitor?",
+        "You need that same number, and then to take it out of the `Map`, with `remove`.",
+        "`sessions.remove(request.cookies.getOrDefault(\"session\", \"\"));` as the first line of the method."
+      ],
+      "solution": "```java\nsessions.remove(request.cookies.getOrDefault(\"session\", \"\"));\n```\n\nYou can also ask the browser to throw its cookie away, with `Set-Cookie: session=; Max-Age=0`. It is good manners. But the one that protects Mia is the line above.\n\nThe `getOrDefault` is for the visitor who presses the button without any session."
+    },
+    {
+      "id": "words",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-words.sh",
+          "user": "www"
+        }
+      ],
+      "review": true,
+      "ask": "Repair the two pages that say who is a customer: the door, `login`, and the one that sends the codes, `sendCode`. The answers have to be the same for everybody, with the same status code. The email only goes out for the real customers.",
+      "hints": [
+        "In `login`, the two `if` can become one: *if this password is not the one of this user*.",
+        "`passwords.get(user)` is `null` if there is no such customer, and `password.equals(null)` is `false`, without failing.",
+        "In `sendCode`, put the three lines that make, keep and send the code inside an `if (passwords.containsKey(user)) { … }`. The page of the end is the same for everybody."
+      ],
+      "solution": "```java\n// login\nif (!password.equals(passwords.get(user)))\n    return Web.page(401, \"That user and that password do not go together\", …);\n\n// sendCode\nif (passwords.containsKey(user)) {\n    String code = …;\n    codes.put(user, code);\n    email(user, …);\n}\nreturn Web.page(\"Look at your email\", …);\n```\n\nThere is a third place where websites talk: the page to **open** an account, when it says *that name is taken*. There it is more difficult to avoid.\n\nAnd there is a witness without words: the clock. If the shop only does the slow work of **Hash Day** for the real customers, it takes longer to say no to them."
+    },
+    {
+      "id": "many",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "10000",
+        "10,000",
+        "10.000",
+        "10 000"
+      ],
+      "review": true,
+      "ask": "How many different codes are there? Write the number.",
+      "hints": [
+        "The smallest one is 0000. Which is the biggest one?",
+        "9999. And the 0000 also counts.",
+        "For each of the four places there are ten figures: 10 × 10 × 10 × 10."
+      ],
+      "solution": "`10000`. A person would need days. A program that tries ten each second needs less than twenty minutes, and this shop does not count how many times somebody has failed."
+    },
+    {
+      "id": "code",
+      "points": 30,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-code.sh",
+          "user": "www"
+        }
+      ],
+      "review": true,
+      "ask": "Repair the back door: a code that nobody can guess, that works only once, and a new password that closes all the old sessions of that user.",
+      "hints": [
+        "There are three changes, one in `sendCode` and two in `changePassword`. Do them one by one, and check after each one: the message tells you which one is missing.",
+        "For the first one, `String code = UUID.randomUUID().toString();`. For the second one, the question of the `if` changes: *if I cannot remove this pair, the code is not good*.",
+        "`if (!codes.remove(user, code))`, and, just after `passwords.put(user, password);`, the line of the lesson that removes the sessions."
+      ],
+      "solution": "```java\n// sendCode\nString code = UUID.randomUUID().toString();\n\n// changePassword\nif (!codes.remove(user, code)) return Web.page(403, …);\npasswords.put(user, password);\nsessions.values().removeIf(user::equals);\n```\n\nNobody writes a code of 36 letters by hand, so the real emails bring it inside a link.\n\nIn one step, `remove` answers *was it this one?* and makes sure that nobody else can use it, not even in the same second."
+    },
+    {
+      "id": "victim",
+      "points": 15,
+      "side": "detect",
+      "key": "victim",
+      "review": true,
+      "ask": "Whose session was used by **another person** after the log out? Write the name of the customer.",
+      "hints": [
+        "Sort the file. Now, below each `/logout`, there is either another session or something that should not be there.",
+        "`grep -A 1 /logout` shows each one with the line that comes after it. Keep the ones where the first word is the same in the two lines.",
+        "Three or so remain. In all but one, the address does not change and only a few seconds go by."
+      ],
+      "solution": "`sort /var/log/site/sessions.log | grep -A 1 /logout`\n\nThe one that matters goes on many minutes later, **from another address**. The others are the button *back*, some seconds later and from the same place.\n\nAnd there are people who change of address **before** they leave. It is the telephone, when it leaves the wifi of the house. To change of address is not strange. To come back from the dead is."
+    },
+    {
+      "id": "alarm",
+      "points": 10,
+      "side": "detect",
+      "model": "One possibility:\n\n- **Guessing:** more than ten answers `401` or `403` in ten minutes, for the same user **or** from the same address. You need both: somebody can try one password with a thousand users. A customer who does not remember their password makes four or five, and then asks for a code.\n- **Another person:** after the log out, the shop receives that number again. In the repaired shop it is worth nothing, so nobody gets in, but it says that somebody **has kept it**. The button *back* also does it, so ring only if the address is another one.\n\nAnd one that costs nothing: when a password changes, send an email to the owner. Nobody knows better than they do if it was them.",
+      "ask": "You have repaired the shop. Write two rules in plain words: one for somebody who tries to guess codes or passwords, and another one for a session that is not of its owner. For each one, say what an honest customer could do to make it ring."
+    },
+    {
+      "id": "outside",
+      "points": 20,
+      "side": "attack",
+      "model": "Compare the pieces:\n\n> *When a person writes the new password, the request brings the long code of the email and also the name of the user. The shop does not check that the code is good, and does not check that it belongs to that user. I changed the name for another one, and I changed the password of that person.*\n>\n> *Look for the code in the table, and take the user* **from there***, never from the request. Then remove it.*\n\nDid you say where the name has to come from? If the shop already knows whose code it is, there is nothing to ask the visitor. What you do not ask, nobody can change.",
+      "ask": "When you have solved the exercise of PortSwigger, write the finding for the programmer: what does the shop check, what does it forget to check, and what do they have to change?"
+    }
+  ]
+}

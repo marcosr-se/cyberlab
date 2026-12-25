@@ -162,4 +162,4 @@ When a website accepts files, you know what to ask about each one:
 
 And Ada can send her compass again.
 
-Write your five lines in the notebook.
+Write your five lines in the notebook. The next room is **Who Are You?**. It needs **Hash Day** too, so do that one first if you have not done it yet.

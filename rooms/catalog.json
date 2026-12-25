@@ -380,15 +380,31 @@
    ]
   },
   {
+   "id": "pass-1",
+   "stage": 2,
+   "title": "Hash Day",
+   "hours": 2.0,
+   "mode": "LAF",
+   "kind": "own",
+   "needs": [
+    "access-1",
+    "crypto-1",
+    "py-2"
+   ],
+   "topics": [
+    "passwords"
+   ]
+  },
+  {
    "id": "auth-1",
    "stage": 2,
    "title": "Who Are You?",
-   "hours": 2.0,
+   "hours": 2.5,
    "mode": "LAFD",
    "kind": "own",
    "needs": [
-    "proxy-1",
-    "crypto-1"
+    "upload-1",
+    "pass-1"
    ],
    "topics": [
     "auth"
@@ -406,22 +422,6 @@
    ],
    "topics": [
     "csrf"
-   ]
-  },
-  {
-   "id": "pass-1",
-   "stage": 2,
-   "title": "Hash Day",
-   "hours": 2.0,
-   "mode": "LAF",
-   "kind": "own",
-   "needs": [
-    "access-1",
-    "crypto-1",
-    "py-2"
-   ],
-   "topics": [
-    "passwords"
    ]
   },
   {
