@@ -1,0 +1,14 @@
+Notes of the machine "files"                              Thursday, 1 July 2027
+
+SALARIES    /srv/people/salaries.csv. Only Vera works with it. Two programs read
+            it too: the service "payroll", and the copy of the night (root).
+HOLIDAYS    /srv/people/holidays.csv. Everybody may read it.
+LABELS      /usr/local/bin/labels prints the labels of the boxes, as root. It reads the
+            orders and writes the labels. Since yesterday, a new version also needs
+            some files that are in /srv/labels.
+GROUPS      ada    is in "adm": she reads the logs.
+            build  is in "docker": it is the program that builds the website.
+            Nobody else needs a special group. "workshop" is a normal one: it
+            shares a folder with drawings.
+LIBRARIES   The scales, the cutter and the printer have their own folders of
+            libraries. The three are in use.

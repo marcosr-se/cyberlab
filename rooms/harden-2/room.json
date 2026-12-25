@@ -1,0 +1,119 @@
+{
+  "about": "Give Linux a memory: who opened the salaries, through which account and from where. Then close the small doors: a fence for a program, the passwords, old kernels, libraries and groups.",
+  "machine": {"targets": [{"name": "target", "image": "harden-2", "ips": {"front": 10}}]},
+  "terminals": [
+    {"label": "root@target", "container": "target", "user": "root", "side": "fix"}
+  ],
+  "commands": [
+    ["aureport -if FILE -k --summary", "counts the events of an audit log, by their key"],
+    ["ausearch -if FILE -k KEY -i", "shows the events with that key, with names and not numbers"],
+    ["ausearch -if FILE -f NAME -i", "shows the events of one file"],
+    ["-a always,exit -F … -k KEY", "a rule of audit: what is written down", "code"],
+    ["-w FILE -p wa -k KEY", "the short form, for a file or a folder", "code"],
+    ["augenrules --load", "gives the rules to the kernel", "code"],
+    ["audit-try", "a tool of this lab: what your rules would write"],
+    ["aa-status", "the AppArmor profiles, and the mode of each one", "code"],
+    ["getenforce", "the mode of SELinux", "code"],
+    ["profile-try", "a tool of this lab: what your profile would allow"],
+    ["pwscore", "reads a password and says if it is good enough"],
+    ["faillock --user NAME --reset", "opens an account that had too many mistakes", "code"],
+    ["uname -r", "the kernel that is working now"],
+    ["needrestart", "what is still running with an old version", "code"],
+    ["gpasswd -d PERSON GROUP", "takes a person out of a group"]
+  ],
+  "tasks": [
+    {
+      "id": "who",
+      "points": 15,
+      "side": "detect",
+      "key": "who",
+      "review": true,
+      "ask": "Somebody who is not Vera opened `salaries.csv` last night. Who logged in to do it? Write the name.",
+      "hints": ["Not everybody who appears really opened it. Look at `success`.", "Take away what is normal: Vera herself, the copy of the night (`auid=root`) and the service (`auid=unset`). And take away the `success=no`.", "`ausearch -if audit.log -f salaries.csv -i | grep 'type=SYSCALL' | grep -v -e 'auid=vera' -e 'auid=root' -e 'auid=unset' -e 'success=no'`. It is the name after `auid=`."],
+      "solution": "```\nausearch -if audit.log -f salaries.csv -i | grep 'type=SYSCALL' | grep -v -e 'auid=vera' -e 'auid=root' -e 'auid=unset' -e 'success=no'\n```\n\nOne line is left, and the name is after `auid=`.\n\nSomebody else also tried, with their own account, and got a `success=no`. That is not the same, but it is a good question for another day."
+    },
+    {
+      "id": "through",
+      "points": 10,
+      "side": "detect",
+      "key": "through",
+      "ask": "In that same line: with the permissions of which account was the file opened, and from which terminal? Write the two, with a space, such as `mia pts0`.",
+      "hints": ["They are two other words of the same line.", "`uid=` is whose permissions were used, and `tty=` is the terminal.", "Write what is after `uid=` (not `auid=`), a space, and what is after `tty=`."],
+      "solution": "`uid=` and `tty=`, in the same line.\n\nThis is what you repair afterwards. If it was `vera`, somebody knows her password. If it was `root`, look at who has `sudo` and for what. If it was `payroll`, somebody can become a service, and nobody should.\n\nAnd the terminal helps you to find the rest: the other events with the same `tty` and the same `ses` are the same person, on the same night."
+    },
+    {
+      "id": "rules",
+      "points": 20,
+      "side": "fix",
+      "review": true,
+      "check": {"where": "target", "script": "check-rules.sh", "user": "root"},
+      "ask": "Change `/etc/audit/rules.d/lantern.rules`. It has to write down three things: a **person** who opens the salaries or tries to, anybody who **writes** in the folder `/etc/sudoers.d`, and a **person** who runs any program as root. And nothing else.",
+      "hints": ["Three rules, one for each thing, each one with its key. The rule of Tom has to go. Try with `audit-try` after each change.", "The salaries: `path`, `perm=r` and the two pieces of `auid`. The folder: the short form is enough. The programs: `arch`, `execve`, `euid=0` and the two pieces of `auid`.", "The third one is `-a always,exit -F arch=b64 -S execve -F euid=0 -F auid>=1000 -F auid!=unset -k asroot`. The first one is the example of the lesson with another file. The second one is `-w /etc/sudoers.d -p wa -k sudoers`."],
+      "solution": "```\n-a always,exit -F path=/srv/people/salaries.csv -F perm=r -F auid>=1000 -F auid!=unset -k people\n-w /etc/sudoers.d -p wa -k sudoers\n-a always,exit -F arch=b64 -S execve -F euid=0 -F auid>=1000 -F auid!=unset -k asroot\n```\n\nThe service `payroll` reads the salaries all day long. Without `auid!=unset`, each time is one more event, and the one that matters is in the middle.\n\nOn a machine that also runs programs of 32 bits, you write the third rule again with `arch=b32`."
+    },
+    {
+      "id": "denied",
+      "points": 10,
+      "side": "detect",
+      "key": "denied",
+      "ask": "The program `labels` was stopped several times. Which file was it trying to read that has **nothing** to do with labels? Write the whole path.",
+      "hints": ["`NOTES.txt` says which files the new version needs. The others need an explanation.", "Look at the word `name=` of each line. All of them except one are in the same folder.", "`grep 'apparmor=\"DENIED\"' audit.log | grep -v '/srv/labels'`, and the path after `name=`."],
+      "solution": "```\ngrep 'apparmor=\"DENIED\"' audit.log | grep -v '/srv/labels'\n```\n\nThe fence did its work: `denied_mask=\"r\"` means that it could not even read it. But do not close the subject. A program of labels does not look for that file by itself. Somebody may be **inside** the program, and the fence is what told you."
+    },
+    {
+      "id": "profile",
+      "points": 15,
+      "side": "fix",
+      "check": {"where": "target", "script": "check-profile.sh", "user": "root"},
+      "ask": "The new version of `labels` needs to **read** all the files of one more folder of `/srv/labels`. Give it that, and nothing more, in `/etc/apparmor.d/labels`.",
+      "hints": ["The denied lines tell you the folder. The rule that you need is similar to the one of the orders.", "One more line before the `}`: the path of the folder, something for *all its files*, the letter of reading, and a comma.", "Such as `/srv/labels/FOLDER/** r,` with the name of the folder of your log. Then `profile-try`."],
+      "solution": "With `nano /etc/apparmor.d/labels`, one line before the last `}`:\n\n```\n  /srv/labels/FOLDER/**   r,\n```\n\n(`FOLDER` is the one of your log.) On a real machine you load it again with `apparmor_parser -r /etc/apparmor.d/labels`.\n\nThe quick way was `/srv/** r,`, or the mode `complain`. Both make the labels work, and both take away the fence. The other denied file was in the same log, waiting for you to do that."
+    },
+    {
+      "id": "pam",
+      "points": 20,
+      "side": "fix",
+      "review": true,
+      "check": {"where": "target", "script": "check-pam.sh", "user": "root"},
+      "ask": "New passwords have to pass the filter again, and have at least 12 characters. The files are `/etc/pam.d/common-password` and `/etc/security/pwquality.conf`.",
+      "hints": ["Tom turned off a line, and it is still there. And in the other file there is a number that is too small.", "Take away the `#` of the line of `pam_pwquality.so`. The line of `pam_unix.so` needs one more word, so that it does not ask for another password.", "`pam_unix.so obscure use_authtok yescrypt`, and `minlen = 12`. Then `echo \"lamp2027\" | pwscore` has to complain."],
+      "solution": "In `/etc/pam.d/common-password`:\n\n```\npassword   requisite                    pam_pwquality.so retry=3\npassword   [success=1 default=ignore]   pam_unix.so obscure use_authtok yescrypt\n```\n\nIn `/etc/security/pwquality.conf`, `minlen = 12`.\n\nThis filter looks only at **new** passwords. The bad ones of last year are still there until somebody changes them. In Debian, the program `pam-auth-update` writes these files for you, so on a real machine you use it first."
+    },
+    {
+      "id": "old",
+      "points": 10,
+      "side": "detect",
+      "key": "old",
+      "review": true,
+      "ask": "`machines/README` says in which version the kernel is repaired. One machine already has it on its disk, but the old one is still working. Which machine?",
+      "hints": ["Compare `KCUR` and `KEXP` in each machine.", "Be careful with the oldest one of all: there, the two are the same. It has nothing new installed, and that is another problem.", "It is the only machine where `KCUR` and `KEXP` are different."],
+      "solution": "```\ngrep -e KCUR -e KEXP machines/*.txt\n```\n\nIt is the one with two different numbers, and it needs a restart. In the list of updates it is *done*, and it is as weak as before.\n\nThe oldest one needs the update **and** the restart. In a company, there is one night in the month for this, and somebody makes sure in the morning, with `uname -r`."
+    },
+    {
+      "id": "library",
+      "points": 15,
+      "side": "fix",
+      "check": {"where": "target", "script": "check-library.sh", "user": "root"},
+      "ask": "One of the folders with libraries can be written by somebody who is not root. Close it. The scales, the cutter and the printer have to go on working.",
+      "hints": ["Compare the three lines of `ls -l -d /opt/*/lib`. One of them is different, in the letters or in the owner.", "If it is the letters, `chmod`. If it is the owner, `chown`. The others have to be able to read.", "`chown root:root /opt/…/lib` and `chmod 755 /opt/…/lib`, with the folder that is different."],
+      "solution": "```\nls -l -d /opt/*/lib\nchown root:root /opt/…/lib\nchmod 755 /opt/…/lib\n```\n\nBefore you close it on a real machine, look at what is inside, and when it was put there. If somebody could write, perhaps somebody already did. `dpkg -S` tells you which files did not come in any package."
+    },
+    {
+      "id": "groups",
+      "points": 15,
+      "side": "fix",
+      "review": true,
+      "check": {"where": "target", "script": "check-groups.sh", "user": "root"},
+      "ask": "One person is in a group that makes them root, and `NOTES.txt` does not say so. Take that person out of **that** group only.",
+      "hints": ["Three groups of the table say **yes**. Look at who is in each one, and compare with the notes.", "`build` is not a person, and it is where it should be. The group `workshop` is a normal one.", "`gpasswd -d PERSON GROUP`, with the ones that you have found, and then `id PERSON`."],
+      "solution": "```\ngetent group docker lxd disk adm workshop\ngpasswd -d PERSON GROUP\nid PERSON\n```\n\nThen you talk with that person: they asked for it to do something, and that something still has to be done. Perhaps one line in `sudo`, for one program.\n\nAnd `build` also is root with another name. It has a reason and it is written, but the day when somebody gets into `build`, they have the machine."
+    },
+    {
+      "id": "keep",
+      "points": 15,
+      "side": "learn",
+      "ask": "Ada says: *If we audit everything, the disk is full in two days. So let us turn it off.* What do you keep, where, for how long, and why? Answer her in six or seven lines.",
+      "model": "For example:\n\n> You are right about *everything*: the rule of Tom wrote each file that was opened, and nobody can read that. But I would not turn it off. Last night we knew who opened the salaries because of one line.\n>\n> I keep four things: who logs in, who runs something as root, who changes accounts or permissions, and who opens the three files that would hurt us. All of it only for people, and not for the services, which are almost all the noise.\n>\n> The lines go to another machine at once. Here we keep some days, in files that turn round, and there we keep one year, with three months ready to search.\n>\n> First I will leave it for a week and measure it. If one rule writes more than half of the lines, we look at that rule. And we put an alert when the disk is at 80 %.\n\nWhat matters:\n\n- You choose by the **question** that you will have to answer one day, and not by what is easy to save.\n- You say what you leave out, and why.\n- The copy is **out** of the machine. A log that the attacker can delete is only a diary.\n- There is a number for the time. There is no perfect one: many intrusions are found weeks or months later, so two days is too little. The law and the contracts of the company may ask for another one. And these lines talk about people who work here, so they are not kept for ever, and not everybody reads them.\n- What happens if the disk is full anyway? `auditd` has a setting for that (`disk_full_action`). It can stop the machine, and that has to be a decision, not a surprise."
+    }
+  ]
+}

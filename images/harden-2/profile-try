@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""A tool of this lab. It reads the profile of labels and says what AppArmor would allow. It changes nothing."""
+import os, re, sys
+FILE = "/etc/apparmor.d/labels"
+
+def rx(g):
+    out, i, deep = "", 0, 0
+    while i < len(g):
+        c = g[i]
+        if g.startswith("**", i):
+            out += ".*"; i += 2; continue
+        if c == "*": out += "[^/]*"
+        elif c == "?": out += "[^/]"
+        elif c == "{": out += "(?:"; deep += 1
+        elif c == "}": out += ")"; deep -= 1
+        elif c == "," and deep: out += "|"
+        else: out += re.escape(c)
+        i += 1
+    return re.compile(out + r"\Z")
+
+def read():
+    text = open(FILE).read()
+    head = re.search(r"^\s*(?:profile\s+\S+(?:\s+/\S+)?|/\S+)\s*((?:flags\s*=\s*)?\([^)]*\))?\s*\{", text, re.M)
+    if not head or "}" not in text[head.end():]:
+        return "the profile has no beginning or no end: look at { and }", None, None
+    body, rules = text[head.end():text.rindex("}")], []
+    for l in body.splitlines():
+        l = re.sub(r"(^|\s)#.*", "", l).strip()
+        if not l or l.startswith("include"):
+            continue
+        if not l.endswith(","):
+            return "this line has no comma at the end:  " + l, None, None
+        words = l[:-1].replace('"', "").split()
+        deny = "deny" in words
+        words = [w for w in words if w not in ("deny", "allow", "owner", "audit", "file")]
+        if not words or words[0] in ("capability", "network", "signal", "ptrace", "unix", "dbus", "mount", "umount"):
+            continue
+        if len(words) != 2:
+            return "I do not understand this line:  " + l, None, None
+        p, m = words if words[0][0] in "/@" else words[::-1]
+        if not re.fullmatch(r"[rwaklmixpPcCuU]+", m) or p[0] not in "/@":
+            return "I do not understand this line:  " + l, None, None
+        rules.append((deny, rx(p.replace("@{HOME}", "/{root,home/*}")), m))
+    return None, rules, "complain" in (head.group(1) or "")
+
+def can(rules, path, mode):
+    hit = [d for d, r, m in rules if r.match(path) and (mode in m or (mode == "a" and "w" in m))]
+    return bool(hit) and not any(hit)
+
+def main():
+    why, rules, soft = read()
+    if why:
+        print("Error in the profile: " + why); return 1
+    new = [d for d in ("fonts", "logos", "symbols", "borders") if os.path.isdir("/srv/labels/" + d)]
+    new = "/srv/labels/" + (new[0] if new else "fonts")
+    acts = [(1, "/srv/orders/june.csv", "r"), (1, "/srv/labels/out/1.txt", "w"), (1, new + "/glass.svg", "r"), (1, new + "/round.svg", "r"),
+            (0, new + "/glass.svg", "w"), (0, "/srv/people/salaries.csv", "r"), (0, "/etc/shadow", "r"), (0, "/home/ada/.ssh/id_ed25519", "r"), (0, "/root/.bash_history", "r")]
+    if "--check" in sys.argv:
+        if soft:
+            print("The profile is in complain mode: it writes everything down and stops nothing."); return 1
+        more = [(1, new + "/zz-new.svg", "r"), (1, "/srv/orders/july.csv", "r"), (0, new + "/new.svg", "w"), (0, "/srv/labels/other/x", "r"), (0, "/srv/orders/june.csv", "w"),
+                (0, "/home/vera/.bash_history", "r"), (0, "/etc/sudoers", "r"), (0, "/usr/local/bin/labels", "w")]
+        for want, p, m in acts + more:
+            if bool(can(rules, p, m)) != bool(want):
+                verb = "read" if m == "r" else "write"
+                print("The program needs to %s %s, and the profile does not let it." % (verb, p) if want else "The program can %s %s, and it does not need that for its work." % (verb, p)); return 1
+        return 0
+    print("mode: " + ("complain (it only writes it down)" if soft else "enforce (it stops it)"))
+    for want, p, m in acts:
+        c = can(rules, p, m)
+        print("%-6s %-8s %-6s %s" % ("ok" if bool(c) == bool(want) else "WRONG", "allowed" if c else "denied", "read" if m == "r" else "write", p))
+    return 0
+
+sys.exit(main())

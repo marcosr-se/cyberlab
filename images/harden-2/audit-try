@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""A tool of this lab. It reads audit rules and says what the kernel would write down. It changes nothing."""
+import os, pwd, re, sys
+FILE = "/etc/audit/rules.d/lantern.rules"
+UNSET = 4294967295
+UID = dict(root=0, www=1000, vera=1001, nina=1002, leo=1003, tom=1004, mia=1005, ada=1006, payroll=990, build=991)
+S, H, D = "/srv/people/salaries.csv", "/srv/people/holidays.csv", "/etc/sudoers.d/"
+
+def act(want, text, sys_, path, perm, auid, uid, ok=True):
+    return dict(want=want, text=text, sys=sys_, path=path, perm=perm, auid=UNSET if auid is None else UID[auid], uid=UID[uid], ok=ok)
+
+SHOWN = [
+    act(1, "Vera opens the salaries", "openat", S, "r", "vera", "vera"),
+    act(1, "Leo opens the salaries, with the account of Vera", "openat", S, "r", "leo", "vera"),
+    act(1, "Mia tries to open the salaries, and she cannot", "openat", S, "r", "mia", "mia", False),
+    act(1, "Tom writes a new file in /etc/sudoers.d", "openat", D + "tom", "w", "tom", "root"),
+    act(1, "Leo runs a program as root", "execve", "/usr/bin/systemctl", "x", "leo", "root"),
+    act(0, "the service payroll reads the salaries (all day long)", "openat", S, "r", None, "payroll"),
+    act(0, "the copy of the night reads the salaries", "openat", S, "r", "root", "root"),
+    act(0, "Nina reads the holidays", "openat", H, "r", "nina", "nina"),
+    act(0, "sudo reads its own rules", "openat", D + "backup", "r", "leo", "root"),
+    act(0, "Leo runs ls, as himself", "execve", "/usr/bin/ls", "x", "leo", "leo"),
+    act(0, "cron starts a program as root", "execve", "/usr/bin/tar", "x", "root", "root"),
+    act(0, "a service starts a program as root", "execve", "/usr/bin/date", "x", None, "root"),
+]
+MORE = [
+    act(1, "another person opens the salaries as root", "openat", S, "r", "nina", "root"),
+    act(1, "another person tries to open the salaries", "openat", S, "r", "tom", "tom", False),
+    act(1, "another person writes in /etc/sudoers.d", "openat", D + "zz-new", "w", "mia", "root"),
+    act(1, "another person runs another program as root", "execve", "/usr/bin/nano", "x", "nina", "root"),
+    act(0, "Ada opens the orders", "openat", "/srv/orders/june.csv", "r", "ada", "ada"),
+    act(0, "the website opens a page", "openat", "/srv/site/index.html", "r", None, "www"),
+    act(0, "Ada runs less, as herself", "execve", "/usr/bin/less", "x", "ada", "ada"),
+]
+
+class Bad(Exception):
+    pass
+
+def user(v):
+    if v in ("unset", "-1"):
+        return UNSET
+    if re.fullmatch(r"\d+", v):
+        return int(v)
+    if v in UID:
+        return UID[v]
+    try:
+        return pwd.getpwnam(v).pw_uid
+    except KeyError:
+        raise Bad("there is no user " + v)
+
+FIELDS = ("arch", "path", "dir", "perm", "auid", "uid", "euid", "success", "exe", "key")
+
+def parse(line):
+    if line.lstrip().startswith("#"):
+        return None
+    if "'" in line or '"' in line:
+        raise Bad("a file of rules has no quotes")
+    w = line.split()
+    if not w or w[0] in ("-D", "-b", "-f", "-e", "-r", "--backlog_wait_time", "--loginuid-immutable"):
+        return None
+    r = dict(write=True, sys=set(), f=[], key=None)
+    if w[0].startswith("-") and w[0] not in ("-a", "-A", "-w"):
+        raise Bad("a rule begins with -a or with -w")
+    seen = set()
+    while w:
+        o = w.pop(0)
+        if o not in ("-a", "-A", "-w", "-p", "-F", "-S", "-k"):
+            raise Bad("I do not know " + o)
+        if not w:
+            raise Bad("there is nothing after " + o)
+        v = w.pop(0)
+        if o != "-S" and o != "-F":
+            if o in seen:
+                raise Bad(o + " is there twice")
+            seen.add(o)
+        if o in ("-a", "-A"):
+            p = set(v.split(","))
+            if len(p) != 2 or "exit" not in p or not p & {"always", "never"}:
+                raise Bad("after -a goes always,exit")
+            r["write"] = "always" in p
+        elif o == "-w":
+            r["f"].append(("watch", "=", v.rstrip("/")))
+        elif o == "-p":
+            r["f"].append(("perm", "=", v))
+        elif o == "-k":
+            r["key"] = v
+        elif o == "-S":
+            r["sys"] |= set(v.split(","))
+        else:
+            m = re.fullmatch(r"([a-z0-9]+)(!=|>=|<=|=|>|<)(.+)", v)
+            if not m:
+                raise Bad("after -F goes field=value, without spaces")
+            k, op, x = m.groups()
+            if k not in FIELDS:
+                raise Bad("this small tool does not know the field " + k)
+            if k == "key":
+                r["key"] = x
+            else:
+                r["f"].append((k, op, user(x) if k in ("auid", "uid", "euid") else x.rstrip("/") if k == "dir" else x))
+    if "-w" in seen and ("-a" in seen or "-A" in seen or r["sys"]):
+        raise Bad("-w goes with -p and -k only")
+    if "-w" not in seen and not seen & {"-a", "-A"}:
+        raise Bad("the rule has no -a always,exit")
+    if "-w" in seen and any(k not in ("watch", "perm") for k, _, _ in r["f"]):
+        raise Bad("-w does not go with -F. Use the long form")
+    for k, op, x in r["f"]:
+        if k in ("path", "dir", "watch") and ("*" in x or not x.startswith("/")):
+            raise Bad("a path is written whole, from / and without *")
+        if k == "perm" and (not x or set(x) - set("rwxa")):
+            raise Bad("the permissions are the letters r w x a")
+        if k == "success" and x not in ("yes", "no", "1", "0"):
+            raise Bad("success is yes or no")
+        if k == "arch" and x not in ("b64", "b32", "x86_64", "aarch64"):
+            raise Bad("arch is b64 or b32")
+    if r["key"] and len(r["key"]) > 31:
+        raise Bad("a key has 31 letters at most")
+    return r
+
+def fits(r, e):
+    if r["sys"] and not r["sys"] & {e["sys"], "all"}:
+        return False
+    for k, op, x in r["f"]:
+        if k in ("watch", "dir", "path"):
+            is_dir = k == "dir" or (k == "watch" and (os.path.isdir(x) or x == D.rstrip("/")))
+            t = e["path"] == x or (is_dir and e["path"].startswith(x + "/"))
+        elif k == "perm":
+            t = e["perm"] in x
+        elif k == "arch":
+            t = x != "b32"
+        elif k == "exe":
+            t = e["sys"] == "execve" and e["path"] == x
+        elif k == "success":
+            t = (x in ("yes", "1")) == e["ok"]
+        else:
+            n = e["auid"] if k == "auid" else e["uid"]
+            t = {"=": n == x, "!=": n != x, ">=": n >= x, "<=": n <= x, ">": n > x, "<": n < x}[op]
+            if op == "!=":
+                op = "="
+        if op == "!=":
+            t = not t
+        if not t:
+            return False
+    return True
+
+def verdict(rules, e):
+    for r in rules:
+        if fits(r, e):
+            return r if r["write"] else None
+    return None
+
+def main():
+    check = "--check" in sys.argv
+    rules = []
+    try:
+        lines = open(FILE).read().splitlines()
+    except OSError:
+        print("I cannot read " + FILE); return 1
+    for n, l in enumerate(lines, 1):
+        try:
+            r = parse(l)
+        except Bad as b:
+            print("Line %d of %s: %s." % (n, FILE, b)); return 1
+        if r:
+            rules.append(r)
+    if check:
+        for e in SHOWN + MORE:
+            r = verdict(rules, e)
+            if e["want"] and not r:
+                print("Something is missing in the notebook: %s." % e["text"]); return 1
+            if e["want"] and not r["key"]:
+                print("The rule works, but it has no key (-k). Without it, nobody finds the line later."); return 1
+            if r and not e["want"]:
+                print("Too much noise. This should not be written: %s." % e["text"]); return 1
+        return 0
+    bad = 0
+    print("%-6s %-9s %-10s %s" % ("", "should", "is", "what happens"))
+    for e in SHOWN:
+        r = verdict(rules, e)
+        ok = bool(r) == bool(e["want"])
+        bad += not ok
+        print("%-6s %-9s %-10s %s%s" % ("ok" if ok else "WRONG", "written" if e["want"] else "quiet", "written" if r else "quiet", e["text"], "   [%s]" % (r["key"] or "no key") if r else ""))
+    print("\nRules: %d. %s" % (len(rules), "All as it should be." if not bad else "%d lines are not as they should." % bad))
+    return 0
+
+sys.exit(main())
