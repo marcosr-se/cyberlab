@@ -1,0 +1,5 @@
+# The folders that this machine shares with NFS. It is switched off until summer
+/srv/brochures   *(ro,all_squash)
+/srv/backups     10.13.37.40(ro,root_squash)
+/srv/homes       *(rw,no_root_squash)
+/srv/scans       10.13.37.25(rw,all_squash)

@@ -1,0 +1,168 @@
+{
+  "about": "Names, mail and the state of the machines: small answers that together draw a whole company. Find what they say, and leave only what somebody needs.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "services-2",
+        "ips": {
+          "front": 10
+        },
+        "memory": "768m"
+      },
+      {
+        "name": "laptop",
+        "image": "services-2-laptop",
+        "ips": {
+          "front": 30
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {"label":"root@target","container":"target","user":"root","side":"fix"},
+    {"label":"nina@laptop","container":"laptop","user":"nina","side":"attack"}
+  ],
+  "commands": [
+    ["ss -lunp","the services that wait on UDP"],
+    ["dig +short @SERVER NAME","asks that server for the address of a name"],
+    ["dig @SERVER DOMAIN axfr","asks for the whole list of names"],
+    ["allow-transfer { ADDRESS; };","BIND: who may take the whole list","code"],
+    ["named-checkconf","looks for mistakes in the settings of the names"],
+    ["snmpwalk -v2c -c public MACHINE BRANCH","asks a machine for a branch of its state"],
+    ["rouser NAME authpriv","SNMP: this user reads, with a password and encrypted","code"],
+    ["VRFY NAME","mail: does this person exist?","code"],
+    ["mynetworks = ADDRESSES","Postfix: whose mail is sent to the whole world","code"],
+    ["disable_vrfy_command = yes","Postfix: do not say who exists","code"],
+    ["/FOLDER 192.0.2.7(ro,root_squash)","NFS: who may have a folder, and what for","code"]
+  ],
+  "tasks": [
+    {
+      "id": "names",
+      "points": 15,
+      "side": "attack",
+      "key": "names",
+      "review": true,
+      "ask": "In the whole list there is a machine that nobody uses, and that nobody has switched off. Write its name, without `.lantern.lab`.",
+      "hints": [
+        "Leo left a note about it in the same list.",
+        "Look for the line of the kind `TXT`.",
+        "`dig @target lantern.lab axfr`, and the name is at the beginning of the line that has a text in quotes."
+      ],
+      "solution": "```\ndig @target lantern.lab axfr\n```\n\nThe line `TXT` says that it is not in use since 2024. No page has a link to it, and no search engine knows it. With one question, everybody does."
+    },
+    {
+      "id": "close-names",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-names.sh"
+      },
+      "ask": "Leave the whole list only for the second server of names. Everybody else can go on asking for one name.",
+      "hints": [
+        "The address of the second server is in the sheet.",
+        "Only the line `allow-transfer` changes. Leave the braces and the two `;`.",
+        "`allow-transfer { 10.13.37.20; };`, then `named-checkconf`, and then `station restart names`."
+      ],
+      "solution": "```\nallow-transfer { 10.13.37.20; };\n```\n\nand `station restart names`.\n\nIt does not make the names secret: whoever knows one can still ask for it. It stops giving away the ones that they did not know. And the real repair of the forgotten machine is another one: to ask Leo, and to switch it off."
+    },
+    {
+      "id": "state",
+      "points": 15,
+      "side": "attack",
+      "key": "state",
+      "review": true,
+      "ask": "In the second branch there is a password, in the words of one of the programs. Which one is it?",
+      "hints": [
+        "Most of the lines are the words of `named`, `snmpd` and the mail. One of them copies the stock to the other building.",
+        "Look for the line that has `--password`.",
+        "It is the word that comes just after `--password`, without the quotes."
+      ],
+      "solution": "It is in the line of `stock-copy --password …`.\n\nFrom another computer, without any account in this machine, you have read the list of its programs. For whoever started that one, it was only *a parameter*."
+    },
+    {
+      "id": "close-state",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-state.sh"
+      },
+      "ask": "Repair both. `public` opens nothing any more, the user `watch` can read, the copies take their password from the file, and the password that you have read is worth nothing.",
+      "hints": [
+        "There are three files: `/etc/snmp/snmpd.conf`, `/etc/station/services/copies` and `/etc/lantern/stock.key`.",
+        "In the first one, a line changes for another one. In the second one, only what comes after `stock-copy`. In the third one, you write a new password.",
+        "`rouser watch authpriv` in the place of `rocommunity public`; `exec stock-copy --password-file /etc/lantern/stock.key`; a new word in `stock.key`; and then `station restart state` and `station restart copies`."
+      ],
+      "solution": "In `/etc/snmp/snmpd.conf`, `rouser watch authpriv` in the place of `rocommunity public`. In `/etc/station/services/copies`:\n\n```\nexec stock-copy --password-file /etc/lantern/stock.key\n```\n\nA new password in `/etc/lantern/stock.key`, and `station restart` for `state` and for `copies`.\n\nWith only the first repair, any person with an account here would still see the password. With only the second one, any computer of the network would still read which programs you have, with their names and versions."
+    },
+    {
+      "id": "mail",
+      "points": 10,
+      "side": "attack",
+      "key": "mail",
+      "review": true,
+      "ask": "Which of the three names has a mailbox here?",
+      "hints": [
+        "Come in with `nc target 25`, and wait for the line that begins with `220`.",
+        "Type `VRFY` and one of the names, and press Enter. Then the next one.",
+        "Two of them begin with `550`. The good one is the one that begins with `252`."
+      ],
+      "solution": "The one that answers `252`.\n\nIt is the same flaw as the login page of **Who Are You?**, which said *that customer does not exist*. An answer that is different for the people who exist is a list of people, only slower."
+    },
+    {
+      "id": "close-mail",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-mail.sh"
+      },
+      "ask": "Close the open relay, and stop saying who exists. This machine and the printer go on sending, and the office goes on receiving from everybody.",
+      "hints": [
+        "Two lines of `/etc/postfix/main.cf`. The address of the printer is in the sheet.",
+        "`mynetworks` has to have this machine and the printer, with a space between them. `disable_vrfy_command` changes from `no` to `yes`.",
+        "`mynetworks = 127.0.0.0/8 10.13.37.25` and `disable_vrfy_command = yes`. Then `station restart mail`."
+      ],
+      "solution": "```\nmynetworks = 127.0.0.0/8 10.13.37.25\ndisable_vrfy_command = yes\n```\n\nand `station restart mail`.\n\nTo receive mail for `lantern.lab` does not depend on that list. That is why everybody can still write to the office, and nobody can write through it."
+    },
+    {
+      "id": "exports",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "c"
+      ],
+      "review": true,
+      "ask": "Which of the four folders gives control of this machine to anybody with a laptop on the network?\n\n**a)** `/srv/brochures` · **b)** `/srv/backups` · **c)** `/srv/homes` · **d)** `/srv/scans`\n\nAnswer with the letter.",
+      "hints": [
+        "Look first at who may have it, and then at what they may do.",
+        "Two of them are for everybody. One of those two only lets them read, and as nobody.",
+        "Look for `*`, `rw` and `no_root_squash` in the same line."
+      ],
+      "solution": "**c.** `*` is everybody, `rw` lets them write, and `no_root_squash` believes them when they say that they are root.\n\nWhoever is root on their own laptop can leave there a program that belongs to root and has the letter `s`. You know the rest from **Climbing to Root I**. The repair has two parts: a list of machines in the place of `*`, and `root_squash`, which is what NFS does if you say nothing."
+    },
+    {
+      "id": "alarm",
+      "points": 15,
+      "side": "detect",
+      "key": "alarm",
+      "review": true,
+      "ask": "During that week, one computer took the whole list, and it is not the second server. Write its address.",
+      "hints": [
+        "The word that asks for everything is `AXFR`, in capitals in this record.",
+        "There are eight lines with that word. Seven of them are right, one for each night.",
+        "`grep AXFR /var/log/named/queries.log`, and look for the address that is not `10.13.37.20`. The number after `#` is not part of it."
+      ],
+      "solution": "```\ngrep AXFR /var/log/named/queries.log\n```\n\nSeven are from `10.13.37.20`, at two in the morning. The other one came in the middle of the day.\n\nIt makes a perfect alarm: ***ring if somebody who is not the second server asks for AXFR***. It never rings on a normal day. And if you `grep` that address, you see what it did a moment later: it asked for the forgotten machine."
+    },
+    {
+      "id": "outside",
+      "points": 20,
+      "side": "attack",
+      "ask": "After the exercise outside, choose one of the services. Which small answer helped you to go on, and which line of its settings would have kept it quiet?",
+      "model": "Compare yours with this shape:\n\n- **The small answer**: with NFS, the list of shared folders, which anybody could ask for. With SMTP, a name that exists, and with that name a list of passwords is already worth trying.\n- **The line**: a list of machines in the place of `*`, and `root_squash`. Or `disable_vrfy_command = yes`.\n- **What the line does not repair**: if the password of that person is weak, somebody will find the name in another place. To keep quiet gives you time. It is one more layer, not the wall.\n\nIf you have written the third point, you already think like the person who has to decide what to repair first."
+    }
+  ]
+}

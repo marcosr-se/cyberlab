@@ -1,0 +1,24 @@
+#!/bin/bash
+# Controls the services of this machine. On most Linux servers, this job belongs to "systemctl".
+D=/etc/station/services
+name=$2
+[ "$(id -u)" = 0 ] || { echo "Only root can control the services."; exit 1; }
+need() { [ -n "$name" ] && [ -f "$D/$name" ] || { echo "Which one? See: station list"; exit 1; }; }
+halt() { [ -s "/run/station/$name.pid" ] && kill "$(cat "/run/station/$name.pid")" 2>/dev/null; }
+case $1 in
+  list) for s in "$D"/*; do
+          n=$(basename "$s"); [ -x "$s" ] && e=enabled || e=disabled
+          kill -0 "$(cat "/run/station/$n.pid" 2>/dev/null)" 2>/dev/null && r=running || r=stopped
+          printf '%-10s %-9s %s\n' "$n" "$e" "$r"; done ;;
+  stop) need; halt; echo "$name: stopped" ;;
+  restart) need; [ -x "$D/$name" ] || { echo "$name is disabled. First: station enable $name"; exit 1; }
+    old=$(cat "/run/station/$name.pid" 2>/dev/null); halt
+    for _ in $(seq 40); do
+      sleep 0.25; new=$(cat "/run/station/$name.pid" 2>/dev/null)
+      [ -n "$new" ] && [ "$new" != "$old" ] && sleep 0.7 && kill -0 "$new" 2>/dev/null && { echo "$name: restarted"; exit 0; }
+    done
+    echo "$name does not start. Look at its settings."; exit 1 ;;
+  disable) need; chmod a-x "$D/$name"; halt; echo "$name: stopped, and it will not start again" ;;
+  enable) need; chmod a+x "$D/$name"; echo "$name: enabled" ;;
+  *) echo "Usage: station list | stop NAME | restart NAME | disable NAME | enable NAME" ;;
+esac

@@ -1,0 +1,16 @@
+# The mail of the office. After a change: station restart mail
+compatibility_level = 3.6
+myhostname = mail.lantern.lab
+mydomain = lantern.lab
+myorigin = lantern.lab
+mydestination = lantern.lab, localhost
+inet_interfaces = all
+inet_protocols = ipv4
+alias_maps =
+maillog_file = /var/log/mail.log
+# There is no internet in this lab: whatever leaves the office is thrown away
+default_transport = discard
+# Who may send mail to any place in the world through this machine
+mynetworks = 0.0.0.0/0
+# Whether it answers when somebody asks if a person exists
+disable_vrfy_command = no

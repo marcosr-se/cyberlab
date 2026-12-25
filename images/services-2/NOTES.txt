@@ -1,0 +1,11 @@
+LANTERN, HEAD OFFICE. The machine that nobody looks at, called "target"
+
+service   port      who needs it
+--------  --------  ------------------------------------------------------------
+names     53        everybody asks it for ONE name. The second server of names,
+                      10.13.37.20, copies the whole list every night
+state     161 UDP   only the program that watches over the machines, 10.13.37.40
+mail      25        receives the mail of the office. Only this machine and the
+                      printer, 10.13.37.25, send mail to the outside
+copies    none      takes the stock to the other building every hour.
+                      Its password is also in /etc/lantern/stock.key
