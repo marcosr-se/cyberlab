@@ -34,5 +34,5 @@ for k, x in cards.items(): save(f"cards/{of[k]}.txt", [base64.b64encode(x.encode
 days = sorted(R.sample(range(20, 240), 4)); uses = [today - timedelta(days=d) for d in days][::-1]; alone = R.randrange(4)
 why = ["the server of the accounts did not answer", "the second step was down for the whole company", "Ada was in hospital, and the shop was down", "the certificate of the login page had run out"]; R.shuffle(why)
 save("emergency.log", [f"{d} {R.randint(9, 22):02d}:{R.randint(10, 59)} login emergency-1 success" for d in uses])
-save("book.txt", ["What has happened, and who opened the envelope", ""] + [f"{d}  {w}. Envelope opened by {R.choice(['Vera', 'Ada', 'Tom'])}, closed again, and new password." for i, (d, w) in enumerate(zip(uses, why)) if i != alone])
+save("book.txt", ["What has happened, and who opened the envelope", ""] + [f"{d}  {w}. Envelope opened by {R.choice(['Vera', 'Tom'])}, closed again, and new password." for i, (d, w) in enumerate(zip(uses, why)) if i != alone])
 print(f"back={back}\ncreep={creep}\nboth={both}\ncard={of['good']}\nglass={uses[alone]}")

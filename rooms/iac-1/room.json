@@ -1,0 +1,140 @@
+{
+  "about": "Companies write their servers in a file, and a program builds them. Read the file, find the flaw, and repair it before it exists.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "iac-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {"label":"student@target","container":"target","user":"student","side":"fix"}
+  ],
+  "commands": [
+    ["resource \"KIND\" \"NAME\" { … }","Terraform: a thing that will exist","code"],
+    ["var.NAME","Terraform: a gap that is filled in from outside","code"],
+    ["tf-check FILE.tf","says if Terraform can read the file"],
+    ["terraform plan","tells what it would do, and does nothing","code"],
+    ["yaml-check FILE.yaml","says if Kubernetes can read the file"],
+    ["runAsNonRoot: true","Kubernetes: this container never runs as root","code"],
+    ["grep -A 7 WORD FILE","also shows the seven lines after each one"],
+    ["grep -n WORD FILE","also writes the number of each line"]
+  ],
+  "tasks": [
+    {
+      "id": "door",
+      "points": 10,
+      "side": "detect",
+      "answers": [
+        "aws_db_instance.orders"
+      ],
+      "review": true,
+      "ask": "Which **resource** holds the data of the customers and has an address on the internet, although nobody needs it? Write its complete name, with the dot.",
+      "hints": [
+        "Look for the word *publicly*.",
+        "The complete name is the kind and the name, with a dot between them.",
+        "It is the `resource` of the database: `aws_db_instance` and `orders`."
+      ],
+      "solution": "`aws_db_instance.orders`, because of `publicly_accessible = true`. Only the shop talks with it. Somebody switched it on one day to look at it from home.\n\nPort 443 is also open to everybody, and that one is right: it is the shop. The same line can be good or bad. It depends on what is behind."
+    },
+    {
+      "id": "state",
+      "points": 10,
+      "side": "detect",
+      "key": "state",
+      "review": true,
+      "ask": "In the state there is a secret that does not appear in `main.tf`: the one of the key of `backup`. What is it?",
+      "hints": [
+        "It is a text, and you do not have to decode anything.",
+        "Look for the word `secret` in `terraform.tfstate`.",
+        "`grep secret terraform.tfstate`"
+      ],
+      "solution": "`grep secret terraform.tfstate`\n\nWhoever can read this file has the keys of the copies, without having attacked anything. That is why one looks for `*.tfstate` at the beginning of any review."
+    },
+    {
+      "id": "tf",
+      "points": 25,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-tf.sh"
+      },
+      "ask": "Repair `main.tf`: the bucket, port 22, and the three things of the database. The shop has to go on selling, and Ada has to go on coming in from the office.",
+      "hints": [
+        "Go down the table, line by line. There are six words to change, and one line to replace.",
+        "There are two `cidr_blocks`. The one of port 443 stays. The one of port 22 becomes `[var.office]`, without quotes.",
+        "In the database: `storage_encrypted = true`, `publicly_accessible = false`, and in the place of the line of the password, `manage_master_user_password = true`."
+      ],
+      "solution": "```hcl\n  block_public_policy     = true\n  restrict_public_buckets = true\n\n    cidr_blocks = [var.office]\n\n  manage_master_user_password = true\n  storage_encrypted           = true\n  publicly_accessible         = false\n```\n\nThe old password was in the file and in all its versions. So, besides taking it away, it has to be **changed**. Here the database makes a new one."
+    },
+    {
+      "id": "plan",
+      "points": 15,
+      "side": "detect",
+      "answers": [
+        "aws_db_instance.orders"
+      ],
+      "ask": "Which resource would be destroyed and made again, empty? Write its complete name.",
+      "hints": [
+        "Look for `must be replaced`.",
+        "The symbol is `-/+`: first it destroys, and then it creates.",
+        "It is the database, because of `forces replacement`."
+      ],
+      "solution": "`aws_db_instance.orders`. Your repair was right, and `apply` would have deleted all the orders. A disk cannot be encrypted while it is being used: Terraform solves it by making another one. And with `skip_final_snapshot = true`, without keeping a copy before.\n\nIt is done in another way: a copy of the database, an encrypted copy of that copy, a new database from it, and one night the shop changes from one to the other. And in the file, `deletion_protection = true`, so that nobody can do this by mistake."
+    },
+    {
+      "id": "pod",
+      "points": 25,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-pod.sh"
+      },
+      "ask": "Repair `shop.yaml`: without the machine inside, without root, without privileges, and with a fixed version.",
+      "hints": [
+        "The two blocks of the volume are at the end, from `volumeMounts:` on. Delete them.",
+        "In the place of `privileged: true` go the lines of the example, with the same spaces at the beginning.",
+        "The image ends in `shop:2.4.1`. Then `yaml-check shop.yaml`."
+      ],
+      "solution": "```yaml\n    spec:\n      containers:\n        - name: shop\n          image: registry.lantern.example/shop:2.4.1\n          ports:\n            - containerPort: 8080\n          securityContext:\n            runAsNonRoot: true\n            allowPrivilegeEscalation: false\n            readOnlyRootFilesystem: true\n            capabilities:\n              drop: [\"ALL\"]\n```\n\nPort 8080, and not 80, has its reason: without root, a program cannot open the small ones. If the shop breaks because it wants to write on its disk, give it one folder for that, and not the machine."
+    },
+    {
+      "id": "hidden",
+      "points": 10,
+      "side": "attack",
+      "key": "hidden",
+      "review": true,
+      "ask": "What is the password of the payments?",
+      "hints": [
+        "You have already undone base64 many times.",
+        "`echo TEXT | base64 -d`, with the text of `secret.yaml`.",
+        "Copy only what comes after `password:`."
+      ],
+      "solution": "`echo TEXT | base64 -d`, with the text of the file. There was no key, because nothing was locked.\n\nThere are programs that do encrypt these files so that they can live in `git` (Sealed Secrets, SOPS), and others that bring the secret from a safe when the pod starts."
+    },
+    {
+      "id": "boss",
+      "points": 10,
+      "side": "detect",
+      "key": "boss",
+      "ask": "Which **ServiceAccount** can do everything in the whole cluster? Write only its name.",
+      "hints": [
+        "There are two bindings with `cluster-admin`. One is for a group of people.",
+        "In the other one, look at `subjects`: `kind: ServiceAccount`, and the `name` below it.",
+        "The binding is called `to-try-something`."
+      ],
+      "solution": "The one of the binding `to-try-something`. Somebody could not make something work, gave it everything *to try*, it worked, and there it is.\n\nIf that program has a flaw, whoever comes in through it governs the cluster. Look for this binding first in any cluster: there is almost always one, and its name almost always sounds like this."
+    },
+    {
+      "id": "note",
+      "points": 20,
+      "side": "learn",
+      "ask": "Leo has written these files, and you have to review them. Write him the note: the three most serious things, in order, with the reason for each one; what must **not** be done tomorrow; and something good.",
+      "model": "Leo, good idea to have it in a file: in ten minutes I have seen what would have taken me a day of clicking. Before we go on, three things.\n\n1. **The secrets.** The password of the database and the key of the copies are in `main.tf` and in the state, and both are in `git`. They have to be changed today, also if we delete the files, because the old versions stay. For whoever has the repository, they are already open.\n2. **The database looks at the internet**, with that password. Only the shop needs it. It is one word.\n3. **The program `to-try-something`** can do everything in the cluster, and the shop has the whole disk of the machine inside. Any flaw of the shop would end in everything. I have left you the `shop.yaml` corrected.\n\n**What we must not do tomorrow:** `apply`. The plan says `-/+` on the database: it would delete it and make another one, empty. Closing it to the internet and changing the password can be done at once, separately. For the encryption, we make a copy first, and choose a night together.\n\nIf you like, on Thursday we put Trivy in the pipeline, and next time it tells you before I do.\n\n(Did you put the secrets before the open port? Did you see that the most dangerous thing of the whole room was the repair?)"
+    }
+  ]
+}

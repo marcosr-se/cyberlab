@@ -1,0 +1,7 @@
+#!/usr/bin/env python3
+# Can Kubernetes read this file?
+import sys, yaml
+if len(sys.argv) != 2: sys.exit("yaml-check FILE.yaml")
+try: docs = [d for d in yaml.safe_load_all(open(sys.argv[1])) if d]
+except yaml.YAMLError as e: m = getattr(e, "problem_mark", None); sys.exit(f"{sys.argv[1]}: I cannot read it" + (f", near line {m.line + 1}" if m else "") + f". {getattr(e, 'problem', '') or ''}")
+for d in docs: print(f"{sys.argv[1]}: {d.get('kind')} {d.get('metadata', {}).get('name')}, it can be read.")

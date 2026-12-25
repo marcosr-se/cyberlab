@@ -418,4 +418,4 @@ You can say what a container is, and what it is not. You can open an image and f
 
 For your portfolio, take one Dockerfile of your own and do the same four repairs. Two lines before and two lines after say more than a certificate.
 
-Write your five lines in the notebook. If you have not done it yet, go to **Someone Else's Computer**: the computer under all these containers is almost always rented.
+Write your five lines in the notebook. If you have not done it yet, go to **Someone Else's Computer**: the computer under all these containers is almost always rented. And how all this is written when there are hundreds of containers is in **Buildings Written in a File**.

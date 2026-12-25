@@ -1,0 +1,27 @@
+Terraform used the selected providers to generate the following execution plan.
+Resource actions are indicated with the following symbols:
+  ~ update in-place
+-/+ destroy and then create replacement
+
+Terraform will perform the following actions:
+
+  # aws_db_instance.orders must be replaced
+-/+ resource "aws_db_instance" "orders" {
+      ~ address             = "orders.example.eu-west-1.rds.amazonaws.com" -> (known after apply)
+      ~ publicly_accessible = true -> false
+      ~ storage_encrypted   = false -> true # forces replacement
+        # (6 unchanged attributes hidden)
+    }
+
+  # aws_s3_bucket_public_access_block.orders will be updated in-place
+  ~ resource "aws_s3_bucket_public_access_block" "orders" {
+      ~ block_public_policy     = false -> true
+      ~ restrict_public_buckets = false -> true
+    }
+
+  # aws_security_group.shop will be updated in-place
+  ~ resource "aws_security_group" "shop" {
+      ~ ingress = [ 22: "0.0.0.0/0" -> "198.51.100.20/32" ]
+    }
+
+Plan: 1 to add, 2 to change, 1 to destroy.

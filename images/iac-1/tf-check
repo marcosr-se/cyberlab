@@ -1,0 +1,3 @@
+#!/bin/bash
+# Can Terraform read this file? (terraform validate, without asking Amazon for anything.)
+hcl2json "${1:?tf-check FILE.tf}" > /dev/null && echo "$1: it can be read."
