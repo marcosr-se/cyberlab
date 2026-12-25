@@ -7,7 +7,7 @@ import { PROMPT } from "../content.js";
 const WHOLE = new Set(["find", "nmap", "openssl", "java", "tshark", "pwsh", "yara", "ps", "nc", "exiftool"]);
 // Parts of the shell itself, taught as ideas in bash-1.
 const WORDS = /^(?:do|then|else|if|while|!|done|fi|time|\(|\{)\s+/;
-const SKIP = new Set(["python", "java", "yaml", "json", "html"]);
+const SKIP = new Set(["spl", "kql", "python", "java", "yaml", "json", "html"]);
 
 // "grep -vc x a.txt | wc -l" → [["grep", ["-v", "-c"]], ["wc", ["-l"]]]
 export function parse(text) {

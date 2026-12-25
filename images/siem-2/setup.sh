@@ -1,7 +1,7 @@
 #!/bin/bash
 # gen.py invents a day of records and prints the answers. Nothing in it is real.
 set -e
-H=/home/student; A=$(mktemp)
+H=/home/student; A=$(mktemp); install -d -o www -g www /var/log/site
 python3 /lab/gen.py $H/records > "$A"
 got() { sed -n "s/^$1=//p" "$A"; }
 lab-answer user "$(got user)"
