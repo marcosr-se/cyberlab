@@ -62,6 +62,13 @@ test("each room goes in short steps and leads to the next one", () => {
   }
 });
 
+test("when a lesson names another room, that room exists", () => {
+  const titles = catalog().rooms.map((r) => r.title), others = ["Group Policy", "Maven Central", "Hack The Box", "Web Security Academy", "OWASP Juice Shop"];
+  for (const r of loadRooms())
+    for (const [, name] of [lesson(r), JSON.stringify(r.tasks)].join("\n").matchAll(/\b(?:in|of|from|is|as|with|and|to|before|after) \*\*([A-Z][\w',-]*(?: [\w',-]+)* [A-Z][\w',-]*)\*\*/g))
+      if (!/[A-Z]{2}/.test(name)) assert.ok(titles.includes(name) || others.includes(name), `${r.id}: there is no room with the name ${name}`);
+});
+
 test("the shape of an answer helps with the format and gives nothing away", () => {
   const of = (a) => shape({ answers: [a] });
   assert.deepEqual(["marta", "FLAG{ab12}", "13", "10.13.37.10", "21:05:33", "/etc/passwd"].map(of), ["", "FLAG{…}", "A number", "An address: 0.0.0.0", "00:00:00", "The whole path: /…"]);

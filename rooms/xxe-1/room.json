@@ -123,7 +123,7 @@
         "Almost all the lines are the same. Which one says something about UTF-16?",
         "`file * | grep UTF-16`"
       ],
-      "solution": "`file * | grep UTF-16`\n\nTo write in UTF-16 is not a crime: many Windows programs do it. But only one of twenty-five, and with an order inside, deserves to be opened."
+      "solution": "`file * | grep 'UTF-16'`\n\nTo write in UTF-16 is not a crime: many Windows programs do it. But only one of twenty-five, and with an order inside, deserves to be opened."
     },
     {
       "id": "secret",

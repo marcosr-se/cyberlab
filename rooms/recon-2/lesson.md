@@ -24,7 +24,7 @@ ls . website
 | `inventory.txt` | the machines that the company believes that it has |
 | `advert.txt` | an advertisement for a job, also for tonight |
 
-> **One rule, before you start.** Lantern Supplies does not exist, and you can look at everything. In real life, do this only with yourself, or with a company that has asked you in writing, as you learnt in **Rules of the Game**. To collect the life of a person because it is public is not a game, and in Europe it is against the law.
+> **One rule, before you start.** Lantern Supplies does not exist, and you can look at everything. In real life, do this only with yourself, or with a company that has asked you in writing, as you learnt in **Rules of Engagement**. To collect the life of a person because it is public is not a game, and in Europe it is against the law.
 
 ## A document remembers who made it
 
