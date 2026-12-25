@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Tries the policies of ~/office/policies.json with situations of every day. It changes nothing.
+
+    whatif                 the fifteen situations, and what happens in each one
+    whatif NUMBER          one of them, policy by policy
+The names of the settings are the real ones of Microsoft. The people and the places are invented."""
+import json, os, sys
+HERE = os.environ.get("OFFICE") or os.path.expanduser("~/office")
+STAFF = open(f"{HERE}/people.txt").read().split(); USERS = STAFF + ["printer", "emergency-1", "emergency-2"]; ADMINS = ["ada", "emergency-1", "emergency-2"]
+STATES = ["enabled", "disabled", "enabledForReportingButNotEnforced"]; TYPES = ["all", "browser", "mobileAppsAndDesktopClients", "exchangeActiveSync", "other"]
+OFFICE365 = ["Mail", "Files"]; WEB, PHONE, EAS, OLD = TYPES[1:5]
+def stop(text): sys.exit("policies.json: " + text)
+def situation(what, user, app="Mail", client=WEB, trusted=False, mfa=True, ours=False): return dict(what=what, user=user, app=app, client=client, trusted=trusted, mfa=mfa, ours=ours)
+def stranger(p, app="Mail"): return situation(f"a stranger with the good password of {p}, without the telephone", p, app, mfa=False)
+S = [situation("Nina, in the office", "nina", trusted=True, ours=True), situation("Tom, at home, with his telephone in his hand", "tom", "Files"),
+ situation("Vera, on a trip to Japan, with her laptop and her telephone", "vera", ours=True), stranger("vera"), stranger("leo", "Shop panel"),
+ situation("the printer, in the office, sends an email", "printer", client=OLD, trusted=True, mfa=False), situation("somebody far away, with the password of the printer", "printer", client=OLD, mfa=False),
+ situation("an old mail program, with the good password of Mia", "mia", client=OLD, mfa=False), situation("the mail of a very old telephone (ActiveSync), with the good password of Hugo", "hugo", client=EAS, mfa=False),
+ situation("Ada, at home, with her laptop of the company and her key", "ada", "Shop panel", ours=True), situation("Ada, with her key, on the computer of a hotel", "ada", "Shop panel"),
+ situation("a stranger who has fooled Ada: password and code, on their own computer", "ada"),
+ situation("emergency-1, on the day when the service of the second step is down", "emergency-1", "Shop panel", mfa=False), situation("emergency-2, on that same day", "emergency-2", "Mail", mfa=False),
+ situation("a new employee, at home, opens the panel of the shop", "leo", "Shop panel", PHONE)]
+def read():
+    try: P = json.load(open(f"{HERE}/policies.json"))
+    except OSError: stop("I cannot find it. Press Reset to begin again.")
+    except ValueError as e: stop(f"line {e.lineno}: this is not good JSON ({e.msg}). Look at the commas, the quotes and the brackets around there.")
+    if not isinstance(P, list) or not all(isinstance(p, dict) for p in P): stop("it has to be a list of policies, between [ and ].")
+    for p in P:
+        name = p.get("displayName", "a policy without a name"); c = p.get("conditions", {}); g = p.get("grantControls", {})
+        if not isinstance(c, dict) or not isinstance(g, dict): stop(f"{name}: conditions and grantControls go between {{ and }}.")
+        u, a, l = c.get("users", {}), c.get("applications", {}), c.get("locations", {})
+        if p.get("state") not in STATES: stop(f'{name}: the state is one of these: {", ".join(STATES)}')
+        def each(box, key, allowed, needed=False):
+            v = box.get(key, [])
+            if not isinstance(v, list): stop(f'{name}: {key} is a list, between [ and ].')
+            if needed and not v: stop(f"{name}: {key} is empty or missing.")
+            for x in v:
+                if x not in allowed: stop(f"{name}: in {key} I do not know {json.dumps(x)}. Here you can write: {', '.join(allowed) if len(allowed) < 12 else 'All, or the name of an account, such as tom or emergency-1'}.")
+        each(u, "includeUsers", ["All"] + USERS); each(u, "excludeUsers", USERS + ["All"]); each(u, "includeRoles", ["Global Administrator"]); each(u, "excludeRoles", ["Global Administrator"])
+        if not u.get("includeUsers") and not u.get("includeRoles"): stop(f"{name}: it is for nobody. It needs includeUsers or includeRoles.")
+        each(a, "includeApplications", ["All", "Office365", "Mail", "Files", "Shop panel"], True); each(a, "excludeApplications", ["Office365", "Mail", "Files", "Shop panel"])
+        each(c, "clientAppTypes", TYPES, True); each(l, "includeLocations", ["All", "AllTrusted"], "locations" in c); each(l, "excludeLocations", ["AllTrusted"])
+        if g.get("operator") not in ("AND", "OR"): stop(f"{name}: the operator is AND or OR.")
+        each(g, "builtInControls", ["block", "mfa", "compliantDevice"], True)
+        if "block" in g["builtInControls"] and len(g["builtInControls"]) > 1: stop(f"{name}: block goes alone.")
+    return P
+def fits(p, s):
+    c = p["conditions"]; u, a, l = c["users"], c["applications"], c.get("locations"); admin = s["user"] in ADMINS
+    role = lambda k: admin and bool(u.get(k)); who = lambda k: s["user"] in u.get(k, []) or "All" in u.get(k, [])
+    app = lambda k: s["app"] in a.get(k, []) or "All" in a.get(k, []) or ("Office365" in a.get(k, []) and s["app"] in OFFICE365)
+    place = lambda k: "All" in l.get(k, []) or ("AllTrusted" in l.get(k, []) and s["trusted"])
+    return ((who("includeUsers") or role("includeRoles")) and not who("excludeUsers") and not role("excludeRoles") and app("includeApplications") and not app("excludeApplications")
+            and ("all" in c["clientAppTypes"] or s["client"] in c["clientAppTypes"]) and (l is None or (place("includeLocations") and not place("excludeLocations"))))
+def judge(P, s):
+    """OUT, STEP (comes in after the second step) or IN (with the password alone), and why."""
+    out, step, why = False, False, []
+    for p in P:
+        name = p["displayName"]; g = p["grantControls"]; have = {"mfa": s["mfa"], "compliantDevice": s["ours"], "block": False}; ask = g["builtInControls"]
+        if p["state"] == "disabled": why.append((name, "is switched off")); continue
+        if not fits(p, s): why.append((name, "does not speak of this")); continue
+        good = (all if g["operator"] == "AND" else any)(have[x] for x in ask); say = "blocks" if ask == ["block"] else ("asks for " + f" {g['operator']} ".join(ask) + (": they have it" if good else ": they do not have it"))
+        if p["state"] != "enabled": why.append((name, f"only writes it down: if it were on, it {say}")); continue
+        why.append((name, say)); out |= not good; step |= good and "mfa" in ask and (g["operator"] == "AND" or not s["ours"] or "compliantDevice" not in ask)
+    return "OUT" if out else "STEP" if step else "IN", why
+SAY = {"OUT": "does not come in", "STEP": "comes in, after the second step", "IN": "COMES IN WITH THE PASSWORD ALONE"}
+if __name__ == "__main__":
+    P = read(); arg = sys.argv[1] if len(sys.argv) == 2 else ""
+    if arg == "--plain":
+        for n, s in enumerate(S, 1): print(n, judge(P, s)[0], s["what"], sep="|")
+        for p in STAFF:
+            for a in ("Mail", "Shop panel"): print(p, judge(P, stranger(p, a))[0], stranger(p, a)["what"], sep="|")
+    elif arg.isdigit() and 1 <= int(arg) <= len(S):
+        s = S[int(arg) - 1]; r, why = judge(P, s); print(f"{arg}. {s['what']}\n")
+        for name, w in why: print(f"   {name}: {w}")
+        print(f"\n   So: {SAY[r]}")
+    elif len(sys.argv) == 1:
+        for n, s in enumerate(S, 1): print(f"{n:>2}  {s['what']:<79} {SAY[judge(P, s)[0]]}")
+    else: sys.exit("whatif, or whatif NUMBER with a number from 1 to 15")

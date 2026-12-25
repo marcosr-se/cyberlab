@@ -1,0 +1,166 @@
+{
+  "about": "Microsoft 365 and Entra from the side of who defends: one stolen account, from a sign-in at night to an invoice with another bank account.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "m365-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {"label":"student@target","container":"target","user":"student","side":"detect"}
+  ],
+  "commands": [
+    ["SigninLogs / AuditLogs / OfficeActivity","who came in / what changed / what was done","code"],
+    ["ResultType == \"0\"","the sign-ins that came in","code"],
+    ["ResultType == \"500121\"","good password, and the second step did not finish","code"],
+    ["make_set(Column)","KQL: the different values, in one cell","code"],
+    ["min(TimeGenerated)","KQL: the first time","code"],
+    ["not(Column has \"word\")","KQL: the lines that do not have it","code"],
+    ["whatif","tries the policies with fifteen situations"],
+    ["whatif 13","one situation, policy by policy"],
+    ["\"state\": \"enabled\"","the policy works. In report-only it only writes","code"],
+    ["\"excludeUsers\": [\"tom\", \"mia\"]","who stays out of the policy","code"],
+    ["\"operator\": \"AND\"","all the controls, and not only one of them","code"]
+  ],
+  "tasks": [
+    {
+      "id": "door",
+      "points": 15,
+      "side": "detect",
+      "key": "door",
+      "review": true,
+      "ask": "From which **address** did the stranger get in?",
+      "hints": [
+        "Ask for the life of the addresses that are not in Spain. In the example, `==` becomes `!=`.",
+        "The ones without any good sign-in did not get in. Of the ones that did, which one was born this Monday, and has many failures?",
+        "`kql 'SigninLogs | where Location != \"ES\" | summarize First = min(TimeGenerated), Good = countif(ResultType == \"0\"), Bad = countif(ResultType != \"0\"), People = dcount(UserPrincipalName) by IPAddress, Location'`"
+      ],
+      "solution": "```\nkql 'SigninLogs | where Location != \"ES\" | summarize First = min(TimeGenerated), Good = countif(ResultType == \"0\"), Bad = countif(ResultType != \"0\"), People = dcount(UserPrincipalName) by IPAddress, Location'\n```\n\nFour addresses came in. One has four people behind it since Friday: it is the VPN. One is a telephone, with no failures. One is the hotel of Vera, in Portugal, also since Friday. And one appeared on Monday, in the middle of the night, with a line of failures before the first yes.\n\nThe others, with fifteen or twenty people and no success, are the noise of every day."
+    },
+    {
+      "id": "prompts",
+      "points": 10,
+      "side": "detect",
+      "key": "prompts",
+      "ask": "How many times did the telephone of Vera ask, for sign-ins **from that address**, without an answer that was good? Write the number.",
+      "hints": [
+        "Which code means that the password was good and the second step did not finish?",
+        "Two conditions, with `and`: the address, and the code. Vera had some of her own from the hotel, and those do not count.",
+        "`kql 'SigninLogs | where IPAddress == \"0.0.0.0\" | summarize count() by ResultType'`, with the address of the first question."
+      ],
+      "solution": "With the address in its place: `SigninLogs | where IPAddress == … | summarize count() by ResultType`, and the line of `500121`.\n\nAll of them were an alarm that nobody was listening to. Before the first of them, the password was already lost. So a single `500121` from a place where you have nobody is a reason to change that password."
+    },
+    {
+      "id": "old",
+      "points": 10,
+      "side": "detect",
+      "key": "old",
+      "review": true,
+      "ask": "Besides the printer, one account still comes in with `Authenticated SMTP`. Which one? Write only what goes before the `@`.",
+      "hints": [
+        "Of all those lines, keep only the ones that came in.",
+        "Two conditions with `and`, and then count by `UserPrincipalName`.",
+        "`kql 'SigninLogs | where ClientAppUsed == \"Authenticated SMTP\" and ResultType == \"0\" | summarize count() by UserPrincipalName'`"
+      ],
+      "solution": "```\nkql 'SigninLogs | where ClientAppUsed == \"Authenticated SMTP\" and ResultType == \"0\" | summarize count() by UserPrincipalName'\n```\n\nIt is not an attack: it is from the office. Probably an old program that sends labels by email. Go and see that person, change the program, and then close the door.\n\nThat is why a policy begins in report-only. This name would have come out by itself."
+    },
+    {
+      "id": "app",
+      "points": 10,
+      "side": "detect",
+      "key": "app",
+      "review": true,
+      "ask": "Which application received permission to **read the mail** without an administrator saying yes? Write its name as it is in the table.",
+      "hints": [
+        "The operation is `Consent to application`.",
+        "The permission is `Mail.Read`. Two applications have it. Who said yes to each one?",
+        "`kql 'AuditLogs | where OperationName == \"Consent to application\" and TargetResources has \"Mail.Read\"'`. Ada is an administrator."
+      ],
+      "solution": "```\nkql 'AuditLogs | where OperationName == \"Consent to application\" and TargetResources has \"Mail.Read\"'\n```\n\nThe one of Ada is the program of the help desk, and she knows why it is there. The other one was accepted with the account of Vera, some minutes after the stranger came in, with `offline_access`.\n\nIt is not enough to change the password. The permission has to be taken away too."
+    },
+    {
+      "id": "folder",
+      "points": 10,
+      "side": "detect",
+      "key": "folder",
+      "ask": "In which **folder** does the rule of the stranger hide the messages? Write its whole name.",
+      "hints": [
+        "Ask `OfficeActivity` for the operation `New-InboxRule`.",
+        "Look at the address in `ClientIP`, and at the name of the rule. Who calls a rule with a full stop?",
+        "`kql 'OfficeActivity | where Operation == \"New-InboxRule\" | project UserId, ClientIP, Parameters'`. It is what comes after `MoveToFolder=`, up to the `;`."
+      ],
+      "solution": "```\nkql 'OfficeActivity | where Operation == \"New-InboxRule\" | project UserId, ClientIP, Parameters'\n```\n\nThree signs together: it was made from the address of the stranger, its name is a full stop, and it puts the messages of one supplier, already marked as read, in a folder that nobody opens.\n\nWhen you delete the rule, do not forget the folder. There may be messages in it that Vera has to read today."
+    },
+    {
+      "id": "invoice",
+      "points": 15,
+      "side": "detect",
+      "key": "invoice",
+      "ask": "Which invoice has an account that is **not** the one of its supplier? Write its number.",
+      "hints": [
+        "Make a file with the good accounts alone, and take out of `invoices.csv` all the lines that have one of them.",
+        "`cut -d, -f2 suppliers.csv > ~/good.txt` makes the list.",
+        "`cut -d, -f2 suppliers.csv > ~/good.txt`, and then `grep -v -F -f ~/good.txt invoices.csv`"
+      ],
+      "solution": "```\ncut -d, -f2 suppliers.csv > ~/good.txt\ngrep -v -F -f ~/good.txt invoices.csv\n```\n\nIt is the supplier of the email. Another one did change its bank, in June, and somebody checked it by telephone: that is what a good change looks like.\n\nTell Nina now, and not when the report is finished. If the money had already gone, the bank is the first call: in the first hours, sometimes it can be stopped."
+    },
+    {
+      "id": "file",
+      "points": 10,
+      "side": "detect",
+      "key": "file",
+      "ask": "Outside the folder `Press`, which document has been opened with a link for anybody from the most **different addresses**? Write its whole path.",
+      "hints": [
+        "Keep the operation `AnonymousLinkUsed`, and count the different values of `ClientIP` for each document.",
+        "`summarize Times = count(), Addresses = dcount(ClientIP) by OfficeObjectId`. The number of times will deceive you.",
+        "`kql 'OfficeActivity | where Operation == \"AnonymousLinkUsed\" and not(OfficeObjectId has \"Press\") | summarize Times = count(), Addresses = dcount(ClientIP) by OfficeObjectId | sort by Addresses desc'`"
+      ],
+      "solution": "```\nkql 'OfficeActivity | where Operation == \"AnonymousLinkUsed\" and not(OfficeObjectId has \"Press\") | summarize Times = count(), Addresses = dcount(ClientIP) by OfficeObjectId | sort by Addresses desc'\n```\n\nAnother one was opened more times, but always from the same place: one customer who reads it every day. This one has gone from hand to hand.\n\nYou cannot know who they are, because the link did not ask. That is the price of *anybody*."
+    },
+    {
+      "id": "policies",
+      "points": 25,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-policies.sh"
+      },
+      "review": true,
+      "ask": "Put `policies.json` right, so that it does what Ada wants. I will try the fifteen situations, and the password of each person in the hands of a stranger.",
+      "hints": [
+        "There are seven holes: three in the first policy, one in the second, one in the third and two in the fourth. Read the five sentences of Ada, and compare them one by one.",
+        "In the first: is it switched on? For every program? Who is excluded, and why? In the second: there are two kinds of old program. In the third: which place is allowed?",
+        "First: `enabled`, `[\"All\"]` in the applications, and out of `excludeUsers` the person who is not printer or emergency. Second: `[\"exchangeActiveSync\", \"other\"]`. Third: `\"excludeLocations\": [\"AllTrusted\"]`. Fourth: `AND`, and the two emergency accounts in `excludeUsers`."
+      ],
+      "solution": "| Policy | What was wrong | Now |\n|---|---|---|\n| 1 | it only wrote things down | `\"state\": \"enabled\"` |\n| 1 | the panel of the shop was not in it | `\"includeApplications\": [\"All\"]` |\n| 1 | a person was excluded, and nobody knows why | out of `excludeUsers` |\n| 2 | one of the two old kinds was missing | `[\"exchangeActiveSync\", \"other\"]` |\n| 3 | it blocked the printer everywhere, also in the office | `\"excludeLocations\": [\"AllTrusted\"]` |\n| 4 | a good code was enough, on any computer | `\"operator\": \"AND\"` |\n| 4 | the emergency accounts are administrators too | the two, in `excludeUsers` |\n\nLook at the last one. It only fails on the day when everything else fails, and that is the day when you find out. That is why somebody tries those two accounts every three months."
+    },
+    {
+      "id": "order",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "BCDA"
+      ],
+      "review": true,
+      "ask": "Put these four in order, and write the four letters together. **A** Let Vera in again. **B** Block the sign-in of the account. **C** Revoke the sessions. **D** Take away the telephone that the stranger added.",
+      "hints": [
+        "If you revoke the sessions while they can still sign in, what do they do one minute later?",
+        "What happens if Vera comes back while the telephone of the stranger is still there?",
+        "It is the order of the table: steps 1, 2, 4 and 5."
+      ],
+      "solution": "`BCDA`. First nobody comes in, then the passes already given are not renewed, then you take away the way back, and at the end she comes in.\n\nIf you cannot block the account, for example because she is in the middle of something serious, begin with the password and the sessions. But say aloud what you are leaving open."
+    },
+    {
+      "id": "noon",
+      "points": 20,
+      "side": "detect",
+      "ask": "It is before noon. Write two short messages. One is what you say to **Vera** on the telephone: it was her account, and she typed the number. The other one is for the **supplier**, whose name was used.",
+      "model": "**To Vera, by telephone, and not by email.**\n\n*Somebody had your password, and last night they got into your mail. They were in it from about four in the morning. It is not only your fault: they asked you many times, and then they called you with our name. It would have worked with many people. The money has not gone out.*\n\n*Your account is closed now, and that is on purpose. In half an hour I will call you at this number, we will set a new password and your telephone, and you will have your mail again. Tell me three things: did you use that password anywhere else? What was the number of the person who called you? And is there anything in your mailbox that worries you, such as contracts or data of people?*\n\n*Please do not delete anything, and do not answer that person if they call again.*\n\n**To the supplier, by telephone to the number that we already had, and then in writing.**\n\n*Good morning. Today we received an invoice in your name with another bank account. We have not paid it. Can you confirm that your account has not changed?*\n\n*Somebody was in one of our mailboxes and read our conversation with you. If you have received anything strange from us since last night, do not open it and do not answer it: call me. We do not think that they were in your systems, but we cannot know that from here, so have a look at your side too.*\n\n(Three things to compare with yours. Did you say **what you know** and **what you do not know yet**, without inventing? Did you blame her? If you do, the next person will not tell you. And did you think of the clock? There may be personal data in that mailbox, so the 72 hours of **The Worst Morning** have begun, and somebody has to decide about it today.)"
+    }
+  ]
+}
