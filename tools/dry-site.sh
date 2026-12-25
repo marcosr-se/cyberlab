@@ -2,6 +2,7 @@
 # Quick rehearsal without Docker, for the rooms whose machine is a website in Java:
 #   tools/dry-site.sh room-id …      starts the site, solves the room, and tries the checks before and after the fix.
 #   tools/dry-site.sh -k room-id     the same, and leaves you inside it to try things (curl, restart-site).
+#   DRY_JARS="a.jar b.jar" …         for a machine that has more libraries, such as a database.
 # There is no network: the site and curl talk through files. It does not replace "npm run verify".
 # setup.sh runs here with the bash of this computer: on a Mac that is 3.2, without "declare -A".
 cd "$(dirname "$0")/.." || exit 1
@@ -19,6 +20,7 @@ for id in "$@"; do
   for f in "images/$id"/*; do [ -f "$f" ] && move < "$f" > "$T/lab/${f##*/}"; done
   cp "$T"/lab/*.{java,csv,txt,json} "$T/srv/site/" 2>/dev/null
   sed 's|^\( *\)HttpServer server = .*|\1Dry.serve(this::answer);|; /^ *server\./d' images/base/Web.java | move > "$T/lib/Web.java"
+  for j in $DRY_JARS; do unzip -qo "$j" -d "$T/lib"; done
   cp tools/dry/Dry.java "$T/lib/"; javac --release 17 -d "$T/lib" "$T"/lib/*.java || exit 1
   py=$(python3 -c 'import sys; print(sys.executable)')
   { echo "#!$py"; tail -n +2 tools/dry/curl; } > "$T/bin/curl"
