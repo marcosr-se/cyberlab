@@ -11,7 +11,9 @@ const md = (s) => s && marked.parse(s);
 export const PROMPT = /^(?:[\w-]+@[\w-]+:[^$#]*[$#]|PS [^>]*>) /;
 const escape = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const button = (s) => `<button type="button" class="try" data-cmd="${escape(s)}">${escape(s)}</button>`;
-const lessons = new Marked({ renderer: { code({ text, lang }) {
+const lessons = new Marked({ renderer: { link({ href, tokens }) { // another website opens apart: the lesson and its machine stay here
+  return `<a href="${escape(href)}"${/^https?:/.test(href) ? ' target="_blank" rel="noreferrer"' : ""}>${this.parser.parseInline(tokens)}</a>`;
+}, code({ text, lang }) {
   const lines = text.split("\n").map((l) => {
     const prompt = l.match(PROMPT)?.[0] ?? "", rest = l.slice(prompt.length);
     return rest.trim() && (lang === "run" || prompt) ? escape(prompt) + button(rest) : escape(l);
