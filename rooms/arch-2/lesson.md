@@ -277,6 +277,8 @@ She is not being silly. She has a price on one side and *it will take three week
 
 You can read the table of a switch and say who hears whom, explain what a network asks before it opens a port, find out who was behind a false name, and make two sides of a tunnel agree. You know what a WAF sees, how to tell an attack from a good day, and what each medicine of the DNS cures.
 
+(For the certifications, all these boxes have a second name: they are together in **The Words of the Exam**.)
+
 At home, go to the page of your router and look at the list of what is connected. Is there something that you cannot name? Write your five lines in the notebook.
 
 Everything that you saw today had a cable and a socket. More and more companies rent all of this, and there the question of who may come in is not answered by a switch, but by a line in a policy: **Someone Else's Computer**.

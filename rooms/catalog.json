@@ -1560,6 +1560,27 @@
    ]
   },
   {
+   "id": "exam-1",
+   "stage": 7,
+   "title": "The Words of the Exam",
+   "hours": 3.0,
+   "mode": "LD",
+   "kind": "none",
+   "needs": [
+    "iso-1",
+    "m365-1",
+    "arch-2",
+    "crypto-2",
+    "resil-1",
+    "endpoint-1",
+    "vuln-1",
+    "llm-1"
+   ],
+   "topics": [
+    "certification"
+   ]
+  },
+  {
    "id": "mock-1",
    "stage": 7,
    "title": "The Long Exam",

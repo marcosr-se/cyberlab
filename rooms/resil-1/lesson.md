@@ -153,4 +153,4 @@ You know the two numbers that have to be asked before the fire. You can tell a g
 
 Do it at home too: one copy of what you would cry for, on a disk that is not always plugged in. And open one file of it, today.
 
-Write your five lines in the notebook. All this began with an air conditioner that nobody had written down as a risk. Who writes those lists, and why they are worth something, is in **The Paper That Works**.
+Write your five lines in the notebook. All this began with an air conditioner that nobody had written down as a risk. Who writes those lists, and why they are worth something, is in **The Paper That Works**. (And how the exams call the offices, the copies and the times of today is in **The Words of the Exam**.)

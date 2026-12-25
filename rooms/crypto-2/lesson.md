@@ -250,6 +250,6 @@ The panel works. Ada wants to know why it died on a Sunday, and what will stop t
 
 You can make a key, ask for a certificate with all its names, sign it, send the whole chain, find the owner of a lost key, and revoke it so that others know. And when somebody says *quantum* in a meeting, you know which question to ask.
 
-Two names more, for the exams. **GPG** is this same idea for emails and files between people, without any authority: each one decides whose key to believe. And **steganography** is not encryption: it is hiding a message inside a photo, so that nobody knows that there is one.
+Two names more, for the exams (the rest are in **The Words of the Exam**). **GPG** is this same idea for emails and files between people, without any authority: each one decides whose key to believe. And **steganography** is not encryption: it is hiding a message inside a photo, so that nobody knows that there is one.
 
 Write your five lines in the notebook. Whoever has a key today, and should not have it any more, is the subject of **Who Still Has a Key?**

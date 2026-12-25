@@ -87,10 +87,14 @@
 | cms-1 | looking after a CMS: which extension today, switched off is not gone, comparing with the original (`diff -rq`), a program among the photos, an administrator nobody knows, `wp-config.php`, the order of an update |
 | pivot-1 | segmentation and the machine with a foot on each side, `ssh -J`, `scp`, a tunnel with `-L` (and what `-R` and `-D` are), `Match User` with `PermitOpen`, a firewall by address on the machine behind, a crossing at night, DNS tunnelling, the jump host |
 | threat-1 | drawings with their borders of trust, STRIDE, the four answers to a threat, misuse stories, requirements that can be tested |
+| pcap-2 | `tshark -z io,phs` and `conv,tcp`, `tcpdump -x` and `-F`, `$((0x80))`, TTL, flags in hexadecimal, fragments, ICMP, capture filters (`ip[6:2]`), SNI, JA3 and JA4, ECH, QUIC, `docker cp` |
+| zeek-1 | `zeek -r`, `zeek-cut`, `conn_state`, `uid`, where the sensor sits, adding with `awk`, `{30}` in `grep -E`, `sys.stdin`, `and`, jitter, NetFlow and IPFIX |
 | case-1 | severity against priority, event, alert, case and incident, pulling a thread, enrichment and its limits, OPSEC, facts against opinions, competing hypotheses, three ways to close, escalation, handover, `grep -E 'A\|B'`, `tar -czf` |
 | winlog-2 | Sysmon 1, 3, 7, 11, 13 and 22; 4688 against Sysmon 1; `ProcessGuid`, the tree of Windows, programs used for something else, 4104, 7045, 4698, WMI, Autoruns, `ConvertFrom-Json`, `Get-WinEvent -FilterHashtable`, include and exclude in Sysmon |
 | foren-2 | triage and KAPE, hives and five keys, Prefetch, Amcache against having run, the two dates of the MFT, `$I` and `$R`, LNK, `csv.DictReader`, `text[:19]`, `timedelta`, `sort()`, `a or b`, proved, probable and not known |
 | mem-1 | order of volatility, `vol` and nine plugins, normal parents, hidden processes, `cut -f` at tabs, `strings -e l`, code without a file and its false positives, why a hash fails in memory, clean or build again |
+| scan-1 | `column -s, -t`, `dpkg -S`, Lynis, `sshd -T`, a scan with an account and without one, false positives and negatives, exceptions, deadlines |
+| harden-2 | the rules of auditd, `auid`, `ausearch`, `aureport`, an AppArmor profile, the modes of SELinux, PAM, `pwscore`, `uname -r`, needrestart, `ld.so.conf.d`, `gpasswd -d` |
 | win-2 | share against NTFS, UAC, open services, `Compare-Object`, `Select-Object -Unique`, `Format-List`, baseline and drift, ASR, AppLocker by publisher, path or hash, LAPS, audit, pilot and everybody, an exception with an owner and a last day, `try-monday` |
 | ad-2 | the two tickets, 4768, 4769, 4771, 4776, 4662, 4738 and 4728, RC4 (`0x17`) against AES, gMSA, pre-authentication, delegation, tiers, Protected Users, who copies the directory, templates, krbtgt twice |
 | m365-1 | tenant, consent and roles, `SigninLogs`, `AuditLogs`, `OfficeActivity`, impossible journeys, legacy sign-in, mailbox rules, the false invoice, conditional access (`whatif`), closing an account in order, how long the records last, KQL `make_set` and `min` |
@@ -104,6 +108,7 @@
 | mobile-1 | `jar tf`, the manifest, `exported`, the network configuration, pinning, secrets in a package, private drawers, WebView bridges, the signing key, MASVS, reading the report of a tool |
 | data-1 | four boxes, owner and custodian, giving the answer and not the table, tokens and masks, pseudonymous against anonymous, how long data is kept, in which country it is |
 | iso-1 | the ISMS and its scope, the Statement of Applicability, sampling, major and minor nonconformities, NIST CSF, CIS Controls, the clock of DORA, the levels of the AI Act, answering a questionnaire |
+| exam-1 | the official words of Security+ for what the other rooms explain with simple ones |
 | cap-1, mock-1, cap-3, career-1 | nothing new: a whole job, a rehearsal with a clock, two real programs, and the first job |
 
 ## Words

@@ -110,6 +110,7 @@ grc-2|The Paper That Works|2|L|none|grc-1|thirdparty|Políticas, cambios, provee
 data-1|What Is This Data Worth?|1.5|LF|none|grc-1|data|Clasificar datos, sus dueños, enmascarar y tokenizar, cuánto se guardan y dónde pueden estar
 iso-1|Show Me the Evidence|2|L|none|grc-2 data-1|audit|Un auditor en la puerta: controles de ISO 27001, declaración de aplicabilidad, categorías del ENS, DORA, NIST CSF y CIS
 cap-1|Capstone Red: Somebody Else's Network|8|G|link|gate-3 report-1|chain reporting|Una red entera en una plataforma externa, con permiso, notas e informe profesional
+exam-1|The Words of the Exam|3|LD|none|iso-1 m365-1 arch-2 crypto-2 resil-1 endpoint-1 vuln-1 llm-1|certification|El diccionario entre las palabras sencillas del curso y las del examen Security+: doscientos términos, y cómo se leen sus preguntas
 mock-1|The Long Exam|10|G|link|cap-1|chain reporting|Simulacro de examen: varias máquinas, un reloj y un informe
 cap-2|Capstone Blue: Meridian|6|G|own|gate-4 pivot-1 soar-1|chain ir siem|Defender una empresa de tres máquinas: preparar la vigilancia, detectar e informar
 cap-3|Capstone Code: Real World|6|G|link|gate-5|codereview devsecops|Auditar un proyecto tuyo y proponer una mejora a uno libre

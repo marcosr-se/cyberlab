@@ -177,4 +177,4 @@ You can read what a certificate covers, and what it does not. You can defend a S
 
 This is a job by itself, and with very few people who also know how to look at a log or read code. If you liked it, look for *GRC* and *ISO 27001 Foundation*.
 
-Write your five lines in the notebook.
+Write your five lines in the notebook. For the exams there is one thing more, the official name of everything that you know: **The Words of the Exam**.

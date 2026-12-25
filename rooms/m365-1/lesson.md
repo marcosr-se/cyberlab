@@ -327,4 +327,4 @@ You can read a sign-in and tell a stolen account from a VPN. You know the four t
 
 For the day when it is real, keep the page of Microsoft with these same steps and the button for each one: [Respond to a compromised email account](https://learn.microsoft.com/en-us/defender-office-365/responding-to-a-compromised-email-account).
 
-Write your five lines in the notebook. Today you repaired rules that were written in a file. In many companies, the whole cloud is written like that, and the hole can be found before it exists: **Buildings Written in a File**.
+Write your five lines in the notebook. Today you repaired rules that were written in a file. In many companies, the whole cloud is written like that, and the hole can be found before it exists: **Buildings Written in a File**. And if one day you prepare a certification, the official names of all this are in **The Words of the Exam**.
