@@ -1,0 +1,218 @@
+{
+  "about": "Between the visitor and the program there are other programs, and they read the same letter in another way. A cache gives the page of one person to somebody else.",
+  "machine": {
+    "web": "target",
+    "targets": [
+      {
+        "name": "target",
+        "image": "proxy-2",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "root@target",
+      "container": "target",
+      "user": "root",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "Accept-Language: es",
+      "a header: the language that the browser asks for",
+      "code"
+    ],
+    [
+      "X-Cache: hit",
+      "a header: this answer is a copy. With miss, it is new",
+      "code"
+    ],
+    [
+      "X-Forwarded-Host: NAME",
+      "a header: the name that the visitor asked for, says a proxy",
+      "code"
+    ],
+    [
+      "settings.get(\"home\")",
+      "Java: the name of the shop, from its settings. From this lab",
+      "code"
+    ],
+    [
+      "X-Forwarded-For: A, B",
+      "a header: where the visitor comes from. Each proxy adds one",
+      "code"
+    ],
+    [
+      "text.lastIndexOf(',')",
+      "Java: where the last comma is, or -1",
+      "code"
+    ],
+    [
+      "Cache-Control: public, max-age=60",
+      "a header: anybody can keep it for 60 seconds",
+      "code"
+    ],
+    [
+      "Cache-Control: private, no-store",
+      "a header: of one person. Nobody keeps it",
+      "code"
+    ],
+    [
+      "Vary: Accept-Language",
+      "a header: this page changes with the language",
+      "code"
+    ],
+    [
+      "Transfer-Encoding: chunked",
+      "a header: the body comes in pieces, and 0 is the end",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "language",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "Accept-Language"
+      ],
+      "review": true,
+      "ask": "Which header of the request changes the page of the lamps, and is **not** in the key of the cache? Write its name.",
+      "hints": [
+        "The key has the page and what comes after the `?`. What was different between the two requests that you sent?",
+        "It is what you wrote after `-H`, up to the two dots.",
+        "It speaks of the language that the visitor accepts."
+      ],
+      "solution": "`Accept-Language`. For the cache, the two requests were the same one: `/lamps`, and nothing after the `?`.\n\nNobody has attacked anything. A cache with a bad key makes mistakes alone. The attacker only has to notice it."
+    },
+    {
+      "id": "link",
+      "points": 15,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-link.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Repair `home`: the name of the shop is the one of the settings, and it does not matter what the request says.",
+      "hints": [
+        "The emails and the pages use the same method, so there is only one place to repair.",
+        "You do not have to look at any header. The two of them are written by the visitor.",
+        "The whole method is `return settings.get(\"home\");`"
+      ],
+      "solution": "```java\nstatic String home(Web.Request request) {\n    return settings.get(\"home\");\n}\n```\n\nThe `request` is not needed any more, and that is the best sign.\n\nSometimes one program has several websites, and it does need the `Host`. Then it is a list of names, compared whole, as in **Who May Read the Answer?**. And inside of a page, most links do not need any name: `/lamps` is enough, and nobody can poison it."
+    },
+    {
+      "id": "address",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-address.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Repair `visitor`: it has to give the address that our own cache has written.",
+      "hints": [
+        "The cache adds at the end. So it is not the piece number 0.",
+        "You can look for the last comma, and take what comes after it. If there is no comma, `lastIndexOf` gives -1, and with one more it is 0: the whole text.",
+        "`return all.substring(all.lastIndexOf(',') + 1).strip();`"
+      ],
+      "solution": "```java\nstatic String visitor(Web.Request request) {\n    String all = request.header(\"X-Forwarded-For\");\n    return all.substring(all.lastIndexOf(',') + 1).strip();\n}\n```\n\nIn **The Front Door** you used `request.address`, and it was right: there was nobody in front. On the day when Ada put the cache, that good line became a bad one, and nobody touched it. When something new goes in front of a program, look again at everything that uses the address: the brakes, the permissions, the records."
+    },
+    {
+      "id": "photo",
+      "points": 15,
+      "side": "attack",
+      "key": "photo",
+      "review": true,
+      "ask": "Without any cookie, ask for `/account/lamp.png`. What is the telephone of Mia?",
+      "hints": [
+        "Ask with `curl -s`, and with no `-b`.",
+        "If nothing comes out, the minute has passed. Send the click of Mia again, and then yours.",
+        "`curl -s http://localhost/account/lamp.png`"
+      ],
+      "solution": "`curl -s http://localhost/account/lamp.png`\n\nLook at it with `-i`: `X-Cache: hit`. The shop has not seen your request. It looked at the session very well, in the request of Mia, and nobody has asked it again.\n\nIn this one, `SameSite=Lax` does not help either: Mia pressed a **link**, and with a link the cookie travels."
+    },
+    {
+      "id": "cache",
+      "points": 30,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-cache.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Do the three repairs: the language in the `key`, `keep` listens to the shop, and `account` says `private, no-store`. The lamps and the photos have to go on being quick.",
+      "hints": [
+        "In `key`, add `+ \" \" + language(request)`. In `keep`, leave the look at the `status`, and change only the last line.",
+        "`keep` looks for the header `Cache-Control` of the reply, and asks if it begins with `public`. In `account`, the last `Web.page(…)` needs a `.header(…)` behind it, as in `lamps`.",
+        "`return reply.headers.getOrDefault(\"Cache-Control\", \"\").startsWith(\"public\");` and `.header(\"Cache-Control\", \"private, no-store\")`"
+      ],
+      "solution": "```java\n// key\nreturn request.path + \" \" + request.query + \" \" + language(request);\n\n// keep\nif (reply.status != 200) return false;\nreturn reply.headers.getOrDefault(\"Cache-Control\", \"\").startsWith(\"public\");\n\n// account, at the end\nreturn Web.page(\"Hello, \" + user, …)\n    .header(\"Cache-Control\", \"private, no-store\");\n```\n\nThe key has `language(request)`, and not the header as it comes. Browsers write that header in hundreds of ways, and with each one there would be another copy of the same page.\n\nNow a page that nobody has thought about is **not** kept. It is slower, and it is the good mistake.\n\nTwo things more, for a real shop. The lamps should also say `Vary: Accept-Language`, for the caches that are not yours. And `/account/lamp.png` should be a `404`: an address that does not exist should not answer with something."
+    },
+    {
+      "id": "end",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "c"
+      ],
+      "review": true,
+      "ask": "A request arrives with `Content-Length` and with `Transfer-Encoding`, and they do not say the same. What should the program in front do?\n\n**a)** Believe the longest one. · **b)** Send it as it is: the shop will know. · **c)** Answer with an error, and close the line. · **d)** Send it two times, one for each way.\n\nAnswer with the letter.",
+      "hints": [
+        "The problem is not which one is right. It is that the other program can choose the other one.",
+        "No normal browser sends the two at the same time. So who loses something if you refuse it?",
+        "Look at the first line of the last table."
+      ],
+      "solution": "**c.** An ambiguous request does not have to be understood. It has to be refused.\n\nThe line is closed too, because nobody knows if there is something left in it.\n\nIt is an idea for many other places: when two readers can understand two things, do not look for the clever answer. Do not let it go in."
+    },
+    {
+      "id": "page",
+      "points": 15,
+      "side": "detect",
+      "key": "page",
+      "review": true,
+      "ask": "Which page of a person did the cache give to **other** people? Write it whole, as in the record.",
+      "hints": [
+        "Look for the lines with `/account/` that end in `hit`.",
+        "There are two pages like that. In one of them, all the lines have the same visitor: that person pressed *reload*.",
+        "`grep '/account/.* hit' /var/log/site/last-night.log | cut -d' ' -f2,4 | sort | uniq -c`"
+      ],
+      "solution": "`grep '/account/.* hit' /var/log/site/last-night.log | cut -d' ' -f2,4 | sort | uniq -c`\n\nOne of them was only seen by its owner. The other one has a crowd.\n\nThere was also somebody asking for `/account/a.png`, `/account/b.png`… without a session. They received nothing. Perhaps they were looking for a copy that somebody had left."
+    },
+    {
+      "id": "people",
+      "points": 15,
+      "side": "detect",
+      "key": "people",
+      "review": true,
+      "ask": "To how many different addresses did it go, **without** counting the one of its owner? Write the number.",
+      "hints": [
+        "The owner is the visitor of the line with `miss`. They opened it again some seconds later, and that is a `hit` too.",
+        "Keep the lines of that page with `hit`, take the second field, and remove the ones that are repeated.",
+        "`grep '<the page> hit' /var/log/site/last-night.log | cut -d' ' -f2 | sort -u | wc -l`, and take away one."
+      ],
+      "solution": "`grep '<the page> hit' /var/log/site/last-night.log | cut -d' ' -f2 | sort -u | wc -l`, minus the owner.\n\nMany of them were customers with their own session. They pressed a link, and they saw the account of somebody that they do not know. Perhaps they thought that the shop was broken. They were right.\n\nNow: empty the cache, write to the owner, and look for the link in the forum. An address and a telephone have gone out, so it is personal data too."
+    },
+    {
+      "id": "outside",
+      "points": 20,
+      "side": "attack",
+      "ask": "When you have done the exercises, write one page for Ada: *what to look at before putting a cache in front of a website*. At least five points, each one with how to try it with `curl`.",
+      "model": "Compare the points:\n\n> *1.* ***What does the page change with?*** *Language, cookie, kind of telephone. Each one goes in the key, or the page is not kept. Ask twice with another header, and look at `X-Cache` in the second one.*\n>\n> *2.* ***Only what says `public` is kept.*** *Never because of its ending. Open `/account/x.png` with a session, and then without it.*\n>\n> *3.* ***The pages with a session say `private, no-store`.*** *`curl -i` to each of them, and look for the header.*\n>\n> *4.* ***The headers that begin with `X-Forwarded-`.*** *The one in front writes them again, or removes them when they come from the street. Send `X-Forwarded-Host` with a strange name, and look for that name in the page.*\n>\n> *5.* ***The address of the visitor.*** *Fail ten times with an invented `X-Forwarded-For`. The brake has to work.*\n>\n> *6.* ***Nobody can go round it.*** *The shop only listens to the cache.*\n>\n> *7.* ***How is it emptied?*** *Try the button before you need it.*\n\nDid you write the last one? On the bad day it is the first thing that you will look for."
+    }
+  ]
+}
