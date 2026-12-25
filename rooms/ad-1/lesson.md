@@ -232,4 +232,4 @@ You can read a directory: where somebody is, what they can open, and who has the
 
 Look again at your job. You did not need any strange tool. The flaws were in a list that anybody in the company can read, and nobody had read it for years. Reading it once a month is one of the cheapest defences that exist.
 
-Write your five lines in the notebook. If you have not done it yet, go to **Windows Remembers**: what Windows writes down when somebody uses one of these accounts at three in the morning.
+Write your five lines in the notebook. If you have not done it yet, go to **Windows Remembers**: what Windows writes down when somebody uses one of these accounts at three in the morning. And the whole life of an account, from the first day to the last one, is in **Who Still Has a Key?**

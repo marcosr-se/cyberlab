@@ -1,0 +1,147 @@
+{
+  "about": "Who works here, who left, and who still has a key. Follow the accounts from the first day to the last one, and put the list right.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "iam-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {"label":"student@target","container":"target","user":"student","side":"fix"}
+  ],
+  "commands": [
+    ["grep -E \"ONE|OTHER\" FILE","lines that have one word or the other"],
+    ["uniq -d","only the lines that are repeated"],
+    ["column -s, -t FILE","shows a CSV file as a table"]
+  ],
+  "tasks": [
+    {
+      "id": "back",
+      "points": 10,
+      "side": "detect",
+      "key": "back",
+      "review": true,
+      "ask": "Whose account was used **after** the last day of that person in the company?",
+      "hints": [
+        "For each of the three, compare two dates: the last day, in `left.csv`, and the last login, in `accounts.csv`.",
+        "In two of them, the last login is before the last day.",
+        "`cat left.csv` and `grep -E \"clara|diego|elsa|fran|gala|ivan\" accounts.csv`, one below the other."
+      ],
+      "solution": "The one whose last login is later than the last day. It may be the person, who came back for a phone number. It may be somebody who found their password. For the company it is the same: that day, a stranger was inside with permission.\n\nNow it is an incident, and not a line to correct. Before you close it, keep the records of that day."
+    },
+    {
+      "id": "models",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "CADB"
+      ],
+      "review": true,
+      "ask": "`A` DAC, `B` MAC, `C` RBAC, `D` ABAC. Write the four letters together, in the order of the sentences.\n\n1. The nurses of a ward see the patients of that ward, whoever they are.\n2. I share my photo with my sister, because it is mine.\n3. It can be paid only from a computer of the company, before six, and up to 1,000 euros.\n4. A document says *secret*. Not even its author can show it to somebody who does not have that level.",
+      "hints": [
+        "In which one is it the owner who decides?",
+        "In which one are there several facts at the same time?",
+        "The nurses have it because of their work. The document has a label that nobody can change."
+      ],
+      "solution": "`CADB`. By your work, by its owner, by several facts, and by a label."
+    },
+    {
+      "id": "creep",
+      "points": 10,
+      "side": "detect",
+      "key": "creep",
+      "review": true,
+      "ask": "Who can manage the servers, and does not work with computers any more?",
+      "hints": [
+        "The first command gives you three people. The second one, the ones who should be there.",
+        "One of the three is only in the first list.",
+        "Look for that person in `staff.csv`: they changed their role in May."
+      ],
+      "solution": "The one who is in the first list and not in the second one. `grep` in `staff.csv` says that they went over to sales in May. Nobody did anything wrong. They were given the keys of sales, and nobody remembered the others.\n\nIf tomorrow that person opens a bad email, the attacker does not receive a seller. They receive the servers."
+    },
+    {
+      "id": "both",
+      "points": 15,
+      "side": "detect",
+      "key": "both",
+      "ask": "Who can create a supplier (`suppliers-create`) **and** approve a payment (`payments-approve`)?",
+      "hints": [
+        "It is the example, with two other permissions.",
+        "`grep -E 'suppliers-create|payments-approve' grants.csv` gives all the people who have one of the two.",
+        "`grep -E 'suppliers-create|payments-approve' grants.csv | cut -d, -f1 | sort | uniq -d`"
+      ],
+      "solution": "`grep -E 'suppliers-create|payments-approve' grants.csv | cut -d, -f1 | sort | uniq -d`\n\nProbably the head of accounts went on holiday in August, and somebody had to approve. The favour was right. What was missing was its last day."
+    },
+    {
+      "id": "factor",
+      "points": 5,
+      "side": "learn",
+      "answers": [
+        "D"
+      ],
+      "review": true,
+      "ask": "Which of these is really two factors, and also does not fall for a false page? **A** A password and a secret question. **B** A password and a code by SMS. **C** A fingerprint and a photo of the face. **D** A security key that asks for a PIN.",
+      "hints": [
+        "In two of them, both things are of the same kind.",
+        "In one there are two kinds, but the code can be typed in a false page.",
+        "Something that you have, and something that you know."
+      ],
+      "solution": "**D**: the key is something that you have, the PIN something that you know, and the key answers only to the real address. B is two factors, and much better than nothing. But the code goes wherever you type it."
+    },
+    {
+      "id": "card",
+      "points": 20,
+      "side": "detect",
+      "key": "card",
+      "review": true,
+      "ask": "Which of the four cards do you accept? Write its letter.",
+      "hints": [
+        "Open the four, and ask each one the four questions.",
+        "One is for another program. One ran out yesterday.",
+        "And in one of them there is no `Signature`: anybody could have written it."
+      ],
+      "solution": "The one that is signed, by `login.lantern.example`, for `panel.lantern.example`, and that is good until 10:05.\n\nThe one without a signature is the most dangerous of the other three, because everything that it says is right. Some programs only checked the signature **if there was one**. It is the same flaw as the `none` of the other card. (Here the signatures are invented. In a real one, a library checks them with the key of the login, and you never write that by hand.)"
+    },
+    {
+      "id": "glass",
+      "points": 10,
+      "side": "detect",
+      "key": "glass",
+      "ask": "The account for emergencies was used one day without an emergency. Which day? Write the date as it is in the file.",
+      "hints": [
+        "There are four uses in `emergency.log`. How many are there in the book?",
+        "Look for each date of the first file in the second one.",
+        "It is the only date that is not in `book.txt`."
+      ],
+      "solution": "The one that is not in the book. Perhaps somebody was in a hurry and forgot to write it. Perhaps not. An account that can do everything, without a second step, used without anybody knowing it, is the first call of the morning.\n\nAnd it is found with four lines and a sheet of paper. That is why each use has to ring: so that you do not find out in September."
+    },
+    {
+      "id": "review",
+      "points": 25,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-review.sh"
+      },
+      "ask": "Put `accounts.csv` and `grants.csv` right. Who left has the account closed (`no`) and no permission. Everybody else has exactly what `roles.csv` says for their role.",
+      "hints": [
+        "In `accounts.csv` you change three words. In `grants.csv` you only delete lines.",
+        "The lines to delete: all the ones of the three people who left, one of the person who changed to sales, and one of the person of accounts.",
+        "In the person of accounts, the one that goes is `payments-approve`: the role is `accounts`, and creating suppliers is their work."
+      ],
+      "solution": "In `accounts.csv`, `yes` becomes `no` for the three. In `grants.csv` go all the lines of the three, the `servers-admin` of whoever is now in sales, and the `payments-approve` of whoever is in accounts.\n\nThe accounts are **closed**, and not deleted. The records say *who* with that name, and if you delete it, the past stops having an author."
+    },
+    {
+      "id": "last",
+      "points": 20,
+      "side": "learn",
+      "ask": "Write the list of the last day: what is done when somebody leaves, in order, and who does each thing. Add what changes if the person is dismissed and is angry.",
+      "model": "**The last day.** The one who begins it is the staff department, with a message to computers, as soon as the date is known.\n\n1. Before: their boss says who inherits their files and their work, and which accounts of programs are in their name. *(boss)*\n2. That day, at the hour when they leave: account closed, sessions closed, second step removed. With SSO, all the programs fall with it. *(computers)*\n3. The ones that are not in the SSO: the bank, the social networks, the shared passwords, which are **changed**. *(computers, with a list)*\n4. They give back the laptop, the phone, the card and the keys, and sign. *(staff)*\n5. The mail answers for one month who to write to, and nobody reads it for fun. *(computers)*\n6. A month later, somebody checks that the last login is before the last day. *(whoever does the review)*\n\n**If they are dismissed.** The order changes: the account is closed **during** the conversation, and not after. Somebody goes with them to collect their things, with respect. And we look at what they downloaded in the last weeks, which is written down as a rule for everybody, so that it is not a suspicion against one person.\n\n(Did you think of what is not in the SSO? It is what is almost always left behind.)"
+    }
+  ]
+}
