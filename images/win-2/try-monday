@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""Lets one Monday go by with your files, without touching any computer.
+
+    try-monday locks      with permissions.csv and services.csv
+    try-monday policy     with policy.csv and exceptions.csv"""
+import csv, os, sys
+from datetime import date
+HERE = os.path.expanduser("~/audit"); what = sys.argv[1] if len(sys.argv) > 1 else ""; judge = "--judge" in sys.argv
+if what not in ("locks", "policy"): sys.exit(__doc__)
+def table(name):
+    try: f = open(f"{HERE}/{name}", newline="", encoding="utf-8-sig"); rows = list(csv.DictReader(f, skipinitialspace=True))
+    except OSError: sys.exit(f"{name} is not there any more. Press Reset, and begin again.")
+    for n, r in enumerate(rows, 2):
+        if None in r or None in r.values(): sys.exit(f"{name}, line {n}: it has {'too many' if None in r else 'too few'} commas. The first line of the file says which columns there are.")
+    return [{k.strip(): v.strip() for k, v in r.items()} for r in rows if any(r.values())]
+low = lambda x: " ".join(x.lower().split())
+works, broken, wrong = [], [], []
+ANY = {"everyone", "authenticated users", "domain users", "users"}
+
+if what == "locks":
+    POWER = {"read": 1, "read & execute": 1, "change": 2, "modify": 2, "full control": 3}; WORD = {0: "nothing", 1: "read", 2: "change", 3: "everything"}
+    rows = table("permissions.csv"); needs = table("needs.csv")
+    for n, r in enumerate(rows, 2):
+        if low(r["Layer"]) not in ("share", "ntfs"): sys.exit(f"permissions.csv, line {n}: the layer is Share or NTFS, and not {r['Layer']}.")
+        if low(r["Right"]) not in POWER: sys.exit(f"permissions.csv, line {n}: there is no right called {r['Right']}. In Share: Read, Change, Full Control. In NTFS: Read & execute, Modify, Full control.")
+    def lock(folder, layer, who): return max([POWER[low(r["Right"])] for r in rows if low(r["Folder"]) == low(folder) and low(r["Layer"]) == layer and low(r["Account"]) in who] or [0])
+    def through(folder, who): return min(lock(folder, "share", who), lock(folder, "ntfs", who))
+    for f in sorted({n["Folder"] for n in needs}):
+        if lock(f, "ntfs", {"administrators"}) < 3 or lock(f, "ntfs", {"system"}) < 3: broken.append(f"IT Support cannot look after {f}: Administrators and SYSTEM need Full control")
+    for n in needs:
+        who = ANY if n["Team"] == "Everybody" else ANY | {low(n["Team"])}; level = 2 if n["Needs"] == "change" else 1
+        have = through(n["Folder"], who); (works if have >= level else broken).append(f"{n['Team']}: {n['Needs']} in {n['Folder']}" + ("" if have >= level else f". Now they can {WORD[have]}" if have else ". Now they cannot open it"))
+    first = {"LabelPrint", "StockSync", "ScaleReader", "PhotoSorter", "DoorBell", "BackupAgent"}; services = table("services.csv")
+    if len(services) < 8: broken.append("a service is not in services.csv any more. Close it, and do not delete it")
+    for s in services:
+        folder, who = s["Folder"], ({"system"} if low(s["StartName"]) == "localsystem" else ANY | {low(s["StartName"])}); name = f"the service {s['Service']} of {s['Computer']}"
+        if s["Service"] in first:
+            ok = lock(folder, "ntfs", who) >= 1 and lock(folder, "ntfs", {"administrators"}) >= 3
+            (works if ok else broken).append(f"{name} starts" if ok else f"{name} does not start, or nobody can update it: look at the lines of {folder}")
+            if lock(folder, "ntfs", ANY) >= 2: wrong.append(f"Any account can still change the program of {name}: look at {folder} in permissions.csv.")
+        can = {low(x) for x in s["CanChangeSettings"].split(";")}
+        if not {"administrators", "system"} <= can: broken.append(f"nobody can look after {name}: Administrators and SYSTEM have to be in CanChangeSettings")
+        if can - {"administrators", "system"}: wrong.append(f"CanChangeSettings of {name} still has somebody who is not Administrators or SYSTEM.")
+    teams = sorted({n["Team"] for n in needs} - {"Everybody"})
+    for f in sorted({n["Folder"] for n in needs}):
+        want = {n["Team"]: 2 if n["Needs"] == "change" else 1 for n in needs if n["Folder"] == f}; every = want.get("Everybody", 0)
+        if through(f, ANY) > every: wrong.append(f"Any account of the company can still {WORD[through(f, ANY)]} in {f} through the network."); continue
+        for t in teams:
+            if through(f, ANY | {low(t)}) > max(every, want.get(t, 0)): wrong.append(f"{t} can {WORD[through(f, ANY | {low(t)})]} in {f}, and needs less than that (needs.csv).")
+        extra = [r["Account"] for r in rows if low(r["Folder"]) == low(f) and low(r["Account"]) not in ANY | {"administrators", "system"} | {low(t) for t in teams}]
+        if extra: wrong.append(f"Nobody knows who {extra[0]} is, in the lines of {f}.")
+    count = f"{len(wrong)} locks are open for somebody who does not need them"
+    good = "Everybody can work, and nobody can change what is not theirs."
+else:
+    base = {low(r["Setting"]): r for r in table("baseline.csv")}; policy = {}
+    for n, r in enumerate(table("policy.csv"), 2):
+        if low(r["Setting"]) not in base: sys.exit(f"policy.csv, line {n}: there is no setting called {r['Setting']}. baseline.csv has the right names.")
+        if low(r["Setting"]) in policy: sys.exit(f"policy.csv, line {n}: {r['Setting']} is there twice.")
+        policy[low(r["Setting"])] = r["Value"]
+    SMB, ASR, NTLM = "configure smb v1 server", "asr: block all office applications from creating child processes", "restrict ntlm: incoming ntlm traffic"
+    devices = table("devices.csv"); computers = {low(d["Name"]) for d in devices if d["What"].startswith("Windows")}; except_ = {}
+    macro, tool = next((r["Computer"], r["Program"].split("\\")[-1]) for r in table("asr-audit.csv")); lines = table("smb1-audit.csv"); last = lines[-1]["ClientAddress"]
+    old = next(d["Name"] for d in devices if d["Address"] == last)
+    for n, r in enumerate(table("exceptions.csv"), 2):
+        c, s, here = low(r["Computer"]), low(r["Setting"]), f"exceptions.csv, line {n}"
+        if c not in computers: sys.exit(f"{here}: {r['Computer'] or 'nothing'} is not a Windows computer of devices.csv. An exception is for one computer, with its name.")
+        if s not in base: sys.exit(f"{here}: there is no setting called {r['Setting']}. baseline.csv has the right names.")
+        except_[c, s] = r["Value"]
+        try: day = date.fromisoformat(r["Until"])
+        except ValueError: sys.exit(f"{here}: Until has to be a date such as 2027-01-29.")
+        if not r["Why"] or not r["Owner"]: wrong.append(f"The exception of {r['Computer']} needs a reason and an owner: a person who will close it.")
+        elif not date(2027, 1, 4) <= day <= date(2027, 2, 3): wrong.append(f"The exception of {r['Computer']} ends on {day}. Today is 2027-01-04, and an exception lives thirty days at most.")
+        if (c, s) not in {("srv-files", SMB), (low(macro), ASR)}: wrong.append(f"The exception of {r['Computer']} for {r['Setting']} is not needed: nothing in the audits asks for it.")
+        elif (c, s) == (low(macro), ASR) and low(r["Value"]) != "audit": wrong.append(f"In {r['Computer']}, the rule should be in Audit, so that somebody goes on looking at it.")
+    value = lambda c, s: low(except_.get((low(c), s), policy.get(s, "")))
+    ok = value("SRV-FILES", SMB) == "enabled"; (works if ok else broken).append(f"{old} saves its files in SRV-FILES" + ("" if ok else ": it only speaks SMBv1, and the server does not answer"))
+    ok = value("SRV-FILES", NTLM) == "allow all"; (works if ok else broken).append("the devices without a domain account open the shared folders" + ("" if ok else ": they only know NTLM, and it is closed"))
+    ok = value(macro, ASR) != "block"; (works if ok else broken).append(f"the sheet of {macro} starts {tool}" + ("" if ok else ": Defender does not let Excel start another program"))
+    works += ["everybody logs in", "everybody opens the shared folders with their own computer"]
+    for s, r in base.items():
+        if s not in policy: wrong.append(f"{r['Setting']} is not in policy.csv any more.")
+        elif low(policy[s]) != low(r["Value"]): wrong.append(f"{r['Setting']} says {policy[s] or 'nothing'}, and the baseline says {r['Value']}.")
+    count = f"{len(wrong)} things in your files are not as the baseline or the rules of the exceptions say"
+    good = "Everybody can work, the policy is the baseline, and the exceptions have an owner and a last day."
+
+if judge:
+    print(f"It does not work any more: {broken[0]}." if broken else wrong[0] if wrong else good); sys.exit(bool(broken or wrong))
+for x in works: print("WORKS   ", x)
+for x in broken: print("BROKEN  ", x)
+print(f"({len(broken)} broken. {count})")

@@ -1,0 +1,203 @@
+{
+  "about": "Twenty computers with favours that nobody ever closed. Find them, put them right without leaving anybody without work, and say goodbye to an old protocol.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "win-2",
+        "ips": {
+          "front": 10
+        },
+        "memory": "1g"
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "student@target",
+      "container": "target",
+      "user": "student",
+      "side": "learn"
+    }
+  ],
+  "commands": [
+    [
+      "Compare-Object (Import-Csv ONE) (Import-Csv OTHER) -Property FIELD, FIELD",
+      "the rows that are only in one of two tables"
+    ],
+    [
+      "Import-Csv FILE | Select-Object FIELD -Unique",
+      "removes the repeated ones"
+    ],
+    [
+      "Import-Csv FILE | Format-List",
+      "one field per line, for long texts"
+    ],
+    [
+      "try-monday locks",
+      "a program of this lab: a Monday with your permissions"
+    ],
+    [
+      "try-monday policy",
+      "the same, with your policy and your exceptions"
+    ],
+    [
+      "icacls FOLDER",
+      "on a real Windows: the NTFS permissions of a folder",
+      "code"
+    ],
+    [
+      "Set-SmbServerConfiguration -AuditSmb1Access $true",
+      "on a real server: writes down who still speaks SMBv1",
+      "code"
+    ],
+    [
+      "Get-LapsADPassword NAME",
+      "on a real domain: the password of the administrator of that computer",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "share",
+      "points": 15,
+      "side": "learn",
+      "key": "share",
+      "review": true,
+      "ask": "In which of the other four shared folders can **any** account of the company change the files through the network? Write only the last word of the folder.",
+      "hints": [
+        "Two locks, and the one that gives less wins. In which folder do both of them give too much?",
+        "Look for `Everyone` and `Authenticated Users`, first in the layer `NTFS`. There, two folders of `D:\\Shares` have one of them, and you know that the catalogue is stopped by the other lock.",
+        "`Import-Csv permissions.csv | Where-Object Layer -eq NTFS | Where-Object Account -eq 'Authenticated Users'`, and look only at the ones of `D:\\Shares`."
+      ],
+      "solution": "`Import-Csv permissions.csv | Where-Object Layer -eq NTFS | Where-Object Account -eq 'Authenticated Users'` shows the folders where NTFS lets anybody write. One is the catalogue, which its share stops. In the other one, the share says `Change` to the same people, so nothing stops them.\n\nThere is also a folder whose share says `Everyone`, `Full Control`. It looks much worse, and it is closed: behind it, NTFS only names two teams. Always read both."
+    },
+    {
+      "id": "uac",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "b"
+      ],
+      "review": true,
+      "ask": "Tom is in the group `Administrators` of his computer, and UAC is on. He opens an invoice that has a bad program inside. Which sentence is true?\n\n**a)** Nothing can happen until he presses *Yes*. · **b)** It can already read and change the files of Tom. The rest of the computer is one *Yes* away. · **c)** UAC looks at the program and stops it if it is bad. · **d)** It would be the same if Tom were a standard user.\n\nAnswer with the letter.",
+      "hints": [
+        "With which of the two passes does a program start when nobody asks anything?",
+        "With the small one, a program can do what Tom can do. Are the invoices of Tom his?",
+        "UAC does not look at whether a program is good. It only asks before the big pass."
+      ],
+      "solution": "**b.** The small pass is enough for everything that is Tom's: his files, his mail, the shared folders that he opens. For the rest it needs one click of a person who is in a hurry.\n\nWith a standard user, that click is not enough: a password that Tom does not have is needed. That is why the repair is to take him out of the group, and UAC stays on for everybody."
+    },
+    {
+      "id": "service",
+      "points": 15,
+      "side": "detect",
+      "key": "service",
+      "review": true,
+      "ask": "One service works with **all** the power of its computer, and any account can change its program. What is it called? (Column `Service`.)",
+      "hints": [
+        "You need two tables: who the service is, in `services.csv`, and who can write in its folder, in `permissions.csv`.",
+        "Two folders under `C:\\` have the line of `Authenticated Users` with `Modify`. Which services live in them, and with which account?",
+        "`Import-Csv services.csv | Where-Object StartName -eq LocalSystem`, and then compare its folders with `Import-Csv permissions.csv | Where-Object Folder -like 'C:*' | Where-Object Right -eq Modify`"
+      ],
+      "solution": "`Import-Csv permissions.csv | Where-Object Folder -like 'C:*' | Where-Object Right -eq Modify` gives two folders. `Import-Csv services.csv | Select-Object Service, StartName, Folder` says who lives in them: one service works with `LocalSystem`, and the other one with a small account of its own.\n\nThe second one is a finding too, but a smaller one. Whoever changes it only wins that small account. And there is a third one, with its folder well closed, whose **settings** anybody can change."
+    },
+    {
+      "id": "locks",
+      "points": 25,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-locks.sh"
+      },
+      "ask": "Put `permissions.csv` and `services.csv` right. Through the network, each team can do in each folder what `needs.csv` says, and not more. Nobody except IT can change the program or the settings of a service. And everybody goes on working on Monday.",
+      "hints": [
+        "There are four open locks: one shared folder, the folders of two services, and the settings of another service.",
+        "In the shared folder, two teams work. If you only delete the wide line, `try-monday locks` says who worked thanks to it, without anybody knowing. That team needs a line of its own.",
+        "In the two folders under `C:\\`, change the `Modify` of `Authenticated Users` to `Read & execute`. In `services.csv`, delete `; Authenticated Users`. In the shared folder, delete the line of `Authenticated Users` of the layer `NTFS`, and add one such as `D:\\Shares\\FOLDER,NTFS,TEAM,Modify,here`, with the right that `needs.csv` says."
+      ],
+      "solution": "Four changes, and one more that you did not expect:\n\n1. The two folders under `C:\\`: `Authenticated Users` with `Read & execute`, or without its line.\n2. The service whose settings anybody could change: only `Administrators; SYSTEM`.\n3. The shared folder: the wide line goes out.\n4. And the team that had no line of its own gets one, with `Modify` or `Read & execute`.\n\nNumber 4 is the reason why nobody dares to close things. The wide line was not only a danger. It was also hiding who needs what.\n\nAnd the best repair for the first one would be to install the program again in `C:\\Program Files`."
+    },
+    {
+      "id": "drift",
+      "points": 15,
+      "side": "detect",
+      "key": "drift",
+      "review": true,
+      "ask": "How many **computers** have some setting different in `december.csv` and in `november.csv`? Answer with the number.",
+      "hints": [
+        "It is the command that compared the baseline and the policy, with the other two files.",
+        "These files have three columns, so put the three in `-Property`: `Computer, Setting, Value`. Each change comes out twice, and one computer can have two changes.",
+        "`Compare-Object (Import-Csv november.csv) (Import-Csv december.csv) -Property Computer, Setting, Value | Select-Object Computer -Unique`, and count the names."
+      ],
+      "solution": "`Compare-Object (Import-Csv november.csv) (Import-Csv december.csv) -Property Computer, Setting, Value | Select-Object Computer -Unique`. If you do not want to count by hand: `Compare-Object (Import-Csv november.csv) (Import-Csv december.csv) -Property Computer, Setting, Value | Select-Object Computer -Unique | Measure-Object`\n\nOf 110 settings, only a handful has moved. That is the good thing about a photo each month: nobody can read 110 lines, and anybody can read these."
+    },
+    {
+      "id": "nobody",
+      "points": 15,
+      "side": "detect",
+      "key": "nobody",
+      "review": true,
+      "ask": "On one of those computers, the change does not have any request that explains it. Which computer?",
+      "hints": [
+        "Make a list of the computers that changed, and look for each one in `requests.csv`.",
+        "One of them does have a request, but read it: does it explain **that** change?",
+        "`Import-Csv requests.csv | Where-Object Computer -eq NAME | Format-List`, for each computer that changed. In one of them somebody talks about a keyboard."
+      ],
+      "solution": "Compare the two photos again, with the values, and read the requests of each one of those computers. All of them are explained except one. Its only request is about a keyboard with coffee.\n\nIt may be a favour that nobody wrote down. It may be somebody who is preparing something. You do not know, and that is why today you **ask**: first the person of that computer, and then the records of that day. Until somebody answers, put the setting back.\n\nAnd look at the requests that you did accept: *until January*, *until Friday*. The day has passed, and the setting is still there."
+    },
+    {
+      "id": "rule",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "ACB"
+      ],
+      "review": true,
+      "ask": "`A` the publisher, `B` the path, `C` the hash. Write the three letters together, in the order of the sentences.\n\n1. The programs of the office are signed, and they are updated each month. I do not want to touch the rule each time.\n2. Leo wrote a tool five years ago. It is not signed, it never changes, and it moves from folder to folder.\n3. *I allow everything in this folder.* It works at once. Then you find that inside there is a folder where everybody can write.",
+      "hints": [
+        "The third one speaks about a place.",
+        "The first one needs something that is still the same after an update.",
+        "The tool has no passport, but its fingerprint never changes."
+      ],
+      "solution": "`ACB`. The signature stays the same after an update. The hash needs a new rule for each version, and here there are no versions. And the path does not look at the program, only at where it is.\n\nA path rule is only as good as the permissions of that folder. So the first half of this room and the second one are the same subject."
+    },
+    {
+      "id": "old",
+      "points": 15,
+      "side": "detect",
+      "key": "old",
+      "review": true,
+      "ask": "If you switch off SMBv1 this afternoon, which device stops working? Write its `Name`, as in `devices.csv`.",
+      "hints": [
+        "The audit has two addresses. `devices.csv` says who has each one.",
+        "One of the two spoke for the last time on the 10th of December. What happened to it on the 11th?",
+        "For each address: `Import-Csv devices.csv | Where-Object Address -eq 10.20.0.7`, with the number that you have found. Look at the column `State`."
+      ],
+      "solution": "`Import-Csv smb1-audit.csv | Select-Object ClientAddress -Unique` gives two addresses, and `Import-Csv devices.csv | Where-Object What -notlike 'Windows*'` shows the devices. One of them was replaced on the 11th, and since then its address is quiet.\n\nTwenty-two computers had an old language switched on for years, for **one** device. Without the audit you would have two bad options: to break it, or not to dare."
+    },
+    {
+      "id": "policy",
+      "points": 25,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-policy.sh"
+      },
+      "ask": "Put `policy.csv` as `baseline.csv` says, and write in `exceptions.csv` what is needed so that everybody works on Monday. Nothing more: each exception for one computer, with its reason, its owner and its last day (3 February at the latest).",
+      "hints": [
+        "First the policy, without exceptions. Then `try-monday policy`, and look at who is `BROKEN`.",
+        "Two things break. The old device needs the **server** where it saves its files to go on speaking SMBv1. The sheet of accounts needs its ASR rule in `Audit`, on its own computer (`asr-audit.csv` says which one).",
+        "Two lines: `SRV-FILES,Configure SMB v1 server,Enabled,the old device,Ada,2027-02-03`, and another one with the computer of accounts, `ASR: Block all Office applications from creating child processes`, `Audit`, a reason, an owner and a date."
+      ],
+      "solution": "`policy.csv` ends the same as `baseline.csv`. With `cp baseline.csv policy.csv` it is one second, and `Compare-Object (Import-Csv baseline.csv) (Import-Csv policy.csv) -Property Setting, Value` does not print anything.\n\nAnd two lines in `exceptions.csv`: SMBv1 in `SRV-FILES`, and the rule of Office in `Audit` on one computer of accounts.\n\nBefore, twenty-two computers spoke SMBv1 and nobody knew why. Now one does, until a day, and there is a person who will be asked. The risk is not zero. It is small, it is written down, and it ends.\n\n(Did you think of closing NTLM completely? The list leaves it open **with an audit**. First you need to know who uses it.)"
+    },
+    {
+      "id": "plan",
+      "points": 20,
+      "side": "learn",
+      "ask": "Write the plan to switch off SMBv1 in `SRV-FILES` in thirty days, so that Vera can read it too. What happens each week, who does it, how you will know that it goes well, and what you do if something breaks.",
+      "model": "**Goodbye to SMBv1.** *Owner: Ada. Begins on 4 January, ends on 3 February.*\n\n**Why.** It is a way of sharing files from the eighties, with known flaws. One device still uses it. Because of it, the server with all our files has an old door open.\n\n| When | What | Who |\n|---|---|---|\n| Week 1 | The policy goes to the twenty computers and to `SRV-COPIES`. First three of them, for two days. The audit stays on in `SRV-FILES` | Ada |\n| Week 1 | Ask the maker of the device: is there an update that speaks SMB 2 or 3? If not, how much is a new one, or can it send the files in another way? | Tom, who uses it |\n| Week 2 | Update it, or buy. Try it with the people of the warehouse, on a quiet morning | Tom and Ada |\n| Week 3 | The audit has to be empty for **five working days**. If an address appears that nobody knew, we begin with it from week 1 | Ada |\n| Week 4 | A Tuesday at ten, and not a Friday: SMBv1 off in `SRV-FILES`. Everybody has been told, with a telephone number | Ada |\n| 3 February | The exception is deleted from the list. SMBv1 is uninstalled, and not only switched off | Ada |\n\n**How we know that it goes well.** The number of events 3000 per day goes down to zero, and nobody calls.\n\n**If something breaks.** We switch it on again in `SRV-FILES` only, which takes five minutes, and write down who it was. We do not switch it on for everybody.\n\n**What I need from Vera.** Up to 300 euros for a new device, and her yes to the day.\n\nCompare: did you look **before** switching off? Is there a way back? Is there a person and a day in each line? And something that people forget: is the machine that only works once a month or once a year in your audit? Thirty days do not see the one of the inventory in December. Ask."
+    }
+  ]
+}
