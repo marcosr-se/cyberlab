@@ -1,0 +1,161 @@
+{
+  "about": "A file is opened in the wrong page. It says that it is not an order, and the window of the shop has changed. Find out why, and give the file nothing to build.",
+  "machine": {
+    "web": "target",
+    "targets": [
+      {
+        "name": "target",
+        "image": "deser-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "root@target",
+      "container": "target",
+      "user": "root",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "grep -L TEXT FILES",
+      "writes only the names of the files that do NOT have it"
+    ],
+    [
+      "cat -v FILE",
+      "shows any file, also one that is not text"
+    ],
+    [
+      "grep -B 1 WORD FILE",
+      "also shows the line before each one that it finds"
+    ],
+    [
+      "ObjectInputFilter.Config.createFilter(\"Order;!*\")",
+      "Java: may build an Order, and nobody else",
+      "code"
+    ],
+    [
+      "text.split(\";\")",
+      "Java: cuts a text into pieces, as in Python",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "percent",
+      "points": 10,
+      "side": "attack",
+      "key": "percent",
+      "review": true,
+      "ask": "How many percent less does the window promise, after opening the file of Sara? Write only the number.",
+      "hints": [
+        "Send the file with the command of the lesson. It does not matter that the page says no.",
+        "Load the first page of the website again.",
+        "It says *SALES: … % less in everything*."
+      ],
+      "solution": "`curl -s http://localhost/ | grep SALES`\n\nThe page said *That is not an order*, with a `400`, and it was true. But it did not say what had happened before it noticed."
+    },
+    {
+      "id": "when",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "b"
+      ],
+      "review": true,
+      "ask": "When did the notice go to the window?\n\n**a)** When Sara wrote the file. · **b)** While `readObject` was building it, before the shop looked at what it was. · **c)** When the shop asked `instanceof`. · **d)** After the answer *That is not an order*.\n\nAnswer with the letter.",
+      "hints": [
+        "Look at the drawing. In which of the two columns is the arrow that goes to the window?",
+        "The method of `Notice` is called by Java, by itself. When?",
+        "To ask if a thing is an order, you need the thing. So it has to be built already."
+      ],
+      "solution": "**b.** It is like opening a parcel to find out if it is dangerous.\n\nThe same happens if you write `(Order) in.readObject()` and wait for Java to complain about the type. The complaint comes when everything has already happened."
+    },
+    {
+      "id": "old",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-old.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Put a guard in `read`: from a file, only an `Order` may be built. The files that the customers already have must go on opening.",
+      "hints": [
+        "It is one line. It goes after `new ObjectInputStream(…)` and before `readObject()`.",
+        "The list needs two parts: who may come in, and *nobody else*.",
+        "`in.setObjectInputFilter(ObjectInputFilter.Config.createFilter(\"Order;!*\"));`"
+      ],
+      "solution": "```java\nObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(file));\nin.setObjectInputFilter(ObjectInputFilter.Config.createFilter(\"Order;!*\"));\nObject thing = in.readObject();\n```\n\nIn the machine there was another class that you had not seen, `Hours`, which changes the opening hours. If you forbid only `Notice`, that one goes in. A list of the bad ones is always yesterday's list.\n\nThe guard can also have limits, such as `maxbytes=2000;maxdepth=3`, against files that are made to fill the memory."
+    },
+    {
+      "id": "new",
+      "points": 30,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-new.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "From now on, the files that the shop gives are a text such as `lamp;4`, without the price. When they come back, the shop looks at them again. The old ones go on opening, and their price is not believed either.",
+      "hints": [
+        "Three pieces: `write` gives the text; `read` begins with *is it one of the new ones?*; and a method, `check`, that looks at the thing and the number and puts the price of the shop.",
+        "In `write`: `return (order.what + \";\" + order.number).getBytes();`. In `read`: `String text = new String(file).strip(); if (text.matches(\"[a-z]+;[0-9]+\")) { … }`.",
+        "`static Order check(String what, int number) throws IOException { if (!prices.containsKey(what) || number < 1 || number > 50) throw new IOException(\"we cannot do that order\"); return new Order(what, number, prices.get(what)); }` And at the end of `read`, for the old ones: `Order old = (Order) thing; return check(old.what, old.number);`"
+      ],
+      "solution": "```java\nstatic byte[] write(Order order) {\n    return (order.what + \";\" + order.number).getBytes();\n}\n\nstatic Order check(String what, int number) throws IOException {\n    if (!prices.containsKey(what) || number < 1 || number > 50) throw new IOException(\"we cannot do that order\");\n    return new Order(what, number, prices.get(what));\n}\n\nstatic Order read(byte[] file) throws Exception {\n    String text = new String(file).strip();\n    if (text.matches(\"[a-z]+;[0-9]+\")) {\n        String[] part = text.split(\";\");\n        return check(part[0], Integer.parseInt(part[1]));\n    }\n    ObjectInputStream in = …            // the old half, with its guard\n    …\n    Order old = (Order) thing;\n    return check(old.what, old.number);\n}\n```\n\nThe old files had another flaw, much quieter: with the guard, an `Order` with a price of one euro was still a good `Order`. The guard looks at the class, and not at what is inside.\n\n`strip()` is there because some editors add an end of line when they save."
+    },
+    {
+      "id": "customer",
+      "points": 15,
+      "side": "detect",
+      "key": "customer",
+      "review": true,
+      "ask": "One of the received files is an object, and it is not an order. Who opened it? Write the name of the file, without `.sav`.",
+      "hints": [
+        "`grep -L Order *` gives you two names.",
+        "Ask `file` about the two. One is a normal text, with a question.",
+        "The other one says *Java serialization data*. Write its name."
+      ],
+      "solution": "`file $(grep -L Order *)`\n\nYou did not have to know what a `Notice` is, or any other class. You only needed to know what an order looks like."
+    },
+    {
+      "id": "house",
+      "points": 15,
+      "side": "detect",
+      "key": "house",
+      "review": true,
+      "ask": "What did they want to put in the window? Write the name of the website that they were sending your customers to, without `http://`.",
+      "hints": [
+        "The file is binary, but it has texts inside.",
+        "`cat -v`, with the name of that file.",
+        "At the end of the text there is an address. Write what comes after `http://`."
+      ],
+      "solution": "`cat -v NAME.sav`, with the name that you had, and read the end.\n\nWith a notice in the window they did not need to break anything else: the customers would go there by themselves, because **your** shop was telling them to.\n\nIt also says something about them: they knew that there is a class with the name `Notice`. Where did they read it? Look for old files that you have left within reach, as in **Hidden Doors**."
+    },
+    {
+      "id": "alarm",
+      "points": 10,
+      "side": "detect",
+      "model": "One possibility:\n\n*Each time that the guard says no, write a line: the hour, the visitor and* **the name of the class** *that they brought. It is a warning for the morning.*\n\n*If the name is not one of our classes, or if there are more than three in one hour from the same visitor, today.*\n\n- The name of the class is the best clue. `Notice` from the computer of the shop is Sara. `Notice` from outside is somebody who knows the program. And a name that you have never seen, from some library, is somebody who is trying a recipe.\n- Before the repair there was a rule too: *the program that serves the pages has written in* `window.txt`*, and nobody was in the page of the notices*.\n\nIn six months, when there are not any old files, the rule is easier: **any** object of Java that arrives from outside.",
+      "ask": "Write a rule for this page. Sara may be wrong another time, and she must not wake anybody up at night."
+    },
+    {
+      "id": "outside",
+      "points": 20,
+      "side": "attack",
+      "model": "Compare the pieces:\n\n> **Any user can delete files of the server by changing their own cookie**\n>\n> *The cookie keeps an object with the data of the user. One of the data is the path of their photo. When the user deletes their account, the program also deletes the file of that path, and it believes the one that is in the cookie.*\n>\n> *Steps: … I changed the path, I deleted my account, and the file of another person had disappeared.*\n>\n> *Repair: in the cookie, only a long number that nobody can guess. The data stays in the server.*\n\nDid you see that you did not need any strange class? The program did what it always does, with data that it should not have believed. It is the quiet flaw of this room, the one of the price.",
+      "ask": "When you have solved the two exercises, write the finding of the second one for the programmer. They say: *the visitor can only change their own cookie*."
+    }
+  ]
+}

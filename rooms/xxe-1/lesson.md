@@ -147,4 +147,4 @@ In the first one there is no file to send: the XML goes in the body of a request
 
 You know that a document can give orders, and that the reader obeys if nobody has told it not to. When you see a program that accepts files, you will ask which ones of them are XML inside.
 
-Write your five lines in the notebook.
+Write your five lines in the notebook. The next room is **Objects You Should Not Trust**: other files that do things when somebody opens them.

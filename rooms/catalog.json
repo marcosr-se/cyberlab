@@ -860,7 +860,7 @@
    "mode": "LAFD",
    "kind": "own",
    "needs": [
-    "cmd-1"
+    "xxe-1"
    ],
    "topics": [
     "deserialization"
