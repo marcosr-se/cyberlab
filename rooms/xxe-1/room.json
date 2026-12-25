@@ -1,0 +1,157 @@
+{
+  "about": "A supplier sends an offer, and in it she reads your secret conditions. Find out how a document gives orders, and turn it off in two different readers.",
+  "machine": {
+    "web": "target",
+    "targets": [
+      {
+        "name": "target",
+        "image": "xxe-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "root@target",
+      "container": "target",
+      "user": "root",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "grep -l TEXT FILES",
+      "writes only the names of the files that have it"
+    ],
+    [
+      "iconv -f UTF-16 -t UTF-8 FILE",
+      "shows a text that was kept with other kind of letters"
+    ],
+    [
+      "factory.setFeature(\"NAME\", true)",
+      "Java: a switch of the reader of XML",
+      "code"
+    ],
+    [
+      "factory.setProperty(XMLInputFactory.SUPPORT_DTD, false)",
+      "Java: the other reader does not obey a DOCTYPE",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "percent",
+      "points": 10,
+      "side": "attack",
+      "key": "percent",
+      "review": true,
+      "ask": "How many percent more can the shop pay to this supplier? Write only the number.",
+      "hints": [
+        "Send the offer of Anna, with the command of the lesson.",
+        "Look at the line of the conditions, in the page that comes back.",
+        "It says *we can go up to … percent more*."
+      ],
+      "solution": "`curl -s -F \"offer=@/root/files/anna.xml\" http://localhost/offer`\n\nIn the machine of the shop there was also a file called `terms.txt`, and it was another one. Anna has seen how much the shop is ready to pay, in the middle of a negotiation, and without wanting to."
+    },
+    {
+      "id": "system",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "b"
+      ],
+      "review": true,
+      "ask": "The line of Anna says `SYSTEM \"terms.txt\"`. Who opens that file, and in which computer?\n\n**a)** The program of Anna, in her computer, before it sends the offer. · **b)** Whoever **reads** the offer, in their own computer. · **c)** The browser, in the one of the visitor. · **d)** Nobody: it is only text.\n\nAnswer with the letter.",
+      "hints": [
+        "In `anna.xml`, are her conditions there, or only the name of a file?",
+        "The name travels as it is. Somebody has to change it for a text, and it happens at the end of the trip.",
+        "Which file appeared in the page: the one of Anna, or the one of the shop?"
+      ],
+      "solution": "**b.** The offer travels with an order inside: *bring this file and put it here*. And it is obeyed by whoever reads it, with their own permissions.\n\nIn the computer of Anna it had always worked well, because the one who wrote and the one who read were the same."
+    },
+    {
+      "id": "offer",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-offer.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Repair the reading of the offers. The ones without a `DOCTYPE` have to go on arriving, also if they have `&amp;`.",
+      "hints": [
+        "It is one line, in `readOffer`.",
+        "It goes after `DocumentBuilderFactory.newInstance()` and before `newDocumentBuilder()`.",
+        "`factory.setFeature(\"http://apache.org/xml/features/disallow-doctype-decl\", true);`"
+      ],
+      "solution": "```java\nDocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();\nfactory.setFeature(\"http://apache.org/xml/features/disallow-doctype-decl\", true);\nreturn factory.newDocumentBuilder().parse(new ByteArrayInputStream(data));\n```\n\nThere are softer switches, which leave the `DOCTYPE` and turn off some of its parts. They are three or four, you need all of them, and it is easy to forget one. If you do not need a door, a wall is better than four locks.\n\nIt also stops another trick: a document of ten lines in which each abbreviation has ten of the one before. When it is opened it grows until it fills the memory. They call it *billion laughs*."
+    },
+    {
+      "id": "logo",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-logo.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Repair the reading of the logos. The one of *Rope and Sons*, with its `DOCTYPE`, has to go on arriving.",
+      "hints": [
+        "It is one line, in `readTitle`, just after `XMLInputFactory.newInstance()`.",
+        "Do not forbid the `DOCTYPE`: say to the reader that it does not have to obey it.",
+        "`factory.setProperty(XMLInputFactory.SUPPORT_DTD, false);`"
+      ],
+      "solution": "```java\nXMLInputFactory factory = XMLInputFactory.newInstance();\nfactory.setProperty(XMLInputFactory.SUPPORT_DTD, false);\n```\n\nTwo repairs for the same flaw, and they are not the same. In the offers you decide the format, so you can forbid. In the logos, the format is decided by others, so you ignore.\n\nIt is the same question of always: **what is honest here?** You cannot repair well without the answer."
+    },
+    {
+      "id": "supplier",
+      "points": 15,
+      "side": "detect",
+      "key": "supplier",
+      "review": true,
+      "ask": "One of the received files has an order inside, and `grep` does not see it. Whose is it? Write the name of the file, without `.xml`.",
+      "hints": [
+        "Ask `file` about all of them at once: `file *`.",
+        "Almost all the lines are the same. Which one says something about UTF-16?",
+        "`file * | grep UTF-16`"
+      ],
+      "solution": "`file * | grep UTF-16`\n\nTo write in UTF-16 is not a crime: many Windows programs do it. But only one of twenty-five, and with an order inside, deserves to be opened."
+    },
+    {
+      "id": "secret",
+      "points": 15,
+      "side": "detect",
+      "key": "secret",
+      "review": true,
+      "ask": "Which file of the shop was it asking for? Write only its name, without the folders.",
+      "hints": [
+        "Change it to the usual letters: `iconv -f UTF-16 -t UTF-8 FILE`.",
+        "Look for the line of the `DOCTYPE`, and for what comes after `SYSTEM`.",
+        "It is something like `file:///folder/NAME`. Write what comes after the last `/`."
+      ],
+      "solution": "`iconv -f UTF-16 -t UTF-8 NAME.xml`\n\nThat offer arrived before the repair, so the page showed them the file. If it was `mail.conf`, the password of the email has to be changed today."
+    },
+    {
+      "id": "alarm",
+      "points": 10,
+      "side": "detect",
+      "model": "One possibility:\n\n*For each offer: first change it to the usual letters, and then look for* `SYSTEM` *or* `PUBLIC` *in the* `DOCTYPE`*. If they are there, a person looks at it. If what they ask for begins with* `file:` *or* `http:`*, today.*\n\n- The ones who only write `<!ENTITY me \"…\">` do not ask for anything from outside of the document. They do not ring.\n- Anna and the other one of `terms.txt` do ring, and it is all right: somebody has to call them to explain the change.\n- After the repair, there is an easier place: the reader itself. Each time that it says *DOCTYPE is disallowed*, that is a line in the record, with the name of the supplier. **Whoever refuses something is the best guard**, because they have understood it.\n\nThe important word was *first*. A rule that looks at the bytes sees less than the program that reads them.",
+      "ask": "Write a rule for the offers that arrive. It has to see the file in UTF-16 too, and it must not accuse the ones who invent an abbreviation with their own name."
+    },
+    {
+      "id": "outside",
+      "points": 20,
+      "side": "attack",
+      "model": "Compare the pieces:\n\n> **Any visitor can read files of the server by uploading an image**\n>\n> *One of the kinds of image that you accept, SVG, is not a photo: it is a text document in XML. The library that draws it obeys the orders that are inside, and one of them is «put here the content of this file». The content appeared drawn in the small image beside my comment.*\n>\n> *Repair: in the library that reads the images, turn off the DOCTYPE and the external entities. If you do not need SVG, do not accept it, and look at the first bytes of the file, and not at its name.*\n\nDid you say **where** the answer appeared? In this one, the page did not show any text. You had to look at a drawing, and whoever repairs it will need to know that.",
+      "ask": "When you have solved the two exercises, write the finding of the second one for the programmer. They only accept images, and they say: *an image cannot do anything*."
+    }
+  ]
+}
