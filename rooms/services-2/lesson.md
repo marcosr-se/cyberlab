@@ -216,4 +216,4 @@ In the part of NFS you will see with your own hands what `no_root_squash` does. 
 
 You ask twice what is open, for TCP and for UDP. You can say what a zone transfer is and leave it only for the second server. You change `public` for a user with a password, you take passwords out of the command line, you know what an open relay is and how to close it, and you can read a file of NFS and find the line that gives everything away.
 
-Write your five lines in the notebook. In these two rooms no program had a flaw: the settings had it. In the next one it is the other way round. The settings are fine, and it is the program that has a hole, with a number and a date: **A Known Hole**.
+Write your five lines in the notebook. In these two rooms no program had a flaw: the settings had it. In the next one it is the other way round. The settings are fine, and the program is one that half the world uses, with pieces that nobody has updated for years: **The WordPress Problem**.

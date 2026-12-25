@@ -23,8 +23,10 @@ here=$(shuf -n1 -e "${all[@]}"); others=$(shuf -n2 -e omar sara iker pablo elsa)
 
 service() { printf '#!/bin/bash\nexec %s\n' "$2" > $S/$1; chmod 755 $S/$1; }
 service names "named -f -u bind -c /etc/bind/named.conf"
-service state "snmpd -f -Lo -u Debian-snmp -g Debian-snmp -c /etc/snmp/snmpd.conf"
-service mail "postfix start-fg"
+service state "snmpd -f -Lo -u Debian-snmp -g Debian-snmp"
+postfix check
+# The program itself, and not the one that starts it: "station" has to be able to stop it
+service mail "/usr/lib/postfix/sbin/master -s"
 service copies "stock-copy --password $pass"
 
 # The record of the names, during a week. The second server copies the list every night, and somebody else did it once
