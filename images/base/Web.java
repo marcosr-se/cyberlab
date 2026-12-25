@@ -97,6 +97,9 @@ public class Web {
 
     public void post(String path, Handler handler) { routes.put("POST " + path, handler); }
 
+    /** What to answer when nobody else has that address. */
+    public void anyOther(Handler handler) { routes.put("GET *", handler); }
+
     public static Reply page(String title, String content) { return page(200, title, content); }
 
     public static Reply page(int status, String title, String content) {
@@ -136,6 +139,7 @@ public class Web {
             if (handler != null) reply = handler.handle(request);
             else if (routes.containsKey("GET " + request.path) || routes.containsKey("POST " + request.path))
                 reply = page(405, "405 Method Not Allowed", "<p>This page does not accept " + escape(request.method) + ".</p>");
+            else if (wanted.equals("GET") && routes.containsKey("GET *")) reply = routes.get("GET *").handle(request);
             else reply = page(404, "404 Not Found", "<p>There is nothing here.</p>");
             user = request.user;
         } catch (Exception e) {
