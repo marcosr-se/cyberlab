@@ -1,4 +1,4 @@
-## Four hours
+## Almost eight hours
 
 On the 16th of August, somebody came in through the login of the shop at 01:30. The alarm rang at 01:31. Nina read it at 07:18, with her first coffee, and at 09:14 they were out.
 
@@ -18,7 +18,7 @@ cat minutes.py
 python3 minutes.py
 ```
 
-That is almost four hours, on average, before anybody looked. The second number is missing.
+That is how many minutes went by, on average, before anybody looked: hours. The second number is missing.
 
 [[mttr]]
 
@@ -47,7 +47,7 @@ Which steps can go alone? Two questions decide it: *if it is wrong, whom does it
 
 ## The program of Leo
 
-After the 16th of August, Leo wrote a playbook in ten minutes. It has been there for a year, and nobody has complained:
+After the last case, in June, Leo wrote a playbook in ten minutes. Everybody was happy with it for a month:
 
 ```run
 cat leo.py
@@ -87,7 +87,7 @@ replay -s leo.py
 Look at the accounts that it locked, and at the people behind them:
 
 ```run
-replay leo.py | grep locked
+replay leo.py | grep 'account locked'
 cat people.csv
 ```
 

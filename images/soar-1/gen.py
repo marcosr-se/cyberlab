@@ -10,10 +10,11 @@ def save(name, lines): open(name, "w").write("\n".join(lines) + "\n")
 n = 8
 while True:
     see = [R.randint(20, 400) for _ in range(n)]; stop = [R.randint(30, 300) for _ in range(n)]
+    see[0], stop[0] = 348, 116  # the first one is told in the lesson
     if sum(see) % n == 0 and sum(stop) % n == 0 and sum(see) != sum(stop): break
 rows = []
 for i in range(n):
-    b = datetime(2026, 8, 3, 1) + timedelta(days=i * 41 + R.randint(0, 20), minutes=R.randint(0, 240)); s = b + timedelta(minutes=see[i])
+    b = datetime(2026, 8, 16, 1, 30) if i == 0 else datetime(2026, 8, 16, 1) + timedelta(days=i * 41 + R.randint(0, 20), minutes=R.randint(0, 240)); s = b + timedelta(minutes=see[i])
     rows.append(f"{i + 1},{iso(b)},{iso(s)},{iso(s + timedelta(minutes=stop[i]))}")
 save("cases.csv", ["case,began,seen,stopped"] + rows)
 save("minutes.py", '''from datetime import datetime

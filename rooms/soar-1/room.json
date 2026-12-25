@@ -78,7 +78,7 @@
       "ask": "Whose account was locked by somebody on purpose, with five wrong passwords, so that it would hurt the most?",
       "hints": [
         "Which work, of the ones in `people.csv`, is needed to repair the other two?",
-        "Look for its line in `replay leo.py | grep locked`.",
+        "Look for its line in `replay leo.py | grep 'account locked'`.",
         "The only administrator."
       ],
       "solution": "The only administrator, the person who opens the locked accounts. With five passwords and no skill at all, somebody has left the company without anybody who can repair it.\n\nIt is a **denial of service**, and your own program did it."
