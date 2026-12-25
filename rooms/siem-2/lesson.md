@@ -1,6 +1,6 @@
 ## The question does not change
 
-*Which account has the most failed logins?* You can already ask that in two ways: with `grep` and `uniq -c` in a file, and with LogQL in Grafana. In a job offer you will see two other names, over and over: **Splunk** and **Microsoft Sentinel**. Each one has its own language, **SPL** and **KQL**.
+*Which account has the most failed logins?* You can already ask that in two ways: with `grep` and `uniq -c` in a file, and with LogQL in Grafana. In a job offer you will see two other names, over and over: **Splunk** and **Sentinel**, the one of Microsoft. Each one has its own language, **SPL** and **KQL**.
 
 If you learn them as two lists of words, you will forget them. So look at what they share:
 
