@@ -23,7 +23,7 @@ here=$(shuf -n1 -e "${all[@]}"); others=$(shuf -n2 -e omar sara iker pablo elsa)
 
 service() { printf '#!/bin/bash\nexec %s\n' "$2" > $S/$1; chmod 755 $S/$1; }
 service names "named -f -u bind -c /etc/bind/named.conf"
-service state "snmpd -f -Lo -u Debian-snmp -g Debian-snmp"
+service state "snmpd -f -I -smux -Lo -u Debian-snmp -g Debian-snmp"
 postfix check
 # The program itself, and not the one that starts it: "station" has to be able to stop it
 service mail "/usr/lib/postfix/sbin/master -s"

@@ -8,7 +8,8 @@
         "ips": {
           "front": 10
         },
-        "memory": "768m"
+        "memory": "768m",
+        "trace": true
       },
       {
         "name": "laptop",

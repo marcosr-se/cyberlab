@@ -83,7 +83,7 @@ The answers are not words, they are a tree of numbers. Each branch has an addres
 To ask, you need one word, the *community*. When you buy the machine, that word is almost always `public`. `-v2c` is the version of the language, and `-c` is the word:
 
 ```
-nina@laptop:~$ snmpwalk -v2c -c public target 1.3.6.1.2.1.1
+nina@laptop:~$ snmpwalk -v2c -c public target 1.3.6.1.2.1.1 | head -6
 ```
 
 You know where the machine is and the name of Ada, and nobody has asked who you are. Now the other branch. Read it slowly, because it is the same that `ps aux` says **inside** the machine:
