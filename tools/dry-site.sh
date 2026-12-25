@@ -19,7 +19,7 @@ for id in "$@"; do
   move() { /usr/bin/sed "s|/srv/|@T/srv/|g; s|/var/log/site|@T/log|g; s|/usr/local/lib/lab|@T/lib|g; s|/run/lab|@T/run|g; s|/lab/|@T/lab/|g; s|/home/|@T/home/|g; s|/root|@T/home|g; s|/tmp/|@T/|g; s|@T|$T|g"; }
   for f in "images/$id"/*; do [ -f "$f" ] && move < "$f" > "$T/lab/${f##*/}"; done
   cp "$T"/lab/*.{java,csv,txt,json} "$T/srv/site/" 2>/dev/null
-  sed 's|^\( *\)HttpServer server = .*|\1Dry.serve(this::answer);|; /^ *server\./d' images/base/Web.java | move > "$T/lib/Web.java"; cp images/base/Json.java images/base/Table.java "$T/lib/"
+  sed 's|^\( *\)HttpServer server = .*|\1Dry.serve(this::answer);|; /^ *server\./d' images/base/Web.java | move > "$T/lib/Web.java"; for j in Json Table Card Street; do move < "images/base/$j.java" > "$T/lib/$j.java"; done
   for j in $DRY_JARS; do unzip -qo "$j" -d "$T/lib"; done
   for j in "images/$id"/*.java; do [ "${j##*/}" = App.java ] || move < "$j" > "$T/lib/${j##*/}"; done     # the libraries of that room
   cp tools/dry/Dry.java "$T/lib/"; javac --release 17 -d "$T/lib" "$T"/lib/*.java || exit 1
