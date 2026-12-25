@@ -1,0 +1,235 @@
+{
+  "about": "The life of a key: it is born, somebody signs for it, it works, it dies or it is lost. Requests, chains, revoking, and the day after quantum.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "crypto-2",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "student@target",
+      "container": "target",
+      "user": "student",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "openssl x509 -in FILE -noout -enddate",
+      "says only when a certificate dies"
+    ],
+    [
+      "openssl x509 -in FILE -noout -checkend SECONDS",
+      "says if it will still be alive after that time"
+    ],
+    [
+      "openssl x509 -in FILE -noout -ext subjectAltName",
+      "shows all the names of a certificate"
+    ],
+    [
+      "openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out KEY",
+      "makes a private key of elliptic curve"
+    ],
+    [
+      "openssl req -new -key KEY -subj \"/CN=NAME\" -addext \"subjectAltName=DNS:NAME\" -out CSR",
+      "writes a request for a certificate, with its names"
+    ],
+    [
+      "openssl req -in CSR -noout -text",
+      "shows what a request asks for"
+    ],
+    [
+      "openssl ca -config FILE -batch -notext -in CSR -out CRT",
+      "the authority signs a request"
+    ],
+    [
+      "openssl verify -CAfile ROOT -untrusted MIDDLE CRT",
+      "follows the signatures from a certificate up to the root"
+    ],
+    [
+      "openssl s_client -connect MACHINE:PORT -verify_hostname NAME -CAfile ROOT",
+      "opens a conversation with TLS and tells you everything"
+    ],
+    [
+      "openssl pkey -in KEY -pubout",
+      "takes the public half out of a private key"
+    ],
+    [
+      "openssl x509 -in CRT -noout -pubkey",
+      "takes the public key out of a certificate"
+    ],
+    [
+      "tee FILE",
+      "writes in a file what it shows on the screen"
+    ],
+    [
+      "cmp -s ONE TWO",
+      "says nothing, and ends well only if they are the same"
+    ],
+    [
+      "openssl ca -config FILE -revoke CRT -crl_reason REASON",
+      "the authority revokes a certificate"
+    ],
+    [
+      "openssl ca -config FILE -gencrl -out CRL",
+      "publishes the list of the revoked ones"
+    ],
+    [
+      "openssl crl -in CRL -noout -text",
+      "shows that list"
+    ],
+    [
+      "panel-tls restart",
+      "starts the panel again, with its new files"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "next",
+      "points": 10,
+      "side": "detect",
+      "ask": "Which website will be the next one to go down? Write the name of its file, without `.crt`.",
+      "hints": [
+        "You need the end of each one of the twelve. The loop shows them all.",
+        "Look at the month first, and then at the day.",
+        "`for f in company/issued/*.crt; do openssl x509 -in $f -noout -enddate; done` gives the dates, and the one above says which file each one is."
+      ],
+      "solution": "The one whose `notAfter` comes first: it has less than three weeks. The others have more than a month.\n\nThis loop, once a day, with an email when something has less than 21 days left, is the repair of that Sunday. The option `-checkend` is made for it: 21 days are 1814400 seconds.",
+      "key": "next"
+    },
+    {
+      "id": "phone",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "b"
+      ],
+      "review": true,
+      "ask": "The shop has a new certificate. On Ada's computer it works. On Nina's phone, and in the program of the suppliers, *unknown authority*. What is most likely?\n\n**a)** The certificate has expired. · **b)** The server sends only its own certificate, without the one in the middle. · **c)** The phone does not know elliptic curves. · **d)** The private key is wrong.\n\nAnswer with the letter.",
+      "hints": [
+        "If it had expired, it would fail for everybody.",
+        "What does the visitor need to get from the certificate to the root?",
+        "Some browsers remember the middle ones that they have seen on other websites. A phone that has just arrived does not."
+      ],
+      "solution": "**b.** Ada's browser had already seen the middle one on another website, and it filled the gap. The phone could not. It is the most common mistake with certificates, and that is why it is always checked **from outside**, with a tool that remembers nothing: `openssl s_client`."
+    },
+    {
+      "id": "panel",
+      "points": 25,
+      "side": "fix",
+      "ask": "Bring the panel back: a new key, a certificate of the authority of Lantern with its **two** names, the whole chain in `panel/panel.crt`, and a key that only its owner can read.",
+      "hints": [
+        "The steps are the same as for the tea: `genpkey`, `req -new`, `ca`. Change the names of the files and of the website.",
+        "The request needs `-addext \"subjectAltName=DNS:panel.lantern.example,DNS:status.lantern.example\"`. Then join the new certificate and `company/middle.crt`, in that order.",
+        "`cat ~/panel.crt company/middle.crt > panel/panel.crt`, `cp ~/panel.key panel/panel.key`, `chmod 600 panel/panel.key`, `panel-tls restart`."
+      ],
+      "solution": "```\nopenssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out ~/panel.key\nopenssl req -new -key ~/panel.key -subj \"/CN=panel.lantern.example\" -addext \"subjectAltName=DNS:panel.lantern.example,DNS:status.lantern.example\" -out ~/panel.csr\nopenssl ca -config company/company.cnf -batch -notext -in ~/panel.csr -out ~/panel.crt\ncat ~/panel.crt company/middle.crt > panel/panel.crt\ncp ~/panel.key panel/panel.key\nchmod 600 panel/panel.key\npanel-tls restart\n```\n\nThen delete the copy: `rm ~/panel.key`. A key lives in one place.",
+      "check": {
+        "where": "target",
+        "script": "check-panel.sh"
+      }
+    },
+    {
+      "id": "lost",
+      "points": 15,
+      "side": "detect",
+      "ask": "Whose is the private key of Leo's file? Write the name of the certificate, without `.crt`.",
+      "hints": [
+        "You already have its public half in `~/lost.pub`. Each certificate has one too.",
+        "Put the line with `cmp` inside a loop that goes through `company/issued/*.crt`.",
+        "`for f in company/issued/*.crt; do openssl x509 -in $f -noout -pubkey | cmp -s - ~/lost.pub && echo $f; done`"
+      ],
+      "solution": "```\nfor f in company/issued/*.crt; do openssl x509 -in $f -noout -pubkey | cmp -s - ~/lost.pub && echo $f; done\n```\n\nThere is only one that is the same. There are programs that look for keys in the public repositories of the whole world, and then do exactly this with all the certificates of the internet: every one of them is published in open lists. They take minutes.",
+      "key": "lost"
+    },
+    {
+      "id": "revoke",
+      "points": 20,
+      "side": "fix",
+      "ask": "Revoke that certificate, with its reason, and publish the new list in `company/company.crl`. The other eleven have to go on working.",
+      "hints": [
+        "Two commands, the same ones as with the tea: `-revoke`, and then `-gencrl`.",
+        "The certificate is `company/issued/NAME.crt`, and the reason is `keyCompromise`.",
+        "`openssl ca -config company/company.cnf -revoke company/issued/NAME.crt -crl_reason keyCompromise`, and afterwards `openssl ca -config company/company.cnf -gencrl -out company/company.crl`."
+      ],
+      "solution": "```\nopenssl ca -config company/company.cnf -revoke company/issued/NAME.crt -crl_reason keyCompromise\nopenssl ca -config company/company.cnf -gencrl -out company/company.crl\n```\n\nThe second one is the one that people forget: without the list, only the authority knows.\n\nAnd in real life there is a step **before**: that website needs a new key and a new certificate already working. If not, you repair a secret and break a service.",
+      "check": {
+        "where": "target",
+        "script": "check-revoke.sh"
+      }
+    },
+    {
+      "id": "ways",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "BCA",
+        "B C A",
+        "B,C,A",
+        "B, C, A",
+        "B-C-A"
+      ],
+      "review": true,
+      "ask": "`A` CRL, `B` OCSP, `C` a short life. Which one is it? Write the three letters together.\n\n1. The authority finds out which websites you visit.\n2. Nobody has to ask anybody. You only have to wait a few days.\n3. The visitor downloads a long list, and today's bad news is not in it yet.",
+      "hints": [
+        "Who is asked, in each one?",
+        "In one of them there is nothing to ask.",
+        "The one with the list is the one that you have just made."
+      ],
+      "solution": "`BCA`. In an exam you will also see *OCSP stapling*: the server itself asks the authority, and hands over the answer with its certificate. So the visitor does not have to ask, and nobody learns where they go."
+    },
+    {
+      "id": "houses",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "THKE",
+        "T H K E",
+        "T,H,K,E",
+        "T, H, K, E",
+        "T-H-K-E"
+      ],
+      "review": true,
+      "ask": "`T` TPM, `H` HSM, `K` KMS, `E` escrow. Write the four letters together.\n\n1. The disk of a laptop only opens in that laptop.\n2. The company that signs the certificates of half the country keeps its key in a box that nobody can open.\n3. Leo's program, in the cloud, asks for something to be decrypted, and it is written down who asked.\n4. Tom has left, and his files were encrypted with his key.",
+      "hints": [
+        "Which one is soldered inside a computer?",
+        "Two of them sign without giving the key. One is a box of yours, and the other one is rented.",
+        "In the last one, somebody has a copy."
+      ],
+      "solution": "`THKE`. About the last one: a copy of an **encryption** key is reasonable, because without it the files are lost. A copy of a **signing** key is not: then two people can sign as Tom, and the signature proves nothing."
+    },
+    {
+      "id": "quantum",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "BE",
+        "B E",
+        "B,E",
+        "B, E",
+        "B-E"
+      ],
+      "review": true,
+      "ask": "The list of Lantern. Which **two** would you change first, thinking of quantum computers? Write their letters together, in order.\n\n| | What | With what | It has to be secret until |\n|---|---|---|---|\n| **A** | the disks of the laptops | AES-256 | 2040 |\n| **B** | the designs that are sent to the factory, closed with its public key | RSA-3072 | 2045 |\n| **C** | the signature of each update of the app | elliptic curve | it is not a secret |\n| **D** | the website of the shop | `X25519MLKEM768` | tonight |\n| **E** | the tunnel through which the medical records of the staff travel | elliptic curve | 2050 |\n| **F** | the hashes of the copies | SHA-256 | it is not a secret |",
+      "hints": [
+        "Take away what quantum computers do not break, and what already has a new piece.",
+        "Two are left with RSA or curves and a secret of many years. The other one with a curve is a signature.",
+        "Which conversations would be worth recording today, to open them in 2040?"
+      ],
+      "solution": "`BE`. Somebody can record them today, and in 2045 they will still hurt.\n\n**C** comes afterwards: a signature has to be good on the day when it is checked. But do not leave it for the end if the thing that checks it is difficult to update, like a car or a satellite. **A** and **F** can stay as they are, and **D** has already done it."
+    },
+    {
+      "id": "sunday",
+      "points": 20,
+      "side": "learn",
+      "ask": "Write to Ada: why it went down, what you have done today, and what has to change so that it does not happen again. Half a page.",
+      "model": "**What happened.** The certificate of the panel lived ninety days, and on Sunday at 07:12 they were over. Nobody was watching its date: it was not in any list.\n\n**What is done.** The panel has a new key and a new certificate, valid for its two names, and I have checked it from outside. Also, Leo found the private key of another website in an old laptop. That certificate is revoked, and the list is published. That website needs a new one today: I will do it before lunch.\n\n**What has to change**, from cheap to expensive:\n1. **A list** of all the certificates, with their owner. It is done: there are thirteen.\n2. **A warning** 21 days before, to two people, and not to one who can be on holiday. The next one to die has less than three weeks: it will be the test.\n3. **Automatic renewal** with ACME, before March. From then on, the ones of the internet live for 100 days at most, and in 2029, for 47. By hand it is not possible.\n4. **The keys, where they are born.** They are not copied into settings or laptops. A tool looks for them in each change of the code.\n\nThe third one is the repair. The other ones are so that we can sleep until then.\n\n(In yours: is there a date and a name for each thing? And did you say *nobody was watching* and not *it was the fault of*?)"
+    }
+  ]
+}

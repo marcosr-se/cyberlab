@@ -1,0 +1,21 @@
+#!/bin/bash
+# The panel of Lantern, as small as possible: a door with TLS that shows its key and its certificate.
+# panel-tls start | stop | restart | status
+P=${PANEL:-$HOME/keys/panel}; PORT=${PANEL_PORT:-8443}; RUN=/tmp/panel-$PORT
+stop() { [ -f $RUN.pid ] && kill "$(cat $RUN.pid)" 2>/dev/null; rm -f $RUN.pid; sleep 0.3; }
+start() {
+  for f in panel.key panel.crt; do [ -r "$P/$f" ] || { echo "The panel does not find $P/$f"; exit 1; }; done
+  # The first certificate of the file is the one of the panel. The others go with it, so that the visitor can follow the signatures.
+  awk -v out=$RUN '/BEGIN CERT/ { n++ } n { print > (out (n == 1 ? ".first" : ".rest")) }' "$P/panel.crt"
+  rest=(); [ -s $RUN.rest ] && rest=(-cert_chain $RUN.rest)
+  openssl s_server -accept $PORT -www -quiet -key "$P/panel.key" -cert $RUN.first "${rest[@]}" > $RUN.log 2>&1 < /dev/null &
+  echo $! > $RUN.pid; sleep 0.5
+  rm -f $RUN.first $RUN.rest
+  kill -0 "$(cat $RUN.pid)" 2>/dev/null && { echo "The panel is on, at port $PORT."; return; }
+  rm -f $RUN.pid; echo "The panel does not start:"; grep -vE '^[0-9A-F]+:error' $RUN.log | head -3; grep -q mismatch $RUN.log && echo "The key and the certificate do not belong together."; exit 1
+}
+case $1 in
+  start) stop; start;; stop) stop; echo "The panel is off.";; restart) stop; start;;
+  status) [ -f $RUN.pid ] && kill -0 "$(cat $RUN.pid)" 2>/dev/null && echo "The panel is on, at port $PORT." || echo "The panel is off.";;
+  *) echo "panel-tls start | stop | restart | status";;
+esac

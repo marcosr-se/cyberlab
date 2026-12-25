@@ -100,6 +100,7 @@ win-2|Locking Down Windows|2.5|LFD|data|ad-1 harden-1|windows hardening|Permisos
 ad-2|Tickets and Old Hashes|2.5|LFD|data|win-2 winlog-2|ad identity|NTLM y Kerberos desde quien defiende: cuentas de servicio, niveles de administrador, los eventos que importan y cómo cerrar cada cosa
 m365-1|The Office in the Cloud|2.5|LFD|data|iam-1 siem-2|cloud identity|Microsoft 365 y Entra: inicios de sesión raros, permisos a aplicaciones, reglas del correo, acceso condicional y cortar una cuenta
 arch-2|Who May Plug In?|2|LFD|data|arch-1|architecture|VLAN, 802.1X y RADIUS, IPsec, proxies y WAF, DDoS y DNS envenenado
+crypto-2|The Life of a Key|2|LFD|own|crypto-1 harden-1|crypto|Pedir un certificado, firmarlo, la cadena, encontrar de quién es una clave perdida, revocar, HSM y TPM, y qué cambia con la computación cuántica
 resil-1|The Day After the Fire|2|LFD|data|cloud-1 ir-1|resilience|Copias que se pueden recuperar, RTO y RPO, y seguir trabajando cuando todo falla
 #7|Professional|Método, informes y proyectos que puedas enseñar
 method-1|Scope and Method|1.5|L|none|threat-1 vuln-1|process|Alcance, autorización por escrito y fases de un trabajo real

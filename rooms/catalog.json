@@ -1428,6 +1428,21 @@
    ]
   },
   {
+   "id": "crypto-2",
+   "stage": 6,
+   "title": "The Life of a Key",
+   "hours": 2.0,
+   "mode": "LFD",
+   "kind": "own",
+   "needs": [
+    "crypto-1",
+    "harden-1"
+   ],
+   "topics": [
+    "crypto"
+   ]
+  },
+  {
    "id": "resil-1",
    "stage": 6,
    "title": "The Day After the Fire",
