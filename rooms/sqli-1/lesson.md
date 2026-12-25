@@ -26,6 +26,8 @@ This shop writes in a file each sentence that it sends. Look for `lamp` again in
 tail -1 /var/log/site/sql.log
 ```
 
+If nothing comes out, the shop has not sent anything yet: look for something in the browser first.
+
 Now do the same with `keeper's`, and read the two files: what the shop sent, and what the database answered.
 
 ```run
@@ -227,4 +229,4 @@ Look at your three repairs again. In none of them did you have to imagine what a
 
 And answer the email: *you were not doing anything wrong. Thank you for telling us.*
 
-Write your five lines in the notebook.
+Write your five lines in the notebook. The next room is **Reading the Wrong File**. There is no database in it, and you are going to recognise the mistake very soon.
