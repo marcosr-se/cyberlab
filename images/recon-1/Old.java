@@ -19,7 +19,7 @@ public class Old {
         PrintWriter out = new PrintWriter(new OutputStreamWriter(client.getOutputStream(), StandardCharsets.UTF_8), true);
         if (kind.equals("web")) {
             for (String line = in.readLine(); line != null && !line.isEmpty(); line = in.readLine()) { }   // the whole request
-            out.print("HTTP/1.0 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n\r\n<h1>Lantern Supplies, the old shop</h1>\n<p>Storm lamps that we still have: " + stock() + "</p>\n");
+            out.print("HTTP/1.0 200 OK\r\nServer: nginx/1.14.2\r\nContent-Type: text/html; charset=utf-8\r\n\r\n<h1>Lantern Supplies, the old shop</h1>\n<p>Storm lamps that we still have: " + stock() + "</p>\n");
             out.flush();
         } else if (kind.equals("data")) {
             out.println("LANTERN DATA. Write STOCK or CUSTOMERS.");

@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 S=/etc/station/services; mkdir -p $S
-service() { n=$1; shift; printf '#!/bin/bash\nexec java -Xmx32m -cp /opt/old Old %s\n' "$*" > "$S/$n"; chmod 755 "$S/$n"; }
+service() { n=$1; shift; printf '#!/bin/bash\nexec java -Xmx32m -Djava.net.preferIPv4Stack=true -cp /opt/old Old %s\n' "$*" > "$S/$n"; chmod 755 "$S/$n"; }
 service shop web 0.0.0.0 80
 service data data 0.0.0.0 5432 "$(shuf -i 11-97 -n1)"
 version="$(shuf -i 1-4 -n1).$(shuf -i 0-9 -n1).$(shuf -i 1-9 -n1)"

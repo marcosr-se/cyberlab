@@ -37,7 +37,7 @@ The second step, with the ports of your map, separated by commas and without spa
 hacker@attackbox:~$ nmap -sV -p 22,80 target
 ```
 
-For a program that `nmap` does not know, it writes a long block with strange text. In that case, go yourself. Many programs say who they are at the door. Leave with Control+C:
+It needs some seconds for each door, and up to two minutes for all of them. For a program that `nmap` does not know, it writes a long block with strange text. In that case, go yourself. Many programs say who they are at the door. Leave with Control+C:
 
 ```
 nc target THE-PORT
@@ -75,7 +75,7 @@ root@target:~# ss -ltn
 
 | It listens at | Who can reach it |
 |---|---|
-| `0.0.0.0:5432` | everybody who can reach the machine |
+| `0.0.0.0:5432`, or `*:5432` | everybody who can reach the machine |
 | `127.0.0.1:5432` | only the programs of this same machine |
 
 The data of the old shop have to go on, but only for the shop. The service is a file of two lines, and in it is the address where it listens:

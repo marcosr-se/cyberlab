@@ -65,7 +65,7 @@
         "Inside the loop, for each name: *look for it between quotes, or write it*. The quotes of the page are part of what you look for, so write them as `\\\"`.",
         "`for f in $(find . -type f | cut -d/ -f2-); do grep -rq \"\\\"/$f\\\"\" . || echo \"$f\"; done`. Count the lines, and take away the two that are fine."
       ],
-      "solution": "`for f in $(find . -type f | cut -d/ -f2-); do grep -rq \"\\\"/$f\\\"\" . || echo \"$f\"; done | grep -v '^index.html$' | grep -v '^robots.txt$' | wc -l`\n\nThe loop writes the names, the two `grep -v` take away the ones that are fine, and `wc -l` counts. In a website of ten thousand files it is the same line.\n\nA file with a space in its name would break it, because the `for` cuts at each space. Here there are none."
+      "solution": "`for f in $(find . -type f | cut -d/ -f2-); do grep -rq \"\\\"/$f\\\"\" . || echo \"$f\"; done | grep -v '^index.html$' | grep -v '^robots.txt$' | wc -l`\n\nThe loop writes the names, the next two pieces take away the ones that are fine, and the last one counts. In a website of ten thousand files it is the same line.\n\nA file with a space in its name would break it, because the `for` cuts at each space. Here there are none."
     },
     {
       "id": "lock",
