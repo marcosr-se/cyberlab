@@ -1,0 +1,219 @@
+{
+  "about": "Read a packet byte by byte, find what a guard did not see, and learn what can still be known when everything is encrypted.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "pcap-2",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "student@target",
+      "container": "target",
+      "user": "student",
+      "side": "detect"
+    }
+  ],
+  "commands": [
+    [
+      "tshark -r FILE -q -z io,phs",
+      "counts the packets of each protocol, as a tree"
+    ],
+    [
+      "tshark -r FILE -q -z conv,tcp",
+      "each conversation with its ports; also conv,udp"
+    ],
+    [
+      "tcpdump -n -r FILE -x",
+      "shows the bytes of each packet in hexadecimal"
+    ],
+    [
+      "echo $((0x80))",
+      "from hexadecimal to a normal number"
+    ],
+    [
+      "tcp.flags==0x012",
+      "filter: exactly these flags, here SYN and ACK",
+      "code"
+    ],
+    [
+      "tshark -r FILE -q -z conv,tcp,ip.addr==ADDRESS",
+      "only the conversations of that address"
+    ],
+    [
+      "ip.flags.mf==1",
+      "filter: pieces of a packet that have more behind them",
+      "code"
+    ],
+    [
+      "icmp.type==8",
+      "filter: only the questions of a ping",
+      "code"
+    ],
+    [
+      "data.data",
+      "field: the bytes inside, in hexadecimal",
+      "code"
+    ],
+    [
+      "src host ADDRESS, net 10.20.0.0/24, portrange 1-1024",
+      "capture filters: who sends, a network, several ports",
+      "code"
+    ],
+    [
+      "ip[6:2] & 0x1fff != 0",
+      "capture filter: the pieces that are not the first one",
+      "code"
+    ],
+    [
+      "tls.handshake.type==1",
+      "filter: the hello of an encrypted conversation; 11 is the certificate",
+      "code"
+    ],
+    [
+      "tls.handshake.extensions_server_name",
+      "field: the name of the site in the hello (SNI)",
+      "code"
+    ],
+    [
+      "x509ce.dNSName",
+      "field: the site that a certificate is for",
+      "code"
+    ],
+    [
+      "tls.handshake.ja3",
+      "field: the accent of the program that says hello",
+      "code"
+    ],
+    [
+      "tcpdump -n -r FILE -F FILTER-FILE",
+      "takes the capture filter from a file"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "hops",
+      "points": 15,
+      "side": "detect",
+      "ask": "How many routers has the packet of `one.pcap` crossed before it got here? Write the number.",
+      "key": "hops",
+      "review": true,
+      "hints": [
+        "The TTL is always in the same place. In the drawing it is the first half of the fifth group.",
+        "Turn those two characters into a normal number with `echo $((0x…))`. At which number did it start: 64, 128 or 255?",
+        "It is the closest starting number above it. Take away the TTL that you have read, and what is left is the answer."
+      ],
+      "solution": "`tcpdump -n -r one.pcap -x`. In the first line, the fifth group is TTL and protocol together: the last two characters are `06`, TCP, and the first two are the TTL. The starting number (64 or 128) minus that one is the number of routers.\n\nWith the same byte you also know which family of systems it comes from."
+    },
+    {
+      "id": "scan",
+      "points": 15,
+      "side": "detect",
+      "ask": "Somebody looks for open doors in the shop **without ever sending a SYN**. From which address?",
+      "key": "scan",
+      "review": true,
+      "hints": [
+        "Which number of the list is not in a normal conversation? Think of the table of the scans.",
+        "Add the flags: SYN is `02`, SYN with ACK is `12`, RST is `04`, RST with ACK is `14`, FIN with ACK is `11`, and `10` and `18` carry the data. Which one is left?",
+        "Use that number in a filter, with three characters, and print `ip.src`: `tshark -r office.pcap -Y 'tcp.flags==0x0NN' -T fields -e ip.src | sort | uniq -c`"
+      ],
+      "solution": "`tshark -r office.pcap -Y 'tcp.flags==0x0NN' -T fields -e ip.src | sort | uniq -c`, with the number that is left: `000` is a NULL scan, `001` is a FIN scan and `029` is Xmas (`20` + `08` + `01`).\n\nThere is another scan in the hour, with SYN, from another address. A rule that counts SYN sees that one, and never this one."
+    },
+    {
+      "id": "open",
+      "points": 15,
+      "side": "detect",
+      "ask": "That scan knocked at 39 doors of the shop. The machine answered *closed* in all of them except one. Which **port** did not answer?",
+      "key": "open",
+      "hints": [
+        "You want the conversations of that address only, with the packets that go and the ones that come back.",
+        "`tshark -r office.pcap -q -z conv,tcp,ip.addr==<address>`. Look at the column of what comes back, `<-`.",
+        "One line has `0` frames that come back. It is one of the last ones, because it is the smallest. The port goes after the address of the shop."
+      ],
+      "solution": "`tshark -r office.pcap -q -z conv,tcp,ip.addr==<address>`, and the line with a `0` in the column `<-`.\n\nThe one who scans thinks: *closed doors say no, and this one says nothing, so there is somebody behind it, or a firewall*. You have just read their results before they did."
+    },
+    {
+      "id": "page",
+      "points": 15,
+      "side": "detect",
+      "ask": "Which page did the other address ask for, the one that cuts its small packets? Write it whole, from the first `/`.",
+      "key": "page",
+      "review": true,
+      "hints": [
+        "First, which address is it? The DNS server is `10.20.0.2`, so it is the other one.",
+        "`tshark` has already put the pieces together. You know from **The Attack in Packets** how to print the page of a request: `http.request.uri`.",
+        "`tshark -r office.pcap -Y 'http.request && ip.src==<address>' -T fields -e http.request.uri`"
+      ],
+      "solution": "`tshark -r office.pcap -Y 'http.request && ip.src==<address>' -T fields -e http.request.uri`\n\nThe word `admin` was cut in two on purpose. Whoever looks packet by packet does not see it, and the shop, which puts the pieces together as every machine does, answered."
+    },
+    {
+      "id": "icmp",
+      "points": 15,
+      "side": "detect",
+      "ask": "One computer sends **words** inside its pings. Read them, and paste the flag.",
+      "key": "secret",
+      "hints": [
+        "In the list there are three sizes. You know what two of them are.",
+        "Keep only the pings of that computer, and print `data.data`.",
+        "`tshark -r office.pcap -Y 'icmp.type==8 && ip.src==<address>' -T fields -e data.data | xxd -r -p`"
+      ],
+      "solution": "`tshark -r office.pcap -Y 'icmp.type==8 && ip.src==<address>' -T fields -e data.data | xxd -r -p`\n\nWithout `icmp.type==8` you would read everything twice, because the answer brings back the same bytes. A company can let the ping out from the machines of the administrators only, and look at the rest."
+    },
+    {
+      "id": "cert",
+      "points": 15,
+      "side": "detect",
+      "ask": "One computer talks three times to a site and does not say its name in the hello. What is the site called?",
+      "key": "cert",
+      "review": true,
+      "hints": [
+        "First find the hellos without a name: a filter for the ClientHello, and a `!` for the field that is missing.",
+        "`tshark -r office.pcap -Y 'tls.handshake.type==1 && !tls.handshake.extensions_server_name' -T fields -e ip.src -e ip.dst`. Now you have the address of the site. And who sends the certificate?",
+        "The site sends it: `tshark -r office.pcap -Y 'tls.handshake.type==11 && ip.src==<site>' -T fields -e x509ce.dNSName`"
+      ],
+      "solution": "`tshark -r office.pcap -Y 'tls.handshake.type==1 && !tls.handshake.extensions_server_name' -T fields -e ip.src -e ip.dst`, and then `tshark -r office.pcap -Y 'tls.handshake.type==11 && ip.src==<site>' -T fields -e x509ce.dNSName`\n\nIt works because this conversation is TLS 1.2. With TLS 1.3 you would only have the address, and the question to the DNS, if there was one. Here there was none, and that is strange too."
+    },
+    {
+      "id": "quic",
+      "points": 15,
+      "side": "detect",
+      "ask": "Which is the biggest conversation that goes **out** of the office? Write the name of the site.",
+      "key": "quic",
+      "review": true,
+      "hints": [
+        "In TCP, the biggest one came in. And what is not TCP?",
+        "`tshark -r office.pcap -q -z conv,udp | head -8`. The first line has more than 2,000 kB in the column `->`.",
+        "With the address on the right: `tshark -r office.pcap -Y 'ip.dst==<address> && tls.handshake.type==1' -T fields -e tls.handshake.extensions_server_name`"
+      ],
+      "solution": "`tshark -r office.pcap -q -z conv,udp | head -8`, and then `tshark -r office.pcap -Y 'ip.dst==<address> && tls.handshake.type==1' -T fields -e tls.handshake.extensions_server_name`\n\nMore than two megabytes, for a minute and a half, to a place where nobody else goes. We do not know what it was. We know who, when, how much and where to, and that is enough to go and ask."
+    },
+    {
+      "id": "filter",
+      "points": 25,
+      "side": "fix",
+      "ask": "Repair `filter.txt`, so that the recorder keeps what is in the table and nothing else.",
+      "check": {
+        "where": "target",
+        "script": "check-filter.sh"
+      },
+      "hints": [
+        "`tcp port 80` only keeps TCP. What does `port 80` keep, with nothing in front?",
+        "There are five parts, joined with `or`: three ports, one protocol, and the line of the pieces from the table of the ten filters.",
+        "`port 80 or port 443 or port 53 or icmp or …`, and at the end the one that begins with `ip[6:2]`"
+      ],
+      "solution": "```\nport 80 or port 443 or port 53 or icmp or ip[6:2] & 0x1fff != 0\n```\n\nThe last part keeps the pieces of everything, also of a backup, because a piece does not say which port it belongs to. There are few of them.\n\nThis filter only speaks of IPv4 pieces. If one day Lantern uses IPv6, somebody has to look at it again. Write the date in your list of things to check: a filter gets old, and it does not warn you."
+    },
+    {
+      "id": "leo",
+      "points": 20,
+      "side": "learn",
+      "ask": "Leo is in a café with an open Wi-Fi. He says: *it is all encrypted, so nobody can know anything*. Explain to him what somebody at the next table **does** know after one hour, what they do not, and one thing that he can do.",
+      "model": "**They do not know** what he writes or reads: the pages, the passwords, the text of his messages. With HTTPS, that is well closed.\n\n**They do know:**\n\n- **which sites** he visits: the name goes in the open in the first packet (SNI), and before that in the question to the DNS\n- **when** and **for how long**, and how much goes up and comes down. A film, a call and a big file do not have the same shape\n- **what he uses**: the system and the programs, by their TTL, their hello and the sites where they look for updates\n- and, with all that together, **something about him**: the name of his bank, of his doctor, of the company where he has a job interview\n\nThe postman does not open the letters, but knows who writes to you.\n\n**What he can do:** use the VPN of the company. The next table then sees one single conversation with one address, and how big it is. The one who sees the rest now is whoever runs the VPN, so it has to be somebody that he trusts. Encrypted DNS and ECH help too, and hide only the name."
+    }
+  ]
+}
