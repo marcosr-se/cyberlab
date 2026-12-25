@@ -141,7 +141,7 @@
         "`cat -v`, with the name of that file.",
         "At the end of the text there is an address. Write what comes after `http://`."
       ],
-      "solution": "`cat -v NAME.sav`, with the name that you had, and read the end.\n\nWith a notice in the window they did not need to break anything else: the customers would go there by themselves, because **your** shop was telling them to.\n\nIt also says something about them: they knew that there is a class with the name `Notice`. Where did they read it? Look for old files that you have left within reach, as in **Hidden Doors**."
+      "solution": "`cat -v $(grep -l Notice *)`, or with the name that you had. The address is at the end.\n\nWith a notice in the window they did not need to break anything else: the customers would go there by themselves, because **your** shop was telling them to.\n\nIt also says something about them: they knew that there is a class with the name `Notice`. Where did they read it? Look for old files that you have left within reach, as in **Hidden Doors**."
     },
     {
       "id": "alarm",
