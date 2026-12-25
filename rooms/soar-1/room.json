@@ -1,0 +1,169 @@
+{
+  "about": "An alarm at one in the morning, and everybody asleep. Write the program that gives the first answer, and the limits so that nobody can use it against you.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "soar-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {"label":"student@target","container":"target","user":"student","side":"fix"}
+  ],
+  "commands": [
+    ["replay","gives the week to your program, and tells what would have happened"],
+    ["replay FILE","the same, with another program"],
+    ["replay -s","only the summary"],
+    ["do.block(address, 30)","closes the door to an address for thirty minutes","code"],
+    ["do.close(user)","closes the sessions of a person","code"],
+    ["do.wake(\"text\")","rings the phone of whoever is on call","code"],
+    ["elif address in LIST:","Python: and if not, is it in this list?","code"],
+    ["do.last_hour","how many times it has acted in the last hour","code"],
+    ["if address is None:","Python: if there is nothing in it (the null of Java)","code"]
+  ],
+  "tasks": [
+    {
+      "id": "mttr",
+      "points": 15,
+      "side": "learn",
+      "key": "mttr",
+      "review": true,
+      "ask": "What is the MTTR of last year, in minutes? Change `minutes.py`, and write only the whole number.",
+      "hints": [
+        "The program measures from `began` to `seen`. Which is the second stretch of the drawing?",
+        "Only the line with `times.append` changes.",
+        "`times.append(minutes(seen, stopped))`, and then `python3 minutes.py`. Without the `.0`."
+      ],
+      "solution": "```python\ntimes.append(minutes(seen, stopped))\n```\n\nThe two numbers are improved in different ways. For the first one you need better alarms, and somebody who looks. For the second one, that the answer is thought of before."
+    },
+    {
+      "id": "person",
+      "points": 5,
+      "side": "learn",
+      "answers": [
+        "C"
+      ],
+      "review": true,
+      "ask": "Which of these steps would you **never** leave to the program alone? **A** Look up who owns the address. **B** Block an address from outside for half an hour. **C** Delete the mailbox from which the false emails come. **D** Write a note in the case.",
+      "hints": [
+        "Ask the two questions of each one: whom does it hurt, and how is it undone?",
+        "Two of them hurt nobody. One of them undoes itself.",
+        "And if that mailbox belonged to a real person whose password was stolen?"
+      ],
+      "solution": "**C**. The mailbox may belong to somebody whose password was stolen, and it is also your evidence. Close its sessions, and let a person decide the rest."
+    },
+    {
+      "id": "harm",
+      "points": 10,
+      "side": "detect",
+      "key": "harm",
+      "ask": "Since Wednesday, the shop has been receiving orders and does not know if they are paid. Which address did the program block?",
+      "hints": [
+        "Who tells the shop about the payments? It is in `ours.csv`.",
+        "The summary also says which of ours it has shut out.",
+        "It is the address of the bank."
+      ],
+      "solution": "The one of the bank. It sends one message for each payment, and on a good day there are many: *too many requests*. The program answered in one minute, and left the shop without payments for the rest of the week. And the office of Porto was outside too, since Monday."
+    },
+    {
+      "id": "weapon",
+      "points": 10,
+      "side": "detect",
+      "key": "weapon",
+      "review": true,
+      "ask": "Whose account was locked by somebody on purpose, with five wrong passwords, so that it would hurt the most?",
+      "hints": [
+        "Which work, of the ones in `people.csv`, is needed to repair the other two?",
+        "Look for its line in `replay leo.py | grep locked`.",
+        "The only administrator."
+      ],
+      "solution": "The only administrator, the person who opens the locked accounts. With five passwords and no skill at all, somebody has left the company without anybody who can repair it.\n\nIt is a **denial of service**, and your own program did it."
+    },
+    {
+      "id": "blocks",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-blocks.sh"
+      },
+      "ask": "Change the program: it blocks for a time, and never an address of `ours.csv`. With those, it calls a person.",
+      "hints": [
+        "You need the list `OURS` above the function, and a decision inside the `else`.",
+        "The blocks can have a number of minutes: `do.block(address, 30)`.",
+        "In the place of the last line: `elif alert[\"address\"] in OURS:`, with `do.wake(\"This one is ours: \" + alert[\"address\"])` inside, and then `else:`, with `do.block(alert[\"address\"], 30)` inside."
+      ],
+      "solution": "```python\nOURS = [line.split(\",\")[0] for line in open(\"ours.csv\")]\n\ndef answer(alert, do):\n    if alert[\"rule\"] == \"account under attack\":\n        do.lock(alert[\"user\"])\n    elif alert[\"address\"] in OURS:\n        do.wake(\"This one is ours: \" + alert[\"address\"])\n    else:\n        do.block(alert[\"address\"], 30)\n```\n\nThe list is read from the file, and not written in the program. The day that Porto changes its address, somebody will change it in one place."
+    },
+    {
+      "id": "accounts",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-accounts.sh"
+      },
+      "ask": "With an account under attack, the program does not lock anything. It closes the sessions of that person, and calls.",
+      "hints": [
+        "Only what is inside the first `if` changes.",
+        "There are two lines: one with `do.close` and one with `do.wake`.",
+        "`do.close(alert[\"user\"])`, and below `do.wake(\"Somebody wants the account of \" + alert[\"user\"])`"
+      ],
+      "solution": "```python\n    if alert[\"rule\"] == \"account under attack\":\n        do.close(alert[\"user\"])\n        do.wake(\"Somebody wants the account of \" + alert[\"user\"])\n```\n\nPut the name in the text. The phone does not ring twice in an hour for the same sentence, so with a sentence without a name the second person would be lost."
+    },
+    {
+      "id": "silent",
+      "points": 10,
+      "side": "detect",
+      "key": "silent",
+      "ask": "The program of Leo stopped on Friday, before dawn. How many alerts were left without an answer, if you count the one that broke it?",
+      "hints": [
+        "The summary says it.",
+        "It has to be the summary of Leo, and not the one of your program.",
+        "`replay -s leo.py`, the last line."
+      ],
+      "solution": "`replay -s leo.py`, the last line. Among them are two new attackers, on Friday and Saturday, with all the time in the world. Nobody received an error, because the only one who could give it was the program that had stopped."
+    },
+    {
+      "id": "brake",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-brake.sh"
+      },
+      "ask": "Give it the last two limits. When it has already acted five times in an hour, it only calls. And an alert without an address also ends in a call, and not in an error.",
+      "hints": [
+        "Both go before the rest. Begin the function with `address = alert.get(\"address\")`, and use `address` from there on.",
+        "The first question of the function is `if do.last_hour >= 5:`. The one of the accounts becomes an `elif`.",
+        "In order: `if do.last_hour >= 5:` calls; `elif alert[\"rule\"] == …` as you have it; `elif address is None:` calls; `elif address in OURS:` calls; `else:` blocks."
+      ],
+      "solution": "```python\nOURS = [line.split(\",\")[0] for line in open(\"ours.csv\")]\n\ndef answer(alert, do):\n    address = alert.get(\"address\")\n    if do.last_hour >= 5:\n        do.wake(\"Too many answers in one hour. I have stopped\")\n    elif alert[\"rule\"] == \"account under attack\":\n        do.close(alert[\"user\"])\n        do.wake(\"Somebody wants the account of \" + alert[\"user\"])\n    elif address is None:\n        do.wake(\"An alert came without an address\")\n    elif address in OURS:\n        do.wake(\"Look at this one, it is ours: \" + address)\n    else:\n        do.block(address, 30)\n```\n\nThirteen lines, and only one of them blocks. The rest say when not to. That is what a good playbook looks like."
+    },
+    {
+      "id": "lie",
+      "points": 10,
+      "side": "detect",
+      "key": "lie",
+      "review": true,
+      "ask": "Four of the sentences of the summary are in the records. One is false. Write its letter.",
+      "hints": [
+        "For each sentence, look for the line that proves it.",
+        "Who wrote the text that is between quotes in `case.txt`?",
+        "The name of the browser is written by whoever visits you, and it can say anything."
+      ],
+      "solution": "The one that says that it was a test. It comes from the line of the browser, `Mozilla/5.0 (test of the security team …)`, and that text was written by the attacker, for exactly this.\n\nIt is called **prompt injection**. And notice how well it is written: it is the only sentence that tells you that you can go home."
+    },
+    {
+      "id": "switch",
+      "points": 15,
+      "side": "learn",
+      "ask": "Write to Ada in five or six lines: what the new program would have changed last week, what it costs, what it will still do wrong, and how you would switch it on.",
+      "model": "Ada, last week the new program would have stopped the six attackers about a minute after each alarm. Last year we took hours to do it.\n\nThe old one also did it, but it left out the office of Porto and the bank, locked your account, and died on Friday without telling anybody. The new one does not touch our addresses, blocks for thirty minutes, and calls when it does not know what to do. That would have been about seven calls in the week, one or two of them at night.\n\nIt will still make mistakes: on Thursday it would have left five customers waiting for half an hour before it stopped.\n\nI would leave it for two weeks only writing what it would do, and we look at it together on Mondays. After that, alone with the blocks from outside. For the accounts, I would like to press the button myself for one more month.\n\n(Does yours have a number, a cost and a mistake? A proposal without a bad side is an advertisement.)"
+    }
+  ]
+}

@@ -56,7 +56,7 @@ foren-1|What the Disk Knows|2.5|LD|data|mal-1|forensics|Evidencias en disco y me
 ir-1|The Worst Morning|3|LFD|own|foren-1|ir increport|Contener, limpiar, recuperar y contarlo
 threats-1|Who Is Out There|2|LD|data|ir-1|threatintel malware|Quién ataca y por qué, tipos de malware y de engaño, fases de un ataque e indicadores
 siem-2|Same Question, Other Words|2.5|LD|data|threats-1|siem logs|Las mismas búsquedas en Splunk (SPL) y en Microsoft (KQL), y dos juegos gratuitos
-soar-1|Let the Machine Answer|2|LFD|own|siem-2|automation|Automatizar la respuesta a una alerta con límites, y medir cuánto se tarda
+soar-1|Let the Machine Answer|2|LFD|data|siem-2|automation|Automatizar la respuesta a una alerta con límites, y medir cuánto se tarda
 endpoint-1|The Laptop in the Taxi|2|LFD|own|soar-1|endpoint|Portátiles y móviles: cifrado del disco, antivirus y EDR, fuga de datos y trampas
 gate-4|Gate 4: The Long Weekend|4|G|data|ir-1|ir increport logs chain|Investigación completa e informe de incidente
 #5|AppSec|Seguridad para quien programa: tu ventaja

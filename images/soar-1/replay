@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Gives a playbook the alerts of a week, one by one, and tells what would have happened. It touches nothing.
+
+    replay            the alerts and what the program did with each one, and a summary
+    replay -s         only the summary
+    replay leo.py     the same, with another program of that folder"""
+import json, os, sys, traceback
+from datetime import datetime, timedelta
+
+HOME = os.path.expanduser("~/answer"); os.chdir(HOME)
+WEEK = os.environ.get("ANSWER_WEEK", "alerts.jsonl"); PLAIN = os.environ.get("ANSWER_PLAIN")
+alerts = [json.loads(line) for line in open(WEEK)]
+FILE = next((a for a in sys.argv[1:] if a[0] != "-"), "playbook.py")
+if not os.path.isfile(FILE): sys.exit(f"There is no {FILE} in ~/answer.")
+truth = json.load(open(".truth.json"))
+when = lambda a: datetime.strptime(a["time"], "%Y-%m-%dT%H:%M:%SZ")
+
+class Do:
+    """What a playbook can do. Everything is written down, and nothing is real."""
+    def __init__(self): self.now = None; self.log = []; self.blocked = {}; self.acts = []; self.rang = set()
+    def _write(self, kind, what, text): self.log.append((self.now, kind, what, text)); self.said.append(text)
+    @property
+    def last_hour(self): return sum(t > self.now - timedelta(hours=1) for t in self.acts)
+    def block(self, address, minutes=None):
+        """Closes the door to an address. Without minutes, for ever."""
+        if not isinstance(address, str) or not address: raise ValueError("do.block needs an address")
+        if minutes is not None and (not isinstance(minutes, (int, float)) or minutes <= 0): raise ValueError("the minutes have to be a number above 0")
+        self.acts.append(self.now); self.blocked[address] = None if minutes is None else self.now + timedelta(minutes=minutes)
+        self._write("block", f"{address} {minutes or 'ever'}", "blocked for ever" if minutes is None else f"blocked for {minutes} minutes")
+    def lock(self, user):
+        """Nobody can log in with that account until an administrator opens it."""
+        self.acts.append(self.now); self._write("lock", str(user), f"account locked: {user}")
+    def close(self, user):
+        """Closes the open sessions of a person. They have to log in again, with the second step."""
+        self.acts.append(self.now); self._write("close", str(user), f"sessions closed: {user}")
+    def wake(self, text):
+        """Rings the phone of whoever is on call. The same text rings only once an hour."""
+        key = (str(text), self.now.strftime("%Y-%m-%dT%H"))
+        if key in self.rang: return self.said.append("(the phone has already rung for this)")
+        self.rang.add(key); self._write("wake", str(text), f"phone: {text}")
+    def is_out(self, address): return address in self.blocked and (self.blocked[address] is None or self.blocked[address] > self.now)
+
+space = {"__name__": "playbook", "__file__": FILE}
+try: exec(compile(open(FILE).read(), FILE, "exec"), space); answer = space["answer"]
+except KeyError: sys.exit(f"In {FILE} there is no function called answer(alert, do).")
+except Exception as e: sys.exit(f"Python does not understand {FILE}:\n" + "".join(traceback.format_exception_only(type(e), e)).strip())
+
+do = Do(); quiet = "-s" in sys.argv[1:]; broken = None; rows = []; lost = 0
+for a in alerts:
+    do.now = when(a); do.said = []
+    if do.is_out(a.get("address")): continue  # whoever is outside does not give more alerts
+    if broken: lost += 1; continue
+    try: answer(dict(a), do)
+    except Exception as e:
+        where = [f.lineno for f in traceback.extract_tb(e.__traceback__) if f.filename == FILE]
+        broken = (a, f"{type(e).__name__}: {e}", where[-1] if where else "?"); lost += 1
+    if PLAIN: continue
+    who = a.get("user") if a["rule"] == "account under attack" else a.get("address", "?")
+    rows.append(f"{do.now:%a %H:%M}  {a['rule']:<21} {str(who):<15}  " + (f"THE PROGRAM STOPPED, in line {broken[2]}: {broken[1]}" if broken else "; ".join(do.said) or "nothing"))
+if PLAIN:
+    for t, kind, what, _ in do.log: print(f"{t:%H:%M}|{kind}|{what}")
+    if broken: print(f"stop|{broken[1]}|{broken[2]}")
+    sys.exit()
+if not quiet: print("\n".join(rows) + "\n")
+out = {w.split()[0] for _, k, w, _ in do.log if k == "block"}; ours = dict(line.strip().split(",")[:2] for line in list(open("ours.csv"))[1:])
+locked = sorted({w for _, k, w, _ in do.log if k == "lock"}); mine = [f"{x} ({ours[x]})" for x in out if x in ours]
+say = lambda label, text: print(f"  {label + ' ':.<26} {text}")
+print(f"{len(alerts)} alerts in seven days")
+say("attackers shut out", f"{len(out & set(truth['attackers']))} of {len(truth['attackers'])}")
+say("ours shut out", ", ".join(sorted(mine)) or "nobody")
+say("customers shut out", len(out & set(truth["customers"])) or "nobody")
+say("accounts locked", ", ".join(locked) or "none")
+n = sum(k == "wake" for _, k, _, _ in do.log); say("the phone rang", "never" if n == 0 else "once" if n == 1 else f"{n} times")
+say("alerts without an answer", lost or "none")

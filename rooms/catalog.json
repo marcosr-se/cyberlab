@@ -808,7 +808,7 @@
    "title": "Let the Machine Answer",
    "hours": 2.0,
    "mode": "LFD",
-   "kind": "own",
+   "kind": "data",
    "needs": [
     "siem-2"
    ],

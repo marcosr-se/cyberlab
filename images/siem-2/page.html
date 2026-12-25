@@ -49,6 +49,6 @@ async function ask(event) {
 }
 $("form").onsubmit = ask;
 box.onkeydown = (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) ask(e); };
-fetch("/tables").then((r) => r.json()).then((t) => { tables = t; box.value = kept.spl; names(); });
+fetch("/tables").then((r) => r.json()).then((t) => { tables = t; box.value = kept.spl; names(); ask(); });
 </script>
 </html>
