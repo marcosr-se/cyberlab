@@ -1,0 +1,203 @@
+{
+  "about": "One line for each conversation, for months. Read the diary that Zeek writes, and find in it what no rule was looking for.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "zeek-1",
+        "ips": {
+          "front": 10
+        },
+        "memory": "1g"
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "student@target",
+      "container": "target",
+      "user": "student",
+      "side": "detect"
+    }
+  ],
+  "commands": [
+    [
+      "zeek -r FILE",
+      "reads a capture and writes its notes in this folder"
+    ],
+    [
+      "cat LOG | zeek-cut FIELD FIELD",
+      "only those columns, in that order"
+    ],
+    [
+      "zeek-cut -u ts",
+      "the time, in a form that people can read, in UTC"
+    ],
+    [
+      "conn_state",
+      "field: how a conversation ended. SF is normal, S0 is no answer",
+      "code"
+    ],
+    [
+      "uid",
+      "field: the name of a conversation, the same in every log",
+      "code"
+    ],
+    [
+      "awk '{s[$1] += $2} END {for (k in s) print s[k], k}'",
+      "adds up the second word, separately for each first word"
+    ],
+    [
+      "grep -E '[a-z0-9]{30}'",
+      "thirty in a row of those characters"
+    ],
+    [
+      "for line in sys.stdin:",
+      "goes through what arrives by the pipe",
+      "code"
+    ],
+    [
+      "float(ts)",
+      "from text to a number with decimals",
+      "code"
+    ],
+    [
+      "max(gaps), min(gaps), sum(gaps)",
+      "the biggest, the smallest and the total of a list",
+      "code"
+    ],
+    [
+      "if a < 5 and b > 2:",
+      "both things: the && of Java",
+      "code"
+    ],
+    [
+      "zeek -r FILE SCRIPT",
+      "reads a capture and also runs that script"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "place",
+      "points": 5,
+      "side": "learn",
+      "ask": "Thirty-two computers of the office visit websites. How many different addresses of the office does a sensor in **B** see? Write the number.",
+      "answers": [
+        "1",
+        "one"
+      ],
+      "review": true,
+      "hints": [
+        "B is after the router. What does the router do with the addresses?",
+        "It writes its own address on every packet that goes out.",
+        "And how many of its own has it got?"
+      ],
+      "solution": "**1**. In B you know that somebody in the office visited a bad place, and not who. In A you see the thirty-two. That is why the sensor goes inside, before the NAT."
+    },
+    {
+      "id": "server",
+      "points": 15,
+      "side": "detect",
+      "ask": "Which computer answers at a port and is not on Ada's list? Write its address.",
+      "key": "server",
+      "review": true,
+      "hints": [
+        "You need three columns: `id.resp_h`, `id.resp_p` and `conn_state`. Keep only the addresses of the office, that begin with `10.`",
+        "`cat conn.log | zeek-cut id.resp_h id.resp_p conn_state | grep '^10\\.' | sort | uniq -c`",
+        "Leave out the lines with `S0` and `REJ`, where nobody answered. Of the ones with `SF`, only one is not in `servers.txt`."
+      ],
+      "solution": "`cat conn.log | zeek-cut id.resp_h id.resp_p conn_state | grep '^10\\.' | sort | uniq -c`\n\nThe one with `SF` that is not in `servers.txt`. The one with `S0` is the printer that was taken away, and somebody still calls it. The ones with `REJ` said no.\n\nThis search is worth more each month: the list is short, and what is new shows at once."
+    },
+    {
+      "id": "long",
+      "points": 15,
+      "side": "detect",
+      "ask": "Which computer has the longest conversation of the day with a machine **outside** the office? Write its address.",
+      "key": "long",
+      "review": true,
+      "hints": [
+        "`duration` first, then who and with whom, and in order.",
+        "`cat conn.log | zeek-cut duration id.orig_h id.resp_h uid | sort -nr | head`",
+        "The first line whose second address does not begin with `10.`. The one you want is the address on the left."
+      ],
+      "solution": "`cat conn.log | zeek-cut duration id.orig_h id.resp_h uid | sort -nr | head`\n\nMore than nine hours. Divide the seconds by 3600. Keep its `uid`: you need it now."
+    },
+    {
+      "id": "cert",
+      "points": 20,
+      "side": "detect",
+      "ask": "What name does the machine on the other side of that conversation give itself? Follow the `uid` to its certificate, and write what goes after `CN=`, up to the comma.",
+      "key": "cert",
+      "hints": [
+        "Three steps: the `uid`, the fingerprint, the certificate. For the first one, ask also for the column `uid` in the search of before.",
+        "`cat ssl.log | zeek-cut uid cert_chain_fps validation_status | grep <uid>` gives you the fingerprint.",
+        "`cat x509.log | zeek-cut fingerprint certificate.subject certificate.issuer | grep <fingerprint>`"
+      ],
+      "solution": "`cat ssl.log | zeek-cut uid cert_chain_fps validation_status | grep <uid>`, and then `cat x509.log | zeek-cut fingerprint certificate.subject certificate.issuer | grep <fingerprint>`\n\nThe `subject` and the `issuer` are the same: it signs itself. It did not say its name in the hello either, so `server_name` is empty. Nine hours, with somebody who shows a card written by hand.\n\nIf it had used TLS 1.3, there would be no certificate to read. The nine hours would still be there."
+    },
+    {
+      "id": "out",
+      "points": 15,
+      "side": "detect",
+      "ask": "The server of the shared folders makes a copy every night to `backup.example`: leave it out. Which computer has sent the most **out** of the office, adding up the whole day? Write its address.",
+      "key": "out",
+      "review": true,
+      "hints": [
+        "Change the example: now it is what they **send**, `orig_bytes`, and you want to see where to.",
+        "The key is a pair: `s[$1 \" \" $2] += $3`, with `zeek-cut id.orig_h id.resp_h orig_bytes`.",
+        "`cat conn.log | zeek-cut id.orig_h id.resp_h orig_bytes | awk '{s[$1 \" \" $2] += $3} END {for (k in s) print s[k], k}' | sort -nr | head`. Leave out `10.20.0.11`, and the pairs where both addresses are ours."
+      ],
+      "solution": "`cat conn.log | zeek-cut id.orig_h id.resp_h orig_bytes | awk '{s[$1 \" \" $2] += $3} END {for (k in s) print s[k], k}' | sort -nr | head`\n\nAbout five hundred megabytes, in some two hundred conversations of three. None of them is among the biggest of the day. The biggest single one of a computer is a video call, and it is honest: a lot goes out, and a lot comes in."
+    },
+    {
+      "id": "dns",
+      "points": 15,
+      "side": "detect",
+      "ask": "One of the two domains with long names is only asked for by **one** computer. Which domain? Write the last two parts, like `shop.example`.",
+      "key": "dns",
+      "review": true,
+      "hints": [
+        "Print who asks and the name, and keep the long ones.",
+        "`cat dns.log | zeek-cut id.orig_h query | grep -E '[a-z0-9]{30}'`. One of the domains is clearly the antivirus. Take it away with `grep -v`.",
+        "`cat dns.log | zeek-cut id.orig_h qtype_name query | grep -E '[a-z0-9]{30}' | grep -v antivirus | head`"
+      ],
+      "solution": "`cat dns.log | zeek-cut id.orig_h qtype_name query | grep -E '[a-z0-9]{30}' | grep -v antivirus | head`\n\nOne computer, always `TXT`, more than a hundred times. Look at `answers` too: there is something in them. So this road goes in both directions: data goes out in the name, and instructions come in with the answer."
+    },
+    {
+      "id": "beacon",
+      "points": 25,
+      "side": "fix",
+      "ask": "Repair the last `if` of `~/zeek/beacon.py`: it has to find a heartbeat that is not perfect, and keep quiet about what the whole office does.",
+      "check": {
+        "where": "target",
+        "script": "check-beacon.sh"
+      },
+      "hints": [
+        "There are three conditions, joined with `and`: the biggest gap is not far above the average, the smallest is not far below it, and few computers go to that place.",
+        "30 % above the average is `1.3 * average`, and 30 % below it is `0.7 * average`. How many computers go there is `len(who[place])`.",
+        "`if max(gaps) < 1.3 * average and min(gaps) > … and len(who[place]) < …:`"
+      ],
+      "solution": "```python\n    if max(gaps) < 1.3 * average and min(gaps) > 0.7 * average and len(who[place]) < 4:\n```\n\nThe numbers are yours to choose. If you let the gaps be too different, people begin to ring. If you ask for *only one computer*, an attacker who is already on two is not seen.\n\nAnd it still has holes: a beacon that calls once a day does not get to ten calls, and one that calls at any moment has no heartbeat. For those there are the other three searches."
+    },
+    {
+      "id": "beat",
+      "points": 10,
+      "side": "detect",
+      "ask": "Which address outside the office does the heartbeat call?",
+      "key": "beat",
+      "hints": [
+        "Your program finds it now.",
+        "`cat conn.log | zeek-cut ts id.orig_h id.resp_h id.resp_p | python3 ~/zeek/beacon.py`, in the folder `day`.",
+        "There is one single line, and it is the second address."
+      ],
+      "solution": "`cat conn.log | zeek-cut ts id.orig_h id.resp_h id.resp_p | python3 ~/zeek/beacon.py`\n\nIt calls all day and all night, and also at four in the morning, when nobody is there. With the `uid` of any of its calls, `ssl.log` gives you the name that it says. The next step is not to block it: first you ask which program does it, and who else has it."
+    },
+    {
+      "id": "sensor",
+      "points": 20,
+      "side": "learn",
+      "ask": "Lantern can pay for **one** sensor. The office has a switch and a router with NAT, some people work from home, and the shop is in the cloud. Where do you put it, and what will you still **not** see? Write it for Ada.",
+      "model": "**Where.** Inside, at the switch, before the router and its NAT. The switch sends a copy of the port of the router, and also of the ports of the servers. So I see who goes out, with their own address, and who talks to our servers.\n\nAt the other side of the router I would see all the attacks of the internet that knock at the door, and none of them matters much. And everything of ours would have one single address.\n\n**What I will still not see:**\n\n- two computers that talk to each other through another switch, or by the Wi-Fi without crossing ours\n- the people who work from home, unless they come in through the VPN\n- the shop, which is in the cloud. For that, the records of the provider\n- **what they say**, when it is encrypted. I see who, when, how much, and almost always the name\n- what happens **inside** a computer: which program made the call. That is for the records of the machine\n- the packets that the switch leaves out when it is too busy. Zeek says it in the field `missed_bytes`, and somebody has to look at it\n\n**And one thing for the lawyers.** This diary says which sites each person visits. It is personal data. It is written down who may read it, what for, and when it is deleted."
+    }
+  ]
+}
