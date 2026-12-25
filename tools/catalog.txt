@@ -38,6 +38,8 @@ privesc-1|Climbing to Root I|2|LAFD|own|shells-1|linprivesc|Sudo, SUID y tareas 
 privesc-2|Climbing to Root II|2|LAFD|own|privesc-1|linprivesc|Servicios, capabilities y secretos olvidados: auditarlos y arreglarlos. Se ataca fuera
 services-1|Old Services, Open Doors|2|LAFD|own|privesc-2|nmap misconfig|Archivos compartidos y bases de datos expuestas: encontrarlos y cerrarlos. Se ataca fuera
 services-2|The Quiet Protocols|2|LAFD|own|services-1|nmap misconfig services|SNMP, correo, DNS y NFS: lo que cuentan de más y cómo cerrarlos. Se ataca fuera
+scan-1|Run the Scanner Yourself|2|LFD|own|services-2 vuln-1|vulnscan|Pasar un escáner de verdad con y sin cuenta, una guía CIS, falsos positivos, reparar, comprobar y un informe con plazos
+harden-2|Linux That Takes Notes|2|LFD|own|scan-1|hardening linprivesc|auditd, AppArmor y PAM, avisos del núcleo, sudo y polkit, bibliotecas compartidas y grupos peligrosos
 cms-1|The WordPress Problem|2|LFD|data|services-2 vuln-1|cms|Aplicaciones conocidas, extensiones viejas y mantenimiento. Se ataca fuera
 pivot-1|Through the Wall|2.5|LFD|own|cms-1|pivoting|Cómo la segmentación protege una red interna, y cómo viajan los archivos entre máquinas. Se ataca fuera
 gate-3|Gate 3: Foundry|5|G|own|pivot-1|chain|Examen: un servidor abandonado que cerrar, quién estuvo anoche, y dos máquinas sin guía en TryHackMe
@@ -58,6 +60,13 @@ threats-1|Who Is Out There|2|LD|data|ir-1|threatintel malware|Quién ataca y por
 siem-2|Same Question, Other Words|2.5|LD|data|threats-1|siem logs|Las mismas búsquedas en Splunk (SPL) y en Microsoft (KQL), y dos juegos gratuitos
 soar-1|Let the Machine Answer|2|LFD|data|siem-2|automation|Automatizar la respuesta a una alerta con límites, y medir cuánto se tarda
 endpoint-1|The Laptop in the Taxi|2|LFD|own|soar-1|endpoint|Portátiles y móviles: cifrado del disco, antivirus y EDR, fuga de datos y trampas
+case-1|A Queue of Forty Alerts|2.5|LD|data|endpoint-1|soc cases|Una cola de alertas de verdad: qué se mira primero, enriquecer sin avisar al atacante, notas del caso, sesgos y relevo de turno
+winlog-2|Every Program Leaves a Trail|2.5|LD|own|case-1|winlogs windows|Sysmon, árboles de procesos, PowerShell y lo que arranca solo, en registros reales de Windows
+foren-2|What Windows Forgets to Hide|2.5|LD|data|winlog-2|forensics windows|Registro, Prefetch, accesos directos, MFT y una línea de tiempo de todo el caso
+mem-1|What Was in the Memory|2|LD|data|foren-2|forensics malware|Leer una captura de memoria con las palabras de Volatility: procesos, conexiones y código que no debería estar
+mal-2|The Document That Runs|2.5|LD|data|mem-1|malware|Macros leídas sin abrirlas, informes de un entorno aislado, programas empaquetados, y del informe a la regla
+pcap-2|Every Byte Counts|2|LD|data|ids-1|traffic|Los campos de una cabecera, fragmentos, ICMP, TLS sin abrirlo, HTTP/2 y QUIC
+zeek-1|The Guard That Takes Notes|2|LD|own|pcap-2|traffic nsm|Zeek y los flujos: dónde poner el sensor, qué escribe, y encontrar en él lo que una regla no ve
 gate-4|Gate 4: The Long Weekend|4|G|data|ir-1|ir increport logs chain|Investigación completa e informe de incidente
 #5|AppSec|Seguridad para quien programa: tu ventaja
 errors-1|When Errors Talk|2|AFD|own|access-1 logs-1|errors misconfig|Fallos mal gestionados y configuraciones por defecto
@@ -78,6 +87,7 @@ nosql-1|Other Languages, Same Mistake|2|LAFD|own|include-1|nosql graphql|Inyecci
 browser-1|Who May Read the Answer?|2|LAFD|own|nosql-1|browser|CORS, clickjacking y WebSocket. Se ataca en PortSwigger
 proxy-2|Two Readers, One Request|2|LAFD|own|browser-1|httpheaders|Cabecera Host, cachés engañadas y peticiones que dos servidores leen distinto. Se ataca en PortSwigger
 js-1|JavaScript That Hides|2|LAFD|data|proxy-2|js|Leer JavaScript ofuscado, XSS dentro de la propia página y contaminación de prototipos. Se ataca en PortSwigger
+mobile-1|The App in Your Pocket|2|LFD|data|review-1|mobile|Una app de Android por dentro: permisos, secretos en el paquete, dónde guarda las cosas, firma, certificados, MASVS y un informe de MobSF
 gate-5|Gate 5: The Audit|4|G|own|llm-1 threat-1 supply-1|codereview chain|Auditar una aplicación Java entera y entregar los parches
 #6|Enterprise|Windows, Active Directory y nube
 cloud-1|Someone Else's Computer|2|LFD|own|crypto-1 harden-1|cloud|Identidades, permisos y almacenamiento en la nube
@@ -86,12 +96,18 @@ iac-1|Buildings Written in a File|2.5|LFD|own|cont-1 cloud-1|iac|Terraform y Kub
 ad-1|The Company Directory|2.5|LF|data|win-1 crypto-1|ad windows|Qué es Active Directory y por qué manda en las empresas
 arch-1|The Map of a Company|2|LFD|data|ids-1 harden-1|architecture|Capas de red, segmentos, VPN, confianza cero, Wi-Fi, y alguien en medio de la conversación
 iam-1|Who Still Has a Key?|2|LFD|data|ad-1 jwt-1|iam|Altas y bajas, roles, segundo factor, SAML y revisión de permisos
+win-2|Locking Down Windows|2.5|LFD|data|ad-1 harden-1|windows hardening|Permisos NTFS y de recursos, UAC y privilegios, servicios, líneas base, AppLocker, LAPS y protocolos viejos
+ad-2|Tickets and Old Hashes|2.5|LFD|data|win-2 winlog-2|ad identity|NTLM y Kerberos desde quien defiende: cuentas de servicio, niveles de administrador, los eventos que importan y cómo cerrar cada cosa
+m365-1|The Office in the Cloud|2.5|LFD|data|iam-1 siem-2|cloud identity|Microsoft 365 y Entra: inicios de sesión raros, permisos a aplicaciones, reglas del correo, acceso condicional y cortar una cuenta
+arch-2|Who May Plug In?|2|LFD|data|arch-1|architecture|VLAN, 802.1X y RADIUS, IPsec, proxies y WAF, DDoS y DNS envenenado
 resil-1|The Day After the Fire|2|LFD|data|cloud-1 ir-1|resilience|Copias que se pueden recuperar, RTO y RPO, y seguir trabajando cuando todo falla
 #7|Professional|Método, informes y proyectos que puedas enseñar
 method-1|Scope and Method|1.5|L|none|threat-1 vuln-1|process|Alcance, autorización por escrito y fases de un trabajo real
 report-1|Nobody Reads Your Exploit|2.5|L|own|method-1|reporting|Escribir un informe que alguien pueda usar
 grc-1|Risk, Rules and Paper|2|L|none|report-1|grc|Riesgo, ENS, NIS2 y RGPD, lo justo para un junior
 grc-2|The Paper That Works|2|L|none|grc-1|thirdparty|Políticas, cambios, proveedores, auditorías, formación y riesgo en euros
+data-1|What Is This Data Worth?|1.5|LF|none|grc-1|data|Clasificar datos, sus dueños, enmascarar y tokenizar, cuánto se guardan y dónde pueden estar
+iso-1|Show Me the Evidence|2|L|none|grc-2 data-1|audit|Un auditor en la puerta: controles de ISO 27001, declaración de aplicabilidad, categorías del ENS, DORA, NIST CSF y CIS
 cap-1|Capstone Red: Somebody Else's Network|8|G|link|gate-3 report-1|chain reporting|Una red entera en una plataforma externa, con permiso, notas e informe profesional
 mock-1|The Long Exam|10|G|link|cap-1|chain reporting|Simulacro de examen: varias máquinas, un reloj y un informe
 cap-2|Capstone Blue: Meridian|6|G|own|gate-4 pivot-1 soar-1|chain ir siem|Defender una empresa de tres máquinas: preparar la vigilancia, detectar e informar

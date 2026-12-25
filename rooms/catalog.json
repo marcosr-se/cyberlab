@@ -557,6 +557,36 @@
    ]
   },
   {
+   "id": "scan-1",
+   "stage": 3,
+   "title": "Run the Scanner Yourself",
+   "hours": 2.0,
+   "mode": "LFD",
+   "kind": "own",
+   "needs": [
+    "services-2",
+    "vuln-1"
+   ],
+   "topics": [
+    "vulnscan"
+   ]
+  },
+  {
+   "id": "harden-2",
+   "stage": 3,
+   "title": "Linux That Takes Notes",
+   "hours": 2.0,
+   "mode": "LFD",
+   "kind": "own",
+   "needs": [
+    "scan-1"
+   ],
+   "topics": [
+    "hardening",
+    "linprivesc"
+   ]
+  },
+  {
    "id": "cms-1",
    "stage": 3,
    "title": "The WordPress Problem",
@@ -828,6 +858,109 @@
    ],
    "topics": [
     "endpoint"
+   ]
+  },
+  {
+   "id": "case-1",
+   "stage": 4,
+   "title": "A Queue of Forty Alerts",
+   "hours": 2.5,
+   "mode": "LD",
+   "kind": "data",
+   "needs": [
+    "endpoint-1"
+   ],
+   "topics": [
+    "soc",
+    "cases"
+   ]
+  },
+  {
+   "id": "winlog-2",
+   "stage": 4,
+   "title": "Every Program Leaves a Trail",
+   "hours": 2.5,
+   "mode": "LD",
+   "kind": "own",
+   "needs": [
+    "case-1"
+   ],
+   "topics": [
+    "winlogs",
+    "windows"
+   ]
+  },
+  {
+   "id": "foren-2",
+   "stage": 4,
+   "title": "What Windows Forgets to Hide",
+   "hours": 2.5,
+   "mode": "LD",
+   "kind": "data",
+   "needs": [
+    "winlog-2"
+   ],
+   "topics": [
+    "forensics",
+    "windows"
+   ]
+  },
+  {
+   "id": "mem-1",
+   "stage": 4,
+   "title": "What Was in the Memory",
+   "hours": 2.0,
+   "mode": "LD",
+   "kind": "data",
+   "needs": [
+    "foren-2"
+   ],
+   "topics": [
+    "forensics",
+    "malware"
+   ]
+  },
+  {
+   "id": "mal-2",
+   "stage": 4,
+   "title": "The Document That Runs",
+   "hours": 2.5,
+   "mode": "LD",
+   "kind": "data",
+   "needs": [
+    "mem-1"
+   ],
+   "topics": [
+    "malware"
+   ]
+  },
+  {
+   "id": "pcap-2",
+   "stage": 4,
+   "title": "Every Byte Counts",
+   "hours": 2.0,
+   "mode": "LD",
+   "kind": "data",
+   "needs": [
+    "ids-1"
+   ],
+   "topics": [
+    "traffic"
+   ]
+  },
+  {
+   "id": "zeek-1",
+   "stage": 4,
+   "title": "The Guard That Takes Notes",
+   "hours": 2.0,
+   "mode": "LD",
+   "kind": "own",
+   "needs": [
+    "pcap-2"
+   ],
+   "topics": [
+    "traffic",
+    "nsm"
    ]
   },
   {
@@ -1110,6 +1243,20 @@
    ]
   },
   {
+   "id": "mobile-1",
+   "stage": 5,
+   "title": "The App in Your Pocket",
+   "hours": 2.0,
+   "mode": "LFD",
+   "kind": "data",
+   "needs": [
+    "review-1"
+   ],
+   "topics": [
+    "mobile"
+   ]
+  },
+  {
    "id": "gate-5",
    "stage": 5,
    "title": "Gate 5: The Audit",
@@ -1219,6 +1366,68 @@
    ]
   },
   {
+   "id": "win-2",
+   "stage": 6,
+   "title": "Locking Down Windows",
+   "hours": 2.5,
+   "mode": "LFD",
+   "kind": "data",
+   "needs": [
+    "ad-1",
+    "harden-1"
+   ],
+   "topics": [
+    "windows",
+    "hardening"
+   ]
+  },
+  {
+   "id": "ad-2",
+   "stage": 6,
+   "title": "Tickets and Old Hashes",
+   "hours": 2.5,
+   "mode": "LFD",
+   "kind": "data",
+   "needs": [
+    "win-2",
+    "winlog-2"
+   ],
+   "topics": [
+    "ad",
+    "identity"
+   ]
+  },
+  {
+   "id": "m365-1",
+   "stage": 6,
+   "title": "The Office in the Cloud",
+   "hours": 2.5,
+   "mode": "LFD",
+   "kind": "data",
+   "needs": [
+    "iam-1",
+    "siem-2"
+   ],
+   "topics": [
+    "cloud",
+    "identity"
+   ]
+  },
+  {
+   "id": "arch-2",
+   "stage": 6,
+   "title": "Who May Plug In?",
+   "hours": 2.0,
+   "mode": "LFD",
+   "kind": "data",
+   "needs": [
+    "arch-1"
+   ],
+   "topics": [
+    "architecture"
+   ]
+  },
+  {
    "id": "resil-1",
    "stage": 6,
    "title": "The Day After the Fire",
@@ -1288,6 +1497,35 @@
    ],
    "topics": [
     "thirdparty"
+   ]
+  },
+  {
+   "id": "data-1",
+   "stage": 7,
+   "title": "What Is This Data Worth?",
+   "hours": 1.5,
+   "mode": "LF",
+   "kind": "none",
+   "needs": [
+    "grc-1"
+   ],
+   "topics": [
+    "data"
+   ]
+  },
+  {
+   "id": "iso-1",
+   "stage": 7,
+   "title": "Show Me the Evidence",
+   "hours": 2.0,
+   "mode": "L",
+   "kind": "none",
+   "needs": [
+    "grc-2",
+    "data-1"
+   ],
+   "topics": [
+    "audit"
    ]
   },
   {
