@@ -211,8 +211,8 @@ While you were looking, Nina asks you about another page. Iker can send a link w
 
 ```
 https://shop.lantern.example/gift.html?back=/lamps#to=Noa
-                             └───────┬───────────┘└──┬──┘
-                          this goes to the server    this stays in the browser
+                            └──────────┬─────────┘└──┬──┘
+                this goes to the server    this stays in the browser
 ```
 
 Everything after the `#` is a note of the browser for itself. **It never travels.** The program of the page reads it, and writes the name:
