@@ -17,6 +17,7 @@ chown root:www /srv/site/shop.sql; chmod 640 /srv/site/shop.sql
 
 # Last night's records: customers, some of them with an honest apostrophe, a robot, somebody who tries, and somebody who gets it.
 install -d -o www -g www /var/log/site
+touch /var/log/site/sql.log /var/log/site/error.log; chown www:www /var/log/site/*.log
 last=($(seq 2 250 | shuf -n 20))
 net=($(shuf -e 203.0.113 198.51.100 192.0.2))
 winner=${net[0]}.${last[0]}; loser=${net[1]}.${last[1]}

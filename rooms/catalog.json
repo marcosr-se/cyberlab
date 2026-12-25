@@ -298,11 +298,11 @@
    "id": "sqli-1",
    "stage": 2,
    "title": "Trust No Input",
-   "hours": 2.0,
-   "mode": "AFD",
+   "hours": 2.5,
+   "mode": "LAFD",
    "kind": "own",
    "needs": [
-    "http-1"
+    "access-1"
    ],
    "topics": [
     "sqli"

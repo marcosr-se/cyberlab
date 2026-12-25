@@ -1,0 +1,201 @@
+{
+  "about": "An honest customer writes an apostrophe and the shop breaks. Find out why, repair it in three places, and see who had noticed before you.",
+  "machine": {
+    "web": "target",
+    "targets": [
+      {
+        "name": "target",
+        "image": "sqli-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "root@target",
+      "container": "target",
+      "user": "root",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "tail -1 FILE",
+      "only the last line of a file"
+    ],
+    [
+      "db.prepareStatement(\"… WHERE id = ?\")",
+      "Java: sends the SQL first, with a ? for each value",
+      "code"
+    ],
+    [
+      "ask.setString(1, text)",
+      "Java: puts a text in the first ?",
+      "code"
+    ],
+    [
+      "ask.setInt(1, number)",
+      "Java: puts a number in the first ?",
+      "code"
+    ],
+    [
+      "ask.executeQuery()",
+      "Java: runs a SELECT that is already prepared",
+      "code"
+    ],
+    [
+      "ask.executeUpdate()",
+      "Java: runs an INSERT, UPDATE or DELETE that is already prepared",
+      "code"
+    ],
+    [
+      "GRANT SELECT ON orders TO reports",
+      "SQL: gives a user one permission on one table",
+      "code"
+    ],
+    [
+      "grep %27 FILE",
+      "the lines with an apostrophe, as an address writes it"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "ends",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "b"
+      ],
+      "review": true,
+      "ask": "The program wanted to send the text `%keeper's%`. Where does the text end **for the database**?\n\n**a)** At the last apostrophe, after the second `%`. · **b)** At the apostrophe of *keeper's*. · **c)** Nowhere: the text has no end.\n\nAnswer with the letter.",
+      "hints": [
+        "A text begins at an apostrophe. Go on from there with your finger, one character each time.",
+        "The database does not know who has written each apostrophe. For it, they are all the same.",
+        "The first apostrophe that you find after the beginning is the one that the customer wrote."
+      ],
+      "solution": "**b.** For the database, the text is `'%keeper'`. After it comes `s%`, which is not SQL, and at the end there is an apostrophe that opens a text and never closes it. That is why it answers *Syntax error*."
+    },
+    {
+      "id": "rows",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "c"
+      ],
+      "review": true,
+      "ask": "With that text in the box, which products does the page show?\n\n**a)** None: there is no product with that name. · **b)** The nine public ones. · **c)** The ten, also the surprise. · **d)** An error, as with *keeper's*.\n\nAnswer with the letter.",
+      "hints": [
+        "Read the sentence without the comment, and look for the `OR`.",
+        "`1=1` is always true. In `A AND B OR C`, when is the whole thing true?",
+        "The `AND` goes first. So a product is shown if it is public and its name fits, **or** if 1 is equal to 1."
+      ],
+      "solution": "**c.** `1=1` is true for every row, so the `OR` lets all of them in, also the one that is not public. The condition `public = TRUE` is still written there, and it does not protect anything any more.\n\nThe `--` is important too: without it, the last apostrophe of the program would be left alone, and there would be an error."
+    },
+    {
+      "id": "search",
+      "points": 25,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-search.sh",
+          "user": "www"
+        }
+      ],
+      "review": true,
+      "ask": "Repair the method `search`, with a `?` for the text of the visitor. *keeper's* has to find the lamp, and the other searches have to work as before.",
+      "hints": [
+        "Put the method `product` beside it. You need the same three changes: the `?` in the SQL, the `PreparedStatement`, and a line that puts the value.",
+        "The SQL ends in `… AND name LIKE ? ORDER BY name`, without apostrophes and without `%`. The two `%` go with the text.",
+        "`ask.setString(1, \"%\" + text + \"%\")`, then `note(ask)`, and at the end `ask.executeQuery()` with nothing between its brackets."
+      ],
+      "solution": "```java\nString sql = \"SELECT id, name, price FROM products WHERE public = TRUE AND name LIKE ? ORDER BY name\";\ntry (Connection db = connect(); PreparedStatement ask = db.prepareStatement(sql)) {\n    ask.setString(1, \"%\" + text + \"%\");\n    note(ask);\n    return table(\"Results for \" + text, ask.executeQuery());\n}\n```\n\nYou have repaired the page of an honest customer and closed the hole with the same change. They were the same flaw.\n\nIn `sql.log` you will see `'%keeper''s%'`, with two apostrophes. The text has only one: it is the way in which this database writes it for a person."
+    },
+    {
+      "id": "sort",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-sort.sh",
+          "user": "www"
+        }
+      ],
+      "review": true,
+      "ask": "Repair the method `products`. The two links have to work, and no other word of the visitor may get into the SQL.",
+      "hints": [
+        "The visitor chooses, and the program writes. How many different sentences can this page need?",
+        "Only two. Look at whether `sort` is exactly `\"price\"`. In any other case, by name.",
+        "`String chosen = sort.equals(\"price\") ? \"price\" : \"name\";` and then `… ORDER BY \" + chosen`."
+      ],
+      "solution": "```java\nString chosen = sort.equals(\"price\") ? \"price\" : \"name\";\nString sql = \"SELECT id, name, price FROM products WHERE public = TRUE ORDER BY \" + chosen;\n```\n\nThere is still a `+`, and it is fine: `chosen` can only be one of two words, and you have written both.\n\nIt has to be the **whole** word. If you only look at whether it *begins* with `price`, somebody can write more things behind it."
+    },
+    {
+      "id": "third",
+      "points": 25,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-third.sh",
+          "user": "www"
+        }
+      ],
+      "review": true,
+      "ask": "There is one more method where the text of a visitor becomes SQL. Find it and repair it. What a customer writes has to come out exactly as it went in, with its apostrophes.",
+      "hints": [
+        "The `grep` of the lesson shows the lines with a `+`. Leave the ones that build a page, and the ones that you have repaired. The one that is left does not read the database: it writes in it.",
+        "It is `addReview`. It has two values, so it needs two `?`: `VALUES (?, ?)`.",
+        "`ask.setInt(1, product)`, `ask.setString(2, text)`, `note(ask)`, and `ask.executeUpdate()` with nothing between its brackets."
+      ],
+      "solution": "```java\nString sql = \"INSERT INTO reviews (product, text) VALUES (?, ?)\";\ntry (Connection db = connect(); PreparedStatement ask = db.prepareStatement(sql)) {\n    ask.setInt(1, product);\n    ask.setString(2, text);\n    note(ask);\n    ask.executeUpdate();\n}\n```\n\nA flaw in an `INSERT` does not show any list, so it is easy to think that it matters less. But a visitor could write reviews in other products, or copy into a public review something that is not public."
+    },
+    {
+      "id": "least",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "b"
+      ],
+      "review": true,
+      "ask": "The shop reads the products, and it reads and adds reviews. What do you give to its user?\n\n**a)** `GRANT ALL ON products, reviews, customers`: one day it will need it. · **b)** `GRANT SELECT ON products` and `GRANT SELECT, INSERT ON reviews`. · **c)** `GRANT SELECT, INSERT, UPDATE, DELETE ON products, reviews`. · **d)** Nothing special: with the `?` it is not necessary.\n\nAnswer with the letter.",
+      "hints": [
+        "Go through the methods of the shop. Which words of SQL are there: `SELECT`, `INSERT`, `UPDATE`, `DELETE`?",
+        "Nobody changes or deletes anything from this website, and the products are only read.",
+        "The one that has exactly `SELECT` for one table, and `SELECT` and `INSERT` for the other one."
+      ],
+      "solution": "**b.** With it, even a forgotten flaw cannot delete a table or change a price.\n\n**d** is the usual mistake. The `?` closes the holes that you know. This is for the one that you do not know yet."
+    },
+    {
+      "id": "winner",
+      "points": 15,
+      "side": "detect",
+      "key": "winner",
+      "review": true,
+      "ask": "In `last-night.log`, several addresses wrote an apostrophe in the search box, but only **one** of them got the shop to answer. Which one?",
+      "hints": [
+        "You need the lines with an apostrophe. How is it written in an address?",
+        "`grep %27` gives you the honest customers, somebody who tried many times, and somebody else. Look at the number at the end of each line.",
+        "Two `grep`, one behind the other: the first one with `%27`, and the second one with `' 200$'`."
+      ],
+      "solution": "`grep %27 /var/log/site/last-night.log | grep ' 200$'`. An apostrophe and a `200` together mean that the sentence was correct **with the apostrophe inside**. Nobody gets that by accident.\n\nThe one who tried most is another address, and always got a `500`. If you only count, you catch the noisy one, and not the one who got in."
+    },
+    {
+      "id": "alarm",
+      "points": 10,
+      "side": "detect",
+      "model": "One possibility:\n\n- **Somebody is trying:** more than five `500` in `/search` from the same address in ten minutes. An honest customer tries *keeper's* two or three times and writes an email. It could ring with a broken page, and that is also worth knowing. It is for the next morning.\n- **Somebody has got it:** a `200` in `/search` with `%27` in the address. **Before** the repair, almost nobody honest could make it ring, so it would wake somebody up.\n\nAnd now the important part: after your repair, *keeper's* gives a `200`, and the second rule rings with every honest customer. A rule belongs to the program that it watches. When the program changes, somebody has to look at the rule again.",
+      "ask": "Write two rules for this shop, in plain words. One for *somebody is trying*, and one for *somebody has got it*. For each one: what does it look for, and who could make it ring without being an attacker?"
+    },
+    {
+      "id": "outside",
+      "points": 20,
+      "side": "attack",
+      "model": "Compare the pieces:\n\n> *The program builds something like* `SELECT … FROM users WHERE username = '` + user + `' AND password = '` + password + `'`*. My text closed the name with an apostrophe, and turned the rest of the line into a comment. So the database never looked at the password.*\n>\n> *It would have been stopped by* `… WHERE username = ? AND password = ?`*, with a* `setString` *for each one. My text would have been the name of a user that does not exist.*\n\nDid you say what happened to the **password**? The program still asked for it, and the database never read that part.\n\n(A real shop does not compare passwords inside the SQL either. **Hash Day** says why.)",
+      "ask": "When you have solved the two exercises of PortSwigger, write about the **second** one: which sentence of SQL did the program build, what did your text do to it, and which lines of Java would have stopped you?"
+    }
+  ]
+}
