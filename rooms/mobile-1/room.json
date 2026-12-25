@@ -1,0 +1,228 @@
+{
+  "about": "An app that another company has written goes out on Thursday. Open it without a telephone: what it asks for, which doors it leaves open, what it hides badly, and what a frightened report really says.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "mobile-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "student@target",
+      "container": "target",
+      "user": "student",
+      "side": "detect"
+    }
+  ],
+  "commands": [
+    [
+      "jar tf FILE.apk",
+      "the list of what is inside a zip, without opening it"
+    ],
+    [
+      "<uses-permission android:name=\"…\" />",
+      "manifest: something that the app asks for",
+      "code"
+    ],
+    [
+      "android:exported=\"false\"",
+      "manifest: only this app can open that screen",
+      "code"
+    ],
+    [
+      "android:debuggable=\"false\"",
+      "manifest: nobody looks inside while it runs",
+      "code"
+    ],
+    [
+      "android:allowBackup=\"false\"",
+      "manifest: the data does not go into the copies",
+      "code"
+    ],
+    [
+      "cleartextTrafficPermitted=\"false\"",
+      "network configuration: always with encryption",
+      "code"
+    ],
+    [
+      "<certificates src=\"system\" />",
+      "network configuration: trust the authorities of the telephone",
+      "code"
+    ],
+    [
+      "context.getString(R.string.name)",
+      "Android: a text of strings.xml",
+      "code"
+    ],
+    [
+      "context.getSharedPreferences(\"name\", Context.MODE_PRIVATE)",
+      "Android: a private map that is kept on the disk",
+      "code"
+    ],
+    [
+      "kept.edit().putString(\"a\", \"b\").apply()",
+      "Android: writes in that map",
+      "code"
+    ],
+    [
+      "context.getFilesDir()",
+      "Android: the private folder of the app",
+      "code"
+    ],
+    [
+      "@JavascriptInterface",
+      "Android: a page can call the method below",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "extra",
+      "points": 10,
+      "side": "detect",
+      "key": "extra",
+      "review": true,
+      "ask": "The app asks for one permission that nothing in it needs. Which one? Write its last word, as in `INTERNET`.",
+      "hints": [
+        "Read `what-it-does.txt` again, with the list of the permissions next to it.",
+        "The camera reads the code of a lamp, and `POST_NOTIFICATIONS` is the notice of the night. How does it speak with the server?",
+        "`grep uses-permission app/resources/AndroidManifest.xml`. One of the four is not in any line of what the app does."
+      ],
+      "solution": "`grep uses-permission app/resources/AndroidManifest.xml`, and one of the four has no reason. Probably nobody wanted to spy: they copied the manifest of another app. But the customer reads *Lantern Home wants to see your…*, and thinks what you would think."
+    },
+    {
+      "id": "door",
+      "points": 10,
+      "side": "detect",
+      "key": "door",
+      "review": true,
+      "ask": "Which screen can any other app open, without needing to? Write the name of its class.",
+      "hints": [
+        "Look for the lines `activity` with `exported=\"true\"`. There are three.",
+        "Two of them have an `intent-filter`: the icon and the link. What does the third one do?",
+        "`grep 'exported=\"true\"' app/resources/AndroidManifest.xml`, and take out `MainActivity` and `LampActivity`."
+      ],
+      "solution": "`grep 'exported=\"true\"' app/resources/AndroidManifest.xml`, and it is the one without a filter.\n\nOpen its class. It says: *we come here from the settings, and the settings have asked for the password*. It is true when you come from there. With the door open, another app comes in directly, and nobody has asked anything. The check was on the way, and not in the place."
+    },
+    {
+      "id": "manifest",
+      "points": 25,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-manifest.sh",
+        "user": "student"
+      },
+      "review": true,
+      "ask": "Repair `AndroidManifest.xml` and `network_security_config.xml`: only the permissions that it needs, only the two doors that it needs, nothing left from the workshop, no data in the copies, and always encryption, with the authorities of the telephone. The app has to go on doing all that `what-it-does.txt` says.",
+      "hints": [
+        "There are five things in the manifest: a permission, a door and three words of `application`. In the other file, three: two lines with `cleartextTrafficPermitted` and one certificate.",
+        "`debuggable`, `allowBackup` and `usesCleartextTraffic` to `false`. The door, `exported=\"false\"`: do not delete the screen. The permission, delete its line.",
+        "In the network configuration: `cleartextTrafficPermitted=\"false\"` in `base-config`, delete the line with `src=\"user\"`, and delete the whole `domain-config` of the tests."
+      ],
+      "solution": "```xml\n<application\n    android:label=\"@string/app_name\"\n    android:debuggable=\"false\"\n    android:allowBackup=\"false\"\n    android:usesCleartextTraffic=\"false\"\n    android:networkSecurityConfig=\"@xml/network_security_config\">\n```\n\n```xml\n<base-config cleartextTrafficPermitted=\"false\">\n    <trust-anchors>\n        <certificates src=\"system\" />\n    </trust-anchors>\n</base-config>\n```\n\n`debuggable` and `usesCleartextTraffic` could also be deleted, because without them the answer is no. With `allowBackup` that does not work: without it, the answer is yes. In a big app, instead of closing all the copies, you write a file, `dataExtractionRules`, that says what stays out."
+    },
+    {
+      "id": "key",
+      "points": 10,
+      "side": "detect",
+      "key": "key",
+      "review": true,
+      "ask": "Which of the three keys should never have been in the package? Write its name, as in `strings.xml`.",
+      "hints": [
+        "The names of the keys say nothing. Look in `Api.java` for where each one is used.",
+        "One draws maps and only works from this app. Another one can only write notices. What does the third one open?",
+        "It is the one that goes to `api_url` in the place of the token of a customer. The note above that method says it: *we ask as the shop*."
+      ],
+      "solution": "`grep -n \"_key\" app/sources/com/bluefin/lanternhome/Api.java`, and it is the one of `guestLamps`.\n\nWith that key, anybody asks for the lamps of any house, also when it is empty. The repair is not in the app. The server has to give each guest a small key of their own, that opens one house and that expires. And the one that was here is changed today."
+    },
+    {
+      "id": "token",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-token.sh",
+        "user": "student"
+      },
+      "review": true,
+      "ask": "Repair `Session.java`, so that the token is in a place that is only for this app, and nothing else tells it. `save`, `load` and `forget` have to go on working, also when the app closes and opens again. Use only what is in the table: the lab does not have all of Android.",
+      "hints": [
+        "There are two problems: the drawer, and a line that tells the token to whoever is listening.",
+        "Delete the line of `Log.d`. For the drawer there are two good ways: `getSharedPreferences`, or leaving the file as it is and changing where it goes.",
+        "The short way: `new File(context.getFilesDir(), \"session.txt\")`, and no `Log.d`. If something does not compile, the check gives you the line."
+      ],
+      "solution": "The short one changes one word, and deletes a line:\n\n```java\nprivate File file() { return new File(context.getFilesDir(), \"session.txt\"); }\n```\n\nThe usual one:\n\n```java\nprivate final SharedPreferences kept;\npublic Session(Context context) { kept = context.getSharedPreferences(\"session\", Context.MODE_PRIVATE); }\n\npublic void save(String token) { kept.edit().putString(\"token\", token).apply(); }\npublic String load() { return kept.getString(\"token\", null); }\npublic void forget() { kept.edit().remove(\"token\").apply(); }\n```\n\nIt needs `import android.content.SharedPreferences;`. And the server has its half: when Lola presses *log out*, the token dies **there** too, as in **Who Are You?**."
+    },
+    {
+      "id": "bridge",
+      "points": 10,
+      "side": "detect",
+      "key": "bridge",
+      "review": true,
+      "ask": "Which method can a page call, and should not be able to? Write only its name.",
+      "hints": [
+        "Look at which methods have `@JavascriptInterface` just above.",
+        "There are two. One of them closes the help, and it is what they wanted.",
+        "`grep -A 1 \"@JavascriptInterface\" app/sources/com/bluefin/lanternhome/HelpActivity.java`"
+      ],
+      "solution": "`grep -A 1 \"@JavascriptInterface\" app/sources/com/bluefin/lanternhome/HelpActivity.java`, and it is the one that is not `close`.\n\nThe note above it says why somebody opened it: a test, a chat, a party. The reason ended, and the door stayed. Taking out that line is enough for today. And if nobody uses the method, delete it."
+    },
+    {
+      "id": "sign",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "b"
+      ],
+      "review": true,
+      "ask": "The app is given to forty hotels as a file, without Google Play. The only copy of the key was in the laptop of somebody at Bluefin, and the laptop has died. What happens?\n\n**a)** Nothing: they make another key, and publish the update. · **b)** The app goes on working, but no telephone accepts an update. The hotels have to take it out and install another one. · **c)** The app stops working that day. · **d)** Google gives them the key again.\n\nAnswer with the letter.",
+      "hints": [
+        "The telephone compares the key of the update with the one of what is installed.",
+        "With another key, for the telephone it is another person.",
+        "Nothing changes in the apps that are already installed. What cannot arrive is the next one."
+      ],
+      "solution": "**b.** And with the old app go its data. If one day there is a flaw, you cannot send the repair, and that is the worst part.\n\nThe key is kept in two places, encrypted, with two people who know where. It is a line of the contract, and not a detail of the programmers."
+    },
+    {
+      "id": "robot",
+      "points": 15,
+      "side": "detect",
+      "key": "robot",
+      "review": true,
+      "ask": "One address says that it is the app, and it is not. Write it.",
+      "hints": [
+        "Who never asks for `/v1/lamps` before switching on? Who receives many `403`?",
+        "Keep the lines that end in 403, take the column of the address, and count the repeated ones.",
+        "`grep ' 403$' requests.log | cut -d' ' -f2 | sort | uniq -c | sort -nr`"
+      ],
+      "solution": "`grep ' 403$' requests.log | cut -d' ' -f2 | sort | uniq -c | sort -nr`\n\nMore than twenty, with the numbers one after another, one or two seconds between them, and without having ever asked for its own list. It is a small program with the session of a true customer.\n\nCan you make it impossible? No. You can make it useless, which is what the `403` did, and slow, with a limit for each customer. There are services that say if a request comes from a real app (Play Integrity in Android). They are a help, and never the lock."
+    },
+    {
+      "id": "report",
+      "points": 20,
+      "side": "detect",
+      "key": "report",
+      "review": true,
+      "ask": "Which three lines of the report have to be repaired before publishing? Write their three numbers, from the smallest to the biggest, with a space between them.",
+      "hints": [
+        "Begin with the noise of the table, and with the ones where you see at once what the class does: the number of the version, the size of the letters, the manual.",
+        "There are six that can go either way: `Pairing`, `Pictures`, `History`, `Net`, `Texts` and `Export`. Read the note of each method and ask what somebody would get.",
+        "A colour, the name of a file, a fixed text or a drawing are nothing. A code to come in, a password, a token, or a text of a guest inside the SQL are something."
+      ],
+      "solution": "It depends on the machine that you have. Of these six, three are real in yours:\n\n- `Pairing`: `Random` chooses a colour, or it makes the **code of a guest**. For the second one, `SecureRandom`.\n- `Pictures`: MD5 gives a name to a file, or it keeps a **password**. For the second one, PBKDF2 with its salt, as in **Hash Day**.\n- `History`: the SQL is always the same, or it has the **text of a guest** inside. For the second one, a `?`.\n- `Net`: it writes how many letters came, or it writes the **token**.\n- `Texts`: it is the name of a box, or it is a **real password** in the package.\n- `Export`: it is a drawing that the person wants to print, or it is the **password of the Wi-Fi**.\n\nThe one of `Net` is only `info` for the tool. The level says how strange the word is, and not how bad your case is."
+    },
+    {
+      "id": "letter",
+      "points": 15,
+      "side": "learn",
+      "ask": "Write the letter to Bluefin Studio, with Vera in copy: if the app can be published tomorrow, what has to be repaired before (the three of the report, and the key of version 3.2), what can wait, and what they have to answer you.",
+      "model": "Compare the pieces, with your own three:\n\n> *Hello, everybody. Version 3.3 is much better than 3.2, and we cannot publish it tomorrow yet. There are four things, and we think that they are two or three days of work.*\n>\n> **Before publishing**\n>\n> 1. *The key of the server that was in 3.2: anybody with that package can see the lamps of any house. Please tell us when it is changed. Taking it out of the app is not enough.*\n> 2. *`Net.java` writes the token in the log of the telephone. Whoever reads that log enters as the customer. Take out the token, and leave the rest.*\n> 3. *`Pairing.java` makes the code of the guests with `Random`, and it can be guessed. With `SecureRandom` it is one line.*\n> 4. *`History.java` puts the name of a lamp inside the SQL, and any guest can write that name. With a `?` and the value apart.*\n>\n> **It can wait**: *to stop supporting Android 8. Tell us how many customers have it.*\n>\n> **We need to know**: *where the key that signs the app is, who can use it, and that the contract says that it belongs to Lantern. And how you will tell us of a flaw, and in how many days you repair it.*\n>\n> *The report of the tool had fifteen lines. We have looked at all of them, and the other twelve are right as they are.*\n\nDoes Vera understand the first two lines without the rest? Does each point say what somebody could do? Did you ask for the key to be **changed**, and not only taken out? And did you say what is good?"
+    }
+  ]
+}
