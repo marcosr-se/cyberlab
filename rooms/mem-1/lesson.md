@@ -18,7 +18,7 @@ In **What the Disk Knows** you learnt to begin with what disappears first. It is
 | for years | the rest of the disk |
 | longer than you | backups, and paper |
 
-So Ada disconnected the network, left the computer on, and copied the memory to a disk of hers. For that there are small programs, such as **WinPmem**. If the computer is a virtual one, it is enough to ask for a photograph of it, a *snapshot*.
+So Ada left the computer on, copied the memory to a disk of hers, and then disconnected the network. For that there are small programs, such as **WinPmem**. If the computer is a virtual one, it is enough to ask for a photograph of it, a *snapshot*.
 
 [[order]]
 

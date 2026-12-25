@@ -268,7 +268,7 @@ The ten that you will use most, in both:
 | only what it sends | `src host 10.20.0.7` | `ip.src==10.20.0.7` |
 | a whole network | `net 10.20.0.0/24` | `ip.addr==10.20.0.0/24` |
 | a port, TCP and UDP | `port 53` | `tcp.port==53 \|\| udp.port==53` |
-| several ports in a row | `portrange 1-1024` | `tcp.port<=1024` |
+| several ports in a row | `portrange 1-1024` | `tcp.port<=1024 \|\| udp.port<=1024` |
 | ping, and its family | `icmp` | `icmp` |
 | the first step of a hello | `tcp[tcpflags] == tcp-syn` | `tcp.flags==0x002` |
 | closed doors | `tcp[tcpflags] & tcp-rst != 0` | `tcp.flags.reset==1` |
@@ -336,6 +336,8 @@ Its limits are big ones:
 **JA4** is the newer version: it puts the list in order first, so that trick does not matter. Both say *it looks like*, and never *it is*.
 
 And the name itself is closing. **Encrypted Client Hello** (ECH, a standard since March 2026) encrypts the real hello inside another one, which only says the name of a big provider. The addresses, the sizes and the times stay. And if the DNS question before it was not encrypted, the name was already there.
+
+There is an older way of closing the envelope. A **VPN** puts everything that a computer sends inside one encrypted conversation with one machine, and that machine passes it on. Whoever is near you sees only that conversation. Whoever runs the VPN sees the rest.
 
 ## The web that does not use TCP
 

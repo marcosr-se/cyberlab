@@ -23,7 +23,7 @@
       "points": 10,
       "side": "learn",
       "key": "window",
-      "ask": "It is Tuesday, and the scan of tonight goes from 22:00 to 24:00. A machine cannot be scanned while it works, and only the ones where *nothing happens* can be scanned without their owner. Only **one** machine of `machines.csv` is left. Which one? Write its name.",
+      "ask": "Imagine that it is Tuesday: the scan goes from 22:00 to 24:00 tonight. A machine cannot be scanned while it works, and only the ones where *nothing happens* can be scanned without their owner. Only **one** machine of `machines.csv` is left. Which one? Write its name.",
       "hints": ["Take away the ones where something happens if somebody knocks. Then look at the hours of the others.", "Be careful with a machine that works from the evening until six in the morning: at 22:00 it is working.", "Its day begins in the morning, and ends before 22:00."],
       "solution": "The one with *nothing happens* and a day that ends before 22:00.\n\nThe others are not forgotten. You talk with each owner and look for another hour, or for another way: ask the machine what it has with an account, and do not knock at its doors. And the shop, which never sleeps, is scanned on its copy for tests."
     },

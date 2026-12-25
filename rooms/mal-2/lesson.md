@@ -32,7 +32,7 @@ A Word document of today is a **zip**: a compressed box with several files insid
 
 A **macro** is a small program that lives inside a document. The language is called **VBA** (*Visual Basic for Applications*). Somebody presses a button, and the macro does in a second what took ten minutes. Accountants love them, and with reason.
 
-Every macro of a box is in one file, `vbaProject.bin`. To see what is in the box you do not need to open the document:
+Every VBA macro of a box is in one file, `vbaProject.bin`. (Excel also has a much older kind, kept in another place, and today it is normally blocked.) To see what is in the box you do not need to open the document:
 
 | You type | It does |
 |---|---|

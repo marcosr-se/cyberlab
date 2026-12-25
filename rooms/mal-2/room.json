@@ -71,7 +71,7 @@
       "review": true,
       "ask": "One of the seven attachments is a **Word** document with a macro. Which one? Write its name, like `att-1234`.",
       "hints": [
-        "You do not need to open any of them. In which file of the box does every macro live?",
+        "You do not need to open any of them. In which file of the box does every VBA macro live?",
         "The boxes of Word have a folder `word`, and the ones of Excel a folder `xl`. Change the last word of the loop of the lesson, and take away the `-c`.",
         "`for f in quarantine/*; do echo \"$f\"; unzip -l \"$f\" | grep vbaProject; done`. Two boxes have a macro, and only one of them is of Word."
       ],
@@ -172,7 +172,7 @@
         "`grep SetWindowsHookExW programs/unpacked.txt`, and the same with one function of each row.",
         "There are three. `grep -E 'Hook|BitBlt|ClipboardData|CreateService|Toolhelp' programs/unpacked.txt` shows one line for each of them."
       ],
-      "solution": "`grep -E 'Hook|BitBlt|ClipboardData|CreateService|Toolhelp' programs/unpacked.txt`\n\nThree lines, and three questions for the team. Which passwords were typed in that computer? What was on the screen? Is there something new? You do not know yet if it happened. But you know where to look first."
+      "solution": "`grep -E 'Hook|BitBlt|ClipboardData|CreateService|Toolhelp' programs/unpacked.txt`\n\nThree lines, and three questions for the team: for each thing that it could do, did it happen in that computer? You do not know yet if it happened. But you know where to look first."
     },
     {
       "id": "rule",

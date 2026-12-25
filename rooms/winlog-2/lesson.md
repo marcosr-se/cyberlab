@@ -4,7 +4,7 @@ A week after the queue of forty alerts, a phone rings: *my computer is slow sinc
 
 In **Windows Remembers** you had a small table that somebody had prepared. Today you have what a real computer writes, with its real names.
 
-**Sysmon** (*System Monitor*) is a free program of Microsoft, from the collection Sysinternals. It is not in Windows from the beginning: somebody has to install it. It watches from below, and writes a line for each program, each connection, each new file.
+**Sysmon** (*System Monitor*) is a free program of Microsoft, from the collection Sysinternals. For years somebody had to download it. Since 2026, Windows 11 brings it, but switched off: somebody has to turn it on. It watches from below, and writes a line for each program, each connection, each new file.
 
 Ada put it in three computers, and told it to write **everything**, on Monday and on Tuesday 12 October. The case is invented. The numbers of the events and the names of their fields are the real ones, and all the times are in UTC. Press **Start machine**:
 
@@ -52,7 +52,7 @@ $s | Where-Object EventID -eq 4688 | Select-Object -First 1 | Format-List
 
 | | Security **4688** | Sysmon **1** |
 |---|---|---|
-| Is it there? | in Windows, but it has to be switched on | only if you install it |
+| Is it there? | in Windows, but it has to be switched on | only if somebody installs it or turns it on |
 | The program and its parent | `NewProcessName`, `ParentProcessName` | `Image`, `ParentImage` |
 | The command line | empty, until you switch it on **too** | always, and the one of the parent |
 | The hash of the file | no | `Hashes` |
