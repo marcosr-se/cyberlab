@@ -1,0 +1,5 @@
+echo "wires=b"; echo "way=b"
+echo "call=$(ss -Htnp | grep '"sh"' | awk '{print $5}' | head -1)"
+echo "page=/$(ps axo args | grep -o '^sh -c .*curl' | grep -oE 'label|grep' | head -1 | sed 's/grep/stock/')"
+echo "night=$(awk 'NR > 1 && $3 > 600 && $4 + $5 < 100000 {sub(/:.*/, "", $2); print $2}' /var/log/site/calls.log)"
+echo "brought=$(grep ' curl .* -o ' /var/log/site/programs.log | sed 's/.* -o //; s/ .*//')"

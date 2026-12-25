@@ -211,6 +211,8 @@ test("machines are isolated by construction", () => {
   assert.ok(run.includes("--memory") && run.includes("--pids-limit"));
   const wall = lab.runArgs({ name: "target", image: "base", ips: { front: 10 }, firewall: true });
   assert.deepEqual(wall.filter((x) => !run.includes(x)), ["--cap-add", "NET_ADMIN"]);
+  const trace = lab.runArgs({ name: "target", image: "base", ips: { front: 10 }, trace: true });
+  assert.deepEqual(trace.filter((x) => !run.includes(x)), ["--cap-add", "SYS_PTRACE"]);
 });
 
 test("the README says how many rooms are ready", () => {

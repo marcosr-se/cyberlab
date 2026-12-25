@@ -469,14 +469,29 @@
    ]
   },
   {
+   "id": "harden-1",
+   "stage": 3,
+   "title": "Locking Down Linux",
+   "hours": 2.0,
+   "mode": "FD",
+   "kind": "own",
+   "needs": [
+    "gate-1"
+   ],
+   "topics": [
+    "hardening"
+   ]
+  },
+  {
    "id": "shells-1",
    "stage": 3,
    "title": "Getting a Foothold",
-   "hours": 1.5,
-   "mode": "LAD",
+   "hours": 2.0,
+   "mode": "LAFD",
    "kind": "own",
    "needs": [
-    "cmd-1"
+    "gate-2",
+    "harden-1"
    ],
    "topics": [
     "shells"
@@ -490,7 +505,6 @@
    "mode": "LAFD",
    "kind": "own",
    "needs": [
-    "shell-2",
     "shells-1"
    ],
    "topics": [
@@ -512,20 +526,6 @@
    ]
   },
   {
-   "id": "harden-1",
-   "stage": 3,
-   "title": "Locking Down Linux",
-   "hours": 2.0,
-   "mode": "FD",
-   "kind": "own",
-   "needs": [
-    "gate-1"
-   ],
-   "topics": [
-    "hardening"
-   ]
-  },
-  {
    "id": "services-1",
    "stage": 3,
    "title": "Old Services, Open Doors",
@@ -533,7 +533,7 @@
    "mode": "LAFD",
    "kind": "own",
    "needs": [
-    "recon-1"
+    "privesc-2"
    ],
    "topics": [
     "nmap",
@@ -549,7 +549,7 @@
    "kind": "own",
    "needs": [
     "vuln-1",
-    "shells-1"
+    "services-1"
    ],
    "topics": [
     "exploits",
@@ -578,8 +578,7 @@
    "mode": "LAFD",
    "kind": "own",
    "needs": [
-    "enum-1",
-    "vuln-1"
+    "msf-1"
    ],
    "topics": [
     "cms"
@@ -593,8 +592,7 @@
    "mode": "LAFD",
    "kind": "own",
    "needs": [
-    "privesc-1",
-    "services-1"
+    "cms-1"
    ],
    "topics": [
     "pivoting"
@@ -608,11 +606,7 @@
    "mode": "G",
    "kind": "link",
    "needs": [
-    "gate-2",
-    "privesc-2",
-    "pivot-1",
-    "cve-1",
-    "harden-1"
+    "pivot-1"
    ],
    "topics": [
     "chain"

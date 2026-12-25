@@ -32,16 +32,16 @@ sqli-2|The Silent Database|2|LAD|data|recon-1|sqli|Inyección ciega: qué es y c
 juice-1|Juice Shop Safari|3|A|embed|sqli-2|access sqli xss auth|Practicar sin guía en una tienda realista (OWASP Juice Shop)
 gate-2|Gate 2: Harbor|3|G|own|juice-1|chain|Examen: una web con siete fallos que arreglar, quién estuvo antes, y ejercicios sorpresa en PortSwigger
 #3|Systems|Del primer acceso al control de la máquina, y a cerrarla bien
-shells-1|Getting a Foothold|1.5|LAD|own|cmd-1|shells|Qué es una shell remota y qué rastro deja. Se practica fuera
-privesc-1|Climbing to Root I|2|LAFD|own|shell-2 shells-1|linprivesc|Sudo, SUID y tareas programadas: auditarlos y arreglarlos. Se ataca fuera
-privesc-2|Climbing to Root II|2|LAFD|own|privesc-1|linprivesc|Servicios, capabilities y secretos olvidados: auditarlos y arreglarlos. Se ataca fuera
 harden-1|Locking Down Linux|2|FD|own|gate-1|hardening|Auditar y endurecer un servidor con una lista profesional
-services-1|Old Services, Open Doors|2|LAFD|own|recon-1|nmap misconfig|Archivos compartidos y bases de datos expuestas: encontrarlos y cerrarlos. Se ataca fuera
-cve-1|A Known Hole|2.5|LAFD|own|vuln-1 shells-1|exploits vulnscan|Leer un aviso, saber si te afecta, parchear y vigilar. Se ataca fuera
+shells-1|Getting a Foothold|2|LAFD|own|gate-2 harden-1|shells|Qué es una shell remota, cómo se encuentra y cómo se corta para siempre. Se practica en TryHackMe
+privesc-1|Climbing to Root I|2|LAFD|own|shells-1|linprivesc|Sudo, SUID y tareas programadas: auditarlos y arreglarlos. Se ataca fuera
+privesc-2|Climbing to Root II|2|LAFD|own|privesc-1|linprivesc|Servicios, capabilities y secretos olvidados: auditarlos y arreglarlos. Se ataca fuera
+services-1|Old Services, Open Doors|2|LAFD|own|privesc-2|nmap misconfig|Archivos compartidos y bases de datos expuestas: encontrarlos y cerrarlos. Se ataca fuera
+cve-1|A Known Hole|2.5|LAFD|own|vuln-1 services-1|exploits vulnscan|Leer un aviso, saber si te afecta, parchear y vigilar. Se ataca fuera
 msf-1|Metasploit Without Magic|2|LA|link|cve-1|metasploit|Qué hace la herramienta por dentro y cuándo usarla, en una plataforma externa
-cms-1|The WordPress Problem|2|LAFD|own|enum-1 vuln-1|cms|Aplicaciones conocidas, extensiones viejas y mantenimiento. Se ataca fuera
-pivot-1|Through the Wall|2.5|LAFD|own|privesc-1 services-1|pivoting|Cómo la segmentación protege una red interna. Se ataca fuera
-gate-3|Gate 3: Foundry|4|G|link|gate-2 privesc-2 pivot-1 cve-1 harden-1|chain|Examen: máquinas sin guía en una plataforma externa, con informe
+cms-1|The WordPress Problem|2|LAFD|own|msf-1|cms|Aplicaciones conocidas, extensiones viejas y mantenimiento. Se ataca fuera
+pivot-1|Through the Wall|2.5|LAFD|own|cms-1|pivoting|Cómo la segmentación protege una red interna. Se ataca fuera
+gate-3|Gate 3: Foundry|4|G|link|pivot-1|chain|Examen: máquinas sin guía en una plataforma externa, con informe
 #4|Defence|Detectar, investigar y responder
 soc-1|A Day in the SOC|1.5|LD|data|gate-1|soc|Cómo se clasifica una alerta: real, falsa o urgente
 logs-1|What Happened Last Night|2|D|data|soc-1|logs|Reconstruir una intrusión con los registros

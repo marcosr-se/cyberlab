@@ -85,11 +85,12 @@ export function networkArgs(net) {
 }
 
 // `firewall` lets a machine change the rules of its own network card, and nothing else. Only the rooms about firewalls use it.
-export function runArgs({ name, image, ips, memory = "512m", firewall = false }) {
+// `trace` lets its root look inside the programs of that same machine, as the root of any server can.
+export function runArgs({ name, image, ips, memory = "512m", firewall = false, trace = false }) {
   const [net, host] = Object.entries(ips)[0];
   return ["run", "-d", "--init", "--name", `cyberlab-${name}`, "--hostname", name, "--label", LABEL,
     "--network", `cyberlab-${net}`, "--ip", ipOf(net, host), "--network-alias", name, "--memory", memory, "--pids-limit", "512",
-    ...(firewall ? ["--cap-add", "NET_ADMIN"] : []), `cyberlab/${image}`];
+    ...(firewall ? ["--cap-add", "NET_ADMIN"] : []), ...(trace ? ["--cap-add", "SYS_PTRACE"] : []), `cyberlab/${image}`];
 }
 
 const machines = (m) => [...m.targets, ...(m.attackbox ? [ATTACKBOX] : [])];

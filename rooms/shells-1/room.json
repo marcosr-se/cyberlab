@@ -1,0 +1,207 @@
+{
+  "about": "A stranger has a shell in the machine of Porto at this very moment. Find the call, find the hole, and hang up so that nobody can call again.",
+  "machine": {
+    "web": "target",
+    "targets": [
+      {
+        "name": "target",
+        "image": "shells-1",
+        "ips": {
+          "front": 10
+        },
+        "firewall": true,
+        "trace": true
+      },
+      {
+        "name": "lisbon",
+        "image": "shells-1-others",
+        "ips": {
+          "front": 20
+        }
+      },
+      {
+        "name": "outside",
+        "image": "shells-1-others",
+        "ips": {
+          "front": 66
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {"label":"root@target","container":"target","user":"root","side":"fix"}
+  ],
+  "commands": [
+    ["ls -l /proc/$$/fd","where the three wires of your own shell go"],
+    ["ls -l /proc/PID/fd","the same, for the process with that number"],
+    ["nft list table inet wall","shows the firewall that is working now"],
+    ["nft -f FILE","loads the firewall written in that file"],
+    ["policy drop;","firewall: throws away whatever fits no rule","code"],
+    ["ip daddr 192.0.2.7 tcp dport { 25, 110 } accept","firewall: lets the machine call that address, at those ports","code"],
+    ["ss -tnp","the conversations that are open now, and the program of each one"],
+    ["ps axf","all the processes, with the children under their parents"],
+    ["kill PID","stops the process with that number"],
+    ["sort -k3 -n FILE","sorts by the third word, as a number"]
+  ],
+  "tasks": [
+    {
+      "id": "wires",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "b"
+      ],
+      "review": true,
+      "ask": "Three processes, and where their wires go. Which one is a shell that somebody uses **from another machine**?\n\n**a)** `0 -> /dev/pts/2`, `1 -> /dev/pts/2`, `2 -> /dev/pts/2`\n\n**b)** `0 -> socket:[48213]`, `1 -> socket:[48213]`, `2 -> socket:[48213]`\n\n**c)** `0 -> /dev/null`, `1 -> pipe:[48190]`, `2 -> /var/log/site/error.log`\n\nAnswer with the letter.",
+      "hints": [
+        "Who writes the lines for each one? Look at the wire 0.",
+        "`/dev/pts/2` is a terminal of this machine. `/dev/null` is nowhere: nobody writes there.",
+        "A connection of the network is a *socket*."
+      ],
+      "solution": "**b.** The lines come from the network, and the answers and the errors go back through the same connection.\n\nThe first one is somebody with a terminal, such as you. The third one is the program that makes the labels: nobody writes to it, the website reads its answer through a pipe, and its errors go to a file."
+    },
+    {
+      "id": "way",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "b"
+      ],
+      "review": true,
+      "ask": "A stranger can already run a command in the machine of Porto. With this firewall, how can they plug the wires?\n\n**a)** Only with the door. · **b)** Only with the call. · **c)** With both. · **d)** With neither.\n\nAnswer with the letter.",
+      "hints": [
+        "Two questions: can somebody come in through port 4444? Can the machine call somebody?",
+        "In the list `input` there is one open port for the people outside, and its policy is `drop`.",
+        "And the policy of the list `output` is `accept`."
+      ],
+      "solution": "**b.** Nobody can come in through port 4444: only port 80 is open. But the machine can call anybody, at any port, and the answers come in thanks to the line `established`."
+    },
+    {
+      "id": "call",
+      "points": 15,
+      "side": "detect",
+      "key": "call",
+      "review": true,
+      "ask": "Find the call that this machine should not be making. Which address and port is at the other end? Write them as they come out: `address:port`.",
+      "hints": [
+        "`ss -tnp`, and look at the last column. What has a shell to say to anybody?",
+        "Two calls go out of this machine. One is in `README.txt`.",
+        "The line of `\"sh\"`. The address is the second one, the one of *Peer*."
+      ],
+      "solution": "`ss -tnp`. The line of `java` goes to Lisbon, and it is in `README.txt`. The line of `sh` goes to `10.13.37.66`, and nobody has written it anywhere.\n\nLook at the end of that line: `fd=0`, `fd=1` and `fd=2`. They are the three wires, plugged into the same connection."
+    },
+    {
+      "id": "page",
+      "points": 10,
+      "side": "detect",
+      "key": "page",
+      "ask": "Through which page of the website did the stranger come in? Write its path, such as `/contact`.",
+      "hints": [
+        "`ps axf`, and go up from the shell: what is the line of its parent?",
+        "That line begins with what the website wanted to do. The rest is what the visitor added.",
+        "If it makes a label, it is `/label`. If it looks for something with `grep`, it is the page of what is left. The first lines of `App.java` have their paths."
+      ],
+      "solution": "`ps axf` shows the family of the shell: its parent is a line `sh -c` that the website has written. If it begins with `./label`, the page is `/label`. If it begins with `grep -i`, it is `/stock`. `grep web.get /srv/site/App.java` shows the two paths."
+    },
+    {
+      "id": "hole",
+      "points": 20,
+      "side": "fix",
+      "review": true,
+      "check": [
+        {
+          "where": "target",
+          "script": "check-hole.sh",
+          "user": "www"
+        }
+      ],
+      "ask": "Close the hole: repair the methods `label` and `stock`, so that no shell reads what a visitor writes. The two pages have to go on working.",
+      "hints": [
+        "You did it in **One Command Too Many**. `label` needs the program, so it needs a list. `stock` only reads a file, so Java can do it alone.",
+        "For the label, three pieces: `new ProcessBuilder(\"./label\", \"--\", name)`.",
+        "For the stock: a `StringBuilder`, a `for` over `Files.readAllLines(Path.of(\"stock.csv\"))`, and compare the two texts with `toLowerCase()`. At the end, `Web.escape(lines.toString())`."
+      ],
+      "solution": "```java\nString label = run(new ProcessBuilder(\"./label\", \"--\", name));\n```\n\n```java\nString what = request.query.getOrDefault(\"what\", \"\");\nStringBuilder lines = new StringBuilder();\nfor (String line : Files.readAllLines(Path.of(\"stock.csv\")))\n    if (line.toLowerCase().contains(what.toLowerCase())) lines.append(line).append(\"\\n\");\nreturn Web.page(\"What is left\", \"<pre>\" + Web.escape(lines.toString()) + \"</pre>\");\n```\n\nThe stranger only used one of the two pages. You have closed both, because tomorrow they will try the other one."
+    },
+    {
+      "id": "out",
+      "points": 20,
+      "side": "fix",
+      "review": true,
+      "check": [
+        {
+          "where": "target",
+          "script": "check-out.sh",
+          "user": "root"
+        }
+      ],
+      "ask": "Write the wall for what goes out. The machine can call Lisbon, at the three ports of `README.txt`, and nobody else.",
+      "hints": [
+        "Two changes in the chain `output` of `/etc/nftables.conf`: the word of the policy, and one rule.",
+        "The rule has the address of Lisbon after `ip daddr`, and its three ports between `{ }`, with commas.",
+        "`ip daddr 10.13.37.20 tcp dport { 22, 5514, 8080 } accept`, and the policy of `output` in `drop`. Then `nft -f /etc/nftables.conf`."
+      ],
+      "solution": "```\nchain output {\n  type filter hook output priority 0; policy drop;\n  oif \"lo\" accept\n  ct state established,related accept\n  ip daddr 10.13.37.20 tcp dport { 22, 5514, 8080 } accept\n}\n```\n\nThe line `established` has to stay: without it, the website could not answer its visitors.\n\nA server with updates that come from the internet needs one more call. The best answer is what Porto does: another machine of the company brings them, and this one only calls that machine."
+    },
+    {
+      "id": "cut",
+      "points": 10,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-hung.sh",
+          "user": "root"
+        }
+      ],
+      "ask": "Hang up, for ever. The button waits for ten seconds, to see if somebody comes back.",
+      "hints": [
+        "Has `ss -tnp` a line with `10.13.37.66`? Its PID is at the end of the line.",
+        "`kill` and that number. If there are several shells, one `kill` for each one.",
+        "If they come back, number 2 or number 3 of the list is not done yet: look at your two last answers."
+      ],
+      "solution": "`ss -tnp`, then `kill` with the PID of each shell that talks with `10.13.37.66`, and `ss -tnp` again after ten seconds.\n\nOn a real server, before this you would also keep a copy of the memory and of the folder `/proc/PID` of that process. That belongs to **What the Disk Knows**."
+    },
+    {
+      "id": "night",
+      "points": 15,
+      "side": "detect",
+      "key": "night",
+      "review": true,
+      "ask": "Last night, one of the calls was a person with a shell. Which address did the machine call? Only the address, without the port.",
+      "hints": [
+        "Sort by the seconds and take the longest ones away one by one. Which ones are in `README.txt`?",
+        "The films last a long time too. But how many bytes came in?",
+        "You look for a call with many minutes and very few bytes, with more bytes that go out than bytes that come in."
+      ],
+      "solution": "`sort -k3 -n /var/log/site/calls.log | tail`. The records go to Lisbon the whole night, the backup goes out with hundreds of millions of bytes, and the films come in with even more. One line is left: tens of minutes, and only a few thousand bytes.\n\nNobody needs an hour to send the text of a page. Except a person who is typing."
+    },
+    {
+      "id": "brought",
+      "points": 15,
+      "side": "detect",
+      "key": "brought",
+      "ask": "During that call, the stranger brought a program from outside and started it. Write its whole path.",
+      "hints": [
+        "`grep \" www sh \" /var/log/site/programs.log`, and look at the hour of the call.",
+        "Which command of the table brings something from another machine?",
+        "It comes after the `-o` of `curl`. Then there is a `chmod`, and then the program itself."
+      ],
+      "solution": "`grep \" www sh -> curl\" /var/log/site/programs.log` shows two lines. The first one is the letter. The second one brings a file into `/tmp`, with a name that seems normal, in a folder that begins with a dot.\n\n`/tmp` is the usual place, because everybody can write there. The dot hides the folder from `ls`, as you saw in **First Shell**."
+    },
+    {
+      "id": "alarm",
+      "points": 10,
+      "side": "detect",
+      "model": "Two possibilities, and both are good:\n\n*Ring if the user* `www` *makes a call to an address that is not Lisbon.*\n\n*Ring if a shell has a wire that is a socket, or if the website starts a program that is not* `./label`.\n\n- The first one is the one that the new wall can write for you: a call that it has thrown away is already an alarm. On a server that does not go out, **one** is enough.\n- *Ring if something calls port 4444* is not good: here the port was one of the normal ones.\n- *Ring if somebody types* `id` is not good alone. Ada types it too. But `www` never does.\n\nBefore, nobody could write this alarm, because nobody knew whom the machine calls. The list of `README.txt` is what makes it possible.",
+      "ask": "Write a rule that rings the next time that somebody gets a shell in this machine. What does it look at? Would it ring on a normal day?"
+    },
+    {
+      "id": "outside",
+      "points": 20,
+      "side": "attack",
+      "model": "Compare the pieces:\n\n- **The door**: the machine of TryHackMe waits, and you go in. There, `ss -ltnp` shows a port that nobody has asked for, with a shell behind it.\n- **The call**: you wait, and their machine calls you. There, `ss -tnp` shows a shell that talks with your address, and `ps axf` shows its parent, which is the program with the hole.\n- **What would stop it**: a wall for what comes in stops the door. Only a wall for what goes out stops the call.\n\nIf your shell died with Control+C, you have also understood why the strangers like to change it for a better one: it had wires, but no terminal. When they get one, the wires of that shell go to `/dev/pts/…` again, like yours. That is why you also look at **its parent**.",
+      "ask": "After the exercise outside, choose one door and one call that you have made there. What would the owner of that machine have seen with `ss` and with `ps axf`, and which of the two walls would have stopped each one?"
+    }
+  ]
+}

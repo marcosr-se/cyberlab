@@ -296,4 +296,4 @@ These three things come back in any job with servers: one change and one test, l
 
 Write your five lines in the notebook. Next comes **A Day in the SOC**: what happens when somebody tries those doors, and who is looking.
 
-And if the server is not yours but rented, the doors have other names: that room is **Someone Else's Computer**.
+And if the server is not yours but rented, the doors have other names: that room is **Someone Else's Computer**. Later, when you have finished **Gate 2: Harbor**, the room **Getting a Foothold** begins where this one ends: somebody is already inside.
