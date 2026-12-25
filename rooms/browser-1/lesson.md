@@ -180,7 +180,7 @@ And now she is in the page of the free lamps:
 chat https://free-lamps.example points "order 1042"
 ```
 
-It is the same. But you have just closed that door with CORS, haven't you? No: **CORS does not look at WebSockets**. Any page can begin one, with the cookie of its visitor, and here it can also **read** what comes. The browser does only one thing for you: it writes the true `Origin`. The one who has to look at it is the shop.
+It is the same. But you have just closed that door with CORS, haven't you? No: **CORS does not look at WebSockets**. Any page can begin one. The cookie of this shop says `SameSite=None`, so it goes too, and here it can also **read** what comes. The browser does only one thing for you: it writes the true `Origin`. The one who has to look at it is the shop.
 
 ```run
 grep -A 4 "Web.Reply chat(" /srv/site/App.java
@@ -206,7 +206,7 @@ You have met many headers, one by one. This is the whole list. Ask for the front
 
 | The header | It says to the browser | If it is missing |
 |---|---|---|
-| `Strict-Transport-Security` | come always by HTTPS. Do not even try the other one | the first visit can go without encryption |
+| `Strict-Transport-Security` | come always by HTTPS. Do not even try the other one | any visit that begins with `http` can go without encryption. With it, only the very first one |
 | `Content-Security-Policy` | where the programs come from, and who puts me in a frame | there is no second wall |
 | `X-Content-Type-Options: nosniff` | do not guess what this file is | a photo can become a page |
 | `Referrer-Policy` | how much of my address you tell to the next website | today's browsers only tell the origin |

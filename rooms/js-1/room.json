@@ -172,10 +172,10 @@
       "ask": "Repair `pay.html`. The three widgets without a mark need theirs, and the policy has to let in only the programs of the shop and of Bright Widgets, and let the page speak only with the shop.",
       "hints": [
         "The line of `slider.min.js` is the model. Calculate the hash of the other three, and be careful with the folder that you take them from.",
-        "`openssl dgst -sha256 -binary approved/<file> | base64`, and `sha256-` in front. For the policy you need two rules: `default-src` and `script-src`.",
-        "The policy: `default-src 'self'; script-src 'self' https://cdn.brightwidgets.example`. The line of a widget: `… integrity=\"sha256-<hash>\" crossorigin=\"anonymous\"></script>`"
+        "`openssl dgst -sha256 -binary approved/<file> | base64`, and `sha256-` in front. For the policy you need three rules: `default-src`, `script-src`, and the one of the forms, `form-action`.",
+        "The policy: `default-src 'self'; script-src 'self' https://cdn.brightwidgets.example; form-action 'self'`. The line of a widget: `… integrity=\"sha256-<hash>\" crossorigin=\"anonymous\"></script>`"
       ],
-      "solution": "```html\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; script-src 'self' https://cdn.brightwidgets.example\">\n…\n<script src=\"https://cdn.brightwidgets.example/chat.js\" integrity=\"sha256-<hash>\" crossorigin=\"anonymous\"></script>\n```\n\nThe hashes, from `approved` and not from `now`. With the ones of `now`, you would give the guest a passport.\n\nEach wall covers the other one. If somebody forgets a mark, the page still cannot speak with a stranger. And there is a better repair, to talk about with Vera: a page of payment without a chat, without statistics and without a map."
+      "solution": "```html\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; script-src 'self' https://cdn.brightwidgets.example; form-action 'self'\">\n…\n<script src=\"https://cdn.brightwidgets.example/chat.js\" integrity=\"sha256-<hash>\" crossorigin=\"anonymous\"></script>\n```\n\nThe hashes, from `approved` and not from `now`. With the ones of `now`, you would give the guest a passport.\n\nEach wall covers the other one. If somebody forgets a mark, the policy still closes the usual ways of speaking with a stranger. And there is a better repair, to talk about with Vera: a page of payment without a chat, without statistics and without a map."
     },
     {
       "id": "log",

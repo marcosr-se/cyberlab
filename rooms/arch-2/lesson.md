@@ -120,7 +120,7 @@ sort -nr flows.txt | head -4
 
 Each direction is a flow of its own: the question is one line, and the answer is another one. And the biggest ones of all are the copy of every night. So *a lot* means nothing without *for this machine*.
 
-What does a printer do in a normal week? It receives paper to print, by port 9100. It does not begin conversations.
+What does a printer do in a normal week? It receives paper to print, by port 9100. The only conversations that it begins are small questions to the server of names, by port 53.
 
 [[flow]]
 
@@ -190,7 +190,7 @@ The WAF of Lantern has one rule: *nobody from outside may ask for a page that be
 grep ' 403' waf.log | cut -d' ' -f4 | sort | uniq -c
 ```
 
-These are the pages that got a `403`, and that is it. But an address can be written in more than one way. In the web, `%` and two digits is another way of writing a letter: `%6C` is an `l`, so `/%6Camps` and `/lamps` are the same page. The shop knows it, and turns it back into a letter. And the rule? It compares the text, before that.
+These are the pages that got a `403`, and that is it. (If you see `/old`, it is not of the WAF: the shop itself closed that page.) But an address can be written in more than one way. In the web, `%` and two digits is another way of writing a letter: `%6C` is an `l`, so `/%6Camps` and `/lamps` are the same page. The shop knows it, and turns it back into a letter. And the rule? It compares the text, before that.
 
 ```
    /lamps      ──► the WAF reads "/lamps"      ──► the shop reads "/lamps"

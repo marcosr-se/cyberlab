@@ -142,7 +142,7 @@ And a key that has been in a package is a key that has been published. Taking it
 
 Lola logs in once, and the app remembers her for months. For that it keeps a text, the **token**. You know it from **Tokens and Trust**: whoever has it is Lola.
 
-An app has many drawers, and they are not the same:
+An app has many drawers, and they are not the same. In the code you will see `context`: it is the object with which Android gives an app its own things, its folders and its texts. `Session` already has one.
 
 | The drawer | Who can open it | What for |
 |---|---|---|
