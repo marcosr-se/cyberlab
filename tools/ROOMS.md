@@ -11,7 +11,7 @@
 
   The rooms of the other stages leave that chain and use what is in their `needs`, and in the `needs` of those:
 
-  `access-1 crypto-1 py-2 → pass-1` · `access-1 → sqli-1 → path-1 → xss-1 → cmd-1 → upload-1` · `upload-1 pass-1 → auth-1 → csrf-1 → enum-1 → pass-2 → recon-2 → recon-1 → sqli-2 → juice-1 → gate-2 → ssrf-1 → xxe-1 → deser-1 → jwt-1 → api-1 → review-1 → llm-1`, and `llm-1 threat-1 supply-1 → gate-5` · `cloud-1 review-1 → cloud-2` · `gate-1 → vuln-1` · `gate-1 → harden-1` · `access-1 logs-1 → errors-1` · `errors-1 py-2 → logic-1` · `errors-1 sigma-1 → pipeline-1` · `pipeline-1 vuln-1 → supply-1` · `logic-1 pass-1 → threat-1` · `supply-1 harden-1 → cont-1` · `gate-2 harden-1 → shells-1 → privesc-1 → privesc-2 → services-1 → services-2` · `crypto-1 harden-1 → cloud-1` · `win-1 crypto-1 → ad-1` · `threat-1 vuln-1 → method-1 → report-1 → grc-1`
+  `access-1 crypto-1 py-2 → pass-1` · `access-1 → sqli-1 → path-1 → xss-1 → cmd-1 → upload-1` · `upload-1 pass-1 → auth-1 → csrf-1 → enum-1 → pass-2 → recon-2 → recon-1 → sqli-2 → juice-1 → gate-2 → ssrf-1 → xxe-1 → deser-1 → jwt-1 → api-1 → review-1 → llm-1`, and `llm-1 threat-1 supply-1 → gate-5` · `cloud-1 review-1 → cloud-2` · `gate-1 → vuln-1` · `gate-1 → harden-1` · `access-1 logs-1 → errors-1` · `errors-1 py-2 → logic-1` · `errors-1 sigma-1 → pipeline-1` · `pipeline-1 vuln-1 → supply-1` · `logic-1 pass-1 → threat-1` · `supply-1 harden-1 → cont-1` · `gate-2 harden-1 → shells-1 → privesc-1 → privesc-2 → services-1 → services-2` · `crypto-1 harden-1 → cloud-1` · `win-1 crypto-1 → ad-1` · `threat-1 vuln-1 → method-1 → report-1 → grc-1` · `endpoint-1 → case-1 → winlog-2 → foren-2 → mem-1 → mal-2` · `ids-1 → pcap-2 → zeek-1` · `services-2 vuln-1 → scan-1 → harden-2` · `llm-1 → include-1 → nosql-1 → browser-1 → proxy-2 → js-1` · `review-1 → mobile-1` · `ad-1 harden-1 → win-2`, and `win-2 winlog-2 → ad-2` · `iam-1 siem-2 → m365-1` · `arch-1 → arch-2` · `crypto-1 harden-1 → crypto-2` · `grc-1 → data-1`, and `grc-2 data-1 → iso-1`
 
 - Inside a room, a question uses only what is **above** it. A hint guides: it is never the only place where a command, an option, a symbol or an idea is explained. The same goes for solutions.
 - If something was taught many rooms ago, remind it in one short sentence, with the title of that room in bold. Do not teach it twice.
@@ -87,6 +87,19 @@
 | cms-1 | looking after a CMS: which extension today, switched off is not gone, comparing with the original (`diff -rq`), a program among the photos, an administrator nobody knows, `wp-config.php`, the order of an update |
 | pivot-1 | segmentation and the machine with a foot on each side, `ssh -J`, `scp`, a tunnel with `-L` (and what `-R` and `-D` are), `Match User` with `PermitOpen`, a firewall by address on the machine behind, a crossing at night, DNS tunnelling, the jump host |
 | threat-1 | drawings with their borders of trust, STRIDE, the four answers to a threat, misuse stories, requirements that can be tested |
+| case-1 | severity against priority, event, alert, case and incident, pulling a thread, enrichment and its limits, OPSEC, facts against opinions, competing hypotheses, three ways to close, escalation, handover, `grep -E 'A\|B'`, `tar -czf` |
+| winlog-2 | Sysmon 1, 3, 7, 11, 13 and 22; 4688 against Sysmon 1; `ProcessGuid`, the tree of Windows, programs used for something else, 4104, 7045, 4698, WMI, Autoruns, `ConvertFrom-Json`, `Get-WinEvent -FilterHashtable`, include and exclude in Sysmon |
+| foren-2 | what a Windows disk remembers: registry, UserAssist, USBSTOR, Prefetch, LNK, Amcache, the two dates of the MFT, `$I` and `$R`, and one timeline in one clock |
+| win-2 | share against NTFS, UAC, open services, `Compare-Object`, `Select-Object -Unique`, `Format-List`, baseline and drift, ASR, AppLocker by publisher, path or hash, LAPS, audit, pilot and everybody, an exception with an owner and a last day, `try-monday` |
+| ad-2 | the two tickets, 4768, 4769, 4771, 4776, 4662, 4738 and 4728, RC4 (`0x17`) against AES, gMSA, pre-authentication, delegation, tiers, Protected Users, who copies the directory, templates, krbtgt twice |
+| m365-1 | tenant, consent and roles, `SigninLogs`, `AuditLogs`, `OfficeActivity`, impossible journeys, legacy sign-in, mailbox rules, the false invoice, conditional access (`whatif`), closing an account in order, how long the records last, KQL `make_set` and `min` |
+| arch-2 | access port, trunk and tag, 802.1X and RADIUS, MAB, NetFlow, SPAN and TAP, the phases of IPsec (`tunnel`), proxies and WAF, `%6C`, DDoS, DNSSEC and DoH, `cut -d'?'` |
+| crypto-2 | `genpkey`, a CSR with its names, the chain and the middle one, `s_client`, whose key is this (`cmp -s`), revoking and the CRL, OCSP, TPM, HSM, KMS and escrow, post-quantum |
+| include-1 | ten lines of PHP, a piece that is run and not read, `php -l`, filters that fall short, decoding and then looking at the whole text, `^…$`, a template is never made of what the visitor writes, `===` |
+| nosql-1 | questions that are objects (`$ne`, `$regex`), types at the door (`instanceof String text`), LDAP and XPath with gaps, GraphQL: schema, introspection, permission by field, a limit of fields and levels |
+| data-1 | four boxes, owner and custodian, giving the answer and not the table, tokens and masks, pseudonymous against anonymous, how long data is kept, in which country it is |
+| iso-1 | the ISMS and its scope, the Statement of Applicability, sampling, major and minor nonconformities, NIST CSF, CIS Controls, the clock of DORA, the levels of the AI Act, answering a questionnaire |
+| cap-1, mock-1, cap-3, career-1 | nothing new: a whole job, a rehearsal with a clock, two real programs, and the first job |
 
 ## Words
 
