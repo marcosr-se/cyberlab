@@ -28,6 +28,8 @@ public class Web {
         public final String address;
         public final Map<String, String> query, form, cookies = new HashMap<>();
         public final Map<String, Upload> files = new HashMap<>();
+        /** The body as it came, for the pages that receive JSON and not a form. */
+        public final String text;
         /** Who is asking, for the access log. The site fills it in. */
         public String user = "-";
         private final HttpExchange exchange;
@@ -41,7 +43,8 @@ public class Web {
             String type = header("Content-Type");
             boolean withFiles = type != null && type.startsWith("multipart/form-data") && type.contains("boundary=");
             byte[] body = x.getRequestBody().readNBytes(withFiles ? 8_000_000 : 100_000);
-            form = withFiles ? new HashMap<>() : parse(new String(body, StandardCharsets.UTF_8));
+            text = withFiles ? "" : new String(body, StandardCharsets.UTF_8);
+            form = parse(text);
             if (withFiles) readParts(body, type.replaceFirst(".*boundary=\"?([^\";]+).*", "$1"));
             String header = header("Cookie");
             if (header != null) for (String part : header.split(";")) {
@@ -71,6 +74,9 @@ public class Web {
         }
 
         public String header(String name) { return exchange.getRequestHeaders().getFirst(name); }
+
+        /** The last piece of the address: 1042 in /orders/1042 */
+        public String last() { return path.substring(path.lastIndexOf('/') + 1); }
     }
 
     /** What the site answers. */
@@ -96,9 +102,12 @@ public class Web {
 
     private final Map<String, Handler> routes = new HashMap<>();
 
-    public void get(String path, Handler handler) { routes.put("GET " + path, handler); }
+    /** The path can end in "/*": then the last piece is anything, and request.last() gives it. */
+    public void get(String path, Handler handler) { on("GET", path, handler); }
 
-    public void post(String path, Handler handler) { routes.put("POST " + path, handler); }
+    public void post(String path, Handler handler) { on("POST", path, handler); }
+
+    public void on(String method, String path, Handler handler) { routes.put(method + " " + path, handler); }
 
     /** What to answer when nobody else has that address. */
     public void anyOther(Handler handler) { routes.put("GET *", handler); }
@@ -109,6 +118,8 @@ public class Web {
         return new Reply(status, "<!doctype html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<title>" + escape(title) + "</title>\n"
             + "<link rel=\"stylesheet\" href=\"/style.css\">\n<h1>" + escape(title) + "</h1>\n" + content + "\n</html>\n");
     }
+
+    public static Reply json(int status, String text) { return new Reply(status, (text + "\n").getBytes(StandardCharsets.UTF_8), "application/json"); }
 
     public static Reply redirect(String to) { return new Reply(302, "").header("Location", to); }
 
@@ -138,7 +149,8 @@ public class Web {
         try {
             Request request = new Request(x);
             String wanted = request.method.equals("HEAD") ? "GET" : request.method;
-            Handler handler = routes.get(wanted + " " + request.path);
+            String family = request.path.replaceFirst("[^/]+$", "*");
+            Handler handler = routes.getOrDefault(wanted + " " + request.path, family.equals("/*") ? null : routes.get(wanted + " " + family));
             if (handler != null) reply = handler.handle(request);
             else if (routes.containsKey("GET " + request.path) || routes.containsKey("POST " + request.path))
                 reply = page(405, "405 Method Not Allowed", "<p>This page does not accept " + escape(request.method) + ".</p>");

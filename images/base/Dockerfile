@@ -12,8 +12,8 @@ RUN rm -f /etc/dpkg/dpkg.cfg.d/docker && mkdir -p /usr/share/man/man1 \
  && useradd -m -s /bin/bash www
 # Without this, SSH closes the session as soon as you log in: a container has no login records.
 RUN sed -i 's/^session *required *pam_loginuid.so/session optional pam_loginuid.so/' /etc/pam.d/sshd
-COPY Web.java /usr/local/lib/lab/
-RUN javac -d /usr/local/lib/lab /usr/local/lib/lab/Web.java
+COPY Web.java Json.java /usr/local/lib/lab/
+RUN cd /usr/local/lib/lab && javac -d . Web.java Json.java
 COPY lab-entry lab-flag lab-answer lab-site restart-site /usr/local/sbin/
 RUN chmod 700 /usr/local/sbin/lab-* && chmod 755 /usr/local/sbin/restart-site
 CMD ["/usr/local/sbin/lab-entry"]
