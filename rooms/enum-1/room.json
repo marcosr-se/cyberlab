@@ -1,0 +1,154 @@
+{
+  "about": "A customer cuts an address by hand and finds a list of files. Look for everything that the shop shows without knowing it, take it out, and find who came last night with a list.",
+  "machine": {
+    "web": "target",
+    "targets": [
+      {
+        "name": "target",
+        "image": "enum-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "root@target",
+      "container": "target",
+      "user": "root",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "find . -type f",
+      "all the files from here down, also the hidden ones"
+    ],
+    [
+      "cut -d/ -f2- FILE",
+      "from the second piece to the end, cut at every /"
+    ],
+    [
+      "grep -rq TEXT FOLDER",
+      "is that text in any file of the folder? Only yes or no"
+    ],
+    [
+      "curl -o /dev/null URL",
+      "throws the page away"
+    ],
+    [
+      "curl -w \"%{http_code}\\n\" URL",
+      "writes the status code at the end"
+    ],
+    [
+      "text.endsWith(\".html\")",
+      "Java: does this text end like that?",
+      "code"
+    ],
+    [
+      "text.contains(\"/.\")",
+      "Java: is this inside the text?",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "orphans",
+      "points": 20,
+      "side": "learn",
+      "key": "orphans",
+      "review": true,
+      "ask": "How many files of `public` are not used by any page? Do not count `index.html` or `robots.txt`.",
+      "hints": [
+        "The names come from the `find … | cut …` of the lesson. Put it inside `$( )`, and give it to a `for`.",
+        "Inside the loop, for each name: *look for it between quotes, or write it*. The quotes of the page are part of what you look for, so write them as `\\\"`.",
+        "`for f in $(find . -type f | cut -d/ -f2-); do grep -rq \"\\\"/$f\\\"\" . || echo \"$f\"; done`. Count the lines, and take away the two that are fine."
+      ],
+      "solution": "```bash\nfor f in $(find . -type f | cut -d/ -f2-); do\n  grep -rq \"\\\"/$f\\\"\" . || echo \"$f\"\ndone\n```\n\nWith a `| wc -l` at the end, it counts them too. In a website of ten thousand files it is the same loop.\n\nThe files with spaces in their name would break it, because the `for` cuts at each space. Here there are none."
+    },
+    {
+      "id": "lock",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "c"
+      ],
+      "review": true,
+      "ask": "What does `robots.txt` do for the safety of `/staff/`?\n\n**a)** Nobody can open it. · **b)** Only the search engines can open it. · **c)** Nothing: and it also tells everybody that it exists. · **d)** It asks for a password.\n\nAnswer with the letter.",
+      "hints": [
+        "You have opened `/staff/orders.html` already. Did anything stop you?",
+        "Who reads that file? The search engines, and anybody who is curious.",
+        "It is a request, and not a rule. The people who obey it are not the ones that you were worried about."
+      ],
+      "solution": "**c.** It is the first thing that somebody looks at when they want to know what a website prefers not to show.\n\nIt is useful for what it was made for: a page that is public, and that you do not want in the results of a search."
+    },
+    {
+      "id": "clean",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-clean.sh",
+          "user": "root"
+        }
+      ],
+      "ask": "Take out of `public` everything that no page uses, without deleting it, and leave `robots.txt` without any place to hide. The website has to go on as before.",
+      "hints": [
+        "Your loop already writes the names. Move them one by one, or let the loop move them.",
+        "`ls -a` shows you the hidden folder. You can move a whole folder with `mv`, as if it were a file: `mv .git /srv/not-public/git`.",
+        "For the last part, open `robots.txt` with `nano`, and delete the line of `/staff/`. The first line can stay."
+      ],
+      "solution": "```bash\nmkdir /srv/not-public\nmv staff .git index.html.old … /srv/not-public\nnano robots.txt\n```\n\nTo do it well every time, big teams do not clean the folder: **they make it again from zero** in each change, only with what the website needs. You will do it in **Security in the Pipeline**. What nobody has put there cannot be forgotten there."
+    },
+    {
+      "id": "door",
+      "points": 25,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-door.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Repair the method `file`: only pages, photos in PNG and texts, never a name that begins with a dot, and never the list of a folder. For all the rest, the answer is `nothing()`.",
+      "hints": [
+        "There are three changes. The easiest one: where it says `list(file)`, what should it say?",
+        "For the dots, look at the whole address, because the dot can be in a folder: `request.path.contains(\"/.\")`.",
+        "For the endings, before the last line: if it does not end in `.html`, `.png` or `.txt`, `return nothing();`. You can ask three times with `endsWith`."
+      ],
+      "solution": "```java\nif (request.path.contains(\"/.\")) return nothing();\n\nif (Files.isDirectory(file)) {\n    Path index = file.resolve(\"index.html\");\n    return Files.exists(index) ? give(index) : nothing();\n}\nString name = request.path;\nif (!name.endsWith(\".html\") && !name.endsWith(\".png\") && !name.endsWith(\".txt\")) return nothing();\nreturn give(file);\n```\n\n`notes.txt` would still come out, because it is a text like the manuals. So this does not replace the cleaning: each one covers the holes of the other.\n\nThe servers that everybody uses, such as nginx or Apache, have these three things as options. The list of the folders is the first one to look at."
+    },
+    {
+      "id": "found",
+      "points": 15,
+      "side": "detect",
+      "key": "found",
+      "review": true,
+      "ask": "Somebody came with a list of names. Which file did they get that should not have been there? Write its name, with its ending.",
+      "hints": [
+        "In your list of `404` there are two addresses with many. Look at what each one asks for: `grep` with the address.",
+        "One asks for the same photo all night: it is another website that still uses it. The other one never asks for the same thing twice.",
+        "Look for that address again, and now keep only the lines that end in `200`."
+      ],
+      "solution": "`grep THE-ADDRESS /var/log/site/last-night.log | grep ' 200$'`\n\nMore than thirty doors closed, and one open. If you only look at the `404`, you see that somebody has tried, and you do not see that **somebody has got it**.\n\nThis is also why you write to the owner of the data today, and not when there is time."
+    },
+    {
+      "id": "alarm",
+      "points": 10,
+      "side": "detect",
+      "model": "One possibility:\n\n*Ring if the same address receives more than twenty* `404` *in five minutes, for* **different** *pages.*\n\n- The broken photo is always the same page, so it counts as one.\n- On its own it is not serious. It happens to every website of the world, every day. It is for a list that somebody reads in the morning.\n- It is serious if the same address has, in the middle of those `404`, a `200` for something that no page uses. That one is for now.\n\nAnd there is a very cheap trap: put in the folder a file that nobody uses, with a name of those lists, such as `backup.zip`, with nothing inside. No customer will ever open it. Whoever does has come with a list.",
+      "ask": "Write a rule for the person with the list, in plain words, that does not ring because of the broken photo. How serious is it on its own, and what makes it serious?"
+    },
+    {
+      "id": "outside",
+      "points": 20,
+      "side": "attack",
+      "model": "Compare the pieces:\n\n> *In the two of them, the first clue was in* `robots.txt`*, which is public by definition.*\n>\n> *The copy of the program, with the password of the database inside, would not have come out with either of the two repairs: it does not have to be in the folder, and its ending is not in the list. And the password has to be changed, because it has been read.*\n>\n> *The page of the administrator is different. It* **has** *to be there, because somebody uses it. There, the only repair is to ask who you are, and if you may.*\n\nDid you see which one was the exception? What has to exist needs a real lock, as in **Not Your Invoice**. What does not have to exist, goes.",
+      "ask": "When you have solved the two exercises of PortSwigger, write for each one: where was the first clue, and which of the two repairs of this room would have been enough? In one of them, neither of the two is."
+    }
+  ]
+}

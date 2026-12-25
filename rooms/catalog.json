@@ -252,21 +252,6 @@
    ]
   },
   {
-   "id": "enum-1",
-   "stage": 2,
-   "title": "Hidden Doors",
-   "hours": 1.5,
-   "mode": "LAFD",
-   "kind": "own",
-   "needs": [
-    "http-1"
-   ],
-   "topics": [
-    "discovery",
-    "misconfig"
-   ]
-  },
-  {
    "id": "vuln-1",
    "stage": 2,
    "title": "From CVE to Decision",
@@ -422,6 +407,21 @@
    ],
    "topics": [
     "csrf"
+   ]
+  },
+  {
+   "id": "enum-1",
+   "stage": 2,
+   "title": "Hidden Doors",
+   "hours": 2.0,
+   "mode": "LAFD",
+   "kind": "own",
+   "needs": [
+    "csrf-1"
+   ],
+   "topics": [
+    "discovery",
+    "misconfig"
    ]
   },
   {
