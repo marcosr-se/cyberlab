@@ -156,7 +156,7 @@
         "Then the favour: in `/var/log/auth.log`, the lines of `sudo` a little before that time.",
         "The last line of `sudo` before the shell, with the same program that is the parent of the shell."
       ],
-      "solution": "```\ngrep \" sh$\" /var/log/lantern/programs.log\ngrep sudo /var/log/auth.log\n```\n\nThe first one shows a shell of root whose parent is an editor or `tar`. The second one has the favours: the last one before that time is the answer.\n\nAfter the shell, `programs.log` shows the rest: *who am I*, *what is in the folder of root*, and a program with the letter `s`, to come back another day."
+      "solution": "```\ngrep \" sh$\" /var/log/lantern/programs.log\ngrep sudo /var/log/auth.log\n```\n\nThe first one shows a shell of root whose parent is an editor or `tar`. The second one has the favours: the last one before that time **with that same program** is the answer. (Somebody else may have asked for another thing in between.)\n\nAfter the shell, `programs.log` shows the rest: *who am I*, *what is in the folder of root*, and a program with the letter `s`, to come back another day."
     },
     {
       "id": "alarm",

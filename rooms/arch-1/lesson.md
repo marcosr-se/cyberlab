@@ -171,4 +171,4 @@ You can say how far a fall reaches, and make it shorter with nine lines. You kno
 
 Write your five lines in the notebook. If tonight you want to use it at home: put your television, your lights and your cameras on the network of the guests. Your router can already do it.
 
-With the walls in their place, it is time to know who may cross them: **Who Still Has a Key?**
+The walls are in their place. Two questions are left: who may plug a cable in, in **Who May Plug In?**, and whose keys are still open, in **Who Still Has a Key?**

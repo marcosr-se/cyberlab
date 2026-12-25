@@ -170,4 +170,4 @@ This is also for you. The assistants that help you to write programs read files 
 
 Answer Omar, give him his order back, and tell Bruno nothing. He has not done anything wrong.
 
-Write your five lines in the notebook. After this one comes **Gate 5: The Audit**. You also need **Code You Did Not Write** and **Thinking Before Coding**, so do them first if you have not yet.
+Write your five lines in the notebook. The web goes on in **Pages Made of Pieces**. And the exam of the stage is **Gate 5: The Audit**: for that one you also need **Code You Did Not Write** and **Thinking Before Coding**, so do them first if you have not yet.

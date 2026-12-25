@@ -93,4 +93,4 @@ At the beginning of this stage you repaired what somebody told you was broken. N
 
 This is what a company pays for when it asks for an audit. It is also what makes a programmer different: you read your own code with the same eyes.
 
-Write your five lines in the notebook. If a room has cost you two hints or more here, repeat it this week. What comes after this stage is the work with whole machines, and not only with their websites.
+Write your five lines in the notebook. If a room has cost you two hints or more here, repeat it this week. What comes after this stage is the work with whole machines, and not only with their websites. And when you want to do this with programs that are real, one of yours and one that thousands of people use, it is **Capstone Code: Real World**.

@@ -159,4 +159,4 @@ And not all the accounts are of people. A program that makes the copies, a robot
 
 You can follow an account from the first day to the last one, name how it is decided who may do what, find the keys that pile up and the two that must not be together, read a SAML card, and say which second step does not fall for a false page.
 
-Write your five lines in the notebook. And tonight, for yourself: put a passkey on your email. Whoever has your email has all the others, because of *I have forgotten my password*. If you still have pending the map of the company through which all these cards travel, it is **The Map of a Company**.
+Write your five lines in the notebook. And tonight, for yourself: put a passkey on your email. Whoever has your email has all the others, because of *I have forgotten my password*. Next, the place where most of these accounts live today: **The Office in the Cloud**. If you still have pending the map of the company through which all these cards travel, it is **The Map of a Company**.

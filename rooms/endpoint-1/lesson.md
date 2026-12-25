@@ -192,4 +192,4 @@ You know what is in each hand, what a lost disk says, how its keys work and how 
 
 Do it for real tonight, because it takes two minutes: look whether the disk of **your** computer is encrypted (on a Mac, *System Settings*, *Privacy & Security*, *FileVault*), and keep the rescue key where you can find it without that computer.
 
-Write your five lines in the notebook. You have finished the lessons of defence. What is left is a weekend on call, alone, with everything at the same time: **Gate 4: The Long Weekend**.
+Write your five lines in the notebook. Next comes a real morning of this job, with everything at the same time: **A Queue of Forty Alerts**. And whenever you feel ready, the exam of the stage is a weekend on call, alone: **Gate 4: The Long Weekend**.
