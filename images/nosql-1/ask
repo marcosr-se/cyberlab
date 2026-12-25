@@ -1,0 +1,4 @@
+#!/bin/bash
+# Sends a question to /graphql with the key of Lola, as her telephone does: ask '{ me { name } }'
+question=$(printf '%s' "$1" | sed 's/"/\\"/g' | tr '\n' ' ')
+curl -s -H "Authorization: Bearer $(cat /root/files/lola.key)" -d "{\"query\":\"$question\"}" http://localhost/graphql

@@ -1,0 +1,224 @@
+{
+  "about": "A test sends a wrong code, and the door opens. SQL is not the only language in which a visitor can write a piece of the question.",
+  "machine": {
+    "web": "target",
+    "targets": [
+      {
+        "name": "target",
+        "image": "nosql-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "root@target",
+      "container": "target",
+      "user": "root",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "{\"price\":{\"$lt\":30}}",
+      "a question to a database of documents: less than 30",
+      "code"
+    ],
+    [
+      "value instanceof String text",
+      "Java: is it a text? And then it is called text",
+      "code"
+    ],
+    [
+      "(&(uid={0})(active=yes))",
+      "LDAP: a filter with a gap. The value goes apart",
+      "code"
+    ],
+    [
+      "ask 'QUESTION'",
+      "sends a question of GraphQL with the key of Lola"
+    ],
+    [
+      "{ me { name } }",
+      "GraphQL: from me, only the name",
+      "code"
+    ],
+    [
+      "{ __type(name: \"Order\") { fields { name } } }",
+      "GraphQL: which fields does this type have?",
+      "code"
+    ],
+    [
+      "{ a: me { name } }",
+      "GraphQL: the same, with another name in the answer",
+      "code"
+    ],
+    [
+      "question.size()",
+      "how many fields a question has. From this lab",
+      "code"
+    ],
+    [
+      "question.depth()",
+      "how many levels it has. From this lab",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "drawer",
+      "points": 10,
+      "side": "attack",
+      "key": "drawer",
+      "review": true,
+      "ask": "Send what Leo sent. What is the code of the drawer of Ada? Write the four numbers.",
+      "hints": [
+        "It is the same `curl` as the one of Leo. Only what goes after `-d` changes.",
+        "Put what Leo wrote between two `'`, so that the shell does not touch the `$`.",
+        "`curl -s -d '{\"name\":\"ada\",\"code\":{\"$ne\":\"0000\"}}' http://localhost/login`"
+      ],
+      "solution": "`curl -s -d '{\"name\":\"ada\",\"code\":{\"$ne\":\"0000\"}}' http://localhost/login`\n\nLeo has entered as Ada, without knowing her code and without wanting to. The database has answered exactly what it was asked: *is there an Ada with a code that is not* `0000`*?*"
+    },
+    {
+      "id": "login",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-login.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Repair `login`: the name and the code have to be two texts. For anything else, a calm `400`.",
+      "hints": [
+        "Do it after `Docs.object`, and before you make the question.",
+        "`sent.get(\"name\") instanceof String name` is true only for a text. You need the two, and an `if` for when one of them is not.",
+        "`if (!(sent.get(\"name\") instanceof String name) || !(sent.get(\"code\") instanceof String code)) return error(400, \"a name and a code, as texts\");`, and then use `name` and `code` in the question."
+      ],
+      "solution": "```java\nMap<String, Object> sent = Docs.object(request.text);\nif (!(sent.get(\"name\") instanceof String name) || !(sent.get(\"code\") instanceof String code))\n    return error(400, \"a name and a code, as texts\");\nMap<String, Object> question = new HashMap<>();\nquestion.put(\"name\", name);\nquestion.put(\"code\", code);\n```\n\nIn some languages you do not even see the object arrive. In PHP, and in some settings of the websites in JavaScript, a normal form with a field called `code[$ne]` becomes an object by itself.\n\nThere is something more to repair here. The codes are kept as they are, and you know from **Hash Day** that they should not be. With a hash, you look for the person by the name, and then you compare the hash in Java. The code never goes in the question."
+    },
+    {
+      "id": "star",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "*"
+      ],
+      "review": true,
+      "ask": "A program makes its LDAP filter with a `+`: `\"(&(uid=\" + name + \")(active=yes))\"`. Which **one character** does a visitor write as the name to find everybody who is active?",
+      "hints": [
+        "Write the filter with that character in the place of `ada`.",
+        "Read the paragraph under the table.",
+        "It is the same sign that you use for *all the files that end in* `.txt`."
+      ],
+      "solution": "`*`: the filter is `(&(uid=*)(active=yes))`, *anybody, and active*.\n\nWith the values apart, that sign is only a strange name, and nobody is called like that. Did you notice that you have repaired a language that you had never seen?"
+    },
+    {
+      "id": "field",
+      "points": 15,
+      "side": "attack",
+      "key": "field",
+      "review": true,
+      "ask": "Which field of an `Order` is in the schema, and does the app never show? Write its name.",
+      "hints": [
+        "It is the example of `Product`, with another type.",
+        "Six names come out. Five of them are the ones that the app shows.",
+        "`ask '{ __type(name: \"Order\") { fields { name } } }'`"
+      ],
+      "solution": "`ask '{ __type(name: \"Order\") { fields { name } } }'`\n\nTry it in an order of Lola: it says what the lamp costs the shop. You saw the same number in **APIs Without a Face**, and there it went out with every answer. Here it waits until somebody asks.\n\nIt was put there for a panel of the team. One schema for the street and for the house is one schema too few."
+    },
+    {
+      "id": "phone",
+      "points": 15,
+      "side": "attack",
+      "key": "phone",
+      "review": true,
+      "ask": "With the key of Lola, which is the telephone of the person who wrote the review of the `barometer`?",
+      "hints": [
+        "Take the question of the ship lamp, and change the name of the product.",
+        "Inside of `by` you can ask for more than the `name`.",
+        "`ask '{ product(name: \"barometer\") { reviews { by { name phone } } } }'`"
+      ],
+      "solution": "`ask '{ product(name: \"barometer\") { reviews { by { name phone } } } }'`\n\nAll the pieces are honest. A product has reviews, a review has an author, and a customer has a telephone, because Lola wants to see her own. Nobody decided that these three together were a door."
+    },
+    {
+      "id": "graph",
+      "points": 25,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-graph.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Repair it at the end of the ways: of another customer, only the name can be seen. Each one goes on seeing everything of their own. And take out of the schema the field that you found in `Order`.",
+      "hints": [
+        "In `value`, before the `switch`, you know if you are in a `\"Customer\"`, which `field` they want, and who is `asking`.",
+        "Three things at the same time: it is a `Customer`, the field is not `name`, and the `id` of the document is not the one who asks. Then, `return null;`",
+        "`if (type.equals(\"Customer\") && !field.equals(\"name\") && !asking.equals(from.get(\"id\"))) return null;`. The schema is at the top of the file: delete the name of the field and its `: Int`."
+      ],
+      "solution": "```java\nif (type.equals(\"Customer\") && !field.equals(\"name\") && !asking.equals(from.get(\"id\"))) return null;\n```\n\nOne line, and it does not mention products, or reviews. It works also for the ways that nobody has invented yet.\n\nIt says what **may** be seen, the name, and not what may not. If tomorrow a customer has a `birthday`, it is closed from the first day.\n\nThe order 1001 had its look at the door, in `Query.order`. In a big program you would move it here too, to the type `Order`."
+    },
+    {
+      "id": "limit",
+      "points": 15,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-limit.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "In `graphql`, refuse with a `400` the questions with more than 50 fields or with more than 6 levels.",
+      "hints": [
+        "You can count when you have read the question, and before you answer it.",
+        "The line goes just after `Graph.read(request.text)`.",
+        "`if (question.size() > 50 || question.depth() > 6) return error(400, \"too many questions in one request\");`"
+      ],
+      "solution": "```java\nGraph.Question question = Graph.read(request.text);\nif (question.size() > 50 || question.depth() > 6) return error(400, \"too many questions in one request\");\n```\n\nNow a minute has 100 requests of 50 fields: 5000 coupons. It is still a lot. For what can be guessed, count **the attempts at that thing**, inside of its resolver: ten coupons per customer and hour, in one request or in ten.\n\nAnd make them longer. A coupon with three digits is not a secret."
+    },
+    {
+      "id": "object",
+      "points": 15,
+      "side": "detect",
+      "key": "object",
+      "review": true,
+      "ask": "Somebody entered with a code that was an object. From which address?",
+      "hints": [
+        "Do not look for who failed: look for a shape that a tablet never sends.",
+        "There are two addresses with `code:object`. Only one of them has a `200`.",
+        "`grep object /var/log/site/last-night.log | grep ' 200$'`"
+      ],
+      "solution": "`grep object /var/log/site/last-night.log | grep ' 200$'`\n\nFirst they tried a code as a person does. Then they changed the shape, and at the second attempt they were in. In a record that only says `/login 401, 401, 200`, this is somebody who has mistyped their code twice.\n\nChange the code of that drawer, and find out whose it was. The rule for tomorrow is very short: *ring if in* `/login` *there is an object*. It never happens by accident. Well, once, with Leo."
+    },
+    {
+      "id": "many",
+      "points": 10,
+      "side": "detect",
+      "key": "many",
+      "review": true,
+      "ask": "Who has put hundreds of questions in only one request? Write their address.",
+      "hints": [
+        "The number is after `fields:`. You look for one with three digits.",
+        "In a `grep`, `[0-9]` is one digit. Put three of them.",
+        "`grep 'fields:[0-9][0-9][0-9]' /var/log/site/last-night.log`"
+      ],
+      "solution": "`grep 'fields:[0-9][0-9][0-9]' /var/log/site/last-night.log`\n\nHundreds of fields, and only **one** level: they are not looking at anything, they are trying. It has the shape of a list of coupons.\n\nThe one who made dozens of small requests is an app that asks all the time if there is something new. If you count requests, you wake up for that one, and you sleep through this one."
+    },
+    {
+      "id": "outside",
+      "points": 20,
+      "side": "attack",
+      "ask": "When you have solved the four exercises, write to the team that is going to begin a new program, with MongoDB and GraphQL. They say: *without SQL there is no SQL injection*. In five sentences, what do they have to do from the first day?",
+      "model": "Compare the pieces:\n\n> *It is true, and there is still injection. In the second exercise I entered as the administrator, by sending an object where you expected a text.*\n>\n> *One: check the type of each thing that arrives, at the door, with a schema. Two: the operators, those with* `$`*, are written only by our program, and we do not use conditions of JavaScript made with a* `+`*.*\n>\n> *Three: in GraphQL, the permission is checked in each type and in each field, and not in the question. In the third exercise there was a post that no page linked, and anybody could ask for it. Four: what the street must not see is not in the schema of the street. In the fourth one, there was a field with the password.*\n>\n> *Five: a limit of fields and of levels, and a record that says the shape of each request.*\n\nDid you write *turn off introspection*? It is good, as the sixth. If it is the first one, they will think that they have finished."
+    }
+  ]
+}
