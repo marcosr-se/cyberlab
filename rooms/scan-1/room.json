@@ -45,7 +45,7 @@
       "review": true,
       "ask": "On this machine there is a program with a known flaw, and `pkgscan` says nothing about it. Which program? Write its name.",
       "hints": ["There are three programs in `/opt`. Look for each one in the list of flaws.", "One of the three is not in the list, and another one already has the repaired version.", "It is the one whose version is **lower** than the one in the column `repaired_in`."],
-      "solution": "```\ncat /opt/*/about.txt\ncolumn -s, -t scan/advisories.csv\n```\n\nCompare the version of each one. The scanner asks `dpkg`, and `dpkg` only knows what it has installed.\n\nThe repair is not only to update it. It is to bring it as a package, or to write it in a list that somebody looks at every month. If not, next year it will be the same."
+      "solution": "```\ncat /opt/*/about.txt\ncolumn -s, -t advisories.csv\n```\n\nCompare the version of each one. The scanner asks `dpkg`, and `dpkg` only knows what it has installed.\n\nThe repair is not only to update it. It is to bring it as a package, or to write it in a list that somebody looks at every month. If not, next year it will be the same."
     },
     {
       "id": "settings",
@@ -93,8 +93,8 @@
       "key": "visitor",
       "review": true,
       "ask": "In `website-week.log`, two addresses have asked for many **different** pages that do not exist. One is our scanner. Which is the other one? Write the address.",
-      "hints": ["Take only the lines with a `404`. Counting them is not enough: somebody has an old bookmark, and it fails many times with the same page.", "Keep the address and the page (words 1 and 7), take away the repeated lines, and count how many are left for each address.", "`grep '\" 404 ' scan/website-week.log | cut -d' ' -f1,7 | sort -u | cut -d' ' -f1 | sort | uniq -c`. Our scanner is in `NOTES.txt`."],
-      "solution": "```\ngrep '\" 404 ' scan/website-week.log | cut -d' ' -f1,7 | sort -u | cut -d' ' -f1 | sort | uniq -c\n```\n\nOne of the two big numbers is `10.13.37.40`, our scanner. Look at the lines of the other one: it came on Tuesday, in **our** hours, and it says that its name is `LanternScan`. Only the address gives it away. Somebody has read the calendar.\n\nIt is an address of the office. First you ask whose it is: perhaps Leo was trying something. If nobody knows, it is an alert, and a serious one."
+      "hints": ["Take only the lines with a `404`. Counting them is not enough: somebody has an old bookmark, and it fails many times with the same page.", "Keep the address and the page (words 1 and 7), take away the repeated lines, and count how many are left for each address.", "`grep '\" 404 ' website-week.log | cut -d' ' -f1,7 | sort -u | cut -d' ' -f1 | sort | uniq -c`. Our scanner is in `NOTES.txt`."],
+      "solution": "```\ngrep '\" 404 ' website-week.log | cut -d' ' -f1,7 | sort -u | cut -d' ' -f1 | sort | uniq -c\n```\n\nOne of the two big numbers is `10.13.37.40`, our scanner. Look at the lines of the other one: it came on Tuesday, in **our** hours, and it says that its name is `LanternScan`. Only the address gives it away. Somebody has read the calendar.\n\nIt is an address of the office. First you ask whose it is: perhaps Leo was trying something. If nobody knows, it is an alert, and a serious one."
     },
     {
       "id": "page",

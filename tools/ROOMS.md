@@ -93,6 +93,7 @@
 | winlog-2 | Sysmon 1, 3, 7, 11, 13 and 22; 4688 against Sysmon 1; `ProcessGuid`, the tree of Windows, programs used for something else, 4104, 7045, 4698, WMI, Autoruns, `ConvertFrom-Json`, `Get-WinEvent -FilterHashtable`, include and exclude in Sysmon |
 | foren-2 | triage and KAPE, hives and five keys, Prefetch, Amcache against having run, the two dates of the MFT, `$I` and `$R`, LNK, `csv.DictReader`, `text[:19]`, `timedelta`, `sort()`, `a or b`, proved, probable and not known |
 | mem-1 | order of volatility, `vol` and nine plugins, normal parents, hidden processes, `cut -f` at tabs, `strings -e l`, code without a file and its false positives, why a hash fails in memory, clean or build again |
+| mal-2 | macros and `vbaProject.bin`, `unzip -l -p`, `for f in FOLDER/*`, the words of olevba, `[::-1]`, `ZoneId`, the reports of a sandbox and their silence, entropy, sections and imported functions, defanging, YARA `nocase` and `any of ($x*)` |
 | scan-1 | `column -s, -t`, `dpkg -S`, Lynis, `sshd -T`, a scan with an account and without one, false positives and negatives, exceptions, deadlines |
 | harden-2 | the rules of auditd, `auid`, `ausearch`, `aureport`, an AppArmor profile, the modes of SELinux, PAM, `pwscore`, `uname -r`, needrestart, `ld.so.conf.d`, `gpasswd -d` |
 | win-2 | share against NTFS, UAC, open services, `Compare-Object`, `Select-Object -Unique`, `Format-List`, baseline and drift, ASR, AppLocker by publisher, path or hash, LAPS, audit, pilot and everybody, an exception with an owner and a last day, `try-monday` |

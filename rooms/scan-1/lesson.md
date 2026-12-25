@@ -75,7 +75,7 @@ The other way is to give the scanner an account. It logs in through SSH, asks wh
 Real scanners have a list of flaws with hundreds of thousands of lines, and they download it every day. In this lab there is no internet, so `pkgscan` is a small scanner of ours, with twelve invented flaws. It does the same work:
 
 ```
-root@target:~# pkgscan
+root@target:~/scan# pkgscan
 ```
 
 The same machine, looked at in two ways:
@@ -90,7 +90,7 @@ The same machine, looked at in two ways:
 Look at the last cell. Whoever steals the key of the scanner has the whole company. So it is an account of its own, for nothing else, and its key works from one address only:
 
 ```
-root@target:~# cat /home/scan/.ssh/authorized_keys
+root@target:~/scan# cat /home/scan/.ssh/authorized_keys
 ```
 
 `from="…"`, at the beginning of the line, is what does that.
@@ -102,8 +102,8 @@ root@target:~# cat /home/scan/.ssh/authorized_keys
 You know the idea of **backporting**: Debian puts only the repair in the version that you already had, and the first number does not change. Here is a real case, on this machine. In July 2024 a serious flaw in OpenSSH appeared, `CVE-2024-6387`. The authors repaired it in version **9.8**. What do we have?
 
 ```
-root@target:~# dpkg -l openssh-server
-root@target:~# zcat /usr/share/doc/openssh-client/changelog.Debian.gz | grep -A 5 'deb12u3)'
+root@target:~/scan# dpkg -l openssh-server
+root@target:~/scan# zcat /usr/share/doc/openssh-client/changelog.Debian.gz | grep -A 5 'deb12u3)'
 ```
 
 We have **9.2**, and we are safe. Debian repaired it in `9.2p1-2+deb12u3`, and ours is later. A scanner from outside reads *9.2* at the door and shouts.
@@ -128,20 +128,20 @@ The other mistake is worse, because nobody sees it: the scanner is quiet, and th
 `dpkg -S` says which package brought a file:
 
 ```
-root@target:~# dpkg -S /usr/bin/curl
-root@target:~# ls /opt
+root@target:~/scan# dpkg -S /usr/bin/curl
+root@target:~/scan# ls /opt
 ```
 
 What is in `/opt` was not brought by any package, so `pkgscan` does not know that it exists. Each of those programs has a small note:
 
 ```
-root@target:~# cat /opt/*/about.txt
+root@target:~/scan# cat /opt/*/about.txt
 ```
 
 And the list of flaws is this one:
 
 ```
-root@target:~# column -s, -t scan/advisories.csv
+root@target:~/scan# column -s, -t advisories.csv
 ```
 
 [[hidden]]
@@ -153,7 +153,7 @@ A good question for any scanner is not *how many flaws has it found?* It is **ho
 Not everything is a version. A program without any flaw can be badly configured, as you saw in **Locking Down Linux**. For that there are guides, and the best known are the **CIS Benchmarks**. All their rules have the same shape. Ours copies that shape:
 
 ```
-root@target:~# head -12 scan/guide.txt
+root@target:~/scan# head -12 guide.txt
 ```
 
 | Piece | What you do with it |
@@ -169,13 +169,13 @@ Nobody goes through three hundred rules by hand. **OpenSCAP** is a free program 
 Here you will use **Lynis**, which is real, small, and works without internet. It does not follow your guide: it has its own ideas. This asks it only about SSH:
 
 ```
-root@target:~# lynis audit system --no-plugins --tests-from-group ssh
+root@target:~/scan# lynis audit system --no-plugins --tests-from-group ssh
 ```
 
 (Without the last option it looks at everything, and it takes one or two minutes.) It also leaves a report that a program can read:
 
 ```
-root@target:~# grep suggestion /var/log/lynis-report.dat | cut -d'|' -f3
+root@target:~/scan# grep suggestion /var/log/lynis-report.dat | cut -d'|' -f3
 ```
 
 There are around ten suggestions, such as changing the port 22 for another one. Are they ten flaws? No. They are **ten opinions**. Your guide says which ones are a rule in your company, and `NOTES.txt` says what the machine needs in order to work.
@@ -183,18 +183,18 @@ There are around ten suggestions, such as changing the port 22 for another one. 
 `sshd -T` shows all the settings that SSH understands, also the ones that are not in the file. It is how you check them:
 
 ```
-root@target:~# sshd -T | grep -i -e maxauthtries -e x11 -e allowtcp
+root@target:~/scan# sshd -T | grep -i -e maxauthtries -e x11 -e allowtcp
 ```
 
-Now read the four rules of the guide with `less scan/guide.txt`. Three of them are for today. The fourth would stop something.
+Now read the four rules of the guide with `less guide.txt`. Three of them are for today. The fourth would stop something.
 
 [[settings]]
 
 When the button says yes, scan again:
 
 ```
-root@target:~# lynis audit system --no-plugins --tests-from-group ssh --quiet
-root@target:~# grep suggestion /var/log/lynis-report.dat | cut -d'|' -f3
+root@target:~/scan# lynis audit system --no-plugins --tests-from-group ssh --quiet
+root@target:~/scan# grep suggestion /var/log/lynis-report.dat | cut -d'|' -f3
 ```
 
 The windows are gone from the list. If you wrote a 4 in `MaxAuthTries`, Lynis goes on asking for a 3. Your guide says *4 or less*, so this is closed: the guide decides, and not the program.
@@ -204,7 +204,7 @@ The windows are gone from the list. If you wrote a 4 in `MaxAuthTries`, Lynis go
 `pkgscan` had three findings. One is false, so two are left. The new packages are here:
 
 ```
-root@target:~# ls /srv/updates
+root@target:~/scan# ls /srv/updates
 ```
 
 You did this in **From CVE to Decision**: `dpkg -i` with the file, and then the program that was running has to start again. Of these two, only one is a service. And at the end, the step that most people forget: `pkgscan`.
@@ -246,7 +246,7 @@ FINDING | exception      | REASON | WHO | 2027-12-31
 This is what is open in the whole company. A finding whose exception has **ended** is again as late as it was before:
 
 ```
-root@target:~# column -s, -t scan/open.csv
+root@target:~/scan# column -s, -t open.csv
 ```
 
 [[late]]
@@ -256,7 +256,7 @@ root@target:~# column -s, -t scan/open.csv
 A scan makes a lot of noise. Look at your own one, from before, in the record of the website:
 
 ```
-root@target:~# tail -5 /var/log/lantern/website.log
+root@target:~/scan# tail -5 /var/log/lantern/website.log
 ```
 
 For whoever watches, it is the same as the first minutes of an attack: many questions, very different, and most of them for things that do not exist. You learned to look for that in **Climbing to Root II**. How do you tell them apart?
@@ -273,7 +273,7 @@ One of these alone proves nothing. Somebody who knows your hours can hide in the
 Here is a week of the website. In each line, the words 1, 7 and 9 are the address, the page and the status:
 
 ```
-root@target:~# tail -3 scan/website-week.log
+root@target:~/scan# tail -3 website-week.log
 ```
 
 [[visitor]]

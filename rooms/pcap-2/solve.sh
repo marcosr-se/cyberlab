@@ -8,7 +8,7 @@ echo "open=$(t -q -z "conv,tcp,ip.addr==$s" | awk '/<->/ && $4 == 0 {print $3}' 
 c=$(t -Y 'ip.flags.mf==1' -T fields -e ip.src | grep -v '^10\.' | sort -u)
 echo "page=$(t -Y "http.request && ip.src==$c" -T fields -e http.request.uri)"
 w=$(t -Y 'icmp.type==8' -T fields -e ip.src -e ip.len | awk '$2 != 84 && $2 < 1000 {print $1}' | sort -u)
-echo "secret=$(t -Y "icmp.type==8 && ip.src==$w" -T fields -e data.data | xxd -r -p | grep -oE 'FLAG\{[^}]*\}')"
+echo "icmp=$(t -Y "icmp.type==8 && ip.src==$w" -T fields -e data.data | xxd -r -p | grep -oE 'FLAG\{[^}]*\}')"
 d=$(t -Y 'tls.handshake.type==1 && !tls.handshake.extensions_server_name' -T fields -e ip.dst | sort -u)
 echo "cert=$(t -Y "tls.handshake.type==11 && ip.src==$d" -T fields -e x509ce.dNSName | sort -u)"
 b=$(t -q -z conv,udp | grep '<->' | head -1 | awk '{print $3}' | cut -d: -f1)
