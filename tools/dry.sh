@@ -19,6 +19,27 @@ for f in sys.argv[1:]:
     for p in email.message_from_binary_file(open(f, "rb")).walk():
         if p.get_filename(): open(p.get_filename(), "wb").write(p.get_payload(decode=True))
 P
+# The little that the rooms ask exiftool for: show some data of a photo or a PDF, or take all of it out of a photo.
+cat > "$T/bin/exiftool" <<'P'
+#!/usr/bin/env python3
+import re, shutil, sys
+files = [a for a in sys.argv[1:] if not a.startswith("-")]; tags = [a[1:].lower() for a in sys.argv[1:] if a.startswith("-")]
+for f in files:
+    b = open(f, "rb").read(); found = {}
+    if "all=" in tags:
+        if "overwrite_original" not in tags: shutil.copy(f, f + "_original")
+        while b[2:4] == b"\xff\xe1": b = b[:2] + b[4 + int.from_bytes(b[4:6], "big"):]
+        open(f, "wb").write(b); continue
+    if b[:2] == b"\xff\xd8":
+        from PIL import Image
+        e = Image.open(f).getexif(); g = e.get_ifd(0x8825)
+        if 315 in e: found = {"Camera Model Name": e[272], "Artist": e[315]}
+        if 2 in g: found["GPS Position"] = ", ".join("%d deg %d' %.2f\" %s" % (*g[k], g[k - 1]) for k in (2, 4))
+    else: found = {k.decode(): v.decode() for k, v in re.findall(rb"/(Author|Creator|Title) \((.*?)\)", b)}
+    rows = [(k, v) for k, v in found.items() if not tags or k.replace(" ", "").lower() in tags]
+    if len(files) > 1 and rows: print("========", f)
+    for k, v in rows: print(f"{k:32}: {v}")
+P
 chmod +x "$T"/bin/*; export PATH="$T/bin:$PATH"
 export PYTHONPATH="$(python3 -m site --user-site)"   # HOME changes below, and with it the libraries of the user
 for id in "$@"; do export PATH="$PWD/images/$id:$PATH"

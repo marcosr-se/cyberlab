@@ -4,7 +4,7 @@
 import { PROMPT } from "../content.js";
 
 // Written with one dash but read as one word: "find -name", "nmap -sV".
-const WHOLE = new Set(["find", "nmap", "openssl", "java", "tshark", "pwsh", "yara", "ps", "nc"]);
+const WHOLE = new Set(["find", "nmap", "openssl", "java", "tshark", "pwsh", "yara", "ps", "nc", "exiftool"]);
 // Parts of the shell itself, taught as ideas in bash-1.
 const WORDS = /^(?:do|then|else|if|while|!|done|fi|time|\(|\{)\s+/;
 const SKIP = new Set(["python", "java", "yaml", "json", "html"]);

@@ -238,20 +238,6 @@
    ]
   },
   {
-   "id": "recon-2",
-   "stage": 2,
-   "title": "What You Leave Behind",
-   "hours": 1.5,
-   "mode": "LF",
-   "kind": "own",
-   "needs": [
-    "http-1"
-   ],
-   "topics": [
-    "recon"
-   ]
-  },
-  {
    "id": "vuln-1",
    "stage": 2,
    "title": "From CVE to Decision",
@@ -436,6 +422,20 @@
    ],
    "topics": [
     "passwords"
+   ]
+  },
+  {
+   "id": "recon-2",
+   "stage": 2,
+   "title": "What You Leave Behind",
+   "hours": 2.0,
+   "mode": "LF",
+   "kind": "own",
+   "needs": [
+    "pass-2"
+   ],
+   "topics": [
+    "recon"
    ]
   },
   {

@@ -1,0 +1,161 @@
+{
+  "about": "Somebody knew the user names of the whole team, and nobody had told them. Read your own company as a stranger does, and clean what goes out tonight.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "recon-2",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "student@target",
+      "container": "target",
+      "user": "student",
+      "side": "learn"
+    }
+  ],
+  "commands": [
+    [
+      "exiftool FILE",
+      "the data that a photo or a document has inside"
+    ],
+    [
+      "exiftool -Author FILES",
+      "only who made each document"
+    ],
+    [
+      "exiftool -GPSPosition *.jpg",
+      "only the place, for all the photos"
+    ],
+    [
+      "exiftool -all= FILE",
+      "takes the data out of a photo, and leaves a copy beside it"
+    ],
+    [
+      "exiftool -all= -overwrite_original FILE",
+      "the same, without the copy"
+    ],
+    [
+      "grep -n -e TEXT FILES",
+      "-e: what comes now is the text to look for"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "boss",
+      "points": 15,
+      "side": "learn",
+      "key": "boss",
+      "review": true,
+      "ask": "With which user name does the **director** log in? Write it in small letters.",
+      "hints": [
+        "In `team.html`, who makes the prices, and who is the director?",
+        "Put the name of the one who makes the prices beside the `Author` of `prices.pdf`. Which letters of the name and of the surname does it take, and what is between them?",
+        "Do the same with the name of the director. To be sure, prove your rule first with `repairs.pdf`, which is from the workshop."
+      ],
+      "solution": "The rule changes in each start. For example, if *Vera Luna* is `v.luna`, *Hugo Soler* is `h.soler`.\n\nIt was enough to have **one** document. With the page of the team, which is there for good reasons, the list was complete."
+    },
+    {
+      "id": "home",
+      "points": 15,
+      "side": "learn",
+      "key": "home",
+      "review": true,
+      "ask": "One photo was not taken in the shop, but at somebody's home, at night. Which file is it?",
+      "hints": [
+        "`exiftool -GPSPosition *.jpg` gives you four places.",
+        "Three of them are almost the same: only the seconds change a little. That is the shop.",
+        "The other one has different minutes. Look at its date with `exiftool FILE`: it is after eight in the evening."
+      ],
+      "solution": "The one with different minutes. With the name in `Artist`, the place and the hour, a stranger knows where a person with a first name and a surname lives, and when they are there.\n\nNobody wanted to publish that. They only wanted to show a nice photo of a compass or a lamp."
+    },
+    {
+      "id": "photos",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-photos.sh",
+          "user": "student"
+        }
+      ],
+      "review": true,
+      "ask": "Leave the six photos in `website` without any data inside, and the folder ready to be published.",
+      "hints": [
+        "You can give it all the photos at once: `*.jpg`.",
+        "`exiftool` is careful: before it changes a photo, it keeps a copy beside it. What is inside that copy, and where will it be tonight?",
+        "The copies end in `_original`. Take them out of the folder: `rm *_original`."
+      ],
+      "solution": "```bash\nexiftool -all= *.jpg\nrm *_original\n```\n\nWith `-overwrite_original` it does not make the copies.\n\nThe best place for this is not your memory. It is the program that publishes the website, which can do it with every photo, every time. And in the telephones of the people who take the photos: in the settings of the camera, the place can be off."
+    },
+    {
+      "id": "pages",
+      "points": 15,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-pages.sh",
+          "user": "student"
+        }
+      ],
+      "ask": "Take the three notes out of the pages. The rest of each page stays as it was.",
+      "hints": [
+        "`nano index.html`, and the same with the other two.",
+        "Each note has a whole line. In `nano`, Control+K deletes the line of the cursor.",
+        "When you finish, `grep -n -e '<!--' *.html` does not write anything."
+      ],
+      "solution": "Three files, and one line in each.\n\nThe notes are useful, and the team can go on writing them, but in the repository of the project or in the list of tasks. And the wifi has to have a new password today: that one was a real secret."
+    },
+    {
+      "id": "unknown",
+      "points": 15,
+      "side": "learn",
+      "key": "unknown",
+      "review": true,
+      "ask": "Which machine appears in the certificates, and not in the inventory? Write its full name.",
+      "hints": [
+        "First, each name only once: `cut -d' ' -f2 certificates.txt | sort -u`.",
+        "For each one, look for it in `inventory.txt`, and write it if it is not there.",
+        "`for n in $(cut -d' ' -f2 certificates.txt | sort -u); do grep -q \"$n\" inventory.txt || echo \"$n\"; done`"
+      ],
+      "solution": "```bash\nfor n in $(cut -d' ' -f2 certificates.txt | sort -u); do\n  grep -q \"$n\" inventory.txt || echo \"$n\"\ndone\n```\n\nThat machine is still asking for new certificates, so it is alive. Nobody remembers it, so nobody has updated it since the year in its name.\n\nMany companies find their forgotten machines like this. The first job of a defender is **to know what there is**."
+    },
+    {
+      "id": "advert",
+      "points": 15,
+      "side": "fix",
+      "model": "One possibility:\n\n> *Lantern Supplies is looking for a technician. You will look after the computers of a shop with six people: Windows, a firewall and the backups. You have some experience with the three. We speak English. From Monday to Friday, from nine to five. 27,000 euros. Write to jobs@lantern.example.*\n\nWhat has gone:\n\n1. **The exact versions.** With them, anybody can look for the known holes of each one. *Windows and a firewall* is enough for the candidate.\n2. **The state of the house**: nobody installs the updates, and the backups do not work. It says that an attack would go well, and that the company could not recover. The candidate has to know it too, but in the interview.\n3. **The name of the director**, with an address that is only for this. An email that begins with *Dear …* and speaks about the job would be opened at once.\n\nDid you keep the salary and the hours? They do not help any stranger, and they help the candidate a lot.",
+      "ask": "Write the advertisement again. The person who looks for a job has to know if the job is for them. The other reader must not learn anything. Then write which three things you have taken out, and why."
+    },
+    {
+      "id": "names",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "c"
+      ],
+      "review": true,
+      "ask": "The six user names are known, and it cannot be undone. What do you do first?\n\n**a)** Change the six user names. · **b)** Take the team out of the website. · **c)** Look at the front door: a good limit, a second step, and no easy passwords. · **d)** Ask the internet to delete the old copies.\n\nAnswer with the letter.",
+      "hints": [
+        "Which of the four would have stopped the person of last week?",
+        "If you change the names, how long will it be until the next PDF?",
+        "The names are in the second column of the table: the locks have to be good without them."
+      ],
+      "solution": "**c.** You have just done it in **The Front Door**. With that, the list of six names is worth nothing.\n\nThe others are not bad, but they only win time. And without the page of the team, the customers do not know who they are talking to."
+    },
+    {
+      "id": "outside",
+      "points": 10,
+      "side": "learn",
+      "model": "There is no good answer here, but these three pieces should be there:\n\n- **Something that you did not know.** Almost always there is something: the author of a PDF from school, an old profile, the place in a photo.\n- **One change that you have already made.** For example: the camera without the place, or the CV made again without personal data in its properties. In GitHub, the settings of the email have an option to hide yours in the new commits.\n- **What you leave on purpose.** A professional wants to be found. The difference is that now you have chosen it.\n\nDo not write in the notebook the data that you have found. Only what kind of thing it was.",
+      "ask": "Now yourself, and only yourself. Look at three things of yours that are public: a photo, a document, and your name between quotes in a search engine. What have you found, what will you change, and what do you leave there because you want it to be seen?"
+    }
+  ]
+}

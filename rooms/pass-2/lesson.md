@@ -148,4 +148,4 @@ You can look at a door and see what it counts, who suffers when it closes, and i
 
 And for your own life, two things that are worth more than any program: a different password for each website, kept in a password manager, and the second step where it matters most, which is **your email**. Whoever has your email can ask for a new password in all the others, as you saw in **Who Are You?**.
 
-Write your five lines in the notebook.
+Write your five lines in the notebook. One question stays open: where do these people get the names from? The next room, **What You Leave Behind**, begins with it.
