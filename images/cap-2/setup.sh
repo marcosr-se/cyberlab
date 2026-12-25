@@ -21,9 +21,9 @@ printf '#!/bin/bash\nexec /usr/sbin/sshd -D\n' > $S/ssh; printf '#!/bin/bash\nex
 ssh-keygen -A > /dev/null
 key() { ssh-keygen -q -t ed25519 -N '' -C "$2" -f "$K/$1"; }
 key hugo hugo@meridian; key pablo pablo@meridian; key ghost user@laptop; key evil hugo@home
-for p in hugo elena sync photos stock; do useradd -m -s /bin/bash $p; done
-for p in sync photos stock; do key $p $p@web; done
-for p in hugo sync photos stock; do install -d -m 700 -o $p -g $p /home/$p/.ssh; install -m 600 -o $p -g $p $K/$p.pub /home/$p/.ssh/authorized_keys; done
+for p in hugo elena maps photos stock; do useradd -m -s /bin/bash $p; done
+for p in maps photos stock; do key $p $p@web; done
+for p in hugo maps photos stock; do install -d -m 700 -o $p -g $p /home/$p/.ssh; install -m 600 -o $p -g $p $K/$p.pub /home/$p/.ssh/authorized_keys; done
 echo "hugo ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/hugo
 printf '# The programs of the shop. See README.txt: until December, leave it\nsync ALL=(root) NOPASSWD: ALL\nphotos ALL=(root) NOPASSWD: ALL\nstock ALL=(root) NOPASSWD: ALL\n' > /etc/sudoers.d/shop
 sed "s/@UPDATES@/$(printf '%-15s' "$updates")/; s/@PRINTERS@/$(printf '%-15s' "$printers")/" /lab/README.txt > /root/README.txt

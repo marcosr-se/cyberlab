@@ -21,7 +21,7 @@ evil, drop, robot, scanner, hammer, hotel = ip("203.0.113"), ip("198.51.100"), i
 customers = [f"100.64.{R.randint(1, 250)}.{R.randint(2, 250)}" for _ in range(60)]
 ahead = R.choice([n for n in range(47, 114) if not 57 <= n <= 63])      # minutes that the clock of files is ahead
 local = lambda t: t + M(ahead)
-programs = ["sync", "photos", "stock"]; R.shuffle(programs)
+programs = ["maps", "photos", "stock"]; R.shuffle(programs)
 early, middle, late = programs                                          # the order in which they work each night
 at = {early: M(R.randint(8, 25)), middle: H(1) + M(R.randint(12, 28)), late: H(4) + M(R.randint(31, 55))}
 used = R.choice([early, late])                                          # whose key the stranger takes
@@ -107,7 +107,7 @@ THE CLOCKS
   files           nobody knows. Somebody set it by hand, years ago
 
 WHO TALKS TO WHOM
-  web to files    port 22: three programs, sync, photos and stock, once each night. And Hugo, by day
+  web to files    port 22: three programs, maps, photos and stock, once each night. And Hugo, by day
   web, files      send their records to logs, port 5514, all day
   files to logs   port 22: the copy of the night
   files to {updates}, port 443: the updates

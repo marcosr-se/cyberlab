@@ -10,7 +10,7 @@ Nothing else. If you need another call, write it here first.
 
 WHO COMES IN, always with a key
   hugo                  looks after the three machines. He may do everything
-  sync, photos, stock   three programs of the shop, from web
+  maps, photos, stock   three programs of the shop, from web
 
 WHO DOES WHAT
   elena       works here, in the warehouse. She restarts the scheduled tasks when they get

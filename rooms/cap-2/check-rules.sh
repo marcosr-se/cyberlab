@@ -11,7 +11,7 @@ J=/usr/bin/java; N=/opt/meridian/nightly.sh; P=/opt/shop/small-photos.sh
   proc BAD1 web www $J /bin/sh "sh -c id"; proc BAD2 web www $J /bin/bash "bash -c 'cat /etc/passwd'"; proc BAD3 web www $J /bin/sh "sh -c '$P; id'"; proc BAD4 web www $J /bin/sh "sh -c 'ls /; $P'"; proc BAD5 web www $J /bin/sh "sh -c /tmp$P"; } > "$d/log"
 try shell.yml
 { proc ok1 files root $N /usr/bin/tar "tar -czf /srv/copies/orders.tgz /srv/files/orders"; proc ok2 files elena /bin/bash /usr/bin/tar "tar -czf notes.tgz /home/elena/notes"; proc ok3 files elena /bin/bash /usr/bin/ls "ls -la /srv/files"; proc ok4 files hugo /bin/bash /usr/bin/tar "tar -tzf notes.tgz"
-  proc BAD1 files root /usr/bin/sudo /usr/bin/tar "tar -czf /var/tmp/a.tgz /srv/files/invoices"; proc BAD2 files root /bin/bash /usr/bin/tar "tar -czf b.tgz /srv/files/customers"; proc BAD3 files sync /bin/sh /usr/bin/tar "tar -cf /tmp/c.tar /srv/files/orders"
+  proc BAD1 files root /usr/bin/sudo /usr/bin/tar "tar -czf /var/tmp/a.tgz /srv/files/invoices"; proc BAD2 files root /bin/bash /usr/bin/tar "tar -czf b.tgz /srv/files/customers"; proc BAD3 files maps /bin/sh /usr/bin/tar "tar -cf /tmp/c.tar /srv/files/orders"
   proc BAD4 files root /tmp$N /usr/bin/tar "tar -czf d.tgz /srv/files/orders"; proc BAD5 files root /bin/bash /usr/bin/tar "tar -czf /srv/copies/e.tgz /srv/files/orders"; } > "$d/log"
 try pack.yml
 echo "Both rules find what is new, and they are quiet on a normal day."

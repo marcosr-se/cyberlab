@@ -4,7 +4,7 @@ read -r used ghost _ nest prog left _ < /run/lab/case
 comes() { ssh $O -i "$K/$1" "$2@127.0.0.1" true 2>/dev/null; }
 comes hugo hugo || { echo "Hugo cannot come in with his key any more. In his file, only one of the lines is his."; exit 1; }
 comes pablo pablo || { echo "Pablo cannot come in, and he has just started to work here. Look at who made his account, and at calendar.txt."; exit 1; }
-for p in sync photos stock; do [ $p = "$used" ] || comes $p $p || { echo "The program $p cannot come in, and nobody has taken its key. The shop needs it."; exit 1; }; done
+for p in maps photos stock; do [ $p = "$used" ] || comes $p $p || { echo "The program $p cannot come in, and nobody has taken its key. The shop needs it."; exit 1; }; done
 [ -s "/srv/files/$left/2027.csv" ] || { echo "The files of /srv/files/$left are not there any more, and the company needs them."; exit 1; }
 grep -qs "^[^#]*root */opt/meridian/nightly.sh" /etc/cron.d/* || { echo "The work of the night has gone too: /etc/cron.d/nightly. That one was ours."; exit 1; }
 # 1. the key that they took, 2. the new account, 3. the line in the keys of Hugo
