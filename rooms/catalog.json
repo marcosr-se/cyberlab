@@ -561,8 +561,8 @@
    "stage": 3,
    "title": "The WordPress Problem",
    "hours": 2.0,
-   "mode": "LAFD",
-   "kind": "own",
+   "mode": "LFD",
+   "kind": "data",
    "needs": [
     "services-2",
     "vuln-1"

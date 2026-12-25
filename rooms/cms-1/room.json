@@ -1,0 +1,134 @@
+{
+  "about": "A blog that somebody installed on a Friday, with seven extensions. What has to be updated today, what is not needed, and has somebody already been here?",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "cms-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {"label":"student@target","container":"target","user":"student","side":"fix"}
+  ],
+  "commands": [
+    ["grep -r WORD FOLDER","looks in all the files of a folder"],
+    ["column -s, -t FILE","shows a CSV file as a table"],
+    ["rm -r FOLDER","deletes a folder and everything inside it"],
+    ["diff -rq FOLDER OTHER-FOLDER","which files are different between two folders"],
+    ["find FOLDER -name '*.php'","files whose name ends like that"],
+    ["define( 'NAME', true );","a setting of WordPress, in wp-config.php","code"]
+  ],
+  "tasks": [
+    {
+      "id": "first",
+      "points": 15,
+      "side": "detect",
+      "key": "first",
+      "review": true,
+      "ask": "Which extension do you update **today**, before all the others?",
+      "hints": [
+        "It has to be in `switched-on.txt`, and its version has to be older than the one of the notice.",
+        "Two of the notices that say `yes` are not for today: one is already repaired here, and the other one is of an extension that is switched off.",
+        "For each one that says `yes`, compare the column *repaired in* with its line of `grep -r \"Version:\" site/wp-content/plugins`."
+      ],
+      "solution": "The one that is switched on, has an older version, and that attackers already use. It says *high*, and there is another one that says *critical*. That one is for this week.\n\nOne of the `critical` ones was already repaired: our version is the good one. If you had sent Vera the list without looking, tomorrow she would not read the next one."
+    },
+    {
+      "id": "unused",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-unused.sh"
+      },
+      "ask": "Delete the folders of the extensions that are not switched on. The five that are used have to stay.",
+      "hints": [
+        "They are in `site/wp-content/plugins`. Compare that list with `switched-on.txt`.",
+        "There are two too many.",
+        "`rm -r site/wp-content/plugins/NAME`, with each of the two names."
+      ],
+      "solution": "`ls site/wp-content/plugins`, `cat switched-on.txt`, and `rm -r` with the two that are only in the first list.\n\nOne of them had a critical flaw that is already being used. It was switched off, and nobody would have looked at it."
+    },
+    {
+      "id": "changed",
+      "points": 15,
+      "side": "detect",
+      "key": "changed",
+      "review": true,
+      "ask": "Which file of WordPress is not as it came? Write its path from inside `site`, for example `wp-includes/post.php`.",
+      "hints": [
+        "Look for the line that says `differ`.",
+        "`diff -rq clean site | grep differ`",
+        "Write the second name, without `site/` at the beginning."
+      ],
+      "solution": "`diff -rq clean site | grep differ`. To see what was added: `diff` with the two files.\n\nIt is one file among thousands, and it is of the ones that nobody opens. Without the original to compare with, you would not have found it in a week."
+    },
+    {
+      "id": "stray",
+      "points": 10,
+      "side": "detect",
+      "key": "stray",
+      "ask": "There is a program among the photos. Write only its name, with its ending.",
+      "hints": [
+        "The programs of WordPress end in `.php`.",
+        "Look for that ending inside `site/wp-content/uploads`.",
+        "`find site/wp-content/uploads -name '*.php'`"
+      ],
+      "solution": "`find site/wp-content/uploads -name '*.php'`\n\nOne command, and there should never be a result. It is so cheap that you can put it every night in a scheduled task, and let it call you."
+    },
+    {
+      "id": "admin",
+      "points": 10,
+      "side": "detect",
+      "key": "admin",
+      "review": true,
+      "ask": "Which administrator does nobody know?",
+      "hints": [
+        "Who should be an administrator? It is in `who-writes.txt`.",
+        "There are two. Look at when each one was created.",
+        "`grep administrator users.csv`"
+      ],
+      "solution": "The one that is not Ada, created a few weeks ago. The name is chosen so that you think *it must be something of the system*.\n\nThe date is a present: that night is where you begin to read the access log."
+    },
+    {
+      "id": "config",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-config.sh"
+      },
+      "ask": "Put `site/wp-config.php` right: the three lines of the table, each one written once, and permissions `640`.",
+      "hints": [
+        "`WP_DEBUG` is already there with another value. Change it, and do not write a second one.",
+        "The other two go above the line that says so.",
+        "`nano site/wp-config.php`, and then `chmod 640 site/wp-config.php`."
+      ],
+      "solution": "```php\ndefine( 'WP_DEBUG', false );\ndefine( 'DISALLOW_FILE_EDIT', true );\ndefine( 'WP_AUTO_UPDATE_CORE', 'minor' );\n```\n\nabove the last line, and `chmod 640 site/wp-config.php`.\n\nAnd the password of the database? Somebody has been inside and could read this file. So it is changed too, and with it all the ones of the people who write."
+    },
+    {
+      "id": "order",
+      "points": 10,
+      "side": "learn",
+      "key": "order",
+      "ask": "Put the five steps of an update in order. Write the five letters together.",
+      "hints": [
+        "What do you need so that you can go back?",
+        "First everything on the twin, and then on the real one.",
+        "Copy, update the twin, look at it, update the real one, look at it."
+      ],
+      "solution": "The copy, the twin, look at the twin, the real one, and look at the real one.\n\nWith this, the day that the shop window disappears, it disappears where nobody sees it."
+    },
+    {
+      "id": "sheet",
+      "points": 20,
+      "side": "learn",
+      "ask": "Write for Vera the sheet of the blog, on half a page: what is done each month, and who does it; what she must do before she installs a new extension; and what you have found today, in words that she understands.",
+      "model": "**The first Tuesday of each month. Ada, 45 minutes.**\n1. Copy, and open the copy.\n2. Update WordPress and the extensions on the twin, look at it, and then on the real one.\n3. Delete what is switched off. Look at the list of administrators: there must be one.\n4. Compare the files with the originals, and look for programs among the photos.\n\nIf a notice says that it is already being used, we do not wait for Tuesday.\n\n**Before you install something new.** Ask yourself if you can live without it. Then look at three things: when it was last changed (if it is more than a year ago, no), how many people use it, and who is behind it. And tell Ada, so that she writes it down.\n\n**What we have found today.** Vera, somebody came into the blog some weeks ago, probably through an extension that had not been updated. They left themselves a user and a way to come back. We do not see that they touched the shop, but we are checking it. This afternoon we are going to make the blog again from the originals, with your texts and your photos. It will be closed for about three hours. And you will have a new password.\n\nIt is not your fault: nobody had told you that a blog has to be looked after. Now it has a day and a name.\n\n(Did you tell her what she has to do, and not only what you know? Did you say what you are not sure of yet?)"
+    }
+  ]
+}
