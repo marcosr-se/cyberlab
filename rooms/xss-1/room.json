@@ -1,0 +1,192 @@
+{
+  "about": "A customer writes a parenthesis and the page changes for everybody. Find out why, repair it in every place where it can happen, and count who opened a very special link.",
+  "machine": {
+    "web": "target",
+    "targets": [
+      {
+        "name": "target",
+        "image": "xss-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "root@target",
+      "container": "target",
+      "user": "root",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "&lt; &gt; &quot; &amp;",
+      "HTML: how a page writes these four signs when they are only text",
+      "code"
+    ],
+    [
+      "Web.escape(text)",
+      "Java: turns a text into one that is only text in the page",
+      "code"
+    ],
+    [
+      "text.startsWith(\"https://\")",
+      "Java: does this text begin like that?",
+      "code"
+    ],
+    [
+      "reply.header(\"Name\", \"value\")",
+      "Java: adds a header to an answer",
+      "code"
+    ],
+    [
+      "Content-Security-Policy: default-src 'self'",
+      "a header: the browser only uses the files of this website",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "gone",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "<big or small>",
+        "big or small"
+      ],
+      "ask": "What did Leo write that the browser does not show? Copy it exactly, with its two signs.",
+      "hints": [
+        "Compare the two: what you read in the browser, and what `curl` shows you.",
+        "It is between the two commas, after *tents*.",
+        "It begins with `<` and it ends with `>`."
+      ],
+      "solution": "`<big or small>`. It arrived at your browser, and your browser thought that it was a tag. That is why you can see it with `curl`, which does not draw anything."
+    },
+    {
+      "id": "runs",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "c"
+      ],
+      "review": true,
+      "ask": "Ada opens the page of the reviews, with your golden review inside. On which computer does that little program run?\n\n**a)** On the one of the shop. · **b)** On yours, because you wrote it. · **c)** On the one of Ada. · **d)** On none: the shop only keeps texts.\n\nAnswer with the letter.",
+      "hints": [
+        "For the shop, your review is only a text, like any other one. It keeps it and it sends it.",
+        "Who reads the tags of a page, and does what they say?",
+        "The browser. And the browser that has opened the page is the one of Ada."
+      ],
+      "solution": "**c.** The shop has no idea that there is a program. The browser of Ada finds it in a page of the shop, and trusts it, because it trusts the shop.\n\nThat is why this flaw is in the shop, and the damage is for its customers."
+    },
+    {
+      "id": "reviews",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-reviews.sh",
+          "user": "www"
+        }
+      ],
+      "review": true,
+      "ask": "Repair the method `show`, so that the text of a review comes out exactly as somebody wrote it, also the one of Leo.",
+      "hints": [
+        "Two texts of that method are already well. Do the same with the third one.",
+        "The third one is `r.text()`, in the last line.",
+        "`return \"<li><b>\" + name + \"</b>: \" + Web.escape(r.text()) + \"</li>\\n\";`"
+      ],
+      "solution": "```java\nreturn \"<li><b>\" + name + \"</b>: \" + Web.escape(r.text()) + \"</li>\\n\";\n```\n\n`name` does not need another one: it is already escaped above. If you escape twice, people see `&lt;` in the page.\n\nIn a big project you do not write this by hand each time. The tools that build pages escape everything by default, and you have to ask for the opposite. When you read code, look for the places where somebody has asked for it."
+    },
+    {
+      "id": "search",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-search.sh",
+          "user": "www"
+        }
+      ],
+      "review": true,
+      "ask": "Repair the page of the search. What the visitor has written has to come back exactly, in its two places, and the search has to find the same reviews as before.",
+      "hints": [
+        "Look for `text` in the method `search`. Where does it go into the page, and where is it only used to look for something?",
+        "One is in `Reviews with:`, and the other one is in the box, inside `value=\"…\"`. The line with `contains` is not a page: leave it as it is.",
+        "Put `Web.escape(text)` in those two places, and nowhere else."
+      ],
+      "solution": "```java\n… value=\\\"\" + Web.escape(text) + \"\\\"> …\n… \"<p>Reviews with: \" + Web.escape(text) + \"</p>\\n …\n```\n\nThe one of the box is easy to forget, because no `<` is needed there. With a `\"`, the value ends too early, and the rest of the text is already inside the tag."
+    },
+    {
+      "id": "website",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-website.sh",
+          "user": "www"
+        }
+      ],
+      "review": true,
+      "ask": "In the method `show`, make a link only if the address goes to a website: it begins with `https://` or with `http://`. With anything else, the review comes out with the name and without a link.",
+      "hints": [
+        "There is already an `if` that decides if there is a link. Which question does it ask now?",
+        "It asks if there is something written. Ask how it **begins**.",
+        "`if (r.website().startsWith(\"https://\") || r.website().startsWith(\"http://\"))`"
+      ],
+      "solution": "```java\nif (r.website().startsWith(\"https://\") || r.website().startsWith(\"http://\"))\n    name = \"<a href=…\n```\n\n**Begins**, and not *contains*: a program can have `https://` written somewhere in the middle.\n\nAnd *is allowed*, and not *is not `javascript:`*. You would have to think of all the ways of writing it, with capital letters, with a space before… The list of the good ones is short, and you know it whole."
+    },
+    {
+      "id": "wall",
+      "points": 15,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-wall.sh",
+          "user": "www"
+        }
+      ],
+      "review": true,
+      "ask": "Send the header `Content-Security-Policy` with all the pages of the shop, with a policy that does not let any program of the text run. The colours of the page have to go on working.",
+      "hints": [
+        "All the pages go through one method, and its comment says it.",
+        "It is `safely`. There you have the reply of any page, in the variable `reply`, before it goes out.",
+        "`return reply.header(\"Content-Security-Policy\", \"default-src 'self'\");`"
+      ],
+      "solution": "```java\nreturn reply.header(\"Content-Security-Policy\", \"default-src 'self'\");\n```\n\nThe colours are in `/style.css`, a file of the shop, so `'self'` lets them in.\n\nMany websites write `'unsafe-inline'` in their policy because something stopped working. That word means *run the programs that are written in the page*, and that is exactly what this wall was for."
+    },
+    {
+      "id": "victims",
+      "points": 15,
+      "side": "detect",
+      "key": "victims",
+      "review": true,
+      "ask": "How many **customers** opened that link? Count each address once, and do not count the one who prepared it.",
+      "hints": [
+        "Look for something that is only in that link, such as the name of the other website, `lantern-gifts`.",
+        "Keep the addresses with `cut`, and remove the repeated ones with `sort -u`. Some people open a link twice.",
+        "Count them with `wc -l`, and take one away: one of them had tried other things with `%3C` just before."
+      ],
+      "solution": "```bash\ngrep lantern-gifts /var/log/site/last-night.log | cut -d' ' -f2 | sort -u | wc -l\n```\n\nand one less: the address that had tried `<b>hi</b>` and `alert(1)` a few minutes before was preparing it.\n\nThose are the people that the shop has to call. They have done nothing wrong, and they do not know that anything has happened."
+    },
+    {
+      "id": "alarm",
+      "points": 10,
+      "side": "detect",
+      "model": "One possibility:\n\n*An address with* `%3C` *and, just after it, a letter. It rings at once if the same address comes from three different places in one hour.*\n\n- `lamp < 30 euros` has a space after the `<`, and `I <3 my compass` has a number. A tag always begins with a letter, or with `/`.\n- One person is somebody who tries. The same strange link from many people is a link that somebody has sent.\n\nIt will never see the **stored** one: a review travels in the body of a `POST`, and the records only have the address of the page. For that one you have to look at the reviews themselves. And the CSP can help too: it has an option for the browser to tell you each time that it stops something.",
+      "ask": "Write a rule for this shop, in plain words, that finds the link on the night when somebody sends it. Some honest customers also write a `<`. How do you tell them apart? And which of the two ways, stored or reflected, will your rule **never** see in these records?"
+    },
+    {
+      "id": "outside",
+      "points": 20,
+      "side": "attack",
+      "model": "Compare the pieces:\n\n> *In the first one, the text travels in the link. A person has to open a link that I send to them, and it reaches only that person.*\n>\n> *In the second one, I leave a comment in the page. Nobody has to do anything strange: it reaches everybody who reads that page, also the people of the company who look at the comments.*\n>\n> *I would repair the second one first.*\n\nDid you think of **who** reads? In a shop, a person who can do much more than a customer reads the reviews every day.",
+      "ask": "When you have solved the two exercises of PortSwigger, compare them for somebody who does not know this job. In each one: who has to do something for the program to run, and how many people does it reach? Which one would you repair first?"
+    }
+  ]
+}

@@ -309,6 +309,34 @@
    ]
   },
   {
+   "id": "path-1",
+   "stage": 2,
+   "title": "Reading the Wrong File",
+   "hours": 2.0,
+   "mode": "LAFD",
+   "kind": "own",
+   "needs": [
+    "sqli-1"
+   ],
+   "topics": [
+    "traversal"
+   ]
+  },
+  {
+   "id": "xss-1",
+   "stage": 2,
+   "title": "Someone Else's Script",
+   "hours": 2.0,
+   "mode": "LAFD",
+   "kind": "own",
+   "needs": [
+    "path-1"
+   ],
+   "topics": [
+    "xss"
+   ]
+  },
+  {
    "id": "sqli-2",
    "stage": 2,
    "title": "The Silent Database",
@@ -339,20 +367,6 @@
    ]
   },
   {
-   "id": "path-1",
-   "stage": 2,
-   "title": "Reading the Wrong File",
-   "hours": 2.0,
-   "mode": "LAFD",
-   "kind": "own",
-   "needs": [
-    "sqli-1"
-   ],
-   "topics": [
-    "traversal"
-   ]
-  },
-  {
    "id": "upload-1",
    "stage": 2,
    "title": "Unwanted Guests",
@@ -379,20 +393,6 @@
    ],
    "topics": [
     "auth"
-   ]
-  },
-  {
-   "id": "xss-1",
-   "stage": 2,
-   "title": "Someone Else's Script",
-   "hours": 2.0,
-   "mode": "LAFD",
-   "kind": "own",
-   "needs": [
-    "proxy-1"
-   ],
-   "topics": [
-    "xss"
    ]
   },
   {

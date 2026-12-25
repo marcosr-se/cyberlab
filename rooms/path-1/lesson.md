@@ -184,4 +184,4 @@ When you read a line of code that opens a file, you ask two questions: *who has 
 
 Answer Nina: her mistake was the best test that the shop has had this year.
 
-Write your five lines in the notebook.
+Write your five lines in the notebook. The next room is **Someone Else's Script**. The mistake is the same one again, and this time it lands in the page.
