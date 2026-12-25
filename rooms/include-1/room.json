@@ -1,0 +1,230 @@
+{
+  "about": "Somebody opens an old page with another piece in its address, and the shop closes. Find out why a list is better than four filters.",
+  "machine": {
+    "web": "target",
+    "targets": [
+      {
+        "name": "target",
+        "image": "include-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "root@target",
+      "container": "target",
+      "user": "root",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "$_GET[\"page\"]",
+      "PHP: what the visitor wrote in the address",
+      "code"
+    ],
+    [
+      "include \"a.php\";",
+      "PHP: brings another file here, and runs it",
+      "code"
+    ],
+    [
+      "in_array($x, $list, true)",
+      "PHP: is it in the list, exactly?",
+      "code"
+    ],
+    [
+      "http_response_code(404);",
+      "PHP: the status of the answer",
+      "code"
+    ],
+    [
+      "php -l FILE",
+      "looks for mistakes in a program of PHP, without running it"
+    ],
+    [
+      "text.matches(\"[a-z ]+[.]txt\")",
+      "Java: true if the whole text has that shape",
+      "code"
+    ],
+    [
+      "^[a-z]+$",
+      "a pattern with its beginning and its end",
+      "code"
+    ],
+    [
+      "Template.fill(template, values)",
+      "fills the gaps of a text. A class of this lab",
+      "code"
+    ],
+    [
+      "$a === $b",
+      "PHP: the same, without turning anything into a number",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "ticket",
+      "points": 10,
+      "side": "attack",
+      "key": "ticket",
+      "review": true,
+      "ask": "What does Tom see? Write the number of the ticket.",
+      "hints": [
+        "In the browser, open *Opening hours*. Change only what comes after `page=`.",
+        "It is `../tools/close-day.php`, with the two dots.",
+        "The page says *The day is closed. Ticket number …*. Write that number."
+      ],
+      "solution": "`curl -s \"http://localhost/old?page=../tools/close-day.php\"`\n\nThere was nothing secret in that file. The damage is that it **does** something. The note at its top says that no page of the website uses it, and it was true: the visitor did it."
+    },
+    {
+      "id": "piece",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-piece.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Repair `/srv/site/old/index.php`: it only brings the three pieces of the menu, `hours.php`, `where.php` and `returns.php`. For the rest, a `404`.",
+      "hints": [
+        "Before the `include`, write a list with the three names: `$pages = [\"hours.php\", …];`",
+        "`if (in_array($page, $pages, true)) { … } else { … }`, and the `include` goes inside of the first part.",
+        "In the `else`: `http_response_code(404);` and `echo \"<p>We do not have that page.</p>\";`"
+      ],
+      "solution": "```php\n$page = $_GET[\"page\"] ?? \"hours.php\";\n$pages = [\"hours.php\", \"where.php\", \"returns.php\"];\nif (in_array($page, $pages, true)) {\n    include \"pages/\" . $page;\n} else {\n    http_response_code(404);\n    echo \"<p>We do not have that page.</p>\";\n}\n```\n\nThere is nothing about `..` in it, and it is not needed. A name that is not one of the three is no good, and it does not matter why.\n\nTwo more things for a real shop: the tools do not live in the folder of the website, and the user of the website cannot read them. You did it with the papers of the office in **Reading the Wrong File**."
+    },
+    {
+      "id": "gets",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "c"
+      ],
+      "review": true,
+      "ask": "Which of these gives the file `office/costs.txt` to a visitor?\n\n**a)** `/leaflet?name=../office/costs.txt`\n\n**b)** `/leaflet?name=....//office/costs.txt`\n\n**c)** `/leaflet?name=..%252F%256Fffice%252Fcosts.txt`\n\n**d)** `/leaflet?name=..%2Foffice%2Fcosts.txt`\n\nAnswer with the letter.",
+      "hints": [
+        "Before the method begins, the server opens the address once. Write what `name` is then, in the four cases.",
+        "In which of the four does the second line **not** find the word `office`?",
+        "Try them: `curl -s \"http://localhost/leaflet?name=…\"`, with the quotes."
+      ],
+      "solution": "**c.** The server opens it once, and `name` is `..%2F%6Fffice%2Fcosts.txt`. There is no `../`, and no `office`. The third line opens it again, and there it is. The last filter finds `costs.txt` at the end, and is happy.\n\nIn **b**, the first filter makes the `../` by itself. Then the second one stops it, only because somebody remembered that word. With another folder, it would have passed.\n\nEach line was good for the problem of its year. None of them asked what a good name is."
+    },
+    {
+      "id": "leaflet",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-leaflet.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Repair `leaflet`: first open, then look, then use. The names with a space have to work, also as the telephone app writes them, with `%2520`.",
+      "hints": [
+        "Which line opens the name? It has to be the first one.",
+        "After it, only one question is needed, about the whole name: `matches`.",
+        "`if (!name.matches(\"[a-z ]+[.]txt\")) return Web.page(400, \"Not that one\", \"\");`. The lines of 2022, 2023 and 2025 can go away."
+      ],
+      "solution": "```java\nString name = request.query.getOrDefault(\"name\", \"\");\nname = URLDecoder.decode(name, StandardCharsets.UTF_8);\nif (!name.matches(\"[a-z ]+[.]txt\")) return Web.page(400, \"Not that one\", \"\");\n```\n\nThen `restart-site`. Four filters were longer than one, and they let more things pass.\n\nThe best repair of all is in the telephone app, that wraps the name twice by mistake. When nobody does that any more, take the `decode` out: the server has already done it."
+    },
+    {
+      "id": "cost",
+      "points": 15,
+      "side": "attack",
+      "key": "cost",
+      "review": true,
+      "ask": "Write a message for the card that makes it say what the lamp costs the shop. Which number comes out? Write it as it is, with its dot.",
+      "hints": [
+        "In `card`, the `values` come from a file. Look at its name, and at its first line: `head -1`.",
+        "The names of the columns are the names of the gaps. The template uses `what`. Which one is not for the customers?",
+        "The message is `{{cost}}`."
+      ],
+      "solution": "`cat /srv/site/gifts.csv` says the names, and the message is `{{cost}}`.\n\nIn a real case nobody gives you the names of the gaps. People try them, or ask the engine for everything that it has. So do two things: do not let the visitor write gaps, and do not give the template what it does not need. It is *only what is shown goes out*, from **APIs Without a Face**."
+    },
+    {
+      "id": "card",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-card.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Repair `card`: whatever the visitor writes, the card says exactly that. Iker wants his braces.",
+      "hints": [
+        "The template has to be only yours: one text, without any `+`.",
+        "Put a new gap in the place of the message. And who fills it?",
+        "`values.put(\"message\", message);`, and the template is `\"For {{to}}, with a {{what}}.\\n{{message}}\\nLantern Supplies\"`"
+      ],
+      "solution": "```java\nvalues.put(\"message\", message);\nString text = Template.fill(\"For {{to}}, with a {{what}}.\\n{{message}}\\nLantern Supplies\", values);\n```\n\nIt is the `?` of **Trust No Input**, with other clothes. And `Web.escape` goes on being necessary: it protects the browser of whoever reads the card, and the gap protects your server. They are two different doors.\n\nTo look for this flaw in a program, look for a `+` near `fill`, `render` or `Template`."
+    },
+    {
+      "id": "gift",
+      "points": 15,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-gift.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Repair `/srv/site/old/gift.php`: only the card of Ruth gives her 50 euros.",
+      "hints": [
+        "The hash is well done. The mistake is in how it is compared.",
+        "It is only one more character.",
+        "`if (md5($code) === $saved) {`"
+      ],
+      "solution": "```php\nif (md5($code) === $saved) {\n```\n\nFor secrets, PHP has something better: `hash_equals($saved, md5($code))`. It does not turn anything into a number, and it always takes the same time, as `MessageDigest.isEqual` in **Hash Day**.\n\nAnd MD5 is too old and too quick. A code of seven letters can be found from its hash. In a new program, the codes are long and come from `SecureRandom`."
+    },
+    {
+      "id": "seeker",
+      "points": 15,
+      "side": "detect",
+      "key": "seeker",
+      "review": true,
+      "ask": "Who tried the most **different** pieces that do not exist? Write their address.",
+      "hints": [
+        "The size of an empty page is the last number in the lines of `offers.php`.",
+        "One person asked for the same missing piece many times. It is not that one: count each pair of address and page only once.",
+        "`grep ' 120$' /var/log/site/last-night.log | cut -d' ' -f2,3 | sort -u | cut -d' ' -f1 | uniq -c | sort -nr | head -3`"
+      ],
+      "solution": "`grep ' 120$' /var/log/site/last-night.log | cut -d' ' -f2,3 | sort -u | cut -d' ' -f1 | uniq -c | sort -nr | head -3`\n\nThe one who asked for `offers.php` twenty times is only a customer who does not give up. Repeating is not looking for something.\n\nAfter your repair, a piece that does not exist is a `404`. So your list has repaired the records too."
+    },
+    {
+      "id": "worked",
+      "points": 10,
+      "side": "detect",
+      "key": "worked",
+      "review": true,
+      "ask": "One of their attempts ran a tool of the shop. Which one? Write only the name of the file, with its ending.",
+      "hints": [
+        "Look at all the lines of that address, and at the last number.",
+        "An empty page is `120`. Which ones have something inside?",
+        "One of them goes out of the folder and comes back in, to `pages/where.php`: a customer can see that. The other one is in `tools`."
+      ],
+      "solution": "`grep ' 120$' /var/log/site/last-night.log | cut -d' ' -f2,3 | sort -u | cut -d' ' -f1 | uniq -c | sort -nr | head -1`, and then `grep` with that address and the word `tools`. The good one is the only one with another size.\n\nNow you have to find out what that tool did, and undo it. And look at who can start it: a tool that only Ada needs should not be readable for the user of the website."
+    },
+    {
+      "id": "outside",
+      "points": 20,
+      "side": "attack",
+      "ask": "When you have solved the three exercises, write to a colleague who says: *I will repair the first two by adding one more filter*. Why not, and what should they do? And what could somebody do with the third one?",
+      "model": "Compare the pieces:\n\n> **Do not add a filter: change the question**\n>\n> *In the first exercise the filter took out* `../` *once, and what was left made another one. In the second one it looked before the program opened the text for the last time. If you repair the two, there is a third way that we do not know yet, because the list of bad names has no end.*\n>\n> *The list of good names does: they are the photos of our products. Open the name first, and accept only what has the shape of a photo. Better still, let the page ask for the number of the product.*\n>\n> *The third one is much more urgent. The visitor writes a template, and the engine can start programs. It is not one file that they read: it is the whole machine, with the permission of the website. The message has to go in as a value, and never inside of the template.*\n\nDid you order them? Two people have one afternoon. The third one goes first."
+    }
+  ]
+}
