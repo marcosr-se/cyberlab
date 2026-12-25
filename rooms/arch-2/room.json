@@ -1,0 +1,167 @@
+{
+  "about": "From the socket on the wall to the street: VLANs, who may plug in, a tunnel that does not go up, what a WAF does not see, and a night with too many visitors.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "arch-2",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {"label":"student@target","container":"target","user":"student","side":"fix"}
+  ],
+  "commands": [
+    ["sees DEVICE","who hears this device without going through the firewall"],
+    ["sw-1,7,access,10,pc-ada","a port for one device, with one VLAN","code"],
+    ["sw-1,24,trunk,10 40,sw-2","a cable for several VLANs","code"],
+    ["sw-1,8,off,-,nothing","a socket that is dead","code"],
+    ["tunnel","makes the two papers of the tunnel meet"],
+    ["aes256-sha256-ecp256","a proposal: cipher, hash and group","code"],
+    ["local_ts / remote_ts","the networks of this side and of the other","code"],
+    ["%6C","another way of writing the letter l in an address","code"],
+    ["cut -d'?' -f1","what goes before the question mark"]
+  ],
+  "tasks": [
+    {
+      "id": "wrong",
+      "points": 10,
+      "side": "detect",
+      "key": "wrong",
+      "review": true,
+      "ask": "Which camera can talk with `salaries` without going through the firewall? Write its name.",
+      "hints": [
+        "The cameras have to be in VLAN 40. Look at the column `vlan` of each one.",
+        "Only one of them is in the VLAN of the servers. `grep camera ports.csv` shows the six.",
+        "`sees salaries` gives everybody who hears the salaries. One of them is a camera."
+      ],
+      "solution": "```\ngrep camera ports.csv\nsees salaries\n```\n\nIn `sees` there is also a computer of the office. That one is on a trunk, and it hears everything.\n\nThe firewall had good rules for the zone of the cameras. This camera was simply not in that zone."
+    },
+    {
+      "id": "ports",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-ports.sh"
+      },
+      "ask": "Put `ports.csv` right, so that it is what Ada wants in `vlans.txt`.",
+      "hints": [
+        "There are six lines to change: a camera, a computer, the meeting room, two empty sockets, and one end of the cable between the switches.",
+        "Look for the word `trunk`: only the firewall, `sw-1` and `sw-2` may have it. Then look for `nothing`. Then `sees camera-3`: does it reach the firewall?",
+        "The camera goes to `access,40`. The computer, to `access,10`. The meeting room, to `access,50`. The empty ones, to `off,-`. And the trunk of `sw-2` needs `10 40 50`, as the one of `sw-1`."
+      ],
+      "solution": "| Line | Before | Now |\n|---|---|---|\n| a camera of sw-1 | `access,20` | `access,40` |\n| a computer of sw-1 | `trunk,10 20 30 40 50` | `access,10` |\n| the meeting room | `access,10` | `access,50` |\n| the two `nothing` | `access,10` | `off,-` |\n| port 24 of sw-2 | `trunk,10 50` | `trunk,10 40 50` |\n\nThe last one was why the cameras of the second switch did not record. Perhaps that is also why somebody put a camera in another VLAN: *here it works*.\n\nOn the trunk go only the VLANs that are needed on the other side. The servers are all on `sw-1`, so 20 does not have to travel."
+    },
+    {
+      "id": "who",
+      "points": 15,
+      "side": "detect",
+      "key": "who",
+      "review": true,
+      "ask": "One day, somebody plugged a device into the meeting room, and it said that it was the printer. Which company had the room at that moment? Write its name as it is in `bookings.csv`.",
+      "hints": [
+        "First, the number of the port of the meeting room, in `ports.csv`. Then, what happened on that port of `sw-2`.",
+        "`grep 'client sw-2 port 0 ' radius.log`, with your number in place of the 0. Keep the lines with `OK`. One of them has a MAC between the brackets, and not the name of a person.",
+        "`grep printer devices.csv` shows that it is the MAC of the printer. Take the day and the hour of that line, and look for them in `bookings.csv`."
+      ],
+      "solution": "1. The port: `grep meeting ports.csv`\n2. What happened there: `grep 'client sw-2 port PORT ' radius.log | grep OK`\n3. Whose MAC it is: `grep printer devices.csv`\n4. Who had the room, that day and at that time: `cat bookings.csv`\n\nSome minutes before, on the same socket, there are several `Login incorrect` with an unknown MAC. First they tried with their own, and then with the one that they had read on the label of the printer.\n\nMeanwhile, the real printer was still on its own port. One MAC in two places at the same time: that is an alert that costs nothing. And be careful with the name of the company. You know who had the room, and not yet who was under the table."
+    },
+    {
+      "id": "flow",
+      "points": 15,
+      "side": "detect",
+      "key": "flow",
+      "ask": "While it was the printer, that device took a lot of data from one server. Which one? Write its name.",
+      "hints": [
+        "You need the address of the printer, from `devices.csv`, and all the flows that have it.",
+        "A printer uses the ports 9100 and 53. Look for the ones of port 443, and put the biggest first.",
+        "`grep ' 10.13.10.0 ' flows.txt | grep ' 443$' | sort -nr | head`, with the address of the printer. Then look in `devices.csv` for the address that sent the most."
+      ],
+      "solution": "`grep ' ADDRESS ' flows.txt | grep ' 443$' | sort -nr | head`, with the address of the printer. The first line goes **from** the server **to** the printer, and it has millions of bytes. The name of that server is in `devices.csv`.\n\nIt knocked at three servers, and only one gave it something. You do not know which files they were, because the flows do not say it. But you know where to ask next: in the records of that server, at that minute."
+    },
+    {
+      "id": "tunnel",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-tunnel.sh"
+      },
+      "ask": "Put `ours.conf` right, so that the tunnel goes up and we do not offer anything old. You cannot change `theirs.conf`.",
+      "hints": [
+        "There are three lines: `proposals`, `esp_proposals` and one of the networks. `tunnel` stops at the first one that does not fit.",
+        "In the first two, copy the second proposal of the workshop, the one that begins with `aes256`, and not the one with `3des`.",
+        "Our `remote_ts` has to be the same network as their `local_ts`. Compare the third number."
+      ],
+      "solution": "In `proposals`, the one of theirs that begins with `aes256` and has three pieces. In `esp_proposals`, the one with two. And `remote_ts` with the network that they have in `local_ts`.\n\nTwo different words tell you where you are: `NO_PROPOSAL_CHOSEN` is *we do not have any cipher in common*, and `TS_UNACCEPTABLE` is *we do not speak of the same networks*.\n\nAnd write an email to the workshop, for January: the line with `3des` has to go from their side too. While it is there, the tunnel depends on nobody asking for it."
+    },
+    {
+      "id": "passed",
+      "points": 10,
+      "side": "detect",
+      "key": "passed",
+      "review": true,
+      "ask": "In `waf.log`, somebody from outside did get into the panel, by writing its address in another way. From which **address** did they come?",
+      "hints": [
+        "The ones of `10.13.` are the office, and they may. Look for something that is not written with letters.",
+        "The other way of writing a letter has a `%`. And if they got in, the status is `200`.",
+        "`grep '%' waf.log | grep ' 200$'`"
+      ],
+      "solution": "```\ngrep '%' waf.log | grep ' 200$'\n```\n\nThree times `403`, and then the same page with one letter in disguise: `200`. They have seen the orders.\n\nIf you had counted only the blocked ones, the report of the month would say *the WAF stopped them*. The interesting line is always the one after the last block."
+    },
+    {
+      "id": "night",
+      "points": 15,
+      "side": "detect",
+      "key": "night",
+      "review": true,
+      "ask": "Which of the four nights was the attack? Write its date as it is in the name of the file, without the `.log`.",
+      "hints": [
+        "Two nights are quiet, or almost: in one of them, a single robot reads all the pages. The other two have hundreds of addresses. Which pages do they ask for?",
+        "For each file: `cut -d' ' -f5 FILE | sort | uniq -c`, which says where they come from, and the same with `-f4` for the status.",
+        "The offer brings people from `newsletter.example`, who download photos and go to `/pay`. In the attack there are hundreds of `503`: `grep -c ' 503 ' nights/*`"
+      ],
+      "solution": "```\ngrep -c ' 503 ' nights/*\ngrep -c '/pay' nights/*\ngrep -c 'newsletter' nights/*\n```\n\n| | The offer | The attack |\n|---|---|---|\n| where they come from | the newsletter | nowhere (`-`) |\n| what they ask for | many pages, with their photos | always the same one, and no photos |\n| what they do at the end | some of them pay | nothing |\n| the shop | answers | falls: `503` |\n\nIf you had blocked *everybody who comes too much*, you would have closed the shop on its best night. And the third big file is one robot: a single address."
+    },
+    {
+      "id": "page",
+      "points": 10,
+      "side": "detect",
+      "key": "page",
+      "ask": "Which page did the attack ask for, again and again? Write only what goes before the `?`.",
+      "hints": [
+        "Keep the third piece of each line of that night, and count.",
+        "What comes after the `?` is different each time, so nothing is repeated. Cut it off: `cut -d'?' -f1`.",
+        "`cut -d' ' -f3 nights/2027-09-00.log | cut -d'?' -f1 | sort | uniq -c | sort -nr | head -3`, with the date of the attack."
+      ],
+      "solution": "`cut -d' ' -f3 FILE | cut -d'?' -f1 | sort | uniq -c | sort -nr | head -3`\n\nIt is a page that makes the database work. And the word after the `?` is different each time, so that a copy that was already made is of no use.\n\nThat tells you what to do at your side: a limit for each visitor on that page, and a page that costs less. It is of application, so a bigger cable would not have helped."
+    },
+    {
+      "id": "dns",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "BACC"
+      ],
+      "review": true,
+      "ask": "`A` DNSSEC, `B` DNS over HTTPS, `C` neither of them. Which one is against each thing? Write the four letters together.\n\n1. In a café, the owner of the Wi-Fi reads which names you ask for.\n2. Somebody puts a false address for the shop in the cache of a server of names.\n3. A customer types `lantem.example`, and that name belongs to a thief.\n4. Somebody steals the password of the page where Lantern changes its own names.",
+      "hints": [
+        "One of them signs, and the other one hides.",
+        "In 3, the answer is true: that name really is there.",
+        "In 4, whoever has that password can also publish names as the owner."
+      ],
+      "solution": "`BACC`. To hide the question, DoH. To know that the answer is the one of the owner, DNSSEC. For a name that looks like yours, neither: that is a certificate for a thief, and your eyes. And for the last one, a second step on that account. It is one of the most important ones of the company, and almost nobody has it on the list."
+    },
+    {
+      "id": "director",
+      "points": 20,
+      "side": "learn",
+      "ask": "What do you answer to Vera, who wants to buy *a WAF, so that we do not have to repair the shop*? Ten lines at most, without technical words that she does not know, and with a proposal at the end.",
+      "model": "*Vera, the idea is good, and we need half of it.*\n\n*A WAF is a guard at the door with a list of what is forbidden. It stops the ones who try the same thing in every shop, and that is most of them. But the panel of the orders has no lock. We told the guard \"do not let anybody through there\", and last week somebody asked for the same door with other words, and went in. It is in the records, and I can show you the four lines.*\n\n*A longer list does not repair that. There is always another way of saying it, and one day the list stops a customer who wanted to pay.*\n\n*What I propose:*\n\n1. *This week, Leo puts a lock on the panel: a name, a password and a second step. It is two days, and not three weeks. The rest of the work can wait.*\n2. *We already have a guard. We switch on the free rules that are kept up to date, first only writing down what they would stop, so that no sale is lost.*\n3. *In three months we look at the numbers, and then we decide if it is worth paying for a better one.*\n\n*And today I will look at which orders that person saw. If there are data of customers, we have to talk about it this afternoon, and not in three months.*\n\n(Compare it with yours. Did you say what the WAF **is** good for, or only what it is not? Did you show something that happened at home? Did you give her something to say yes to? And did you remember that somebody has already been inside?)"
+    }
+  ]
+}

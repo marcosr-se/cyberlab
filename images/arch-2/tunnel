@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""Compares ours.conf with theirs.conf, as two IPsec machines do when they meet. It touches no network.
+The names of the settings are the ones of strongSwan (swanctl.conf)."""
+import ipaddress, os, re, sys
+HERE = os.environ.get("NET") or os.path.expanduser("~/net"); OLD = ["3des", "des", "md5", "sha1", "modp768", "modp1024", "modp1536"]
+def read(name):
+    try: text = open(f"{HERE}/{name}").read()
+    except OSError: sys.exit(f"I cannot find {name}.")
+    text = re.sub(r"#.*", "", text)
+    if text.count("{") != text.count("}"): sys.exit(f"{name}: there is a curly bracket too many, or one is missing.")
+    c = {k: v.strip() for k, v in re.findall(r"^\s*(\w+)\s*=\s*(.*?)\s*$", text, re.M)}
+    for k in ("proposals", "mode", "esp_proposals", "local_ts", "remote_ts"):
+        if not c.get(k): sys.exit(f"{name}: {k} is missing.")
+    for k in ("local_ts", "remote_ts"):
+        try: c[k] = ipaddress.ip_network(c[k])
+        except ValueError: sys.exit(f"{name}: {k} is not a network. It looks like this: 10.13.20.0/24")
+    for k in ("proposals", "esp_proposals"): c[k] = [p.strip().lower() for p in c[k].split(",") if p.strip()]
+    return c
+us, them = read("ours.conf"), read("theirs.conf")
+def step(title, key):
+    print(title); print(f"   we offer:     {', '.join(us[key])}\n   they accept:  {', '.join(them[key])}")
+    both = [p for p in us[key] if p in them[key]]
+    if not both: print("   NO_PROPOSAL_CHOSEN: there is nothing that is in the two lists"); sys.exit(1)
+    print(f"   agreed:       {both[0]}"); return both[0]
+one = step("Phase 1. How do we talk to each other?", "proposals"); two = step("\nPhase 2. What goes through the tunnel, and how?", "esp_proposals")
+print(f"   our side:     {us['local_ts']} here, {us['remote_ts']} there\n   their side:   {them['remote_ts']} here, {them['local_ts']} there")
+if us["mode"] != them["mode"]: print(f"   we say mode {us['mode']}, and they say {them['mode']}"); sys.exit(1)
+if us["local_ts"] != them["remote_ts"] or us["remote_ts"] != them["local_ts"]: print("   TS_UNACCEPTABLE: the two sides do not speak of the same networks"); sys.exit(1)
+weak = [w for p in us["proposals"] + us["esp_proposals"] for w in p.split("-") if w in OLD]
+print("\nThe tunnel is up.")
+if weak: print(f"But we still offer {', '.join(sorted(set(weak)))}, which nobody should use today."); sys.exit(2)
