@@ -98,6 +98,10 @@
 | crypto-2 | `genpkey`, a CSR with its names, the chain and the middle one, `s_client`, whose key is this (`cmp -s`), revoking and the CRL, OCSP, TPM, HSM, KMS and escrow, post-quantum |
 | include-1 | ten lines of PHP, a piece that is run and not read, `php -l`, filters that fall short, decoding and then looking at the whole text, `^…$`, a template is never made of what the visitor writes, `===` |
 | nosql-1 | questions that are objects (`$ne`, `$regex`), types at the door (`instanceof String text`), LDAP and XPath with gaps, GraphQL: schema, introspection, permission by field, a limit of fields and levels |
+| browser-1 | origin, CORS with a list (`Set.of`, `contains`), `Vary: Origin`, preflight, `frame-ancestors` and `X-Frame-Options`, the `Origin` of a WebSocket, `postMessage`, the headers of a page |
+| proxy-2 | proxy, cache, CDN and balancer, the key of a cache, `X-Cache`, the name from the settings, the last `X-Forwarded-For`, `Cache-Control`, `Vary`, `Content-Length` against `Transfer-Encoding` |
+| js-1 | JavaScript against Java, minified and obfuscated, `node -p`, `unfold`, never running it, `integrity`, `script-src`, DOM XSS, `textContent`, `new URL().origin`, a table of places, prototypes, `Object.hasOwn` |
+| mobile-1 | `jar tf`, the manifest, `exported`, the network configuration, pinning, secrets in a package, private drawers, WebView bridges, the signing key, MASVS, reading the report of a tool |
 | data-1 | four boxes, owner and custodian, giving the answer and not the table, tokens and masks, pseudonymous against anonymous, how long data is kept, in which country it is |
 | iso-1 | the ISMS and its scope, the Statement of Applicability, sampling, major and minor nonconformities, NIST CSF, CIS Controls, the clock of DORA, the levels of the AI Act, answering a questionnaire |
 | cap-1, mock-1, cap-3, career-1 | nothing new: a whole job, a rehearsal with a clock, two real programs, and the first job |
