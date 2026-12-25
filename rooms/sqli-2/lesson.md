@@ -156,4 +156,4 @@ You can answer the question of the meeting: *what could anybody take out of ther
 
 You can recognise it in the records, also when there is only a clock. And you can say **exactly** what has been taken when the records allow it, which is what the owner needs to know in the morning.
 
-Write your five lines in the notebook.
+Write your five lines in the notebook. The next room, **Juice Shop Safari**, has more than a hundred mistakes, and no title that tells you which ones.

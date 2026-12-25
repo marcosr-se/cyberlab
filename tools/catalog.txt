@@ -29,7 +29,7 @@ pass-2|The Front Door|2|LAFD|own|enum-1|passwords|Ataques al inicio de sesión, 
 recon-2|What You Leave Behind|2|LF|own|pass-2|recon|Lo que una empresa publica sin querer (empresa inventada)
 recon-1|Mapping a Target|2|LAD|own|recon-2|recon nmap|Descubrir qué hay en una máquina y cómo se ve eso desde la defensa
 sqli-2|The Silent Database|2|LAD|data|recon-1|sqli|Inyección ciega: qué es y cómo se reconoce en los registros. Se ataca en PortSwigger
-juice-1|Juice Shop Safari|3|A|embed|access-1 sqli-1 xss-1 auth-1|access sqli xss auth|Practicar sin guía en una tienda realista (OWASP Juice Shop)
+juice-1|Juice Shop Safari|3|A|embed|sqli-2|access sqli xss auth|Practicar sin guía en una tienda realista (OWASP Juice Shop)
 gate-2|Gate 2: Harbor|3|G|own|recon-1 enum-1 path-1 pass-2 upload-1 sqli-2 csrf-1|chain|Examen: ejercicios sorpresa en PortSwigger, y arreglo e informe aquí
 #3|Systems|Del primer acceso al control de la máquina, y a cerrarla bien
 shells-1|Getting a Foothold|1.5|LAD|own|cmd-1|shells|Qué es una shell remota y qué rastro deja. Se practica fuera

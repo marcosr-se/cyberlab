@@ -1,0 +1,92 @@
+{
+  "about": "A famous shop that is broken in more than a hundred places, and nobody who tells you where. Learn to work without a guide, and then look at your own footprints.",
+  "machine": {
+    "web": "target",
+    "targets": [
+      {
+        "name": "target",
+        "image": "juice-1",
+        "ips": {
+          "front": 10
+        },
+        "memory": "1g"
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "root@target",
+      "container": "target",
+      "user": "root",
+      "side": "detect"
+    }
+  ],
+  "commands": [
+    [
+      "F12",
+      "the tools for developers of the browser: files, requests, cookies",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "board",
+      "points": 15,
+      "side": "attack",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-board.sh",
+          "user": "root"
+        }
+      ],
+      "ask": "Find the Score Board and open it.",
+      "hints": [
+        "All the addresses of this shop begin in the same way: look at what comes after `#/` when you change of page.",
+        "It has the name that you would give it, in two words, with a hyphen between them.",
+        "In the file `main…js`, look for `score`. The page is `/#/score-board`."
+      ],
+      "solution": "`/#/score-board`\n\nA menu that does not show a page does not close it. And in a shop like this one, which is a whole program in the browser, **the list of all the pages is in the hands of every visitor**. So the lock can only be in the server."
+    },
+    {
+      "id": "six",
+      "points": 40,
+      "side": "attack",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-six.sh",
+          "user": "root"
+        }
+      ],
+      "ask": "Solve six challenges, of at least three different categories. The Score Board counts too.",
+      "hints": [
+        "Go back to your table. Is there a number in some request that belongs to you, and that you could change? Is there a text of yours that comes back in the page?",
+        "Order the Score Board by difficulty. For each challenge of one star, say first aloud which room it belongs to.",
+        "The Score Board has its own hints, one after another. Use the first one, try again for ten minutes, and only then the second one."
+      ],
+      "solution": "There is no single solution here: each person arrives by another way.\n\nIf you want to compare **after** solving one, the author of the shop has written a free book, *Pwning OWASP Juice Shop*, with the solution of all of them. Do not open it before."
+    },
+    {
+      "id": "code",
+      "points": 20,
+      "side": "fix",
+      "model": "For example, for the login:\n\n> *The line joins the email to the SQL. The good repair sends it as a value, with a parameter. One of the bad ones takes the apostrophes out of the text: it stops the example that I used, and not the next one.*\n\nThe bad repairs almost always do one of these three things:\n\n- they forbid **the example**, and not the idea\n- they check it in the browser, and not in the server\n- they repair one door, and leave the same mistake in the next one\n\nDid you find which of the three yours was? When you look at the change of a colleague, you will be looking for exactly this.",
+      "ask": "Do *Find It* and *Fix It* for two of your challenges. For each one, write which line was the bad one, which repair is the good one, and why **one** of the bad repairs is not enough."
+    },
+    {
+      "id": "trace",
+      "points": 20,
+      "side": "detect",
+      "model": "What is normally seen:\n\n- What travels in the **address**: a strange text in the search, `/ftp`, `/metrics`, or the number of the basket of another person.\n- An error with status `500` just after a strange text.\n\nWhat is not seen:\n\n- What travels in the **body**. The login appears as `POST /rest/user/login`, with `200` or `401`. If you went in with a trick, the line is the same as the one of a good password.\n- **Who** you were. In the record there is an address, and no user. If you looked at the basket of another person, the line says which basket, and not that it was not yours.\n\nFor the second group the shop has to write its own record: who, what they wanted, on what, and if they could. **Not the password**, never. You did it in **Not Your Invoice**, with the line that says who asks for each invoice.",
+      "ask": "Look for your own attacks in the record. Write one that is seen at once, with the word that gives it away, and one that **cannot be seen** there. What would you have to write down to see the second one?"
+    },
+    {
+      "id": "finding",
+      "points": 25,
+      "side": "attack",
+      "model": "The shape, with an example that is not from this shop:\n\n> **Any customer can read the messages of the others**\n>\n> *Steps: 1. I log in as a customer. 2. I open my messages, and the address ends in 118. 3. I change it for 117. I see the messages of another person.*\n>\n> *Repair: the server has to check that the message belongs to the person of the session, and answer 404 if it does not.*\n>\n> *Has it happened? In the records, look for one session that opens many different numbers in a short time.*\n\nLook at your title again. If it says *SQL injection in the login*, it says **how**. If it says *anybody can go in as the administrator without a password*, it says **what**, and it is the one that will be repaired tomorrow.",
+      "ask": "Write the most serious thing that you have found, as if the shop were real: a title that says what can happen, the steps, the repair, and how to know if somebody has already done it."
+    }
+  ]
+}

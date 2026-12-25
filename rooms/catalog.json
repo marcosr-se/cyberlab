@@ -445,10 +445,7 @@
    "mode": "A",
    "kind": "embed",
    "needs": [
-    "access-1",
-    "sqli-1",
-    "xss-1",
-    "auth-1"
+    "sqli-2"
    ],
    "topics": [
     "access",
