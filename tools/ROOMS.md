@@ -7,7 +7,7 @@
 - The student is a second-year software engineer: knows Java and some SQL, and starts from zero in everything else (terminal, networks, web, Python, cryptography, Windows). English is their second language.
 - The rooms of stages 0, 1 and 4 form **one chain** (`needs` in `tools/catalog.txt`). A room may use everything taught earlier in the chain, and nothing else.
 
-  `rules → shell-1 → shell-2 → bash-1 → net-1 → net-2 → http-1 → proxy-1 → py-1 → py-2 → crypto-1 → win-1 → gate-1 → soc-1 → logs-1 → siem-1 → sigma-1 → pcap-1 → ids-1 → phish-1 → winlog-1 → hunt-1 → mal-1 → foren-1 → ir-1 → threats-1 → gate-4` (and `access-1` comes after `proxy-1`)
+  `rules → shell-1 → shell-2 → bash-1 → net-1 → net-2 → http-1 → proxy-1 → py-1 → py-2 → crypto-1 → win-1 → gate-1 → soc-1 → logs-1 → siem-1 → sigma-1 → pcap-1 → ids-1 → phish-1 → winlog-1 → hunt-1 → mal-1 → foren-1 → ir-1 → threats-1 → siem-2 → gate-4` (and `access-1` comes after `proxy-1`)
 
   The rooms of the other stages leave that chain and use what is in their `needs`, and in the `needs` of those:
 
@@ -75,6 +75,7 @@
 | report-1 | the seven parts of a finding, a title that says what happens, a vector of CVSS 4.0, steps that somebody else can repeat, a summary for the boss, what must not be copied |
 | grc-1 | risk, control and evidence, the register, personal data and the 72 hours, NIS2, ENS, the Cyber Resilience Act, ISO 27001 and SOC 2 |
 | threats-1 | who attacks and why, the names of the tricks for people and of the families of malware, the Cyber Kill Chain, the Diamond Model, the Pyramid of Pain, TLP, `grep -F -w -f LIST`, `cut -c`, a list of indicators and what it does not have |
+| siem-2 | the same question in SPL and in KQL: search, keep, count, order; `timechart` and `bin`, `has` against `contains`, counting different people, translating a rule, one address with many people behind it |
 | threat-1 | drawings with their borders of trust, STRIDE, the four answers to a threat, misuse stories, requirements that can be tested |
 
 ## Words

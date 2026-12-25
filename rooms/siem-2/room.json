@@ -1,0 +1,185 @@
+{
+  "about": "The two languages of the job offers, Splunk and Microsoft, side by side: one day of records, one account that falls, and a rule that changes house.",
+  "machine": {
+    "web": "target",
+    "targets": [
+      {
+        "name": "target",
+        "image": "siem-2",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {"label":"student@target","container":"target","user":"student","side":"detect"}
+  ],
+  "commands": [
+    ["spl 'QUESTION'","asks in the language of Splunk"],
+    ["kql 'QUESTION'","asks in the language of Microsoft"],
+    ["index=NAME field=value","SPL: where to look, and what","code"],
+    ["| stats count by FIELD","SPL: how many of each one","code"],
+    ["| sort -count","SPL: the biggest first","code"],
+    ["| timechart span=1h count","SPL: how many in each hour","code"],
+    ["TABLE | where Column == \"value\"","KQL: where to look, and what","code"],
+    ["| summarize count() by Column","KQL: how many of each one","code"],
+    ["| sort by count_ asc","KQL: the smallest first","code"],
+    ["has / contains","KQL: a whole word / any piece","code"],
+    ["dc(field) / dcount(Column)","how many different values, in SPL / in KQL","code"],
+    ["kql -f FILE","asks what is written in a file"],
+    ["spl -f FILE","the same, in the language of Splunk"],
+    ["count(eval(x=\"a\")) / countif(X == \"a\")","counts only the lines where it is true, SPL / KQL","code"],
+    ["bin _time span=1h / bin(TimeGenerated, 1h)","cuts the time into hours, in SPL / in KQL","code"],
+    ["sum(bytes) / sum(Bytes)","adds up a column, in SPL / in KQL","code"]
+  ],
+  "tasks": [
+    {
+      "id": "user",
+      "points": 10,
+      "side": "detect",
+      "key": "user",
+      "review": true,
+      "ask": "In SPL: which **user** has the most failed logins of the day?",
+      "hints": [
+        "It is the question of the example, with another field, and only with the failures.",
+        "The failures go before the first pipe: `result=failure`.",
+        "`spl 'index=signins result=failure | stats count by user | sort -count | head 3'`"
+      ],
+      "solution": "```\nspl 'index=signins result=failure | stats count by user | sort -count | head 3'\n```\n\nThe second one has less than ten. When the first one is that far from the second one, there is a story behind it."
+    },
+    {
+      "id": "hour",
+      "points": 10,
+      "side": "detect",
+      "key": "hour",
+      "ask": "In which hour of the day were there the most failures? Write only the two digits of the hour, as they are in `_time`.",
+      "hints": [
+        "It is the `timechart` of the example, with the other result.",
+        "`spl 'index=signins result=failure | timechart span=1h count'`. Look for the biggest number.",
+        "In `2027-07-12T09:00:00Z`, the hour is `09`."
+      ],
+      "solution": "```\nspl 'index=signins result=failure | timechart span=1h count'\n```\n\nIn the middle of the night, when nobody works. There is another high hour in the afternoon, and you will find out what it is."
+    },
+    {
+      "id": "country",
+      "points": 15,
+      "side": "detect",
+      "key": "country",
+      "review": true,
+      "ask": "In KQL: from which **country** did somebody log in only once in the whole day, with `success`?",
+      "hints": [
+        "First keep the successes. Then count by country.",
+        "`summarize count() by Country`, and then the smallest first.",
+        "`kql 'Signins | where Result == \"success\" | summarize count() by Country | sort by count_ asc'`"
+      ],
+      "solution": "```\nkql 'Signins | where Result == \"success\" | summarize count() by Country | sort by count_ asc'\n```\n\nIt could be a person on holiday. Look at who it was before you decide:\n\n```\nkql 'Signins | where Result == \"success\" | summarize count() by Country, User | sort by count_ asc | take 3'\n```\n\nIt is the same user as in the first question. Many failures at night and one success, from a place where we have nobody."
+    },
+    {
+      "id": "shells",
+      "points": 10,
+      "side": "detect",
+      "key": "shells",
+      "ask": "How many times did PowerShell start that day? Write the number.",
+      "hints": [
+        "Change one word in the question that gave zero.",
+        "`contains` looks for the piece anywhere.",
+        "`kql 'Processes | where Program contains \"shell\"'`, and look at the number of rows at the end. With `| count` at the end, you get only the number."
+      ],
+      "solution": "```\nkql 'Processes | where Program contains \"shell\" | count'\n```\n\n`where Program == \"powershell.exe\"` is also good, and faster. But only if you know the whole name."
+    },
+    {
+      "id": "spray",
+      "points": 15,
+      "side": "detect",
+      "key": "spray",
+      "review": true,
+      "ask": "One address has tried with more **different people** than any other. Which address is it?",
+      "hints": [
+        "You want one line for each address, with the number of different users.",
+        "In SPL, `stats dc(user) as people by address`. In KQL, `summarize People = dcount(User) by Address`.",
+        "`spl 'index=signins | stats dc(user) as people by address | sort -people | head 3'`"
+      ],
+      "solution": "```\nspl 'index=signins | stats dc(user) as people by address | sort -people | head 3'\n```\n\nTwenty-four people, and once each. For each account, it was one failure, as if somebody had pressed the wrong key. And it never got in: `spl 'index=signins result=success | stats count by address | sort -count | head 40'` does not have it."
+    },
+    {
+      "id": "rule",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-rule.sh"
+      },
+      "ask": "Write in `~/rule.kql` the translation of the rule. I will try it with other records, invented for this.",
+      "hints": [
+        "Three lines: the table, a `summarize` with two calculations, and a `where`.",
+        "The two calculations are separated by a comma, and `by Address` goes at the end: `summarize Failures = countif(Result == \"failure\"), Ok = countif( … ) by Address`.",
+        "The last line is `| where Failures > 20 and Ok > 0`. In KQL, `and` is in small letters."
+      ],
+      "solution": "```kql\nSignins\n| summarize Failures = countif(Result == \"failure\"), Ok = countif(Result == \"success\") by Address\n| where Failures > 20 and Ok > 0\n```\n\nYou have not translated words. You have understood what the rule wanted, and said it again. That is why it is good to have a sentence in plain language next to each rule."
+    },
+    {
+      "id": "office",
+      "points": 10,
+      "side": "detect",
+      "key": "office",
+      "ask": "With the records of Lantern, your rule gives two addresses. One is the attacker. Which one is innocent?",
+      "hints": [
+        "`kql -f ~/rule.kql`. Look at the column of the successes: which one looks like a normal life?",
+        "How many different people are behind each one? And in which hours?",
+        "It is the one with hundreds of successes, from Portugal: `kql 'Signins | where Country == \"Portugal\" | summarize dcount(User) by Address'`"
+      ],
+      "solution": "The one with hundreds of successes. It is the office of Porto: thirteen people who go out to the internet through **one** single address. Each one makes a mistake two or three times a day, and together they are more than twenty.\n\nThe rule is well written, and it is wrong. It believed that one address is one person. One way out is to ask it for failures by address **and** by user. If you hide the address of Porto instead, the day that somebody attacks from there you will not see it."
+    },
+    {
+      "id": "back",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-back.sh"
+      },
+      "ask": "Write in `~/rule.spl` the same rule for Splunk. Try it with `spl -f ~/rule.spl`.",
+      "hints": [
+        "Four lines: search, cut the time, count and keep. The condition of the first `where` goes in the search.",
+        "In `stats` there are two fields after `by`: `address, _time`. And you count people, not lines.",
+        "`index=signins result=failure`, then `| bin _time span=1h`, then `| stats dc(user) as people by address, _time`, and then `| where people > 10`"
+      ],
+      "solution": "```spl\nindex=signins result=failure\n| bin _time span=1h\n| stats dc(user) as people by address, _time\n| where people > 10\n```\n\nThis one does not give the office of Porto: there are many people there too, but they do not all make a mistake in the same hour. The hour is what tells a habit from an attack."
+    },
+    {
+      "id": "program",
+      "points": 10,
+      "side": "detect",
+      "key": "program",
+      "ask": "The user of the first question started a program that nobody else in the company has. What is it called?",
+      "hints": [
+        "In the records of `processes`, keep only that user, and count by program.",
+        "`kql 'Processes | where User == \"NAME\" | summarize Times = count() by Program | sort by Times asc'`, with the name in place of `NAME`.",
+        "It appears only once, and its name looks like one of the system. PowerShell started it."
+      ],
+      "solution": "With the name of the user in its place, `Processes`, `where User ==`, `summarize count() by Program, Parent`, and the smallest first. It appears once, and its parent is `powershell.exe`, which was started by the mail program. You know that chain from **Windows Remembers**."
+    },
+    {
+      "id": "destination",
+      "points": 15,
+      "side": "detect",
+      "key": "destination",
+      "review": true,
+      "ask": "And from the computer of that user, which **destination** received the most data?",
+      "hints": [
+        "The column `host` of `processes` says which computer it is.",
+        "In `network`, keep only that computer, add up the bytes for each destination, and put the biggest one first.",
+        "`kql 'Network | where Host == \"pc-00\" | summarize Sent = sum(Bytes) by Destination | top 3 by Sent'`, with its computer in place of `pc-00`."
+      ],
+      "solution": "With its computer in place, `Network | where Host == … | summarize Sent = sum(Bytes) by Destination | top 3 by Sent`.\n\nIf you had asked for the whole company, the first one would have been the copy of every night, with a lot more. *A lot* means nothing without *for this computer*."
+    },
+    {
+      "id": "outside",
+      "points": 20,
+      "side": "detect",
+      "ask": "Play one case of KC7. Then write: the question that cost you the most, in KQL; what it was looking for, in one sentence; and the same question in SPL.",
+      "model": "For example:\n\n**The question.**\n\n```kql\nEmail | where sender has \"invoice\" | summarize count() by recipient | sort by count_ desc\n```\n\n**In words.** Who in the company received the most emails from an address with that word?\n\n**In SPL.** \n\n```spl\nindex=email sender=*invoice* | stats count by recipient | sort -count\n```\n\nCompare it with yours in three things. Does the sentence say what you wanted to **know**, and not what the commands do? Did you change `==` for `=`, and the names of the fields? And did you think about the difference between `has` and an asterisk? They are not exactly the same: `has` wants the whole word.\n\nSave it. When somebody asks you in an interview if you know KQL, a case that you can explain is worth more than a yes."
+    }
+  ]
+}

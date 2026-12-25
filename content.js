@@ -41,7 +41,7 @@ export function loadRooms() {
 }
 
 // The exercises of other platforms: the ones that each lesson links to, and the blocks of rooms/practice.json.
-const PLATFORMS = { "portswigger.net": "PortSwigger", "tryhackme.com": "TryHackMe", "pwn.college": "pwn.college", "academy.hackthebox.com": "HTB Academy", "www.offsec.com": "OffSec" };
+const PLATFORMS = { "portswigger.net": "PortSwigger", "tryhackme.com": "TryHackMe", "pwn.college": "pwn.college", "academy.hackthebox.com": "HTB Academy", "www.offsec.com": "OffSec", "kc7cyber.com": "KC7", "bots.splunk.com": "Splunk" };
 export function outside() {
   const item = (title, url, price) => ({ title, url, price, by: PLATFORMS[new URL(url).hostname] }), seen = new Set();
   const once = (items) => items.filter((i) => !seen.has(i.url) && seen.add(i.url));

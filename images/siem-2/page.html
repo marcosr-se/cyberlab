@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Lantern records</title>
+<style>
+:root { color-scheme: dark; --line: #2b3a36; --soft: #9fb3ad; --green: #35c46b; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b1311; color: #e8f0ed; font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+h1 { font-size: 1.25rem; margin: 0 0 1rem; }
+fieldset { border: 0; padding: 0; margin: 0 0 .75rem; display: flex; gap: 1.25rem; }
+input[type=radio] { accent-color: var(--green); }
+textarea { width: 100%; font: 15px/1.6 ui-monospace, monospace; background: #111d1a; color: inherit; border: 1px solid var(--line); border-radius: 6px; padding: .75rem; resize: vertical; }
+textarea:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+button { font: inherit; font-weight: 600; background: var(--green); color: #06120c; border: 0; border-radius: 6px; padding: .5rem 1.25rem; margin: .5rem 1rem .5rem 0; cursor: pointer; }
+.soft, dd { color: var(--soft); }
+.wrap { overflow-x: auto; }
+table { border-collapse: collapse; margin-top: .5rem; font: 14px/1.5 ui-monospace, monospace; }
+th, td { text-align: left; padding: .3rem 1.25rem .3rem 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td.n, th.n { text-align: right; }
+.error { color: #ffb4a8; }
+dl { margin: .25rem 0 1rem; font: 14px/1.6 ui-monospace, monospace; } dt { float: left; clear: left; min-width: 8rem; } dd { margin-left: 8rem; }
+</style>
+<main>
+<h1>Lantern records, 12 July 2027</h1>
+<form>
+<fieldset><label><input type="radio" name="lang" value="spl" checked> Splunk (SPL)</label><label><input type="radio" name="lang" value="kql"> Microsoft (KQL)</label></fieldset>
+<dl id="tables"></dl>
+<textarea rows="4" aria-label="Your question" spellcheck="false" autocapitalize="off"></textarea>
+<button>Search</button><span class="soft">or Control + Enter</span>
+</form>
+<p id="said" class="soft" role="status"></p><div class="wrap" id="result"></div>
+</main>
+<script>
+const $ = (s) => document.querySelector(s), box = $("textarea"), kept = { spl: "index=signins | head 5", kql: "Signins | take 5" };
+let lang = "spl", tables;
+const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text ?? ""; if (cls) e.className = cls; return e; };
+const names = () => $("#tables").replaceChildren(...Object.entries(tables[lang]).flatMap(([t, c]) => [el("dt", lang === "spl" ? `index=${t}` : t), el("dd", c.join(", "))]));
+for (const r of document.querySelectorAll("[name=lang]")) r.onchange = () => { kept[lang] = box.value; lang = r.value; box.value = kept[lang]; names(); };
+async function ask(event) {
+  event?.preventDefault();
+  let a; try { a = await (await fetch("/", { method: "POST", body: JSON.stringify({ lang, text: box.value }) })).json(); } catch { a = { error: "The machine does not answer. Is it still on?" }; }
+  $("#said").textContent = a.error ?? `${a.total} ${a.total === 1 ? "row" : "rows"}${a.total > a.rows.length ? `. Here are the first ${a.rows.length}` : ""}`;
+  $("#said").className = a.error ? "error" : "soft";
+  if (a.error) return $("#result").replaceChildren();
+  const table = el("table"), head = el("tr"), number = a.columns.map((_, i) => a.rows.length > 0 && a.rows.every((r) => r[i] === null || typeof r[i] === "number"));
+  a.columns.forEach((c, i) => head.append(el("th", c, number[i] ? "n" : "")));
+  table.append(head, ...a.rows.map((r) => { const tr = el("tr"); r.forEach((v, i) => tr.append(el("td", v, number[i] ? "n" : ""))); return tr; }));
+  $("#result").replaceChildren(table);
+}
+$("form").onsubmit = ask;
+box.onkeydown = (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) ask(e); };
+fetch("/tables").then((r) => r.json()).then((t) => { tables = t; box.value = kept.spl; names(); });
+</script>
+</html>

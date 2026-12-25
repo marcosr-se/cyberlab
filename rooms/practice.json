@@ -1,6 +1,9 @@
 {
 "checked": "2026-12-25",
 "blocks": [
+{ "id": "out-hunting", "after": "siem-2", "title": "Cases for whoever defends", "why": "Whole stories in real records, with the real languages.", "items": [
+  ["KC7: the cyber detective game", "https://kc7cyber.com/", "free"],
+  ["Boss of the SOC", "https://bots.splunk.com/", "see its page"] ] },
 { "id": "out-exploits", "after": "services-2", "title": "Known flaws and public exploits", "why": "How a public exploit is found, read and tried, on machines that are there for it.", "items": [
   ["Vulnerabilities 101", "https://tryhackme.com/room/vulnerabilities101", "free"],
   ["Vulnversity", "https://tryhackme.com/room/vulnversity", "free"],
