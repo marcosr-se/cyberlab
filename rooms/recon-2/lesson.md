@@ -122,6 +122,11 @@ Compare that list with what the company believes that it has. You did the same w
 
 You can look at this list for any real website in [crt.sh](https://crt.sh). To read it is not to touch the machine.
 
+Two more public books, for the exams and for the day when you do it with permission:
+
+- **WHOIS** (and **RDAP**, the modern one): who registered a name, when, and until when. Today the person is almost always hidden, but the dates say a lot. A bank with a name of last Tuesday is not a bank.
+- **Virtual hosts.** One machine can serve twenty websites, and it chooses by the name that the browser says. So a name that you find in the certificates may be a different website at the same address, even if you only see one by going to its number.
+
 ## The job advertisement
 
 ```run

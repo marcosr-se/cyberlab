@@ -369,6 +369,8 @@ This lab does it too: look at `.github/workflows` in its repository.
 
 [[tag]]
 
+All this looks at the code while it sleeps. It is called **SAST**, *static analysis*. There is a second guard, that starts the website in a test machine and knocks on it from outside: **DAST**, *dynamic analysis*. The best-known free one is [ZAP](https://www.zaproxy.org/). The first one says in which line the mistake is, and shouts too much. The second one only finds what it manages to reach, but what it finds is real. Companies put both, and the second one only against their own test machine.
+
 ## What you can do now
 
 You can read the history of a repository, and close a key that has escaped in the right order. You can write a rule that understands Java. And you can put both at the door, so that nobody has to remember.

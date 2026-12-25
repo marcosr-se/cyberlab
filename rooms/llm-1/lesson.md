@@ -168,6 +168,8 @@ There is a combination to be afraid of: it reads things from strangers, it sees 
 
 This is also for you. The assistants that help you to write programs read files and web pages, and they start commands. Give them only the folder that they need, and read what they are going to do before you say yes. You are the `Sara` of that program.
 
+You will hear one name more, **MCP**, *Model Context Protocol*. It is a common plug: with it, any assistant can use the tools that somebody else has written. Look at it with the same four questions, and with one more: **who wrote the plug?** The assistant reads the description of each tool, and a description is also a text from a stranger. So you install the ones that you need, from somebody that you know, with a fixed version, and each one with its own small key.
+
 Answer Omar, give him his order back, and tell Bruno nothing. He has not done anything wrong.
 
 Write your five lines in the notebook. The web goes on in **Pages Made of Pieces**. And the exam of the stage is **Gate 5: The Audit**: for that one you also need **Code You Did Not Write** and **Thinking Before Coding**, so do them first if you have not yet.
