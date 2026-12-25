@@ -1006,13 +1006,9 @@
    "mode": "G",
    "kind": "own",
    "needs": [
+    "llm-1",
     "threat-1",
-    "supply-1",
-    "ssrf-1",
-    "xxe-1",
-    "deser-1",
-    "logic-1",
-    "errors-1"
+    "supply-1"
    ],
    "topics": [
     "codereview",

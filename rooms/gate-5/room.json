@@ -1,0 +1,149 @@
+{
+  "about": "A workshop wants to connect to the shop, and the director asks you if it is safe. Read its code, its papers and its month of records, and sign the answer.",
+  "machine": {
+    "web": "target",
+    "targets": [
+      {
+        "name": "target",
+        "image": "gate-5",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "root@target",
+      "container": "target",
+      "user": "root",
+      "side": "fix"
+    }
+  ],
+  "commands": [],
+  "tasks": [
+    {
+      "id": "threats",
+      "points": 20,
+      "side": "learn",
+      "model": "Compare the pieces:\n\n| What is worth something | Who | Door |\n|---|---|---|\n| the money of the coupons | a customer who is clever | `/coupon` |\n| the addresses and the notes about the customers | another customer, a competitor | `/repair`, and what the app of the telephone asks for |\n| what the workshop can reach from inside | anybody | `/photo`, because it goes where it is told |\n| the machine | anybody | the two pages that open files: `/parts` and `/draft/open` |\n\n> *First I will look at* `/photo`*,* `/draft/open` *and* `/parts`*: they do not ask for any account, and they take something from outside and do things with it.*\n\nDid you notice that Lantern Supplies is in the list too? When the two programs are connected, **whoever comes into the workshop is one step nearer to the shop**. It is the reason for this audit, and it has to be in the answer.",
+      "ask": "Write a small threat model, in ten lines: what is worth something here, who would want it, through which doors they could come in, and which three things you are going to look at first. Do it **before** you open the code."
+    },
+    {
+      "id": "outside",
+      "points": 40,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-outside.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "There are three doors where something that comes from outside gives orders to the workshop, **without any account**. Close the three. The honest photos, lists and drafts have to go on working, also the old drafts and the short addresses.",
+      "hints": [
+        "Rooms: **The Obedient Server**, **Dangerous Documents** and **Objects You Should Not Trust**.",
+        "The photo is protected, but only before the first trip. How many trips can there be? The other two are the ones that open files. Look at what happens **before** the line that seems to be the protection.",
+        "`photo`: the lookup and the `inside` go into the loop, before each `Street.get`. `parts`: `setFeature(\"http://apache.org/xml/features/disallow-doctype-decl\", true)`. `openDraft`: `in.setObjectInputFilter(ObjectInputFilter.Config.createFilter(\"Draft;!*\"))`, before `readObject`."
+      ],
+      "solution": "**The photo.** The question was good, and it was asked only once. After a jump, nobody asked it again:\n\n```java\nfor (int jump = 0; jump < 5; jump++) {\n    if (page.getHost() == null) return Web.page(400, \"We cannot go there\", BACK);\n    InetAddress address = Street.lookup(page.getHost());\n    if (inside(address)) return Web.page(400, \"We cannot go there\", BACK);\n    Street.Answer answer = Street.get(address, page);\n    …\n```\n\n**The list of parts.**\n\n```java\nDocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();\nfactory.setFeature(\"http://apache.org/xml/features/disallow-doctype-decl\", true);\nDocument list = factory.newDocumentBuilder().parse(…);\n```\n\nEach part was escaped before it went to the page. That is good against another flaw, and it does nothing against this one.\n\n**The draft.**\n\n```java\nin.setObjectInputFilter(ObjectInputFilter.Config.createFilter(\"Draft;!*\"));\nDraft draft = (Draft) in.readObject();\n```\n\nThe `catch (ClassCastException …)` was the trap: it says *that is not a draft* when the other thing is already built."
+    },
+    {
+      "id": "people",
+      "points": 30,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-people.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "There are two more with the people who **have an account**: something that is written and nobody reads, and something that is said and nobody asked for. Repair the two.",
+      "hints": [
+        "Rooms: **Tokens and Trust** and **APIs Without a Face**.",
+        "Read `login` and `customer` one next to the other: what is put in the card, and what is looked at when it comes back? For the second one, compare what the app shows, which is in its comment, with what it is sent.",
+        "`customer`: `String end = says.get(\"exp\"); if (end == null || Long.parseLong(end) < Instant.now().getEpochSecond()) return null;`. `apiRepair`: a new `Map` with only `number`, `what`, `status` and `price`."
+      ],
+      "solution": "**The card.** It said *one hour*, very clearly, in the line that makes it. In the one that reads it, there was nothing:\n\n```java\nString end = says.get(\"exp\");\nif (end == null || Long.parseLong(end) < Instant.now().getEpochSecond()) return null;\nreturn request.user = says.get(\"name\");\n```\n\nIt is the most human mistake of the seven. You see `exp` in the code, and you stop looking.\n\n**The app.**\n\n```java\nMap<String, String> answer = new LinkedHashMap<>();\nfor (String name : List.of(\"number\", \"what\", \"status\", \"price\")) answer.put(name, repair.get(name));\nreturn Web.json(200, Json.write(answer));\n```\n\nThe note about the customer went out with the rest. Imagine reading *always late to pay* about yourself."
+    },
+    {
+      "id": "rush",
+      "points": 30,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-rush.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "The last two are only seen on a bad day: when many people do the same thing at the same instant, and when a page fails. Repair the two. When something fails, the workshop has to go on knowing why.",
+      "hints": [
+        "Rooms: **Twice at the Same Time** and **When Errors Talk**.",
+        "In `coupon`, how much time is there between looking and writing it down? In `safely`, who reads that long text?",
+        "`if (!used.add(code)) return …409…;` before `askLantern`, and the other `used.add` disappears. In `safely`: the detail to `System.err`, with a reference, and to the visitor only the reference."
+      ],
+      "solution": "**The coupon.** To look and to write it down, in only one step, and before the call that takes time:\n\n```java\nif (!used.add(code)) return Web.page(409, \"That coupon has been used\", BACK);\naskLantern(code);\nmoney.merge(customer, 10, Integer::sum);\n```\n\nAnd if `askLantern` fails? Then the coupon is lost, and the customer complains. It is better than the other way round, but write it in the audit: they have to decide it.\n\n**The error.**\n\n```java\nString reference = UUID.randomUUID().toString();\nSystem.err.println(reference);\ne.printStackTrace();\nreturn Web.page(500, \"Something has gone wrong\", \"<p>Tell us this reference: \" + reference + \"</p>\" + BACK);\n```\n\nThe page of the error was escaped, and it was careful. It only spoke to the wrong person."
+    },
+    {
+      "id": "library",
+      "points": 15,
+      "side": "learn",
+      "key": "library",
+      "review": true,
+      "ask": "Which library do they have in a version with a known flaw? Write its name.",
+      "hints": [
+        "Room: **Code You Did Not Write**.",
+        "For each line of `advisories.txt`, look for that name in `pom.xml`. *Before 2.10.0* means that 2.9.1 is old, because 9 is smaller than 10.",
+        "In some, the version is newer than it seems: 2.12.0 is after 2.9.4. In others it is exactly the repaired one. And there are two names in the list that they do not use."
+      ],
+      "solution": "For each name of `advisories.txt`: `grep NAME pom.xml`, and compare number by number, and not as if it were a decimal.\n\nOnly one has a second number that is smaller. With the text, or as a decimal, three others seemed old, and they are not.\n\nIn the audit, write also **what** the flaw is, and if the workshop uses that part. If you cannot know it, say so, and ask them to update it: it is cheap."
+    },
+    {
+      "id": "twice",
+      "points": 15,
+      "side": "detect",
+      "key": "twice",
+      "review": true,
+      "ask": "One customer was paid more than once with the same coupon. Who?",
+      "hints": [
+        "Room: **Twice at the Same Time**.",
+        "A `409` is somebody who tries it again later, and it does not matter. Look for the same coupon with several `200`.",
+        "`grep ' 200$' /var/log/site/coupons.log | cut -d' ' -f3,4 | sort | uniq -d`"
+      ],
+      "solution": "`grep ' 200$' /var/log/site/coupons.log | cut -d' ' -f3,4 | sort | uniq -d`\n\nThey are in the same second. A person does not press a button five times in one second: either it was a program, or a telephone that was stuck. Ask before you accuse.\n\nThere is another customer who used a lot of coupons, and all of them were different. It is only a good customer."
+    },
+    {
+      "id": "inside",
+      "points": 15,
+      "side": "detect",
+      "key": "inside",
+      "review": true,
+      "ask": "Somebody made the workshop bring something from **inside** of its network. Write their address.",
+      "hints": [
+        "Room: **The Obedient Server**.",
+        "Many people write an address of their own house by mistake, and the workshop says `400`. Look for the one that was answered.",
+        "`grep ' 192.168.*200$' /var/log/site/photos.log`"
+      ],
+      "solution": "`grep ' 192.168.*200$' /var/log/site/photos.log`\n\nLook at all their lines, with `grep`: first they tried to go directly, two times, and there was a `400`. Half an hour later they came back with a short address. In that half hour, they understood how the protection worked.\n\nWhat they saw was the stock panel, with the code of the back door. It is not only a finding for the report: it is a telephone call, today."
+    },
+    {
+      "id": "mystery",
+      "points": 35,
+      "side": "attack",
+      "model": "What matters is how you arrived:\n\n| What I saw first | What I thought | How I confirmed it | The title |\n|---|---|---|---|\n| a button *Check stock* with an address inside | SSRF | I changed the address for one of mine, and the answer changed | … |\n| the cookie begins with `eyJ` | JWT | I changed one letter of the middle, and I was still inside | … |\n\nWith this level, the first idea is often good and the first try does not work, because there is a protection. Did you leave the idea too early, or did you ask *what is it that they are looking at?* It is the same question that you asked with `photo`.\n\nCount also the time. If one has taken you more than an hour, write what you did not know. That is your list for next week.",
+      "ask": "Solve two mystery labs of the level Practitioner. For each one, write: what you saw first, what you thought that it was, how you confirmed it, and what the title was in the end."
+    },
+    {
+      "id": "audit",
+      "points": 45,
+      "side": "learn",
+      "model": "Compare the pieces:\n\n> **We can connect to Vega Repairs when they put these repairs in place, and not before.** *They are written and tested, and it is one day of work.*\n>\n> *The program is well made in general. I found seven mistakes. With three of them, anybody, without an account, could read files of the workshop, change its board, or use it to look at machines of its network. When we connect, one of those machines will be ours.*\n>\n> *During the month of the tests, two things happened: somebody from outside saw the panel of the stock, with the code of the back door (the 12th of June), and one customer was paid several times with the same coupon.*\n>\n> *Today: Vega has to change the code of the door and the secret of the cards. This week: the seven repairs, and update the library …. Before signing: I look at it again, for half a day.*\n>\n> *I have not looked at: their computers, their network, the app of the telephone, or how they keep their backups. I only had the code of the website and one month of records.*\n\n| | Where | What somebody can do | How serious | Repair |\n|---|---|---|---|---|\n| 1 | `openDraft` | build any object of the program with a file | very high | filter of classes |\n| 2 | `photo` | reach the machines from inside with a jump | high | look at each trip |\n| 3 | `parts` | read files with a list of parts | high | without `DOCTYPE` |\n| 4 | `coupon` | be paid several times | medium | one step |\n| 5 | `customer` | a card is good for ever | medium | look at `exp` |\n| 6 | `apiRepair` | read the notes about oneself, and telephones | medium | only four fields |\n| 7 | `safely` | read how the program is inside | low | a reference |\n\nLook at yours: is the answer in the first line? Is there a sentence that says what is good? And the most forgotten one: **what you have not looked at**. Without it, the director will think that you have looked at everything, and one day that will be your problem.",
+      "ask": "Write the audit for the director of Lantern Supplies, who does not program, and with a table at the end for the programmer of the workshop. First line: can we connect? Then, what you found, what happened during the month, what you did **not** look at, and what has to be done and by whom. About twenty lines."
+    }
+  ]
+}
