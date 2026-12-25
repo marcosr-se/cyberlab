@@ -84,6 +84,7 @@
 | arch-1 | a flat network and the blast radius, OSI, zones and deny by default, DHCP, IPv6 as a second door, ARP and somebody in the middle, Wi-Fi and the evil twin, VPN against zero trust, OT |
 | iac-1 | reading Terraform (`resource`, `var`), the state and its secrets, `plan` before `apply` and what `-/+` destroys, a Deployment without root and without the machine, a `Secret` is base64, `cluster-admin`, `tf-check` and `yaml-check` |
 | cms-1 | looking after a CMS: which extension today, switched off is not gone, comparing with the original (`diff -rq`), a program among the photos, an administrator nobody knows, `wp-config.php`, the order of an update |
+| pivot-1 | segmentation and the machine with a foot on each side, `ssh -J`, `scp`, a tunnel with `-L` (and what `-R` and `-D` are), `Match User` with `PermitOpen`, a firewall by address on the machine behind, a crossing at night, DNS tunnelling, the jump host |
 | threat-1 | drawings with their borders of trust, STRIDE, the four answers to a threat, misuse stories, requirements that can be tested |
 
 ## Words

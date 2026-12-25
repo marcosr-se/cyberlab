@@ -1,0 +1,15 @@
+# Settings of the SSH server of the website
+Port 22
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+UsePAM yes
+X11Forwarding no
+PrintMotd no
+AcceptEnv LANG LC_*
+Subsystem sftp /usr/lib/openssh/sftp-server
+
+# May people use this machine as a bridge? yes, no, local
+AllowTcpForwarding yes
+
+# Rules for one person go at the end of the file: Match User NAME

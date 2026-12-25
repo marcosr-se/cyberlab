@@ -1,0 +1,190 @@
+{
+  "about": "The salaries are on a network that nobody can reach from the street. Cross it with permission, see who else could, and build the second wall.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "pivot-1",
+        "ips": {
+          "front": 10,
+          "back": 10
+        }
+      },
+      {
+        "name": "office",
+        "image": "pivot-1-office",
+        "ips": {
+          "back": 20
+        },
+        "firewall": true
+      },
+      {
+        "name": "laptop",
+        "image": "pivot-1-laptop",
+        "ips": {
+          "front": 30
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {"label":"ada@laptop","container":"laptop","user":"ada","side":"learn"},
+    {"label":"root@target","container":"target","user":"root","side":"fix"},
+    {"label":"root@office","container":"office","user":"root","side":"fix"}
+  ],
+  "commands": [
+    ["nc -z -w 1 MACHINE PORT","knocks at a port, sends nothing and comes back"],
+    ["ssh -J USER@BRIDGE USER@MACHINE","goes into a machine through another one"],
+    ["ssh USER@MACHINE 'COMMAND'","runs one command there, and comes back"],
+    ["curl -m 3 URL","gives up if there is no answer in 3 seconds"],
+    ["scp USER@MACHINE:FILE .","brings a file here"],
+    ["scp -J USER@BRIDGE USER@MACHINE:FILE .","brings a file here, through another machine"],
+    ["ssh -fN -L 8080:MACHINE:80 USER@BRIDGE","a tunnel: my port 8080 comes out at port 80 of that machine"],
+    ["pkill -f TEXT","ends the programs that have that text in their command"],
+    ["AllowTcpForwarding no","SSH: nobody makes tunnels through this machine","code"],
+    ["Match User NAME","SSH: from here on, only for this person","code"],
+    ["PermitOpen MACHINE:22","SSH: the only place where a tunnel may go","code"],
+    ["ip saddr 192.0.2.7 tcp dport { 25, 110 } accept","lets one address in, at two ports","code"],
+    ["grep -o '[^.]*\\.[^.]*$' FILE","only the last two pieces of a name"]
+  ],
+  "tasks": [
+    {
+      "id": "extra",
+      "points": 10,
+      "side": "detect",
+      "key": "extra",
+      "review": true,
+      "ask": "One port of the office answers, and `README.txt` does not speak of it. Which one? Write the number.",
+      "hints": [
+        "Do it in the tab `root@target`. From the laptop there is no road.",
+        "The loop writes four numbers.",
+        "Three of them are in `README.txt`, under *What the office offers*."
+      ],
+      "solution": "The loop writes four numbers, and `README.txt` explains 22, 80 and 5432. The other one is the draw of a Christmas dinner, from 2021.\n\nInside a network that nobody can reach, nobody looks at what is left on. It is the first thing that somebody who arrives there finds."
+    },
+    {
+      "id": "sees",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "10.13.38.10"
+      ],
+      "review": true,
+      "ask": "Ada sits at the laptop. From which address does the **office** see her arrive?",
+      "hints": [
+        "`SSH_CONNECTION` has four pieces: from which address, from which port, to which address, to which port.",
+        "It is the first one.",
+        "Look for it in the drawing: whose is it?"
+      ],
+      "solution": "`10.13.38.10`, the website. The laptop does not appear anywhere.\n\nKeep it, because it decides the rest of the room: **a wall sees machines, and not people**. For the office, Ada and whoever has taken the website arrive from the same place. Only the key tells them apart."
+    },
+    {
+      "id": "good",
+      "points": 10,
+      "side": "detect",
+      "key": "good",
+      "ask": "Which copy is the same as the report of the office? Write `monday`, `tuesday` or `friday`.",
+      "hints": [
+        "The first command gives you the hash of the good one.",
+        "The other one gives three. Which one is the same?",
+        "The first five or six characters are enough to compare."
+      ],
+      "solution": "The one with the same hash. In the other two only one number has changed, and by eye you would not have found it in an hour.\n\nWhen you take a file from a machine as evidence, you write its hash **before** it travels, and compare it when it arrives."
+    },
+    {
+      "id": "code",
+      "points": 10,
+      "side": "learn",
+      "key": "code",
+      "ask": "What is the code of the day in the panel?",
+      "hints": [
+        "You need the tunnel open: `ssh -fN -L 8080:office:80 ada@target`.",
+        "If it says that the address is already in use, the tunnel was already there.",
+        "`curl http://localhost:8080/`, on the laptop."
+      ],
+      "solution": "```\nssh -fN -L 8080:office:80 ada@target\ncurl http://localhost:8080/\n```\n\nThe panel has no password, because *it cannot be seen from outside*. That sentence is behind half of the serious incidents. A page with the salaries asks who you are, wherever it is."
+    },
+    {
+      "id": "bridge",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "laptop",
+        "script": "check-bridge.sh",
+        "user": "ada"
+      },
+      "ask": "In the tab `root@target`: nobody makes tunnels, except Ada, and only to port 22 of the office. The company of the photos has to go on coming in to leave its files.",
+      "hints": [
+        "Change `yes` to `no` in the line that is already there. Then, at the end of the file, a `Match` for Ada.",
+        "Copy the example, with `ada` and with `office:22`.",
+        "`sshd -t` says nothing if it is right. Then `station restart ssh`."
+      ],
+      "solution": "```\nAllowTcpForwarding no\n\nMatch User ada\n    AllowTcpForwarding local\n    PermitOpen office:22\n```\n\n`sshd -t && station restart ssh`\n\nThe name has to be written as Ada writes it: `office`, and not its number. SSH compares the text.\n\nAnd for the photos there is one more step, which you can find in `man sshd_config`: `ForceCommand internal-sftp`. With it they leave files and do not even have a terminal."
+    },
+    {
+      "id": "wall",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-wall.sh"
+        },
+        {
+          "where": "office",
+          "script": "load-wall.sh"
+        },
+        {
+          "where": "target",
+          "script": "check-wall.sh"
+        },
+        {
+          "where": "laptop",
+          "script": "check-ada.sh",
+          "user": "ada"
+        }
+      ],
+      "ask": "In the tab `root@office`: from the website, only ports 22 and 5432 answer. From anywhere else, nothing. The shop has to go on knowing how many lamps there are.",
+      "hints": [
+        "Two changes: the policy of the chain, and one rule.",
+        "The website arrives from its foot in the office: `10.13.38.10`.",
+        "`policy drop;` and `ip saddr 10.13.38.10 tcp dport { 22, 5432 } accept`. Then `nft -f /etc/nftables.conf`."
+      ],
+      "solution": "```\ntype filter hook input priority 0; policy drop;\n…\nip saddr 10.13.38.10 tcp dport { 22, 5432 } accept\n```\n\nand `nft -f /etc/nftables.conf`.\n\nWith one rule you have closed the panel, the draw of 2021, and whatever somebody leaves on next year. That is the good thing about `drop`: it also works for what you do not know."
+    },
+    {
+      "id": "long",
+      "points": 15,
+      "side": "detect",
+      "key": "long",
+      "review": true,
+      "ask": "One conversation is neither the website, nor Ada working, nor the backup. When did it begin? Write the day and the hour as they are in the record, for example `2027-09-21 10:15`.",
+      "hints": [
+        "The backup goes to `192.0.2.50`. Leave those lines out.",
+        "Look at port 22. At what time does Ada work?",
+        "It is in the early morning, and it **received** hundreds of millions of bytes: `grep ' 22 ' /var/log/bridge/crossings.log | sort -k8 -n | tail -3`."
+      ],
+      "solution": "`grep ' 22 ' /var/log/bridge/crossings.log | sort -k8 -n | tail -3`\n\nThe last one. Port 22, between two and five in the morning, about an hour, and more than 400 MB that go from the office to the website. When Ada works, not even one passes.\n\nIt came in with a key that was right, so no alarm rang. The next question is whose key, and that is in the log of SSH of the office. If the machine of Ada was switched off, her key is no longer only hers."
+    },
+    {
+      "id": "names",
+      "points": 15,
+      "side": "detect",
+      "key": "names",
+      "ask": "To which domain does the office send something hidden in its questions? Write only the last two pieces, such as `mine.example`.",
+      "hints": [
+        "`tail -5` already shows you a strange name.",
+        "The count has three lines. Two of them are normal: ours, and the updates.",
+        "It is the one with more than two hundred questions, all different."
+      ],
+      "solution": "The one with more than two hundred. `security.debian.example` is asked for again and again, always the same. Here each question is different, because each one carries another piece.\n\nLook at the length as well: a name for people has ten or fifteen letters. This rule, *many different names below the same domain*, is one of the first that you should have in a SIEM."
+    },
+    {
+      "id": "plan",
+      "points": 20,
+      "side": "learn",
+      "ask": "Ada has money for one more small machine, and an afternoon. How would you change the drawing so that the website is no longer the bridge? Say what the new machine has, who comes in and how, which rule changes on the office, and what the website keeps.",
+      "model": "**A machine only for crossing**, a *jump host* or *bastion*. It has SSH and nothing else: no website, no panel, no files. As it does one thing, it has little to update and its log is easy to read.\n\n**Who comes in.** Only the people who look after the machines, each one with their own key and a second step. From the VPN or from the address of our office, and not from the whole internet. The company of the photos, no: they go on leaving their files on the website.\n\n**On the office**, the rule is split in two:\n- from the website, only 5432\n- from the jump host, only 22\n\n**The website** keeps its foot in the office for the stock, and nothing more. It loses the account of Ada for crossing: `AllowTcpForwarding no`, without exceptions. If it falls, what can be reached from it is a number of lamps.\n\n**And I watch it.** A conversation from the website to port 22 of the office should never exist any more. So that alarm can wake somebody up, because it does not ring for nothing.\n\n(Did you split the rule? If the website still reaches port 22, you have bought a machine and changed nothing. And did you think of the panel, which still does not ask who you are?)"
+    }
+  ]
+}

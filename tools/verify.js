@@ -124,8 +124,9 @@ async function solve(room) {
     }
     for (const t of room.tasks.filter((x) => kind(x) === "answer")) test(`${t.id}: solved`, isCorrect(t, got[t.id], live), `got ${got[t.id]}, expected ${t.key ? live[t.key] : t.answers}\n${r.err}`);
     if (checks.length) {
-      // A fix lives in the target, or in the attack box when the work was done there.
-      for (const [file, where] of [["fix.sh", "target"], ["fix-attackbox.sh", "attackbox"]].filter(([f]) => fs.existsSync(path.join(room.dir, f)))) {
+      // fix.sh repairs the target, and fix-NAME.sh the machine with that name.
+      for (const file of fs.readdirSync(room.dir).filter((f) => /^fix(-\w+)?\.sh$/.test(f)).sort()) {
+        const where = file.match(/^fix-(\w+)/)?.[1] ?? "target";
         const fix = await lab.runScript(where, path.join(room.dir, file), "root");
         test("the model fix runs", fix.code === 0, fix.err + fix.out);
       }

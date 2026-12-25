@@ -1,0 +1,5 @@
+# In the lab each machine is new every time, so its key is accepted the first time that it is seen.
+Host *
+  StrictHostKeyChecking accept-new
+  LogLevel ERROR
+  ConnectTimeout 5

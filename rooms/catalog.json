@@ -576,7 +576,7 @@
    "stage": 3,
    "title": "Through the Wall",
    "hours": 2.5,
-   "mode": "LAFD",
+   "mode": "LFD",
    "kind": "own",
    "needs": [
     "cms-1"
