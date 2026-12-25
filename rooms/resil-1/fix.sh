@@ -1,5 +1,5 @@
 cd /home/student/fire
-for f in $(ls copies/*.tgz | sort -r); do [ "$(tar xzOf $f orders.csv 2>/dev/null | tail -1 | cut -d, -f1)" = END ] && break; done
+for f in $(ls copies/*.tgz | sort -r); do tar tzf $f > /dev/null 2>&1 && [ "$(tar xzOf $f orders.csv 2>/dev/null | tail -1 | cut -d, -f1)" = END ] && break; done
 tar xzf $f -C shop
 cat > backup.sh <<'B'
 #!/bin/bash

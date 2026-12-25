@@ -52,7 +52,7 @@ tar xzOf copies/2027-09-04.tgz orders.csv | tail -2
 
 Three files. And the program of the shop is well made: when it finishes writing the orders, it puts a last line, `END`, with how many there are. If that line is missing, the file is cut.
 
-So a good copy passes three questions: *does it open?*, *is everything there?*, and *does it reach the end?*
+So a good copy passes three questions: *does it open without an error?*, *is everything there?*, and *does it reach the end?* Ask the three of each one. If `tar` complains, it is broken, even if it shows you something.
 
 [[good]]
 
