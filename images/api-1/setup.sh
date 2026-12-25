@@ -15,8 +15,8 @@ echo "number,customer,what,price,cost,status,courier,phone" > orders.csv
 cost=$(n 6-17)
 for i in $(seq 1001 1090); do
   case $((RANDOM % 3)) in 0) what="ship lamp"; price=35 ;; 1) what="brass compass"; price=20 ;; 2) what=barometer; price=48 ;; esac
-  who=${people[$((1 + RANDOM % 15))]}; c=$((price / 2 - RANDOM % 5)); [ "$i" = 1042 ] && { who=lola; what="ship lamp"; price=35; c=$cost; }
-  echo "$i,$who,$what,$price,$c,${states[$((RANDOM % 3))]},${drivers[$((RANDOM % 4))]},6$(n 10000000-99999999)" >> orders.csv
+  who=${people[$((1 + RANDOM % 15))]}; c=$((price / 2 - RANDOM % 5)); [ "$i" = 1042 ] && { who=lola; what="ship lamp"; price=35; c=$cost; }; by=${drivers[$((RANDOM % 4))]}; [ "$i" = 1042 ] && by=Dario
+  echo "$i,$who,$what,$price,$c,${states[$((RANDOM % 3))]},$by,6$(n 10000000-99999999)" >> orders.csv
 done
 chown www keys.csv customers.csv orders.csv; chmod 600 keys.csv
 lab-answer cost "$cost"
