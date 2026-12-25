@@ -918,9 +918,7 @@
    "mode": "LF",
    "kind": "own",
    "needs": [
-    "sqli-1",
-    "xss-1",
-    "path-1"
+    "api-1"
    ],
    "topics": [
     "codereview"
@@ -979,7 +977,7 @@
    "mode": "LAFD",
    "kind": "own",
    "needs": [
-    "api-1"
+    "review-1"
    ],
    "topics": [
     "ai"

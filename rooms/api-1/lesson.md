@@ -172,4 +172,4 @@ In front of an API, four questions:
 
 And answer Lola: her son is right, he has done very well in telling you, and Dario will have a telephone of the company.
 
-Write your five lines in the notebook.
+Write your five lines in the notebook. The next room is **Reading Code for Trouble**. You have met many flaws, one by one. Now you will look for them all together, and nothing will be running.

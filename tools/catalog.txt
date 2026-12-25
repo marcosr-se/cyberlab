@@ -64,11 +64,11 @@ deser-1|Objects You Should Not Trust|2|LAFD|own|xxe-1|deserialization|Deserializ
 jwt-1|Tokens and Trust|2|LAFD|own|deser-1|auth tokens|JWT y OAuth: errores habituales. Se ataca en PortSwigger
 api-1|APIs Without a Face|2.5|LAFD|own|jwt-1|api|Una API que dice de más, se cree de más y tiene una puerta vieja. Se ataca en PortSwigger
 logic-1|Twice at the Same Time|2|AFD|own|errors-1 py-2|logic|Lógica de negocio y condiciones de carrera
-review-1|Reading Code for Trouble|2.5|LF|own|sqli-1 xss-1 path-1|codereview|Encontrar fallos leyendo Java, sin ejecutar nada
+review-1|Reading Code for Trouble|2.5|LF|own|api-1|codereview|Encontrar fallos leyendo Java, sin ejecutar nada
 pipeline-1|Security in the Pipeline|2.5|LFD|own|errors-1 sigma-1|devsecops|Análisis automático y secretos en cada commit
 supply-1|Code You Did Not Write|2|LFD|own|pipeline-1 vuln-1|supplychain|Dependencias, SBOM y actualizaciones
 cont-1|Containers Are Not Walls|2.5|LFD|own|supply-1 harden-1|containers|Imágenes, permisos y errores de Docker
-llm-1|Talking to the Machine|2.5|LAFD|own|api-1|ai|Inyección de prompts y agentes con demasiados permisos. Se ataca en PortSwigger
+llm-1|Talking to the Machine|2.5|LAFD|own|review-1|ai|Inyección de prompts y agentes con demasiados permisos. Se ataca en PortSwigger
 threat-1|Thinking Before Coding|1.5|L|none|logic-1 pass-1|threatmodel|Modelar amenazas de una aplicación antes de escribirla
 gate-5|Gate 5: The Audit|4|G|own|threat-1 supply-1 ssrf-1 xxe-1 deser-1 logic-1 errors-1|codereview chain|Auditar una aplicación Java entera y entregar los parches
 #6|Enterprise|Windows, Active Directory y nube

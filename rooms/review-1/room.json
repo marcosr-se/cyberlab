@@ -1,0 +1,207 @@
+{
+  "about": "Six files of Java, and nobody runs anything. Find the mistake in each one, say which alarm is false, and send a note that can be read on a Friday.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "review-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "student@target",
+      "container": "target",
+      "user": "student",
+      "side": "learn"
+    }
+  ],
+  "commands": [],
+  "tasks": [
+    {
+      "id": "doors",
+      "points": 10,
+      "side": "learn",
+      "key": "doors",
+      "review": true,
+      "ask": "How many lines of the shop receive something from a visitor?",
+      "hints": [
+        "They are the lines that `grep` has shown you. Count them with a command.",
+        "`wc -l` counts lines, after a `|`.",
+        "`grep \"visit.sent(\" *.java | wc -l`"
+      ],
+      "solution": "`grep \"visit.sent(\" *.java | wc -l`\n\nIt is a small number. In a real program there are hundreds, and even so it is much less than reading everything. Write the list: when you have finished with each one, you cross it out."
+    },
+    {
+      "id": "search",
+      "points": 10,
+      "side": "learn",
+      "key": "search",
+      "review": true,
+      "ask": "In `Search.java`, which method lets a visitor write a piece of the SQL? Write its name.",
+      "hints": [
+        "Look only at the lines with `Shop.ask(`. Which ones have a `+`?",
+        "In one of them, what comes after the `+` is between two simple quotes, `'`, and it has come from the visitor as it is.",
+        "Go up from each `+`: is it a value of `visit.sent` that nobody has looked at? Write the name of that method."
+      ],
+      "solution": "`grep -B 4 \"'\\\"\" Search.java`\n\nA simple quote and a double one together, `'\"`: there the text of Nina stops, and the one of the visitor begins. In the others, the value goes apart, in the place of the `?`.\n\nDid the `toUpperCase()` or the `if` confuse you? They change the text, or they look at whether it is empty. They do not look at **what is in it**."
+    },
+    {
+      "id": "fine",
+      "points": 10,
+      "side": "learn",
+      "key": "fine",
+      "review": true,
+      "ask": "In the same file there is another method that puts something in the SQL with a `+`, and it is right. Which one?",
+      "hints": [
+        "It is one of the last two, `cheaper` or `sorted`. One of them has a `+`.",
+        "Go backwards: before the `+`, what may that value be?",
+        "Either it can only be digits, or it can only be one of the values of a list that is written in the program."
+      ],
+      "solution": "`grep -B 3 '\" + [a-z]*);' Search.java`\n\nIf it is `cheaper`, before that line there is a `matches` that only leaves digits. If it is `sorted`, the visitor chooses the **key** of a `Map`, and what goes into the SQL is one of the three values that Nina wrote.\n\nIt is right today. Write a note next to it anyway, because the next person who changes it will not go backwards."
+    },
+    {
+      "id": "papers",
+      "points": 15,
+      "side": "learn",
+      "key": "papers",
+      "review": true,
+      "ask": "In `Papers.java`, which method lets a visitor read a file of another folder?",
+      "hints": [
+        "Each one has a different protection. In `rules` the visitor only chooses a key of a list.",
+        "Try this one by one: with `../../secret.png`, with `....//secret`, with `../secret`. What is left in the last line?",
+        "The good ones either do not let a `/` in, or do `normalize()` **and then** `startsWith`. Which one does not do the two things, or takes pieces away from the text?"
+      ],
+      "solution": "It depends on the machine that you have:\n\n- `photo`: it only looks at the ending. `../../secret.png` also ends in `.png`.\n- `manual`: it takes out `../`, one time. In `....//secret`, when you take out the one in the middle, another one is formed.\n- `logo`: it asks `startsWith` **before** doing the walk. `logos/../secret` begins with `logos`.\n\nThe three have a protection. If you only ask *is there any?*, you go past."
+    },
+    {
+      "id": "pages",
+      "points": 10,
+      "side": "learn",
+      "key": "pages",
+      "review": true,
+      "ask": "In `Pages.java`, which method lets somebody write HTML in the page of another person?",
+      "hints": [
+        "Follow each `%s` to its value. Has it gone through `Shop.escape`?",
+        "In `units` there can only be digits. In `opinions` there are two values, and they come from the database.",
+        "Is there a value that is only half cleaned, with a `strip` or with one `replace`?"
+      ],
+      "solution": "It depends on the machine that you have:\n\n- `hello`: `strip()` takes out spaces, and nothing more.\n- `box`: it changes the `<`, but the value is inside quotes. With one `\"` they go out of the box, and write another attribute.\n- `opinions`: the text is clean, and the name of the author is not. It comes from the database, but a visitor wrote it."
+    },
+    {
+      "id": "jobs",
+      "points": 10,
+      "side": "learn",
+      "key": "jobs",
+      "review": true,
+      "ask": "In `Jobs.java`, which method gives a shell something that a visitor has written?",
+      "hints": [
+        "Look for `\"sh\"` or `\"bash\"`. There are two.",
+        "In one of the two there is no visitor: it is always the same line, and it needs the shell for its `|`.",
+        "The other one is the answer."
+      ],
+      "solution": "`grep -n '\"-c\"' Jobs.java`\n\nIt also happened when only a half was protected: the number has been looked at, and the other value has not.\n\nAnd `backup`? It starts a shell, and it is right. Nobody from outside writes in that line."
+    },
+    {
+      "id": "orders",
+      "points": 15,
+      "side": "learn",
+      "key": "orders",
+      "review": true,
+      "ask": "In `Orders.java`, which method lets a customer touch the order of another one?",
+      "hints": [
+        "All of them begin by asking *who are you?* What do they ask then?",
+        "Compare the lines that begin with `if (order == null`. Are they all the same?",
+        "`track` is different too, but it says why, and it only tells how the order is going. Look for the one that does not say why."
+      ],
+      "solution": "`grep -n 'if (order == null' Orders.java`\n\nOne of the four does not have the second half: `|| !order.get(\"customer\").equals(visit.user)`.\n\nThe method works perfectly. All the tests that Nina did were with her own orders."
+    },
+    {
+      "id": "tool",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "c"
+      ],
+      "review": true,
+      "ask": "A tool that reviews code has read the same six files. In `Orders.java` it has not found anything. Why?\n\n**a)** Because the file is too long. · **b)** Because the tool is bad. · **c)** Because each line is correct, and the tool does not know that an order **belongs** to somebody. · **d)** Because there is no mistake.\n\nAnswer with the letter.",
+      "hints": [
+        "What would you tell it to look for? In the other files there was something to look for: a `+`, a `sh`.",
+        "Is there any line in that method that is wrong by itself?",
+        "Who has told you that an order has an owner? It is not in Java: it is in the shop."
+      ],
+      "solution": "**c.** The tools know Java. They do not know what your shop is. The rules of the business are in the heads of people, so whoever reviews has to ask: *what should this not let anybody do?*\n\nThat is why the flaws of permissions are the first of all the lists, year after year."
+    },
+    {
+      "id": "codes",
+      "points": 15,
+      "side": "learn",
+      "key": "codes",
+      "review": true,
+      "ask": "In `Codes.java`, which method does not respect one of the rules of a good code?",
+      "hints": [
+        "The rules were: impossible to guess, for one time, and not telling a stranger who is a customer.",
+        "`newCode` is for the first one, `isGood` for the second one, and `forgot` for the third one.",
+        "`Random` can be predicted. `get` looks, and leaves the code there. Two different answers tell who is a customer. Which of the three is in your file?"
+      ],
+      "solution": "It depends on the machine that you have:\n\n- `newCode`: `Random` is for games. It has to be `SecureRandom`.\n- `forgot`: it answers one thing to the customers, and another to the rest.\n- `isGood`: with `codes.get` the code stays there, and it is good as many times as you want.\n\nNone of the three gives an error, and none of the three is seen by using the page."
+    },
+    {
+      "id": "values",
+      "points": 25,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-values.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Repair the four mistakes of `Search.java`, `Papers.java`, `Pages.java` and `Jobs.java`. The rest has to go on working in the same way.",
+      "hints": [
+        "In each file there are other methods, well done, that do almost the same. Copy their idea.",
+        "`Search`: a `?`, and the value apart. `Pages`: `Shop.escape(…)`. `Jobs`: each piece apart, without `\"sh\", \"-c\"`. `Papers`: `normalize()` and then `startsWith` with a path, or `matches` with only what a name may have.",
+        "If the check does not say yes, read its message: it gives you the name of the method. And if it does not compile, it gives you the line."
+      ],
+      "solution": "One line in each file, or two:\n\n```java\n// Search\nreturn Shop.ask(\"SELECT * FROM things WHERE name LIKE ?\", \"%\" + name + \"%\");\n\n// Papers: photo, manual, logo\nif (!file.startsWith(PHOTOS) || !name.endsWith(\".png\")) return null;\nif (!thing.matches(\"[a-z0-9-]+\")) return null;\nPath file = LOGOS.resolve(visit.sent(\"maker\")).normalize();\n\n// Pages\nString name = Shop.escape(visit.sent(\"name\"));\n\n// Jobs\nreturn Shop.run(\"lp\", \"-d\", printer, \"invoices/\" + number + \".pdf\");\n```\n\nIn yours, some of these were already right."
+    },
+    {
+      "id": "rules",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-rules.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Repair `Orders.java` and `Codes.java`.",
+      "hints": [
+        "In `Orders`, the line that you need is in the three methods next to it.",
+        "In `Codes`: `new SecureRandom()`, or the same sentence for everybody, or `codes.remove(user, code)`.",
+        "If you use `SecureRandom`, it needs its `import java.security.SecureRandom;` at the top."
+      ],
+      "solution": "```java\n// Orders\nif (order == null || !order.get(\"customer\").equals(visit.user)) return \"you do not have that order\";\n\n// Codes: the one that was wrong in your file\nreturn String.format(\"%06d\", new SecureRandom().nextInt(1_000_000));\nreturn codes.remove(user, code);\nif (passwords.containsKey(user)) send(user, newCode());\nreturn \"If you are a customer, you have an email.\";\n```\n\nThe line of the owner is written four times. The fifth person who writes a method here will forget it. A better repair, for another day: a method `mine(visit)` that gives you the order, or nothing, and that all of them use."
+    },
+    {
+      "id": "note",
+      "points": 10,
+      "side": "learn",
+      "model": "Compare the pieces:\n\n> **Orders.java, method** `address` **: any customer can change the address of the order of another one**\n>\n> *It asks who is logged in, but it does not look at whose order it is. With my user and the number of another person, I can send their lamp to my house. The numbers go one after another, so it is easy to try.*\n>\n> *It is one line, the same that you already have in* `see` *and in* `cancel`*:* `|| !order.get(\"customer\").equals(visit.user)`*.*\n>\n> *This one has to be repaired before it goes out. The search is very well done, by the way: I looked for a problem in the sorting, and there is none.*\n\nIs the first line enough to understand it? Does it say that it cannot wait? Is there any *you have forgotten* or *you should know*? Take it out. And did you say something that was right? It is not courtesy: it tells her what to go on doing.",
+      "ask": "Write to Nina the note of `Orders.java`. She will read it on Friday, at half past five."
+    },
+    {
+      "id": "yours",
+      "points": 20,
+      "side": "attack",
+      "model": "An example, of a program for the university that reads a list of students from a file:\n\n> **Where the stranger speaks:** *the name of the file (keyboard), each line of the file, and the option of the menu.*\n>\n> **Places that could hurt:** *the program writes the report in* `reports/` *+ the name of the student. If a line says* `../../notes`*, it writes in another folder.*\n>\n> **What I would change:** *the name of the report will be the number of the student, and I will look that it only has digits. And with a line without a comma the program stops with an error, so I will jump over it and say which one it was.*\n\nHave you found nothing? Look at the second question again, and at the lines that begin with *this will never happen*. If you still find nothing, write the list of what you have looked at. A review that finds nothing is also a result, if it says where it looked.",
+      "ask": "Take a program of yours and read it with the four questions, for half an hour. Write: where the stranger speaks, the places that could hurt, and one thing that you would change."
+    }
+  ]
+}
