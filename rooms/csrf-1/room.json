@@ -1,0 +1,162 @@
+{
+  "about": "An order is cancelled, and nobody has cancelled it. Repair what happens when somebody only looks, and the forms that come from another house.",
+  "machine": {
+    "web": "target",
+    "targets": [
+      {
+        "name": "target",
+        "image": "csrf-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "root@target",
+      "container": "target",
+      "user": "root",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "<input type=\"hidden\" name=\"a\" value=\"b\">",
+      "HTML: a field that goes with the form and is not drawn",
+      "code"
+    ],
+    [
+      "Set-Cookie: …; SameSite=Lax",
+      "the cookie does not travel with the forms of other websites",
+      "code"
+    ],
+    [
+      "Origin: https://…",
+      "a header: the website where the form was",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "asks",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "b"
+      ],
+      "review": true,
+      "ask": "A program opens all the links of an email. With which of these can **nothing** happen, if the names say what they do?\n\n**a)** `/unsubscribe?user=mia` · **b)** `/order?id=1042` · **c)** `/confirm?order=1042` · **d)** `/basket/empty`\n\nAnswer with the letter.",
+      "hints": [
+        "For each one, ask: after opening it, is there anything different in the shop?",
+        "Three of them are a verb, something that is *done*.",
+        "The other one is a thing that you *look at*."
+      ],
+      "solution": "**b.** It shows an order, and the order stays as it was.\n\nWith **c** many websites have a problem that is the opposite one: the program of the email confirms things in the name of the person."
+    },
+    {
+      "id": "cancel",
+      "points": 25,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-cancel.sh",
+          "user": "www"
+        }
+      ],
+      "review": true,
+      "ask": "Repair the link of the emails. To open it shows a page with a button, and the button cancels the order with a `POST` to `/cancel`. The links that are already in the emails have to go on working.",
+      "hints": [
+        "You need two methods: a new one for the `GET`, which looks for the order and shows a form, and the one that you have, for the `POST`. In `main`, each one has its line.",
+        "The new one uses `find(request.query)`, as now, and does not touch `cancelled`. Its form has two hidden fields, `order` and `key`. The old one now receives a form: `find(request.form)`.",
+        "In `main`: `web.get(\"/cancel\", App::askCancel);` and `web.post(\"/cancel\", App::cancel);`. For the fields, look at how the page `account` fills its `%s` with `.formatted(…)`."
+      ],
+      "solution": "```java\n// main\nweb.get(\"/cancel\", App::askCancel);\nweb.post(\"/cancel\", App::cancel);\n\nstatic Web.Reply askCancel(Web.Request request) {\n    Order order = find(request.query);\n    if (order == null) return Web.page(404, \"We do not have that order\", \"\");\n    return Web.page(\"Cancel the order \" + order.id() + \"?\", \"\"\"\n        <form method=\"post\" action=\"/cancel\">\n          <input type=\"hidden\" name=\"order\" value=\"%d\">\n          <input type=\"hidden\" name=\"key\" value=\"%s\">\n          <button>Yes, cancel it</button>\n        </form>\"\"\".formatted(order.id(), order.key()));\n}\n\n// cancel: only this line changes\nOrder order = find(request.form);\n```\n\nHere nobody has to log in, because the key of the email is already the proof."
+    },
+    {
+      "id": "travels",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "a"
+      ],
+      "review": true,
+      "ask": "Sara has the shop open. In another tab, she presses the button of that page. The cookie of this shop does not say anything about when it can travel, and her browser is one of the old ones. Does the cookie go with the form?\n\n**a)** Yes: the browser looks at where the request **goes**. · **b)** No: the form is of another website. · **c)** Only if the other website knows the number. · **d)** Only if Sara writes her password.\n\nAnswer with the letter.",
+      "hints": [
+        "Who keeps the cookies, and who adds them to each request? It is not the page.",
+        "The browser has a cookie *for* `lantern.example`. A request goes out *to* `lantern.example`.",
+        "For an old browser, that is all that matters. It does not look at which page has made the request."
+      ],
+      "solution": "**a.** The other website does not see the cookie, and does not know the number. It does not need to: the browser of Sara puts it there.\n\nThat is why a cookie says *who* you are, and does not say *that you wanted to*."
+    },
+    {
+      "id": "token",
+      "points": 30,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-token.sh",
+          "user": "www"
+        }
+      ],
+      "review": true,
+      "ask": "Repair the form of the address: write the token of the session in it, and in `changeAddress` answer `403` if it does not come back, or if it is not the one of that session.",
+      "hints": [
+        "In the page of `account`, a hidden field like the ones that you have just written, inside the form of `/address`.",
+        "The text of the page has one more `%s`, so `.formatted(…)` needs one more value, in the same order: `session.token()`.",
+        "In `changeAddress`, after looking at the session: `if (!session.token().equals(request.form.get(\"token\"))) return Web.page(403, \"This form is not ours\", \"\");`"
+      ],
+      "solution": "```java\n// account, inside the form\n<input type=\"hidden\" name=\"token\" value=\"%s\">\n…\n.formatted(list, Web.escape(addresses.get(session.user())), session.token())\n\n// changeAddress\nif (!session.token().equals(request.form.get(\"token\")))\n    return Web.page(403, \"This form is not ours\", \"\");\n```\n\nThe token goes first in the `equals` because it is never `null`. If you write it the other way round, a form without a token makes the page fail.\n\nIt has to be the token of **this** session. If any token is good, the attacker logs in with their own account and uses theirs."
+    },
+    {
+      "id": "cookie",
+      "points": 10,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-cookie.sh",
+          "user": "www"
+        }
+      ],
+      "review": true,
+      "ask": "Say to the browser that the cookie of the session does not travel with the forms of other websites. It has to keep its `HttpOnly`.",
+      "hints": [
+        "Look for the line that has `Set-Cookie`.",
+        "The options of a cookie go one after another, with a `;` between them.",
+        "`\"; HttpOnly; SameSite=Lax\"`"
+      ],
+      "solution": "```java\n.header(\"Set-Cookie\", \"session=\" + number + \"; HttpOnly; SameSite=Lax\")\n```\n\nIn a real shop there would be a third word, `Secure`: *only through HTTPS*. This lab does not have HTTPS, so the browser would not bring the cookie back.\n\nWhy do you want the token too, if this word is enough today? Because it depends on the browser of each customer, and the token depends only on you."
+    },
+    {
+      "id": "website",
+      "points": 15,
+      "side": "detect",
+      "key": "website",
+      "review": true,
+      "ask": "Last night, a website that has nothing to do with the shop changed the address of several customers. What is it called? Only the name, without `https://`.",
+      "hints": [
+        "The place where the form was is the sixth field. `cut` can keep only that one.",
+        "`cut -d' ' -f6 … | sort | uniq -c` gives you a short list.",
+        "Take away the two of the shop, and the one of the bank. One is left."
+      ],
+      "solution": "`cut -d' ' -f6 /var/log/site/changes.log | sort | uniq -c`\n\nAll its lines are the same thing: `/address`. The customers had logged in some minutes before, in the real shop, and nobody noticed anything. Now the shop has to look at those addresses **before the parcels go out**, and write to those people."
+    },
+    {
+      "id": "alarm",
+      "points": 10,
+      "side": "detect",
+      "model": "One possibility:\n\n*For each* `POST`*, look at the* `Origin`*. Ring if it is not one of these three: the shop, the shop for telephones, and* `quaypay`*, and this last one only in* `/paid`*.*\n\n- It is again the short list of what is normal.\n- The list belongs to the team of the shop, and not to the one of the alarms. If it is written in the code of the shop, near the `web.post`, both change on the same day.\n- When the shop changes of bank, the rule will ring with every person who pays. It is good to know it before, and not at midnight.\n\nAnd the shop can do more than ring: if the origin is not in the list, it can say `403`. The token already does it, and now there are two.",
+      "ask": "Write a rule for this, in plain words. What does it look at, which list does it need, and who keeps that list up to date? What will happen on the day when the shop changes of bank?"
+    },
+    {
+      "id": "outside",
+      "points": 20,
+      "side": "attack",
+      "model": "Compare the pieces:\n\n> *They had their account open, as everybody does. They opened a page that somebody had sent to them, and nothing else. They did not press any button and they did not see anything strange. In that moment, the email of their account changed for another one.*\n>\n> *The password was not needed, because the browser was already inside. It is as if you had left the door of your house open and somebody asked you, from the street, to throw the keys out of the window: the strong lock does not matter.*\n>\n> *The one who can repair it is the website, and not you.*\n\nDid you say who can repair it? People often ask *what did I do wrong?*, and here the answer is: nothing.",
+      "ask": "When you have solved the exercise of PortSwigger, explain it to somebody who only **uses** the internet. What did the victim do? What did they see? Why does it not help them to have a very good password?"
+    }
+  ]
+}

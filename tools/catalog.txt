@@ -27,7 +27,7 @@ sqli-2|The Silent Database|2|LAD|data|sqli-1 py-2|sqli|Inyección ciega: qué es
 upload-1|Unwanted Guests|2|LAFD|own|cmd-1|upload|Subida de archivos y validación correcta. Se ataca en PortSwigger
 pass-1|Hash Day|2|LAF|own|access-1 crypto-1 py-2|passwords|Por qué se rompen los hashes malos y cómo guardarlos bien
 auth-1|Who Are You?|2.5|LAFD|own|upload-1 pass-1|auth|Inicio de sesión, sesiones y recuperación de cuenta. Se ataca en PortSwigger
-csrf-1|Clicks You Never Made|1.5|LAFD|own|auth-1|csrf|Peticiones forzadas, tokens y SameSite. Se ataca en PortSwigger
+csrf-1|Clicks You Never Made|2|LAFD|own|auth-1|csrf|Peticiones forzadas, tokens y SameSite. Se ataca en PortSwigger
 pass-2|The Front Door|1.5|LAFD|own|pass-1 recon-1|passwords|Ataques al inicio de sesión, bloqueo y segundo factor. Se ataca en PortSwigger
 juice-1|Juice Shop Safari|3|A|embed|access-1 sqli-1 xss-1 auth-1|access sqli xss auth|Practicar sin guía en una tienda realista (OWASP Juice Shop)
 gate-2|Gate 2: Harbor|3|G|own|recon-1 enum-1 path-1 pass-2 upload-1 sqli-2 csrf-1|chain|Examen: ejercicios sorpresa en PortSwigger, y arreglo e informe aquí
