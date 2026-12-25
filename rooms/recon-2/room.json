@@ -125,7 +125,7 @@
         "For each one, look for it in `inventory.txt`, and write it if it is not there.",
         "`for n in $(cut -d' ' -f2 certificates.txt | sort -u); do grep -q \"$n\" inventory.txt || echo \"$n\"; done`"
       ],
-      "solution": "```bash\nfor n in $(cut -d' ' -f2 certificates.txt | sort -u); do\n  grep -q \"$n\" inventory.txt || echo \"$n\"\ndone\n```\n\nThat machine is still asking for new certificates, so it is alive. Nobody remembers it, so nobody has updated it since the year in its name.\n\nMany companies find their forgotten machines like this. The first job of a defender is **to know what there is**."
+      "solution": "`for n in $(cut -d' ' -f2 certificates.txt | sort -u); do grep -q \"$n\" inventory.txt || echo \"$n\"; done`\n\nThat machine is still asking for new certificates, so it is alive. Nobody remembers it, so nobody has updated it since the year in its name.\n\nMany companies find their forgotten machines like this. The first job of a defender is **to know what there is**."
     },
     {
       "id": "advert",
