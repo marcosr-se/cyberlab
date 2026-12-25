@@ -21,6 +21,7 @@ for id in "$@"; do
   cp "$T"/lab/*.{java,csv,txt,json} "$T/srv/site/" 2>/dev/null
   sed 's|^\( *\)HttpServer server = .*|\1Dry.serve(this::answer);|; /^ *server\./d' images/base/Web.java | move > "$T/lib/Web.java"
   for j in $DRY_JARS; do unzip -qo "$j" -d "$T/lib"; done
+  for j in "images/$id"/*.java; do [ "${j##*/}" = App.java ] || move < "$j" > "$T/lib/${j##*/}"; done     # the libraries of that room
   cp tools/dry/Dry.java "$T/lib/"; javac --release 17 -d "$T/lib" "$T"/lib/*.java || exit 1
   py=$(python3 -c 'import sys; print(sys.executable)')
   { echo "#!$py"; tail -n +2 tools/dry/curl; } > "$T/bin/curl"
