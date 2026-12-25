@@ -1,0 +1,167 @@
+{
+  "about": "A laptop on the back seat of a taxi. What it says to whoever finds it, what could have been done before, and what to do tonight.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "endpoint-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {"label":"student@target","container":"target","user":"student","side":"fix"}
+  ],
+  "commands": [
+    ["file -b FILE","what kind of file it is, without repeating its name"],
+    ["cryptsetup luksDump DISK","the slots of an encrypted disk"],
+    ["cryptsetup open --test-passphrase DISK","asks for a password, and says if it opens the disk"],
+    ["cryptsetup luksRemoveKey DISK","asks for a password, and takes away its slot"],
+    ["cryptsetup erase DISK","takes away all the slots: nobody can open it any more"],
+    ["grep -E '[0-9]{4}' FILE","exactly four digits together"]
+  ],
+  "tasks": [
+    {
+      "id": "ghost",
+      "points": 10,
+      "side": "detect",
+      "key": "ghost",
+      "review": true,
+      "ask": "Which **device** is in the hands of somebody who does not work here any more?",
+      "hints": [
+        "You have a list of names and a file. You want the lines that have **none** of those names.",
+        "In **Who Is Out There** you gave `grep` a list with `-f`. And `-v` turns the question round.",
+        "`grep -v -w -F -f people.txt inventory.csv`. The first line is only the names of the columns."
+      ],
+      "solution": "`grep -v -w -F -f people.txt inventory.csv`\n\nIt has not been seen since winter. It is probably in a drawer, with a disk full of old customers. Many leaks begin like this, and nobody attacked anything.\n\nThe repair is not a program. It is a line in the list of the last day of each person: *keys, card, laptop*."
+    },
+    {
+      "id": "read",
+      "points": 15,
+      "side": "attack",
+      "key": "read",
+      "review": true,
+      "ask": "The disk of Nina has the password of the panel of the shop, in a note. What is it?",
+      "hints": [
+        "`strings` takes out all the texts of the disk. You only have to look for one word.",
+        "She wrote the word *password* next to it.",
+        "`strings nina.img | grep -i password`"
+      ],
+      "solution": "`strings nina.img | grep -i password`\n\nIt has taken you ten seconds, and you did not need the password of her session. If you look for `+34`, you have the telephones of 120 people."
+    },
+    {
+      "id": "slot",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-slot.sh"
+      },
+      "ask": "Take away from `omar.img` the slot that should not be there. Omar and the rescue key have to go on opening it.",
+      "hints": [
+        "Which password do all the laptops of Lantern have? It is in the notes of Leo.",
+        "Try it first with `cryptsetup open --test-passphrase omar.img`. If it says nothing, it opens.",
+        "`cryptsetup luksRemoveKey omar.img`, and when it asks, `lantern-setup`."
+      ],
+      "solution": "`cryptsetup luksRemoveKey omar.img`, and then `lantern-setup`.\n\nYou did not need to know the password of Omar. The disk was encrypted, the inventory said *yes*, and whoever had read one page of notes could open it. *Is it encrypted?* is half of the question. The other half is *who has a key?*"
+    },
+    {
+      "id": "retire",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-retire.sh"
+      },
+      "ask": "Leave the disk of Vera so that nobody can ever read it.",
+      "hints": [
+        "It was always encrypted, so you can use the short cut.",
+        "It is the command of the lesson. It asks for a confirmation in capital letters.",
+        "`cryptsetup erase vera.img`, and then `YES`."
+      ],
+      "solution": "`cryptsetup erase vera.img`, and then `YES`. With `cryptsetup luksDump vera.img` you see that there are no slots left.\n\nWith the disk of Nina this would be of no use: her files were written as they are, and there is no key to destroy. To encrypt from the first day is also to be able to say goodbye in one second."
+    },
+    {
+      "id": "isolate",
+      "points": 15,
+      "side": "detect",
+      "key": "isolate",
+      "review": true,
+      "ask": "Five warnings on a Monday morning. Which computer do you isolate, before you ask anybody? Write its name.",
+      "hints": [
+        "For four of them there is a person or a habit that explains it. Look for the reason in each one.",
+        "Every night since March, in the calendar, the same in nine computers, a person who writes programs: those are reasons.",
+        "A document should not start a PowerShell. You know that chain from **Windows Remembers**."
+      ],
+      "solution": "The one where Word started PowerShell. The parent and the child do not belong together, and then it opened 412 files in three minutes. That is how a ransomware begins, and each minute counts.\n\nThe backup looks more frightening, because it encrypts nine thousand files. What saves it is that it has done the same since March. And the program of Hugo does deserve a question, but it can be over a coffee."
+    },
+    {
+      "id": "phone",
+      "points": 5,
+      "side": "learn",
+      "answers": [
+        "B"
+      ],
+      "review": true,
+      "ask": "Iker, who reads the mail of work on **his own** phone, leaves the company on good terms. What do you do with the phone? **A** Delete it completely from far away. **B** Delete only the box of work. **C** Nothing, it is his. **D** Ask him to hand it in.",
+      "hints": [
+        "Whose is the phone, and whose is the mail?",
+        "In it are the photos of his children.",
+        "With BYOD the company only controls its own box."
+      ],
+      "solution": "**B**. The mail belongs to the company, and the photos to Iker. To delete everything would do him harm, and you would have no right to do it. That is why the box is separate from the first day."
+    },
+    {
+      "id": "leak",
+      "points": 15,
+      "side": "detect",
+      "key": "leak",
+      "ask": "Somebody has sent the bank accounts of other people out of the office. Who is it?",
+      "hints": [
+        "An account is `ES` and twenty-two digits: `'ES[0-9]{22}'`, with `grep -E`.",
+        "Many lines have the account of Lantern itself, because the customers have to pay somewhere. That one is always the same.",
+        "`grep -E 'ES[0-9]{22}' outgoing.log | grep -v invoice`"
+      ],
+      "solution": "`grep -E 'ES[0-9]{22}' outgoing.log | grep -v invoice`\n\nThe file is called `salaries.csv`, and it went to a page to keep personal files. It is probably somebody who wanted to work at home. Before you accuse anybody, ask. And ask also why the company does not give them a good way to do it.\n\nWithout the `ES`, the shape of twenty-two digits would also have accused the boxes of the carrier."
+    },
+    {
+      "id": "trap",
+      "points": 15,
+      "side": "detect",
+      "key": "trap",
+      "review": true,
+      "ask": "Which **person** has opened the trap of Ada?",
+      "hints": [
+        "Look for the name of the trap in `files.log`.",
+        "Every night something opens it that is not a person.",
+        "`grep passwords-old files.log | grep -v ' backup '`"
+      ],
+      "solution": "`grep passwords-old files.log | grep -v ' backup '`\n\nOnly one line in the whole month, after nine at night. If you look for what they did around that minute, you also see the customers and the salaries.\n\nIt may not be that person, but somebody with their password. And look at the backup: it opened the trap thirty times. Every alarm has a neighbour that you have to know before you switch it on."
+    },
+    {
+      "id": "plant",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-plant.sh"
+      },
+      "ask": "Put your own trap: a file somewhere inside `files/`, with something believable in it, and its path on a new line of `traps.txt`.",
+      "hints": [
+        "Look at the folders with `ls files/*`. In which one would a thief look first?",
+        "Create it with `nano`, and write two or three lines that look real. No real password.",
+        "For example `nano files/accounts/bank-access-2026.txt`, and then `echo files/accounts/bank-access-2026.txt >> traps.txt`."
+      ],
+      "solution": "For example, `files/accounts/bank-access-2026.txt`, with two invented accounts, and its line in `traps.txt`.\n\nGood ones look as if somebody had left them there out of laziness. And tell one or two people that they exist, with the place written down. A trap that nobody remembers frightens the next administrator to death."
+    },
+    {
+      "id": "friday",
+      "points": 20,
+      "side": "learn",
+      "ask": "It is 23:20, and Ada asks you what you are going to do. Write the first five things, in order, with one reason for each. And who has to be told, and why.",
+      "model": "1. **Close all the sessions of Nina** (mail, files, panel). Whoever has the laptop may already be inside, and this takes one minute.\n2. **Change the password of the panel of the shop**, and then the ones that the browser had saved. The panel goes first, because with it they reach all the customers.\n3. **Tell the MDM to lock it and delete it** when it is on a network again. Perhaps it never happens, but it costs nothing.\n4. **Look at the records** since 22:00: has anybody used her account, and from where? I need to know if it is a lost laptop or an attack.\n5. **Write down** the times, what was on the disk, and that it was not encrypted. The inventory says it.\n\n**Who has to know:** the person responsible for the data, tonight. There were names, telephones and streets of 120 people, and anybody can read them. The 72 hours began when Nina called. They decide if the authority and the customers are told, not me.\n\nAnd on Monday: the inventory says that there is another laptop that is not encrypted.\n\n(Did you put the sessions before the passwords? Did you see the one of Hugo?)"
+    }
+  ]
+}

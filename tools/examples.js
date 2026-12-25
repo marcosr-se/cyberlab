@@ -9,7 +9,7 @@ const ANSI = /\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b\[[0-9;?<>=]*[ -/]*[@-~]|\x1
 const READY = /(?:^|\n)(?:[^\n]*[\w-]+@[\w-]+:[^\n]*[$#]|PS [^\n]*>|>>>) $/;
 const ERROR = /command not found|no such file|(?:^|: )cannot (?:access|open|stat|find)|permission denied|syntax error|invalid option|unrecognized|not recognized|^usage:|could not resolve|broken pipe|traceback|not permitted|quitting!/i;
 // Programs that wait for somebody, and the key that leaves them.
-const LEAVE = [[/^(?:less|man) |\| *less$/, "q"], [/^nano /, "\x18"], [/^(?:cat|nc .*)$/, "\x03"], [/^ssh /, "\x03"]];
+const LEAVE = [[/^cryptsetup (?:open|luksRemoveKey|erase) /, "\x03"], [/^(?:less|man) |\| *less$/, "q"], [/^nano /, "\x18"], [/^(?:cat|nc .*)$/, "\x03"], [/^ssh /, "\x03"]];
 
 export const clean = (s) => s.replace(ANSI, "").replace(/\r+\n/g, "\n").replace(/[^\n]*\r(?!\n)/g, "");
 
