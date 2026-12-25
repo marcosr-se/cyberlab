@@ -109,4 +109,4 @@ You have entered a website that nobody had explained to you, with your own table
 
 There are still about a hundred challenges in the shop. Come back when you finish each stage: the ones that today look impossible will have the title of a room.
 
-Write your five lines in the notebook. This time, add one more: **in what did you lose the most time?** The answer to that one is what you should practise.
+Write your five lines in the notebook. This time, add one more: **in what did you lose the most time?** The answer to that one is what you should practise. When you are ready, the exam of this stage is **Gate 2: Harbor**.

@@ -1,0 +1,154 @@
+{
+  "about": "A website that opens on Monday, with seven mistakes and no lesson. Find them, repair them, and find out who was there before you.",
+  "machine": {
+    "web": "target",
+    "targets": [
+      {
+        "name": "target",
+        "image": "gate-2",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "root@target",
+      "container": "target",
+      "user": "root",
+      "side": "fix"
+    }
+  ],
+  "commands": [],
+  "tasks": [
+    {
+      "id": "map",
+      "points": 15,
+      "side": "learn",
+      "model": "These are all the places. How many did you have?\n\n| Where | What it receives | Who should be able to |\n|---|---|---|\n| `/boats` | a name | everybody, but not the boats of the owners who do not want |\n| `/paper` | the name of a file | everybody, only the papers |\n| `/login` | a user and a password | everybody |\n| `/logout` | the cookie | whoever is inside |\n| `/bookings` | only the cookie | each owner, theirs |\n| `/booking` | a number | its owner, and the office |\n| `/cancel` | a number | its owner, and the office |\n| `/board`, to read | nothing | everybody |\n| `/board`, to write | a text, and it is seen by the others | whoever is inside |\n\nThere is one more, and it cannot be seen from outside. You will find it in the program.\n\nIf you did not mark any of the right ones, it does not matter. If you had not written down **the cookie** as something that arrives, remember it.",
+      "ask": "Write your table: each place where the harbour receives something, what it receives, and who should be able to. Mark with a cross the three that worry you most, **before** you look at the program."
+    },
+    {
+      "id": "stranger",
+      "points": 35,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-stranger.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "There are three ways in which a stranger, **without any account**, gets something that is not for them. Close the three. The visitors have to go on finding the boats and reading the papers.",
+      "hints": [
+        "Rooms: **Trust No Input**, **Reading the Wrong File** and **Hidden Doors**.",
+        "One is in the search of the boats: there is one called *Queen's Gull*, look for it. Another one is in `/paper`. For the third one, read in `main` the list of all the pages.",
+        "The search: a `PreparedStatement`, with the `%` in the value: `ask.setString(1, \"%\" + name + \"%\")`. The paper: after `normalize()`, `file.startsWith(\"papers\")`, without converting it to text. The page of the tests: who needs it?"
+      ],
+      "solution": "**The search.**\n\n```java\nPreparedStatement ask = db.prepareStatement(\n    \"SELECT name, place FROM boats WHERE private = FALSE AND name LIKE ? ORDER BY name\");\nask.setString(1, \"%\" + name + \"%\");\nResultSet row = ask.executeQuery();\n```\n\n**The paper.** `normalize()` was already there, and it seemed enough. But it only makes the path clean. Somebody still has to look at **where it ends**:\n\n```java\nif (!file.startsWith(\"papers\") || !Files.isRegularFile(file)) return …404…;\n```\n\n**The page of the tests.** Take out its line in `main`. The office already has another way to see the bookings. If somebody needed it, it would have to ask who is there, like the others."
+    },
+    {
+      "id": "owner",
+      "points": 35,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-owner.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "There are two more for the ones who **have an account**: in one of them they see something of another owner, and in the other one an owner changes something without knowing it. Repair the two. The office has to go on doing its work.",
+      "hints": [
+        "Rooms: **Not Your Invoice** and **Clicks You Never Made**.",
+        "Compare `booking` with `cancel`: one of the two asks who the owner is, and the other one does not. Now look at **how** the second one arrives: what happens if somebody puts that address in a link?",
+        "For `booking`, the same `if` as `cancel`. For `cancel`: in `main`, `web.post`. In the page of the booking, a form with the `id` and the token, like the one of the board. And in `cancel`, `request.form`, and the same line that looks at the token in `write`."
+      ],
+      "solution": "**To see.** In `booking`, the same condition that `cancel` had:\n\n```java\nif (b == null || !(b.owner().equals(session.user()) || session.user().equals(\"office\"))) return …404…;\n```\n\n**To cancel.** The one who asked was the right one. But the **browser** was asking, and not the person: a link in an email was enough.\n\n```java\nweb.post(\"/cancel\", safely(App::cancel));                       // main\n\n\"<form method=\\\"post\\\" action=\\\"/cancel\\\">\"                       // the page of the booking\n+ \"<input type=\\\"hidden\\\" name=\\\"id\\\" value=\\\"\" + b.id() + \"\\\">\"\n+ \"<input type=\\\"hidden\\\" name=\\\"token\\\" value=\\\"\" + session.token() + \"\\\">\"\n+ \"<button>Cancel it</button></form>\"\n\nif (!session.token().equals(request.form.get(\"token\"))) return …403…;   // cancel\nBooking b = find(request.form.get(\"id\"));\n```\n\nThe board had it well done from the beginning. In real programs this is what you will see most often: not somebody who does not know, but somebody who forgot it **in one place**."
+    },
+    {
+      "id": "screen",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-screen.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "What one owner writes can do something on the screen of the others. Repair it, without forbidding any text.",
+      "hints": [
+        "Room: **Someone Else's Script**.",
+        "Where does the text of an owner go out to the page of everybody? In all the other places of the program, what is around it?",
+        "In `board`: `Web.escape(…)` around the text, and around the name of the author."
+      ],
+      "solution": "```java\nlist.append(\"<li><b>\" + Web.escape(row.getString(\"author\")) + \"</b>: \" + Web.escape(row.getString(\"text\")) + \"</li>\\n\");\n```\n\nThe name of the author is safe today, because there are only four users. On the day when people can choose their name, it will not be, and nobody will remember this line. Everything that goes out, goes out escaped."
+    },
+    {
+      "id": "leave",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-leave.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Sara logs out in the library and goes home. Something of her is left. Repair it.",
+      "hints": [
+        "Room: **Who Are You?**",
+        "`logout` asks the browser to forget the cookie. Who else has to forget it?",
+        "`sessions.remove(…)`, with the number that is in the cookie: `request.cookies.getOrDefault(\"session\", \"\")`."
+      ],
+      "solution": "```java\nsessions.remove(request.cookies.getOrDefault(\"session\", \"\"));\n```\n\nThe order to the browser was only a favour. Whoever has copied the number does not obey it. The session lives in the server, and it dies there."
+    },
+    {
+      "id": "curious",
+      "points": 20,
+      "side": "detect",
+      "key": "curious",
+      "review": true,
+      "ask": "During the tests, one of the owners looked at the bookings of many others. Who? Write the user.",
+      "hints": [
+        "Rooms: **Not Your Invoice** and **The Front Door**.",
+        "Count **different** bookings for each user, and not lines: the user and the page, without repetition.",
+        "`grep '/booking?id=' /var/log/site/tests.log | cut -d' ' -f3,5 | sort -u | cut -d' ' -f1 | uniq -c | sort -nr | head -3`. The first one is not the answer. Why?"
+      ],
+      "solution": "`grep '/booking?id=' /var/log/site/tests.log | cut -d' ' -f3,5 | sort -u | cut -d' ' -f1 | uniq -c | sort -nr | head -3`\n\nThe first one is `office`, and it is their work. The second one is the answer. The others have looked at two or three, always the same ones.\n\nBefore you accuse anybody: the website let them in, and perhaps they only wanted to know if it was broken. Ask first."
+    },
+    {
+      "id": "left",
+      "points": 20,
+      "side": "detect",
+      "key": "left",
+      "review": true,
+      "ask": "And a stranger, without an account, took a file that was not a paper. Which one? Write only its name.",
+      "hints": [
+        "Rooms: **Reading the Wrong File** and **Trust No Input**, for the strange characters of an address.",
+        "In an address, `/` can be written `%2F`. And of all the ones that they tried, only one was there.",
+        "`grep '%2F' /var/log/site/tests.log | grep ' 200$'`"
+      ],
+      "solution": "`grep '%2F' /var/log/site/tests.log | grep ' 200$'`\n\nThe `404` of `map-2019.txt` was noise: an old link in another website.\n\nThe repair does not bring the file back. If it was `harbour.conf`, the password of the email changes today. If it was `harbour.sql`, the data of the owners have gone out, and somebody has to tell them. If it was `App.java`, they have had the same list of seven mistakes as you."
+    },
+    {
+      "id": "mystery",
+      "points": 35,
+      "side": "attack",
+      "model": "What matters here is the **second** column, and not the last one:\n\n| What I saw first | What I thought | How I confirmed it | The title |\n|---|---|---|---|\n| the address had `?productId=3` | access, or SQL | with an apostrophe there was an error | … |\n\nIf your first idea was wrong, very good: write down how long it took you to leave it. In an exam, the time is lost there, and not in the difficult part.\n\nIf you solved it by trying everything that you know in order, write that order down. It is your first **method**, and you will improve it in each stage.",
+      "ask": "Solve two mystery labs. For each one, write: what you saw first, what you thought that it was, how you confirmed it, and what the title was in the end."
+    },
+    {
+      "id": "report",
+      "points": 30,
+      "model": "Compare the pieces:\n\n> *The website can open on Monday, with two conditions that are at the end.*\n>\n> *I found seven mistakes, and they are repaired and tested. The most serious ones let anybody, without an account, read the bookings of all the owners and the files of the website.*\n>\n> *During the week of the tests, two things happened. One of the owners looked at about twenty bookings that were not theirs. And somebody from outside took one file, …. I cannot know what they have done with it.*\n>\n> *Today you have to: 1. change the password of … 2. tell the owners that their bookings could be seen during that week, because …. 3. talk to that owner, without accusing them.*\n>\n> *I can explain any of these points by telephone.*\n\nIs the answer to *can it open?* in the **first** line? Did you say what you do not know? And is there any word in it that the person in charge would have to look up?",
+      "ask": "Write to the person in charge of the harbour, who does not know anything about computers. Can it open on Monday? Say what was wrong, what is already repaired, what happened during the tests, and what **they** have to do today. Between eight and twelve lines."
+    }
+  ]
+}
