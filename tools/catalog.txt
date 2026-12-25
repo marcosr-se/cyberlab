@@ -16,32 +16,32 @@ gate-1|Gate 1: Night Shift|2|G|own|win-1|linux networking http|Examen sin guía 
 #2|First Attacks|Reconocimiento, contraseñas y los fallos web esenciales
 recon-1|Mapping a Target|2|LAD|own|net-2|recon nmap|Descubrir qué hay en una máquina y cómo se ve eso desde la defensa
 recon-2|What You Leave Behind|1.5|LF|own|http-1|recon|Lo que una empresa publica sin querer (empresa inventada)
-enum-1|Hidden Doors|1.5|AFD|own|http-1|discovery misconfig|Páginas y copias olvidadas en un servidor web
+enum-1|Hidden Doors|1.5|LAFD|own|http-1|discovery misconfig|Páginas y copias olvidadas: encontrarlas en tu servidor antes que otro. Se ataca en PortSwigger
 vuln-1|From CVE to Decision|2|LFD|own|gate-1|vulnscan|CVE, CVSS, escáneres y qué arreglar primero
 access-1|Not Your Invoice|1.5|AFD|own|proxy-1|access|Ver datos de otro usuario, y cómo impedirlo
 sqli-1|Trust No Input|2.5|LAFD|own|access-1|sqli|Inyección SQL y PreparedStatement. Se ataca en PortSwigger
-sqli-2|The Silent Database|2|AFD|own|sqli-1 py-2|sqli|Inyección ciega y herramientas automáticas
-cmd-1|One Command Too Many|1.5|AFD|own|http-1 shell-2|cmdi|Inyección de comandos y cómo llamar a programas sin riesgo
-path-1|Reading the Wrong File|1.5|AFD|own|http-1|traversal|Salirse de la carpeta permitida
-upload-1|Unwanted Guests|2|AFD|own|cmd-1|upload|Subida de archivos y validación correcta
-auth-1|Who Are You?|2|AFD|own|proxy-1 crypto-1|auth|Inicio de sesión, sesiones y recuperación de cuenta
-xss-1|Someone Else's Script|2|AFD|own|proxy-1|xss|XSS reflejado y almacenado, escape y CSP
-csrf-1|Clicks You Never Made|1.5|AFD|own|auth-1|csrf|Peticiones forzadas, tokens y SameSite
+sqli-2|The Silent Database|2|LAD|data|sqli-1 py-2|sqli|Inyección ciega: qué es y cómo se reconoce en los registros. Se ataca en PortSwigger
+cmd-1|One Command Too Many|1.5|LAFD|own|http-1 shell-2|cmdi|Inyección de comandos y cómo llamar a programas sin riesgo. Se ataca en PortSwigger
+path-1|Reading the Wrong File|1.5|LAFD|own|http-1|traversal|Salirse de la carpeta permitida. Se ataca en PortSwigger
+upload-1|Unwanted Guests|2|LAFD|own|cmd-1|upload|Subida de archivos y validación correcta. Se ataca en PortSwigger
+auth-1|Who Are You?|2|LAFD|own|proxy-1 crypto-1|auth|Inicio de sesión, sesiones y recuperación de cuenta. Se ataca en PortSwigger
+xss-1|Someone Else's Script|2|LAFD|own|proxy-1|xss|XSS reflejado y almacenado, escape y CSP. Se ataca en PortSwigger
+csrf-1|Clicks You Never Made|1.5|LAFD|own|auth-1|csrf|Peticiones forzadas, tokens y SameSite. Se ataca en PortSwigger
 pass-1|Hash Day|2|LAF|own|access-1 crypto-1 py-2|passwords|Por qué se rompen los hashes malos y cómo guardarlos bien
-pass-2|The Front Door|1.5|AFD|own|pass-1 recon-1|passwords|Ataques al inicio de sesión, bloqueo y segundo factor
+pass-2|The Front Door|1.5|LAFD|own|pass-1 recon-1|passwords|Ataques al inicio de sesión, bloqueo y segundo factor. Se ataca en PortSwigger
 juice-1|Juice Shop Safari|3|A|embed|access-1 sqli-1 xss-1 auth-1|access sqli xss auth|Practicar sin guía en una tienda realista (OWASP Juice Shop)
-gate-2|Gate 2: Harbor|3|G|own|recon-1 enum-1 path-1 pass-2 upload-1 sqli-2 csrf-1|chain|Primera máquina completa sin guía: entrar, arreglar e informar
+gate-2|Gate 2: Harbor|3|G|own|recon-1 enum-1 path-1 pass-2 upload-1 sqli-2 csrf-1|chain|Examen: ejercicios sorpresa en PortSwigger, y arreglo e informe aquí
 #3|Systems|Del primer acceso al control de la máquina, y a cerrarla bien
-shells-1|Getting a Foothold|1.5|LAD|own|cmd-1|shells|Qué es una shell remota, cómo se estabiliza y qué rastro deja
-privesc-1|Climbing to Root I|2|AFD|own|shell-2 shells-1|linprivesc|Sudo, SUID y tareas programadas mal configuradas
-privesc-2|Climbing to Root II|2|AFD|own|privesc-1|linprivesc|Servicios, capabilities y secretos olvidados
+shells-1|Getting a Foothold|1.5|LAD|own|cmd-1|shells|Qué es una shell remota y qué rastro deja. Se practica fuera
+privesc-1|Climbing to Root I|2|LAFD|own|shell-2 shells-1|linprivesc|Sudo, SUID y tareas programadas: auditarlos y arreglarlos. Se ataca fuera
+privesc-2|Climbing to Root II|2|LAFD|own|privesc-1|linprivesc|Servicios, capabilities y secretos olvidados: auditarlos y arreglarlos. Se ataca fuera
 harden-1|Locking Down Linux|2|FD|own|gate-1|hardening|Auditar y endurecer un servidor con una lista profesional
-services-1|Old Services, Open Doors|2|AFD|own|recon-1|nmap misconfig|Archivos compartidos y bases de datos expuestas
-cve-1|A Known Hole|2.5|AFD|own|vuln-1 shells-1|exploits vulnscan|Leer un aviso, comprobarlo en el laboratorio y parchear
-msf-1|Metasploit Without Magic|2|LA|own|cve-1|metasploit|Qué hace la herramienta por dentro y cuándo usarla
-cms-1|The WordPress Problem|2|AFD|own|enum-1 vuln-1|cms|Aplicaciones conocidas, extensiones viejas y mantenimiento
-pivot-1|Through the Wall|2.5|AFD|own|privesc-1 services-1|pivoting|Llegar a una red interna y cómo la segmentación lo evita
-gate-3|Gate 3: Foundry|4|G|own|gate-2 privesc-2 pivot-1 cve-1 harden-1|chain|Dos máquinas conectadas, sin guía
+services-1|Old Services, Open Doors|2|LAFD|own|recon-1|nmap misconfig|Archivos compartidos y bases de datos expuestas: encontrarlos y cerrarlos. Se ataca fuera
+cve-1|A Known Hole|2.5|LAFD|own|vuln-1 shells-1|exploits vulnscan|Leer un aviso, saber si te afecta, parchear y vigilar. Se ataca fuera
+msf-1|Metasploit Without Magic|2|LA|link|cve-1|metasploit|Qué hace la herramienta por dentro y cuándo usarla, en una plataforma externa
+cms-1|The WordPress Problem|2|LAFD|own|enum-1 vuln-1|cms|Aplicaciones conocidas, extensiones viejas y mantenimiento. Se ataca fuera
+pivot-1|Through the Wall|2.5|LAFD|own|privesc-1 services-1|pivoting|Cómo la segmentación protege una red interna. Se ataca fuera
+gate-3|Gate 3: Foundry|4|G|link|gate-2 privesc-2 pivot-1 cve-1 harden-1|chain|Examen: máquinas sin guía en una plataforma externa, con informe
 #4|Defence|Detectar, investigar y responder
 soc-1|A Day in the SOC|1.5|LD|data|gate-1|soc|Cómo se clasifica una alerta: real, falsa o urgente
 logs-1|What Happened Last Night|2|D|data|soc-1|logs|Reconstruir una intrusión con los registros
@@ -58,17 +58,17 @@ ir-1|The Worst Morning|3|LFD|own|foren-1|ir increport|Contener, limpiar, recuper
 gate-4|Gate 4: The Long Weekend|4|G|data|ir-1|ir increport logs chain|Investigación completa e informe de incidente
 #5|AppSec|Seguridad para quien programa: tu ventaja
 errors-1|When Errors Talk|2|AFD|own|access-1 logs-1|errors misconfig|Fallos mal gestionados y configuraciones por defecto
-ssrf-1|The Obedient Server|2|AFD|own|cmd-1|ssrf|Hacer que el servidor pida lo que no debe
-xxe-1|Dangerous Documents|1.5|AFD|own|path-1|xxe|XML con entidades externas, en Java
-deser-1|Objects You Should Not Trust|2|AFD|own|cmd-1|deserialization|Deserialización insegura en Java
-jwt-1|Tokens and Trust|2|AFD|own|auth-1|auth tokens|JWT y OAuth: errores habituales
+ssrf-1|The Obedient Server|2|LAFD|own|cmd-1|ssrf|Que el servidor no pida lo que no debe. Se ataca en PortSwigger
+xxe-1|Dangerous Documents|1.5|LAFD|own|path-1|xxe|XML con entidades externas, en Java. Se ataca en PortSwigger
+deser-1|Objects You Should Not Trust|2|LAFD|own|cmd-1|deserialization|Deserialización insegura en Java. Se ataca en PortSwigger
+jwt-1|Tokens and Trust|2|LAFD|own|auth-1|auth tokens|JWT y OAuth: errores habituales. Se ataca en PortSwigger
 api-1|APIs Without a Face|2.5|AFD|embed|access-1 jwt-1|api|Fallos de API REST (VAmPI)
 logic-1|Twice at the Same Time|2|AFD|own|errors-1 py-2|logic|Lógica de negocio y condiciones de carrera
 review-1|Reading Code for Trouble|2.5|LF|own|sqli-1 xss-1 path-1|codereview|Encontrar fallos leyendo Java, sin ejecutar nada
 pipeline-1|Security in the Pipeline|2.5|LFD|own|errors-1 sigma-1|devsecops|Análisis automático y secretos en cada commit
 supply-1|Code You Did Not Write|2|LFD|own|pipeline-1 vuln-1|supplychain|Dependencias, SBOM y actualizaciones
 cont-1|Containers Are Not Walls|2.5|LFD|own|supply-1 harden-1|containers|Imágenes, permisos y errores de Docker
-llm-1|Talking to the Machine|2.5|AFD|own|api-1|ai|Inyección de prompts y agentes con demasiados permisos
+llm-1|Talking to the Machine|2.5|LAFD|own|api-1|ai|Inyección de prompts y agentes con demasiados permisos. Se ataca en PortSwigger
 threat-1|Thinking Before Coding|1.5|L|none|logic-1 pass-1|threatmodel|Modelar amenazas de una aplicación antes de escribirla
 gate-5|Gate 5: The Audit|4|G|own|threat-1 supply-1 ssrf-1 xxe-1 deser-1 logic-1 errors-1|codereview chain|Auditar una aplicación Java entera y entregar los parches
 #6|Enterprise|Windows, Active Directory y nube

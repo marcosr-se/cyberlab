@@ -256,7 +256,7 @@
    "stage": 2,
    "title": "Hidden Doors",
    "hours": 1.5,
-   "mode": "AFD",
+   "mode": "LAFD",
    "kind": "own",
    "needs": [
     "http-1"
@@ -313,8 +313,8 @@
    "stage": 2,
    "title": "The Silent Database",
    "hours": 2.0,
-   "mode": "AFD",
-   "kind": "own",
+   "mode": "LAD",
+   "kind": "data",
    "needs": [
     "sqli-1",
     "py-2"
@@ -328,7 +328,7 @@
    "stage": 2,
    "title": "One Command Too Many",
    "hours": 1.5,
-   "mode": "AFD",
+   "mode": "LAFD",
    "kind": "own",
    "needs": [
     "http-1",
@@ -343,7 +343,7 @@
    "stage": 2,
    "title": "Reading the Wrong File",
    "hours": 1.5,
-   "mode": "AFD",
+   "mode": "LAFD",
    "kind": "own",
    "needs": [
     "http-1"
@@ -357,7 +357,7 @@
    "stage": 2,
    "title": "Unwanted Guests",
    "hours": 2.0,
-   "mode": "AFD",
+   "mode": "LAFD",
    "kind": "own",
    "needs": [
     "cmd-1"
@@ -371,7 +371,7 @@
    "stage": 2,
    "title": "Who Are You?",
    "hours": 2.0,
-   "mode": "AFD",
+   "mode": "LAFD",
    "kind": "own",
    "needs": [
     "proxy-1",
@@ -386,7 +386,7 @@
    "stage": 2,
    "title": "Someone Else's Script",
    "hours": 2.0,
-   "mode": "AFD",
+   "mode": "LAFD",
    "kind": "own",
    "needs": [
     "proxy-1"
@@ -400,7 +400,7 @@
    "stage": 2,
    "title": "Clicks You Never Made",
    "hours": 1.5,
-   "mode": "AFD",
+   "mode": "LAFD",
    "kind": "own",
    "needs": [
     "auth-1"
@@ -430,7 +430,7 @@
    "stage": 2,
    "title": "The Front Door",
    "hours": 1.5,
-   "mode": "AFD",
+   "mode": "LAFD",
    "kind": "own",
    "needs": [
     "pass-1",
@@ -499,7 +499,7 @@
    "stage": 3,
    "title": "Climbing to Root I",
    "hours": 2.0,
-   "mode": "AFD",
+   "mode": "LAFD",
    "kind": "own",
    "needs": [
     "shell-2",
@@ -514,7 +514,7 @@
    "stage": 3,
    "title": "Climbing to Root II",
    "hours": 2.0,
-   "mode": "AFD",
+   "mode": "LAFD",
    "kind": "own",
    "needs": [
     "privesc-1"
@@ -542,7 +542,7 @@
    "stage": 3,
    "title": "Old Services, Open Doors",
    "hours": 2.0,
-   "mode": "AFD",
+   "mode": "LAFD",
    "kind": "own",
    "needs": [
     "recon-1"
@@ -557,7 +557,7 @@
    "stage": 3,
    "title": "A Known Hole",
    "hours": 2.5,
-   "mode": "AFD",
+   "mode": "LAFD",
    "kind": "own",
    "needs": [
     "vuln-1",
@@ -574,7 +574,7 @@
    "title": "Metasploit Without Magic",
    "hours": 2.0,
    "mode": "LA",
-   "kind": "own",
+   "kind": "link",
    "needs": [
     "cve-1"
    ],
@@ -587,7 +587,7 @@
    "stage": 3,
    "title": "The WordPress Problem",
    "hours": 2.0,
-   "mode": "AFD",
+   "mode": "LAFD",
    "kind": "own",
    "needs": [
     "enum-1",
@@ -602,7 +602,7 @@
    "stage": 3,
    "title": "Through the Wall",
    "hours": 2.5,
-   "mode": "AFD",
+   "mode": "LAFD",
    "kind": "own",
    "needs": [
     "privesc-1",
@@ -618,7 +618,7 @@
    "title": "Gate 3: Foundry",
    "hours": 4.0,
    "mode": "G",
-   "kind": "own",
+   "kind": "link",
    "needs": [
     "gate-2",
     "privesc-2",
@@ -841,7 +841,7 @@
    "stage": 5,
    "title": "The Obedient Server",
    "hours": 2.0,
-   "mode": "AFD",
+   "mode": "LAFD",
    "kind": "own",
    "needs": [
     "cmd-1"
@@ -855,7 +855,7 @@
    "stage": 5,
    "title": "Dangerous Documents",
    "hours": 1.5,
-   "mode": "AFD",
+   "mode": "LAFD",
    "kind": "own",
    "needs": [
     "path-1"
@@ -869,7 +869,7 @@
    "stage": 5,
    "title": "Objects You Should Not Trust",
    "hours": 2.0,
-   "mode": "AFD",
+   "mode": "LAFD",
    "kind": "own",
    "needs": [
     "cmd-1"
@@ -883,7 +883,7 @@
    "stage": 5,
    "title": "Tokens and Trust",
    "hours": 2.0,
-   "mode": "AFD",
+   "mode": "LAFD",
    "kind": "own",
    "needs": [
     "auth-1"
@@ -989,7 +989,7 @@
    "stage": 5,
    "title": "Talking to the Machine",
    "hours": 2.5,
-   "mode": "AFD",
+   "mode": "LAFD",
    "kind": "own",
    "needs": [
     "api-1"
