@@ -110,7 +110,7 @@
 | data-1 | four boxes, owner and custodian, giving the answer and not the table, tokens and masks, pseudonymous against anonymous, how long data is kept, in which country it is |
 | iso-1 | the ISMS and its scope, the Statement of Applicability, sampling, major and minor nonconformities, NIST CSF, CIS Controls, the clock of DORA, the levels of the AI Act, answering a questionnaire |
 | exam-1 | the official words of Security+ for what the other rooms explain with simple ones |
-| cap-1, mock-1, cap-3, career-1 | nothing new: a whole job, a rehearsal with a clock, two real programs, and the first job |
+| cap-1, cap-2, mock-1, cap-3, career-1 | nothing new: a whole job, a company to defend, a rehearsal with a clock, two real programs, and the first job |
 
 ## Words
 

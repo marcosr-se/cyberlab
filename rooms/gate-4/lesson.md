@@ -52,3 +52,5 @@ cat README.txt
 You have joined an email, a list of visits, some logins, some programs and a disk into one single story. That is the job of an analyst, from the first alert to the report.
 
 If you did it without solutions, you already have something to show in an interview: your report, without the flags, and your rule. Save both in the notebook, with your five lines.
+
+When you have also finished **Through the Wall** and **Let the Machine Answer**, the exam of the whole side is **Capstone Blue: Meridian**.
