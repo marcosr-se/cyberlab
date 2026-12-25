@@ -1,0 +1,256 @@
+{
+  "about": "Cards leave from the page of payment, and the server is clean. Read a program that does not want to be read, close the page, and meet the object that is behind all the others.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "js-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "student@target",
+      "container": "target",
+      "user": "student",
+      "side": "detect"
+    }
+  ],
+  "commands": [
+    [
+      "{ name: \"Lola\" }",
+      "JavaScript: an object without a class",
+      "code"
+    ],
+    [
+      "document.getElementById(\"x\")",
+      "JavaScript: the tag of the page with that id",
+      "code"
+    ],
+    [
+      "\"\\x4c\\x61\"",
+      "JavaScript: letters written with their codes",
+      "code"
+    ],
+    [
+      "String.fromCharCode(76, 97)",
+      "JavaScript: a text from the codes of its letters",
+      "code"
+    ],
+    [
+      "atob(\"TGFtcA==\")",
+      "JavaScript: decodes Base64",
+      "code"
+    ],
+    [
+      "node -p 'TEXT'",
+      "writes the value of a piece of JavaScript"
+    ],
+    [
+      "console.log(text)",
+      "JavaScript: writes a text, and nothing more",
+      "code"
+    ],
+    [
+      "unfold FILE",
+      "puts a program of JavaScript in order, without running it"
+    ],
+    [
+      "openssl dgst -sha256 -binary FILE | base64",
+      "the hash of a file, as a page writes it"
+    ],
+    [
+      "integrity=\"sha256-…\" crossorigin=\"anonymous\"",
+      "HTML: run this file only if it has this hash",
+      "code"
+    ],
+    [
+      "default-src 'self'; script-src 'self' https://…",
+      "a policy with two rules",
+      "code"
+    ],
+    [
+      "element.textContent = text",
+      "JavaScript: writes a text that is only text",
+      "code"
+    ],
+    [
+      "new URL(text, shop).origin",
+      "JavaScript: the website where an address ends",
+      "code"
+    ],
+    [
+      "encodeURIComponent(text)",
+      "JavaScript: prepares a text to go inside an address",
+      "code"
+    ],
+    [
+      "node FILE.js",
+      "runs a program of JavaScript"
+    ],
+    [
+      "Object.hasOwn(base, key)",
+      "JavaScript: does this object have that key itself?",
+      "code"
+    ],
+    [
+      "Object.create(null)",
+      "JavaScript: an object with nobody behind",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "file",
+      "points": 10,
+      "side": "detect",
+      "key": "file",
+      "review": true,
+      "ask": "Which file has changed and is not in the notebook? Write its name, with its ending.",
+      "hints": [
+        "Each file should have one hash. The ones that have changed have two.",
+        "Take the columns 2 and 3 with `cut`, and remove the repeated lines with `sort -u`. Which files are still there twice?",
+        "`cut -d' ' -f2,3 hashes.txt | sort -u`. There are three with two hashes, and two of those are in `changes.txt`."
+      ],
+      "solution": "```bash\ncut -d' ' -f2,3 hashes.txt | sort -u\n```\n\nThree files come out twice. `cart.js` and one of the widgets are in the notebook, with the name of who read them. The third one is not. Nobody had told Lantern anything, because Bright Widgets did not know it either."
+    },
+    {
+      "id": "day",
+      "points": 10,
+      "side": "detect",
+      "key": "day",
+      "review": true,
+      "ask": "On which day does the new hash appear for the first time? Write it as in the file: year-month-day.",
+      "hints": [
+        "Look only at the lines of that file, and look at where the hash changes.",
+        "`grep` with the name of the file and `hashes.txt`. They are in order of date.",
+        "Copy the first letters of the last hash, and look for them: `grep <hash> hashes.txt | head -1`."
+      ],
+      "solution": "`grep <file> hashes.txt`, and the first line with the new hash. Night after night it was written there, and nobody had looked. A record that nobody reads is only a full disk: the program of Ada should send her a message when a hash changes and the notebook says nothing."
+    },
+    {
+      "id": "quiet",
+      "points": 15,
+      "side": "detect",
+      "key": "quiet",
+      "review": true,
+      "ask": "Which cookie makes the guest go home? Write its name.",
+      "hints": [
+        "Put the file in order with `unfold`, and look for the first `if` after the list of texts.",
+        "The name is in the numbers of `String.fromCharCode(…)`. You have an example of how to read it.",
+        "`node -p 'String.fromCharCode(<numbers>)'`, with the numbers of your file."
+      ],
+      "solution": "`node -p 'String.fromCharCode(<numbers>)'`\n\nIt is the cookie of the people who work in the shop. When Nina or Leo open the page of payment, there is no guest. The next `if` does something similar: it only wakes up in `/pay.html`.\n\nThat is why *I have tried it, and it works well* is not proof of anything here. Look at the file as a customer receives it."
+    },
+    {
+      "id": "host",
+      "points": 20,
+      "side": "detect",
+      "key": "host",
+      "review": true,
+      "ask": "Which website do the cards go to? Write only the name, without `https://` and without what comes after the `/`.",
+      "hints": [
+        "The last call has `atob(` with two positions of the list, and a `+` between them. Find those two texts, counting from 0.",
+        "Write the two texts together, the first one and then the second one, without a space. It is one Base64.",
+        "`echo \"<the two together>\" | base64 -d`"
+      ],
+      "solution": "`echo \"<the two together>\" | base64 -d`\n\nSee also what goes with it: the three boxes of the form, `card`, `expiry` and `cvc`, in JSON and in Base64. The shop does well in not keeping the cards. The guest did not need the shop: it read them while Lola was writing."
+    },
+    {
+      "id": "wall",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-wall.sh",
+        "user": "student"
+      },
+      "review": true,
+      "ask": "Repair `pay.html`. The three widgets without a mark need theirs, and the policy has to let in only the programs of the shop and of Bright Widgets, and let the page speak only with the shop.",
+      "hints": [
+        "The line of `slider.min.js` is the model. Calculate the hash of the other three, and be careful with the folder that you take them from.",
+        "`openssl dgst -sha256 -binary approved/<file> | base64`, and `sha256-` in front. For the policy you need two rules: `default-src` and `script-src`.",
+        "The policy: `default-src 'self'; script-src 'self' https://cdn.brightwidgets.example`. The line of a widget: `… integrity=\"sha256-<hash>\" crossorigin=\"anonymous\"></script>`"
+      ],
+      "solution": "```html\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; script-src 'self' https://cdn.brightwidgets.example\">\n…\n<script src=\"https://cdn.brightwidgets.example/chat.js\" integrity=\"sha256-<hash>\" crossorigin=\"anonymous\"></script>\n```\n\nThe hashes, from `approved` and not from `now`. With the ones of `now`, you would give the guest a passport.\n\nEach wall covers the other one. If somebody forgets a mark, the page still cannot speak with a stranger. And there is a better repair, to talk about with Vera: a page of payment without a chat, without statistics and without a map."
+    },
+    {
+      "id": "log",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "/gift.html?back=/lamps"
+      ],
+      "review": true,
+      "ask": "Somebody sends this link to Noa, and she opens it:\n\n`https://shop.lantern.example/gift.html?back=/lamps#to=<b>hi</b>`\n\nWhich address does the server write in its log? Write it from the first `/` after the name of the shop.",
+      "hints": [
+        "Look at the drawing of the link. It has two halves.",
+        "The server can only write what arrives.",
+        "Cut it just before the `#`."
+      ],
+      "solution": "`/gift.html?back=/lamps`. The bad part is not there. No rule of a SOC, no firewall for websites and no log of the shop will see it. If somebody puts the text after the `?`, it does arrive, because that half travels."
+    },
+    {
+      "id": "page",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-page.sh",
+        "user": "student"
+      },
+      "review": true,
+      "ask": "Repair `gift.js`. Any name has to come out exactly as it is, and the link to go back can only take people to a page of the shop.",
+      "hints": [
+        "There are two lines to change, the ones with the two sinks. The last table has a repair for each one.",
+        "`textContent` in the place of `innerHTML`. And in the `if` of the link, ask one thing more.",
+        "`if (back && new URL(back, shop).origin === shop)`"
+      ],
+      "solution": "```js\ndocument.getElementById(\"title\").textContent = \"A lamp for \" + to;\n\nif (back && new URL(back, shop).origin === shop) document.getElementById(\"back\").href = back;\n```\n\nWith `javascript:…` the origin is not the one of the shop, and with `//somebody.example` it is not either. You have not written a list of bad things. You have asked where it goes.\n\nIf one day the name has to have some HTML of its own, do not clean it by hand. There is a library for it, DOMPurify."
+    },
+    {
+      "id": "places",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "a"
+      ],
+      "review": true,
+      "ask": "A visitor writes TEXT, and it goes through `Web.escape` in the four. In which one is that enough?\n\n**a)** `<b>TEXT</b>` · **b)** `<a href=\"TEXT\">` · **c)** `<script>let page = TEXT;</script>` · **d)** `<input value=TEXT>`\n\nAnswer with the letter.",
+      "hints": [
+        "`Web.escape` changes five signs: `<`, `>`, `\"`, `'` and `&`. In which places can somebody do harm without any of them?",
+        "In **b**, think of `javascript:`. In **d**, think of a space.",
+        "In **c** the text is already inside a program, so it does not need any sign to be one."
+      ],
+      "solution": "**a.** In **b** it needs the list too, because `javascript:` has no strange sign. In **c**, the text is a piece of the program: a name of a function and two parentheses are enough. In **d**, after a space comes another attribute.\n\nEscaping is not a property of the text. It is a property of **the place**. That is why it is done at the exit, when you know where it is going."
+    },
+    {
+      "id": "merge",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-merge.sh",
+        "user": "student"
+      },
+      "review": true,
+      "ask": "Repair `merge` in `prefs.js`, so that nobody can change anything that is not theirs. It has to go on joining the honest preferences as before, also the ones that have another object inside.",
+      "hints": [
+        "Two keys lead to the one who is behind: `__proto__`, and `constructor` with `prototype` inside. What can you ask about `key` at the beginning of the loop?",
+        "You can jump over them with `continue`. Or you can turn it round: go on only if `base` has that key as its own.",
+        "`if (!Object.hasOwn(base, key)) continue;` as the first line of the loop."
+      ],
+      "solution": "```js\nfor (const key of Object.keys(extra)) {\n  if (!Object.hasOwn(base, key)) continue;\n```\n\n`hasOwn` asks *do you have it yourself, without asking behind you?* Now only the preferences that the shop knows come in.\n\nThe other good one is `if (key === \"__proto__\" || key === \"constructor\" || key === \"prototype\") continue;`. If you only stopped `__proto__`, there was another way to the same place."
+    },
+    {
+      "id": "vera",
+      "points": 15,
+      "side": "detect",
+      "ask": "Write to Vera, in six or seven lines: what has happened, since when, which customers have to be told, why there is nothing in the logs of the shop, and what is already closed.",
+      "model": "Compare the pieces, with your own day and your own file:\n\n> *A company that makes the chat of our page was changed by somebody. With that, a program copied the cards while people were writing them, and sent them to another website.*\n>\n> *It was there for the first time on the night of the 9th, at three. The night before, at three, it was not. So we count from* ***the 8th at three in the morning***.\n>\n> *We have to tell everybody who opened the page of payment since then, also the ones who did not finish the order. The program copied when they pressed the button, but we cannot prove who got there.*\n>\n> *Our logs say nothing because the cards never came to us. They went from the house of each customer to the other website.*\n>\n> *It is closed: the page only runs the files that we have read, and it does not speak with anybody else. Bright Widgets has to look at how somebody entered, and I have kept the file with its hash and its date as evidence.*\n\nDid you begin the count on the night before? It is one day more, and there are people in it. Did you say who has to be told, and not only what is repaired? A card number is personal data, and in Europe the law gives 72 hours to tell the authority. So this message goes out today."
+    }
+  ]
+}

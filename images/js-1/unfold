@@ -1,0 +1,28 @@
+#!/usr/bin/env node
+// Puts a program of JavaScript in order: one thing in each line. It only reads it, and never runs it.
+import("node:fs").then((fs) => {
+const name = process.argv[2];
+if (!name) { console.log("Write a file after it: unfold now/chat.js"); process.exit(1); }
+let text; try { text = fs.readFileSync(name, "utf8"); } catch { console.log("There is no file " + name); process.exit(1); }
+const pieces = text.match(/\/\*[^]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\s+|[\w$]+|[^]/g) || [];
+let out = "", level = 0; const open = [];
+const line = () => { out = out.replace(/[ \n]+$/, "") + "\n" + "  ".repeat(level); };
+pieces.forEach((p, i) => {
+  if (/^\s+$/.test(p)) { if (!/\s$/.test(out)) out += " "; return; }
+  if (p.startsWith("/*") || p.startsWith("//")) { out += p; line(); return; }
+  if (p === "{") { open.push(p); level++; out += p; if (pieces[i + 1] !== "}") line(); return; }
+  if (p === "[") { const long = pieces.slice(i).findIndex((x) => x === "]") > 12; open.push(long ? "[[" : "["); out += p; if (long) { level++; line(); } return; }
+  if (p === "(") { open.push(p); out += p; return; }
+  if (p === "}" || p === "]" || p === ")") {
+    const o = open.pop();
+    if ((o === "{" && pieces[i - 1] !== "{") || o === "[[") { level--; line(); } else if (o === "{") level--;
+    out += p;
+    if (p === "}" && !/^[;,()]|^$/.test(pieces[i + 1] || "")) line();
+    return;
+  }
+  out += p;
+  if (p === ";" && open[open.length - 1] !== "(") line();
+  if (p === "," && open[open.length - 1] === "[[") line();
+});
+console.log(out.trim());
+});
