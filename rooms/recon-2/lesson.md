@@ -159,4 +159,4 @@ You can read a document, a photo, a page and a list of certificates as a strange
 
 Do it one time each year with your company, and always just before you publish something. It takes one hour, and it needs no permission from any machine. Only from the owner.
 
-Write your five lines in the notebook.
+Write your five lines in the notebook. And do not forget the machine that nobody remembers: in **Mapping a Target** you go to see it.

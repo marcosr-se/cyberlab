@@ -1,0 +1,183 @@
+{
+  "about": "A machine that nobody remembers is still on. Make its map with permission, close what its sheet does not say, and find who was making another map last night.",
+  "machine": {
+    "attackbox": true,
+    "targets": [
+      {
+        "name": "target",
+        "image": "recon-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "hacker@attackbox",
+      "container": "attackbox",
+      "user": "hacker",
+      "side": "attack"
+    },
+    {
+      "label": "root@target",
+      "container": "target",
+      "user": "root",
+      "side": "fix",
+      "after": "version"
+    }
+  ],
+  "commands": [
+    [
+      "nmap -p- -oN FILE MACHINE",
+      "all the ports, and it keeps the map in a file"
+    ],
+    [
+      "nmap -sV -p 22,80 MACHINE",
+      "asks who is there, only at those ports"
+    ],
+    [
+      "0.0.0.0:5432",
+      "a program that listens for everybody",
+      "code"
+    ],
+    [
+      "127.0.0.1:5432",
+      "a program that listens only for its own machine",
+      "code"
+    ],
+    [
+      "diff FILE OTHER-FILE",
+      "prints only the lines that are different"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "ports",
+      "points": 10,
+      "side": "attack",
+      "key": "ports",
+      "review": true,
+      "ask": "How many ports are open in the old shop?",
+      "hints": [
+        "Count the lines of the map that say `open`.",
+        "The map is in `before.txt`: `grep open before.txt`.",
+        "`grep open before.txt | wc -l` counts them."
+      ],
+      "solution": "`grep open before.txt | wc -l`\n\nNina thought that there was only a website. The quick map, without `-p-`, would have missed one of the doors: the one with the highest number."
+    },
+    {
+      "id": "version",
+      "points": 15,
+      "side": "attack",
+      "key": "version",
+      "review": true,
+      "ask": "One of the programs says its version and its year at the door, and asks for a user. Which version is it? Write only the numbers, with their points.",
+      "hints": [
+        "It is a door that the quick `nmap` does not try.",
+        "It is the port with the highest number of your map. Knock on it by hand.",
+        "`nc target THE-PORT`. It speaks first."
+      ],
+      "solution": "`nc target THE-HIGHEST-PORT`. It answers something like *OLD SHOP PANEL 3.1.4, made in 2019. User:*\n\nA strange number has not hidden it. And it says its version to everybody, so anybody can look for the known holes of that version. In **From CVE to Decision** you do it from the good side."
+    },
+    {
+      "id": "why",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "b"
+      ],
+      "review": true,
+      "ask": "Port 5432 is in the sheet, and it is open. What is wrong with it?\n\n**a)** Nothing: it is in the sheet. · **b)** It has to be running, but nobody from outside should reach it. · **c)** It has to be turned off. · **d)** It should have a number that is more difficult to guess.\n\nAnswer with the letter.",
+      "hints": [
+        "Read the third column of the sheet.",
+        "Who needs it, and where is the one who needs it?",
+        "If you turn it off, what happens to the page of the old shop?"
+      ],
+      "solution": "**b.** *Only the old shop, from this same machine.* And it answers to anybody: connect with `nc target 5432` and write `CUSTOMERS`.\n\nThis is the most common mistake with databases. The program was right, and the door was on the wrong side of the wall."
+    },
+    {
+      "id": "close",
+      "points": 30,
+      "side": "fix",
+      "check": [
+        {
+          "where": "attackbox",
+          "script": "check-outside.sh"
+        },
+        {
+          "where": "target",
+          "script": "check-inside.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Leave open to the outside only what the sheet says. The old shop has to go on telling how many lamps it has.",
+      "hints": [
+        "`station list` shows the services. For each one, look at its file in `/etc/station/services`, or go from the port with `ss -ltnp` and `ps -p PID -o args`.",
+        "The ones that are not in the sheet: `station disable NAME`. If you only stop them, they come back.",
+        "The data: in `/etc/station/services/data`, change `0.0.0.0` for `127.0.0.1`. Then `station stop data`, wait five seconds, and look with `ss -ltn`."
+      ],
+      "solution": "```bash\nstation disable panel\nnano /etc/station/services/data      # 0.0.0.0 → 127.0.0.1\nstation stop data\nss -ltn\n```\n\nand `station disable` also for the others that are not in the sheet.\n\nThere is a firewall in front, and it could also close these ports. But a firewall can be changed by mistake one afternoon. A program that does not listen outside is safe with the firewall and without it."
+    },
+    {
+      "id": "trace",
+      "points": 10,
+      "side": "detect",
+      "answers": [
+        "c"
+      ],
+      "review": true,
+      "ask": "Somebody knocks on a door that is closed, and goes away. What is left in the machine?\n\n**a)** Nothing, because it was closed. · **b)** It appears in the records of the website. · **c)** The packet has arrived, and whoever is looking at the network can see it. The programs of the machine do not know anything.\n\nAnswer with the letter.",
+      "hints": [
+        "You have just seen it with `tcpdump`.",
+        "The website is a program that listens at port 80. Has anybody talked to it?",
+        "The answer *nobody here* is given by the system, and not by a program."
+      ],
+      "solution": "**c.** So the records of the programs are not enough to see who makes a map. You need somebody who looks at the network: a firewall that writes down what it sees, or a guard like the one that you will build in **Tripwires**."
+    },
+    {
+      "id": "mapper",
+      "points": 20,
+      "side": "detect",
+      "key": "mapper",
+      "review": true,
+      "ask": "Which address was making a map of the machine last night?",
+      "hints": [
+        "If you count the lines of each address, the first one is your own watchman. You need to count **different ports**.",
+        "You did it in **The Front Door** with names: first the pairs without repetition, and then count.",
+        "`cut -d' ' -f2,3 /var/log/wall.log | sort -u | cut -d' ' -f1 | uniq -c | sort -nr | head -3`"
+      ],
+      "solution": "`cut -d' ' -f2,3 /var/log/wall.log | sort -u | cut -d' ' -f1 | uniq -c | sort -nr | head -3`\n\nMore than thirty different ports, and the next one is the watchman, with three.\n\nYou have now used the same idea three times: different pages in **Hidden Doors**, different names in **The Front Door**, and different ports here. Whoever does not know the house has to try. Whoever lives in it does not."
+    },
+    {
+      "id": "back",
+      "points": 10,
+      "side": "detect",
+      "answers": [
+        "5432"
+      ],
+      "ask": "When they finished the map, they went back to one single port, several times. Which one?",
+      "hints": [
+        "`grep` with their address. Look at the last lines.",
+        "`grep THE-ADDRESS /var/log/wall.log | tail`",
+        "The same number appears again and again, and it says `open`."
+      ],
+      "solution": "**5432**, the data. Among four open doors, they chose the one that you would have chosen.\n\nSo it is not enough to close it today. It was open last night, and somebody was there. The list of the customers has to be treated as if it had been read."
+    },
+    {
+      "id": "alarm",
+      "points": 10,
+      "side": "detect",
+      "model": "One possibility:\n\n*Ring if the same address knocks on more than ten* **different** *ports of the same machine in one night. If one of them was open and they come back to it, call somebody now.*\n\n- The rule of *twenty in one minute* finds a normal `nmap`, which is what almost everybody uses. For somebody patient, it never rings. You need the two: a quick one and a slow one.\n- The watchman always knocks on three. Even so, write it down as known, with its address and its owner.\n- The noise of the internet knocks once. If you ring for each one of them, in one week nobody reads your alarms.\n\nTo count a whole night, somebody has to keep the records of a whole night. It seems obvious, and it is the first thing that is missing.",
+      "ask": "Write a rule that rings for that person, and not for the watchman or for the noise. They knocked on six doors an hour. What would happen with a rule of *more than twenty ports in one minute*?"
+    },
+    {
+      "id": "outside",
+      "points": 20,
+      "side": "attack",
+      "model": "Compare the shape, and not the contents:\n\n> *Machine: … · Permission: Starting Point, only this machine, from their network · Date: …*\n>\n> | Port | What is it? | Who would need it? | From where? |\n> |---|---|---|---|\n> | … | program and version | … | … |\n>\n> *I went in by port …, because …. The owner should have ….*\n\nDid you look at all the ports, with `-p-`, before you chose one? And did you write **why** you chose it? In the reports of the exams you have to explain the way, and not only the end. This is how you begin to do it.",
+      "ask": "From the machine of Starting Point, write your map: one line for each open port, with what it is, who would need it, and from where. Then, which one did you go into, and what should its owner have done?"
+    }
+  ]
+}

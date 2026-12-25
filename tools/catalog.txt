@@ -14,7 +14,6 @@ crypto-1|Hashes, Keys and Certificates|2|LF|own|py-2|crypto|Hash, cifrado simét
 win-1|Windows for Linux People|2|L|data|crypto-1|windows|Cuentas, servicios, registro y PowerShell
 gate-1|Gate 1: Night Shift|2|G|own|win-1|linux networking http|Examen sin guía de todo lo anterior
 #2|First Attacks|Reconocimiento, contraseñas y los fallos web esenciales
-recon-1|Mapping a Target|2|LAD|own|net-2|recon nmap|Descubrir qué hay en una máquina y cómo se ve eso desde la defensa
 vuln-1|From CVE to Decision|2|LFD|own|gate-1|vulnscan|CVE, CVSS, escáneres y qué arreglar primero
 access-1|Not Your Invoice|1.5|AFD|own|proxy-1|access|Ver datos de otro usuario, y cómo impedirlo
 sqli-1|Trust No Input|2.5|LAFD|own|access-1|sqli|Inyección SQL y PreparedStatement. Se ataca en PortSwigger
@@ -29,6 +28,7 @@ csrf-1|Clicks You Never Made|2|LAFD|own|auth-1|csrf|Peticiones forzadas, tokens 
 enum-1|Hidden Doors|2|LAFD|own|csrf-1|discovery misconfig|Páginas y copias olvidadas: encontrarlas en tu servidor antes que otro. Se ataca en PortSwigger
 pass-2|The Front Door|2|LAFD|own|enum-1|passwords|Ataques al inicio de sesión, bloqueo y segundo factor. Se ataca en PortSwigger
 recon-2|What You Leave Behind|2|LF|own|pass-2|recon|Lo que una empresa publica sin querer (empresa inventada)
+recon-1|Mapping a Target|2|LAD|own|recon-2|recon nmap|Descubrir qué hay en una máquina y cómo se ve eso desde la defensa
 juice-1|Juice Shop Safari|3|A|embed|access-1 sqli-1 xss-1 auth-1|access sqli xss auth|Practicar sin guía en una tienda realista (OWASP Juice Shop)
 gate-2|Gate 2: Harbor|3|G|own|recon-1 enum-1 path-1 pass-2 upload-1 sqli-2 csrf-1|chain|Examen: ejercicios sorpresa en PortSwigger, y arreglo e informe aquí
 #3|Systems|Del primer acceso al control de la máquina, y a cerrarla bien
