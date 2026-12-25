@@ -6,5 +6,5 @@ rm /etc/sudoers.d/nina; chown nina /var/log/foundry/oven.log
 chmod u-s /usr/local/bin/seek; setcap -r /usr/local/bin/pack
 chown root:root /opt/foundry/night.sh; chmod 755 /opt/foundry/night.sh; rm -f /srv/tools/df; chown -R root:root /srv/tools; chmod 755 /srv/tools
 echo "root:$(head -c 18 /dev/urandom | base64)" | chpasswd; chmod 700 /opt/foundry/old
-b=$(sed -n 's/^back=//p' /run/lab/answers); case $b in */authorized_keys) sed -i '/backup@foundry/d' $b ;; *) rm $b ;; esac
+b=$(cat /run/lab/back); case $b in */authorized_keys) sed -i '/backup@foundry/d' $b ;; *) rm $b ;; esac
 usermod -L tom

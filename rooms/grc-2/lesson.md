@@ -67,7 +67,7 @@ And the paper that is left also helps you. When the alarm rings at 22:10, the fi
 
 ## The company of somebody else
 
-Lantern has fourteen people and forty suppliers: the bank, the cloud, the program of the salaries, the one that waters the plants. Some of them have your data, and others have your keys. In **Code You Did Not Write** you looked at the libraries that you bring in. This is the same, with companies.
+Lantern has fourteen people and forty suppliers: the bank, the cloud, the program of the salaries, the one that waters the plants. Some of them have your data, and others have your keys. **Code You Did Not Write** is about the libraries that you bring in. This is the same, with companies.
 
 It is done in three moments:
 
@@ -147,7 +147,7 @@ And never use a false email about a bonus, or about a dismissal. You win a click
 
 ## One page that does something
 
-Choose one: the policy of the devices that people take home. You saw in **The Laptop in the Taxi** what happens without it.
+Choose one: the policy of the devices that people take home. **The Laptop in the Taxi** is about what happens without it.
 
 A policy that works has: what it wants and why (two lines), whom it is for, **what has to be done** (five sentences that can be checked), what to do if you cannot, who looks after it, and when it is looked at again. One page. If it needs a lawyer to be understood, nobody will do it.
 

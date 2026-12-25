@@ -69,6 +69,16 @@ test("when a lesson names another room, that room exists", () => {
       if (!/[A-Z]{2}/.test(name)) assert.ok(titles.includes(name) || others.includes(name), `${r.id}: there is no room with the name ${name}`);
 });
 
+test("a lesson only says that you know something from a room that comes before", () => {
+  const all = catalog().rooms, by = Object.fromEntries(all.map((r) => [r.id, r])), named = Object.fromEntries(all.map((r) => [r.title, r.id]));
+  const before = (id, seen = new Set()) => { for (const n of by[id].needs) if (!seen.has(n)) before(n, seen.add(n)); return seen; };
+  for (const r of loadRooms()) {
+    const known = before(r.id), text = [lesson(r).split("## What you can do now")[0], ...r.tasks.flatMap((t) => [t.ask, ...(t.hints ?? []), t.solution, t.model])].filter(Boolean).join("\n");
+    for (const sentence of text.split(/(?<=[.:?!])\s|\n/)) for (const [, name] of sentence.matchAll(/\*\*([^*]+)\*\*/g))
+      if (named[name] && named[name] !== r.id && !known.has(named[name])) assert.doesNotMatch(sentence, /\byou (?:already |have )?(?:know|saw|seen|learned|looked|did|done|met|wrote|read a|built|repaired|found)\b|\bas in \*\*|^Rooms?: /i, `${r.id} speaks of ${name} as if it were done`);
+  }
+});
+
 test("the shape of an answer helps with the format and gives nothing away", () => {
   const of = (a) => shape({ answers: [a] });
   assert.deepEqual(["marta", "FLAG{ab12}", "13", "10.13.37.10", "21:05:33", "/etc/passwd"].map(of), ["", "FLAG{…}", "A number", "An address: 0.0.0.0", "00:00:00", "The whole path: /…"]);

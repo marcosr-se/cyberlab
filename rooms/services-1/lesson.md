@@ -225,7 +225,7 @@ Careful: Tom gives a name to every photo, one after another, the whole day. **A 
 
 [[alarm]]
 
-The first thing to do that day is to take that laptop off the network, without switching it off. You know why from **What the Disk Knows**. The second one is to look for last night's copies. If they were in the same shared folder, they are encrypted too.
+The first thing to do that day is to take that laptop off the network, without switching it off. You will see why in **What the Disk Knows**. The second one is to look for last night's copies. If they were in the same shared folder, they are encrypted too.
 
 ## The other side
 

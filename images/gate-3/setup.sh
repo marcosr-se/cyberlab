@@ -14,7 +14,8 @@ for d in vase lamp bowl; do echo "The drawing of the $d" > /srv/drawings/$d.txt;
 
 # The doors: a forgotten service, the memory, and SSH
 old=$(shuf -n1 -e raffle survey guestbook quiz); port=$(shuf -n1 -e 3000 7000 8081 8888 9000)
-service $old "while true; do echo 'The summer party of 2019' | nc -l -N $port; done"; echo "$port" > /run/lab/old
+service $old "trap 'kill \$!; exit' TERM
+while true; do echo 'The summer party of 2019' | nc -l -N $port & wait \$!; done"; echo "$port" > /run/lab/old
 sed -i 's/^bind .*/bind 0.0.0.0/; s/^protected-mode .*/protected-mode no/' /etc/redis/memory.conf; grep -q '^bind 0' /etc/redis/memory.conf
 printf 'PermitRootLogin yes\nPasswordAuthentication yes\nKbdInteractiveAuthentication no\n' > /etc/ssh/sshd_config.d/foundry.conf; ssh-keygen -A >/dev/null
 word=glass$(shuf -i 1960-1999 -n1); echo "tom:$word" | chpasswd; echo "$word" > /run/lab/tom
@@ -36,7 +37,7 @@ for h in $(seq 0 23); do printf '2027-09-20 %02d:00 the oven is at %s degrees\n'
 python3 /lab/night.py $L > /run/lab/night; rm /lab/night.py
 got() { sed -n "s/^$1=//p" /run/lab/night; }
 lab-answer came "$(got came)"; lab-answer way "$(got way)"; lab-answer call "$(got call)"; lab-answer back "$(got back)"
-back=$(got back)
+back=$(got back); echo $back > /run/lab/back
 case $back in
   */authorized_keys) ssh-keygen -q -t ed25519 -N '' -C "backup@foundry" -f /run/lab/other; cat /run/lab/other.pub >> $back; rm /run/lab/other ;;
   *) printf '# This file belongs to the lab, and does nothing. In a real case, here there is a line that opens the door every night.\n17 4 * * * root /usr/bin/true\n' > $back ;;
