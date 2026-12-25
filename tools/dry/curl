@@ -2,9 +2,9 @@
 """The part of curl that the rooms use, talking to Dry.java through files. See tools/dry-site.sh"""
 import os, sys, time, urllib.parse as U, uuid, pathlib
 wire = pathlib.Path(os.environ["DRY_WIRE"])
-args, urls, data, heads, opt = sys.argv[1:], [], [], [], {}
+args, urls, data, heads, opt, parts = sys.argv[1:], [], [], [], {}, []
 FULL = {"--data": "d", "--cookie": "b", "--cookie-jar": "c", "--user-agent": "A", "--header": "H", "--request": "X", "--output": "o", "--write-out": "w",
-        "--max-time": "m", "--silent": "s", "--include": "i", "--location": "L", "--fail": "f", "--get": "G", "--head": "I", "--show-error": "S", "--data-raw": "d"}
+        "--max-time": "m", "--silent": "s", "--include": "i", "--location": "L", "--fail": "f", "--get": "G", "--head": "I", "--show-error": "S", "--data-raw": "d", "--form": "F"}
 while args:
     a = args.pop(0)
     if a == "--data-urlencode":
@@ -17,10 +17,15 @@ while args:
     rest = a[1:]
     while rest:
         o, rest = rest[0], rest[1:]
-        if o in "dbcAHXowm":
+        if o in "dbcAHXowmF":
             v = rest or args.pop(0); rest = ""
             if o == "d": data.append(v)
             elif o == "H": heads.append(v)
+            elif o == "F":
+                k, _, v = v.partition("="); v, *more = v.split(";") if v[:1] == "@" else [v]; more = dict(m.split("=", 1) for m in more)
+                file = v[1:] if v[:1] == "@" else None; head = f'Content-Disposition: form-data; name="{k}"'
+                if file: head += f'; filename="{more.get("filename", os.path.basename(file))}"\r\nContent-Type: ' + more.get("type", {".png": "image/png", ".html": "text/html", ".txt": "text/plain"}.get(os.path.splitext(file)[1], "application/octet-stream"))
+                parts.append(b"--dry\r\n" + head.encode() + b"\r\n\r\n" + (pathlib.Path(file).read_bytes() if file else v.encode()) + b"\r\n")
             else: opt[o] = v
         elif o in "sSiLfGIvN": opt[o] = True
         else: sys.exit(f"curl (dry): -{o} is not simulated")
@@ -35,7 +40,7 @@ if "b" in opt:
     else: load(opt["b"])
 out, code = open(opt["o"], "wb") if "o" in opt else sys.stdout.buffer, 0
 for url in urls:
-    method = opt.get("X") or ("HEAD" if "I" in opt else "POST" if data and "G" not in opt else "GET"); send = "&".join(data)
+    method = opt.get("X") or ("HEAD" if "I" in opt else "POST" if (data or parts) and "G" not in opt else "GET"); send = "&".join(data)
     for hop in range(10):
         u = U.urlsplit(url if "://" in url else "http://" + url); path = u.path or "/"
         if not (wire / "up").exists(): code = 7; break
@@ -45,6 +50,7 @@ for url in urls:
         if jar: head.append("Cookie: " + "; ".join(f"{k}={v}" for k, v in jar.items()))
         body = send.encode() if method not in ("GET", "HEAD") and "G" not in opt else b""
         if body: head.append("Content-Type: application/x-www-form-urlencoded")
+        if parts and method == "POST": body = b"".join(parts) + b"--dry--\r\n"; head.append("Content-Type: multipart/form-data; boundary=dry")
         name = uuid.uuid4().hex
         (wire / (name + ".tmp")).write_bytes("\n".join(head).encode() + b"\n\n" + body); (wire / (name + ".tmp")).rename(wire / (name + ".req"))
         res, end = wire / (name + ".res"), time.time() + float(opt.get("m", 20))

@@ -3,22 +3,29 @@ import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.concurrent.Executors;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** A very small web framework, so that every site of the lab fits in one readable file. */
 public class Web {
 
     public interface Handler { Reply handle(Request request) throws Exception; }
 
+    /** A file that came in a form. The visitor also chose its name and its type. */
+    public record Upload(String name, String type, byte[] data) { }
+
     /** What the browser sent. Every value here was chosen by the visitor. */
     public static class Request {
         public final String method, path;
         public final Map<String, String> query, form, cookies = new HashMap<>();
+        public final Map<String, Upload> files = new HashMap<>();
         /** Who is asking, for the access log. The site fills it in. */
         public String user = "-";
         private final HttpExchange exchange;
@@ -28,12 +35,36 @@ public class Web {
             method = x.getRequestMethod();
             path = x.getRequestURI().getPath();
             query = parse(x.getRequestURI().getRawQuery());
-            form = parse(new String(x.getRequestBody().readNBytes(100_000), StandardCharsets.UTF_8));
+            String type = header("Content-Type");
+            boolean withFiles = type != null && type.startsWith("multipart/form-data") && type.contains("boundary=");
+            byte[] body = x.getRequestBody().readNBytes(withFiles ? 8_000_000 : 100_000);
+            form = withFiles ? new HashMap<>() : parse(new String(body, StandardCharsets.UTF_8));
+            if (withFiles) readParts(body, type.replaceFirst(".*boundary=\"?([^\";]+).*", "$1"));
             String header = header("Cookie");
             if (header != null) for (String part : header.split(";")) {
                 int i = part.indexOf('=');
                 if (i > 0) cookies.put(part.substring(0, i).trim(), part.substring(i + 1).trim());
             }
+        }
+
+        /** A form with files comes in parts. Each one has its own headers, an empty line, and what it brings. */
+        private void readParts(byte[] body, String boundary) {
+            Charset bytes = StandardCharsets.ISO_8859_1; // one character for each byte, so nothing is lost
+            for (String part : ("\r\n" + new String(body, bytes)).split(Pattern.quote("\r\n--" + boundary))) {
+                int end = part.indexOf("\r\n\r\n");
+                if (end < 0) continue;
+                String head = new String(part.substring(0, end).getBytes(bytes), StandardCharsets.UTF_8);
+                byte[] data = part.substring(end + 4).getBytes(bytes);
+                String name = find(head, "[; ]name=\"([^\"]*)\""), file = find(head, "filename=\"([^\"]*)\"");
+                if (name == null) continue;
+                if (file == null) form.putIfAbsent(name, new String(data, StandardCharsets.UTF_8));
+                else if (!file.isEmpty()) files.putIfAbsent(name, new Upload(file, find(head, "(?i)content-type: *([^\r\n]*)"), data));
+            }
+        }
+
+        private static String find(String text, String pattern) {
+            Matcher m = Pattern.compile(pattern).matcher(text);
+            return m.find() ? m.group(1) : null;
         }
 
         public String header(String name) { return exchange.getRequestHeaders().getFirst(name); }
@@ -42,10 +73,13 @@ public class Web {
     /** What the site answers. */
     public static class Reply {
         public final int status;
-        public final String body;
+        public final byte[] body;
         public final Map<String, String> headers = new LinkedHashMap<>();
 
-        public Reply(int status, String body) { this.status = status; this.body = body; }
+        public Reply(int status, String page) { this(status, page.getBytes(StandardCharsets.UTF_8), "text/html; charset=utf-8"); }
+
+        /** Something that is not a page, such as a photo. */
+        public Reply(int status, byte[] body, String type) { this.status = status; this.body = body; header("Content-Type", type); }
 
         public Reply header(String name, String value) { headers.put(name, value); return this; }
     }
@@ -108,8 +142,7 @@ public class Web {
             e.printStackTrace();
             reply = page(500, "500 Internal Server Error", "<p>The site has failed.</p>");
         }
-        byte[] data = reply.body.getBytes(StandardCharsets.UTF_8);
-        x.getResponseHeaders().set("Content-Type", "text/html; charset=utf-8");
+        byte[] data = reply.body;
         reply.headers.forEach((k, v) -> x.getResponseHeaders().add(k, v));
         boolean empty = x.getRequestMethod().equals("HEAD") || data.length == 0;
         log(x, user, reply.status);
