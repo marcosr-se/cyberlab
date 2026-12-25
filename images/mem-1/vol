@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""A stand-in for Volatility 3, for the invented memory of this room. The commands, the plugins and the columns
+are the ones of the real program, which is at https://github.com/volatilityfoundation/volatility3
+
+    vol -f FILE PLUGIN                         what the plugin finds in that memory
+    vol -r pretty -f FILE PLUGIN               the same, with the columns aligned
+    vol -f FILE PLUGIN --pid NUMBER            only that process
+    vol -o FOLDER -f FILE windows.malware.malfind --pid NUMBER --dump
+                                               also saves the memory that it finds, in files
+
+Plugins of this stand-in:
+    """
+import base64, json, os, sys, zlib
+OLD = {"windows.malfind": "windows.malware.malfind"}
+WITH_PID = ["windows.pslist", "windows.psscan", "windows.pstree", "windows.cmdline", "windows.dlllist", "windows.malware.malfind"]
+PLUGINS = ["windows.info", "windows.pslist", "windows.pstree", "windows.psscan", "windows.netscan", "windows.cmdline", "windows.dlllist", "windows.malware.malfind", "windows.svcscan"]
+
+def stop(text): sys.exit("vol: " + text)
+args = sys.argv[1:]; opt = {"-o": ".", "-r": "quick", "-f": None}; plugin = pid = None; dump = False
+if not args or "-h" in args or "--help" in args: print(__doc__ + "\n    ".join(PLUGINS)); sys.exit(0)
+while args:
+    a = args.pop(0)
+    if a in opt or a == "--pid":
+        if not args: stop(f"after {a} something is missing")
+        v = args.pop(0)
+        if a != "--pid": opt[a] = v
+        elif v.isdigit(): pid = int(v)
+        else: stop(f"--pid needs a number, and not {v}")
+    elif a == "-q": pass
+    elif a == "--dump": dump = True
+    elif a.startswith("-"): stop(f"this stand-in does not know the option {a}. Try vol -h")
+    elif plugin: stop(f"one plugin each time: {plugin} or {a}?")
+    else: plugin = a
+if not opt["-f"]: stop("which memory? vol -f memory.raw PLUGIN")
+if not plugin: stop("which plugin? vol -h shows them")
+plugin = OLD.get(plugin, plugin)
+if plugin not in PLUGINS: stop(f"there is no plugin {plugin} here. The ones that there are:\n    " + "\n    ".join(PLUGINS))
+if opt["-r"] not in ("quick", "pretty"): stop("after -r, this stand-in only knows quick and pretty")
+if pid is not None and plugin not in WITH_PID: stop(f"{plugin} has no --pid")
+if dump and plugin != "windows.malware.malfind": stop("in this stand-in, only windows.malware.malfind has --dump")
+try: raw = open(opt["-f"], "rb").read()
+except OSError as e: stop(f"I cannot read {opt['-f']}: {e.strerror}")
+if raw[-8:] != b"LANTERN1": stop(f"{opt['-f']} is not the memory of this room")
+size = int.from_bytes(raw[-16:-8], "big"); case = json.loads(zlib.decompress(raw[-16 - size:-16]))[plugin]
+head, rows = case["head"], case["rows"]                       # each row: its depth in the tree, its values, and perhaps its bytes
+if pid is not None: rows = [r for r in rows if r[1][0] == pid]
+if dump:
+    if not os.path.isdir(opt["-o"]): stop(f"there is no folder {opt['-o']}")
+    for _, v, data in rows:
+        v[head.index("File output")] = name = f"pid.{v[0]}.vad.{v[2]}-{v[3]}.dmp"
+        open(os.path.join(opt["-o"], name), "wb").write(base64.b64decode(data))
+try:
+    print("Volatility 3 Framework 2.29.0")
+    if opt["-r"] == "quick":
+        print("\n" + "\t".join(head) + "\n")
+        for d, v, *_ in rows: print("*" * d + (" " if d else "") + "\t".join(str(x) for x in v))
+    else:
+        deep = max([d + 1 for d, *_ in rows] or [0]); lines = [(d, [str(x).expandtabs(8).split("\n") for x in v]) for d, v, *_ in rows]
+        w = [max([len(h)] + [len(p) for _, c in lines for p in c[i]]) for i, h in enumerate(head)]
+        out = lambda mark, cells: print(" | ".join([mark.ljust(deep)] + [c.rjust(w[i]) for i, c in enumerate(cells)]))
+        out("", head)
+        for d, c in lines:
+            for i in range(max(map(len, c))): out("*" * (d + 1) if not i else "", [x[i] if i < len(x) else "" for x in c])
+    sys.stdout.flush()
+except BrokenPipeError: os.dup2(os.open(os.devnull, os.O_WRONLY), 1)
