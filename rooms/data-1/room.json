@@ -1,0 +1,160 @@
+{
+  "about": "What data is worth, whose it is, how to give an answer without giving the table, how long it is kept, and in which country it is.",
+  "tasks": [
+    {
+      "id": "boxes",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "IPCSC",
+        "I P C S C",
+        "I,P,C,S,C",
+        "I, P, C, S, C",
+        "I-P-C-S-C"
+      ],
+      "review": true,
+      "ask": "Which box? `P` public, `I` internal, `C` confidential, `S` secret. Write the five letters together.\n\n1. The rota of the warehouse for next week.\n2. The photo of a lamp that has been on the website since May.\n3. A sheet with the rota of the warehouse and, in the last column, who is off sick and why.\n4. The key that signs all the payments to the suppliers.\n5. The orders of one customer.",
+      "hints": [
+        "If a stranger read it, what would happen? Begin with the easiest one: the photo.",
+        "The third one has two things. The box is the one of the **worst** thing inside.",
+        "The first is a nuisance. The third and the fifth harm people. The fourth could be the end of the company."
+      ],
+      "solution": "`IPCSC`. The third one is the trap: it begins as a rota and it ends with the health of people, and one column takes the whole sheet up. (For the law, health is a special kind of data, with stricter rules: article 9 of the GDPR.) If you take that column out, it is internal again."
+    },
+    {
+      "id": "owner",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "C"
+      ],
+      "review": true,
+      "ask": "Who should say yes or no to Nina? **A** Leo, who knows how to take the table out. **B** Ada, who looks after the machine where it lives. **C** The head of sales, who answers for the customers' data. **D** Nina, because she needs it for her work.",
+      "hints": [
+        "One of them *decides*, and the others *do*.",
+        "Knowing how to do something, or having the key, does not make it yours.",
+        "Look for the word *answers for it* in the table."
+      ],
+      "solution": "**C**, the owner. Ada is the custodian: she will do what the owner decides, and she can say *careful with this*. Leo and Nina are users.\n\nIt does not have to be a meeting. The owner can decide it once and for all: *sales by province, yes, always. The names, never by email.*"
+    },
+    {
+      "id": "less",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "IMAT",
+        "I M A T",
+        "I,M,A,T",
+        "I, M, A, T",
+        "I-M-A-T"
+      ],
+      "review": true,
+      "ask": "Which one would you use? `A` aggregate, `I` invent, `T` tokenise, `M` mask. Write the four letters together.\n\n1. Leo wants to try the new program of orders on his laptop, with 5,000 customers.\n2. On the telephone, the person who helps has to check that the account of the bank is the right one, without seeing it whole.\n3. Vera wants to know if more is sold in winter.\n4. A company from outside studies if the same customer comes back after a discount. It must not know who they are.",
+      "hints": [
+        "In which one do you need no person at all, and in which one only a sum?",
+        "In the second one, a human being compares the last digits.",
+        "In the fourth one the same person has to be always the same thing, but with no name."
+      ],
+      "solution": "`IMAT`. For testing, invent: that laptop will travel by train. For recognising, mask. For deciding, a sum. For following somebody without knowing who it is, a token. And the table that joins `c_81f3` with Elena stays at home: if you send it too, you have sent the names."
+    },
+    {
+      "id": "columns",
+      "points": 15,
+      "side": "fix",
+      "answers": [
+        "CEFG",
+        "C E F G",
+        "C,E,F,G",
+        "C, E, F, G",
+        "C-E-F-G"
+      ],
+      "ask": "Nina asked: *which lamps sell best in each province, and in which month?* Leo sent these columns. Which ones does she need, even if you cut a piece off? Write their letters together, in order.\n\n`A` name · `B` email · `C` postcode · `D` date of birth · `E` day of the order · `F` lamp · `G` how many · `H` last four digits of the card",
+      "hints": [
+        "Take her sentence, word by word: *which lamps*, *how many*, *province*, *month*.",
+        "In Spain, the first two digits of a postcode are the province.",
+        "A month is inside a day. That makes four letters."
+      ],
+      "solution": "`CEFG`. And with a cut: of the postcode, only the first two digits, and of the day, only the month. Then add them up, and Nina receives a table of some hundreds of lines with nobody inside:\n\n```sql\nSELECT LEFT(postcode, 2) AS province, MONTH(ordered_on) AS month, lamp, SUM(units) AS sold\nFROM orders\nGROUP BY LEFT(postcode, 2), MONTH(ordered_on), lamp;\n```\n\nIt is also better for her: it is already the answer."
+    },
+    {
+      "id": "phone",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "200",
+        "200 seconds",
+        "200 s"
+      ],
+      "review": true,
+      "ask": "Leo changes each mobile number for its SHA-256 and says that now it is anonymous. A Spanish mobile number has nine digits, and it begins with 6 or 7. A normal computer tries a million a second. In how many **seconds**, at most, has it tried them all? Write only the number.",
+      "hints": [
+        "How many different numbers are there? The first digit has two possibilities. Each one of the other eight, ten.",
+        "2 × 100,000,000 numbers.",
+        "200,000,000 ÷ 1,000,000."
+      ],
+      "solution": "**200 seconds**: a bit more than three minutes, for all the mobiles of Spain. And with a good graphics card, less than a blink.\n\nA hash does not hide something that has few possibilities: telephones, identity cards, dates, postcodes. Salt does not repair it either, if whoever has the table also has the salt. This is why it is called pseudonymous, and the law still applies."
+    },
+    {
+      "id": "small",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "D"
+      ],
+      "review": true,
+      "ask": "In which line can a neighbour know how much somebody spends? Write its letter.",
+      "hints": [
+        "Look at the column *Customers*.",
+        "An average of 48 people says nothing of any of them. When does an average say everything?",
+        "How many people between 80 and 89 buy lamps in Soria?"
+      ],
+      "solution": "**D**. The average of one person is that person. If your grandmother lives in Soria and likes lamps, you know now what she has spent.\n\nIt is repaired by joining the line with others (*Castilla y León, 60 or more*) or by not publishing it. The same happens with *the only nurse of the village* or *the director*."
+    },
+    {
+      "id": "keep",
+      "points": 15,
+      "side": "fix",
+      "answers": [
+        "BC",
+        "B C",
+        "B,C",
+        "B, C",
+        "B-C"
+      ],
+      "ask": "Which of these should **not** exist any more today? Write their letters together, in order.\n\n`A` The invoice of a lamp, from March 2024.\n`B` The video of the door of 3 December 2026. Nothing happened that day.\n`C` The CV of somebody who was not chosen in November 2025.\n`D` The video of 10 December 2026, when somebody broke the window. The police have it, and there will be a trial.\n`E` A cart that nobody paid for, from 12 January 2027.",
+      "hints": [
+        "Take each one to the table: its date, and how long it lives. Today is 25 January 2027.",
+        "The invoice has less than six years. The cart has 13 days.",
+        "The two videos have more than a month. But one of them has a reason to stay."
+      ],
+      "solution": "`BC`. The video of the 3rd has had its month, and the CV, its year. The one of the 10th is also old, but it shows an attack on things and it is needed for a trial: nobody touches it.\n\nWho deletes them? If the answer is *somebody, when they remember*, they will still be there in 2030. It has to be a job that runs by itself and leaves a line: *deleted 12 videos*."
+    },
+    {
+      "id": "place",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "BD",
+        "B D",
+        "B,D",
+        "B, D",
+        "B-D"
+      ],
+      "review": true,
+      "ask": "For which of these does Lantern need something more than going ahead, because personal data goes to a place that is not covered? Write their letters together, in order.\n\n`A` The copies are kept in a data centre in Dublin.\n`B` The disk is in Frankfurt, and at night the support team opens the table from an office in a country that is not on the list.\n`C` The emails are sent by a company of Tokyo.\n`D` The surveys are kept by a company of the United States that is not on the list of the Data Privacy Framework.",
+      "hints": [
+        "Dublin is inside the European Economic Area.",
+        "Japan is on the list of the Commission.",
+        "*Looking is also moving*. And for the United States you do not look at the country, but at the company."
+      ],
+      "solution": "`BD`. In B the disk does not move, but the data goes out every night, on a screen. In D, the country is only accepted for the companies that are on that list.\n\nIt does not mean *forbidden*. It means that a contract with the clauses of the Commission is missing, and thinking about whether they can keep it there. And in all four, also in A and C, there must be a contract that says what the other company may do with our data (article 28 of the GDPR): it is the processor, and we answer for it."
+    },
+    {
+      "id": "nina",
+      "points": 20,
+      "side": "learn",
+      "ask": "Write to Nina: what you send her today, and why it is not what she asked for. Then write to Leo: what has to be done with the email that he has already sent. (Two short messages. Nobody is a criminal here.)",
+      "model": "**To Nina.** Here is what you need: a table with the province, the month, the lamp and how many were sold. It has 400 lines, and you can open it with your spreadsheet. I have taken the customers out because you do not need them for this, and like this you can take it home, put it in a presentation, or lose it, and nothing happens. If you want to see something else (by age, by kind of customer), tell me the question and I will bring you the numbers. For names, ask the head of sales: she decides about them.\n\n**To Leo.** Thank you for being quick. But that table had 11,000 people inside. Today, please:\n1. Delete the email from *Sent*, and also from the bin. I ask Nina to do the same with hers and with the file on her desktop, and Ada will look at whether it has gone to the copies.\n2. Did it go only to Nina, and to nobody outside? If it did not leave the company, and she has not passed it on, I think that it stays between us. If it did, we call Vera now, because there is a clock.\n3. I leave you the query that gives the sums, so that next time it takes you the same two minutes.\n\n(Three things to look for in yours. Did you give her something useful **today**? A *no* without an alternative teaches people not to ask. Did you ask if it had gone out of the company? And did you look for the other copies?)"
+    }
+  ]
+}
