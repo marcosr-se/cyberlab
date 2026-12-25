@@ -3,7 +3,7 @@
 Meridian sells maps and compasses. Since this month, Lantern looks after its machines, and Lantern is you. There are three of them:
 
 ```
-        customers                                    the printers · the updates · the bank
+        customers                                 printers · updates · bank
             │                                                  ▲
  ───────────┼──────────────────── the street ──────────────────┼──────────
             ▼                                                  │

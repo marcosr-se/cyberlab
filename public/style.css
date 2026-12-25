@@ -166,7 +166,8 @@ textarea { width: 100%; resize: vertical; }
 .step > summary small { color: var(--dim); font-size: .8125rem; white-space: nowrap; }
 .step .body { padding: .25rem 1.5rem 1.5rem; }
 .body p { margin: .75rem 0; }
-.body pre { background: var(--deep); border-radius: 8px; padding: .9rem 1.1rem; overflow-x: auto; font-size: .8125rem; line-height: 1.55; }
+/* The shade at an edge says that the drawing goes on */
+.body pre { background: linear-gradient(90deg, var(--deep) 40%, transparent) 0 0 / 3rem 100% no-repeat local, linear-gradient(270deg, var(--deep) 40%, transparent) 100% 0 / 3rem 100% no-repeat local, linear-gradient(90deg, #4a5a55, transparent) 0 0 / 1.1rem 100% no-repeat scroll, linear-gradient(270deg, #4a5a55, transparent) 100% 0 / 1.1rem 100% no-repeat scroll, var(--deep); border-radius: 8px; padding: .9rem 1.1rem; overflow-x: auto; font-size: .8125rem; line-height: 1.55; }
 :not(pre) > code { background: var(--raised); padding: .12em .38em; border-radius: 4px; font-size: .875em; overflow-wrap: anywhere; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .task :not(pre) > code, .step table code { background: color-mix(in srgb, var(--fix) 14%, var(--panel)); }
 .body table { border-collapse: collapse; width: 100%; font-size: .9375rem; line-height: 1.5; margin: 1rem 0; }
@@ -297,7 +298,10 @@ button.try:hover::after { background: var(--green); color: #06130c; }
   header { gap: 1rem; padding: 0 1rem; overflow-x: auto; }
   header nav a { padding: 0 .5rem; }
   #machine { display: none; }
-  .hero { flex-wrap: wrap; padding: 1.25rem; }
+  .hero { flex-wrap: wrap; gap: 1rem; padding: 1.25rem; }
+  .hero > div { flex-basis: 70%; }
+  .hero h1 { font-size: 2rem; }
+  .hero .button { width: 100%; text-align: center; }
   .how { grid-template-columns: minmax(0, 1fr); padding: 0 .5rem; gap: .9rem; }
   .step .body { padding-inline: 1rem; }
   .title > .icon { display: none; }

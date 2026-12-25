@@ -57,13 +57,25 @@ const ICONS = {
   pipe: '<circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="12" r="2.5"/><path d="M7.5 12h2M14.5 12h2M9.5 8.5h5v7h-5z"/>',
   box: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>',
   flag: '<path d="M5 22V3M5 4h13l-3 4.5 3 4.5H5"/>',
+  cloud: '<path d="M7 19a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.4 1.5A3.8 3.8 0 0 1 17.5 19z"/>',
+  person: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18h2"/>',
+  data: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  paper: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',
+  folder: '<path d="M3 6h6l2 2.5h10V19H3z"/>',
+  page: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M6 6.5h.01M8.5 6.5h.01"/>',
+  up: '<path d="M4 20h5v-5h5v-5h5V5M15 5h4v4"/>',
+  plan: '<rect x="3" y="4" width="7" height="6" rx="1"/><rect x="14" y="4" width="7" height="6" rx="1"/><rect x="8.5" y="15" width="7" height="6" rx="1"/><path d="M6.5 10v2.5h11V10M12 12.5V15"/>',
+  shield: '<path d="m12 3 8 3v6c0 5-3.5 8-8 9.5C7.5 20 4 17 4 12V6z"/>',
+  spark: '<path d="m12 3 2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
   play: '<path d="M7 5v14l11-7z"/>',
 };
 const TOPICS = { law: "scale", linux: "shell", hardening: "lock", scripting: "code", networking: "nodes", traffic: "wave", http: "globe", proxy: "between",
   crypto: "key", windows: "window", access: "ticket", soc: "bell", logs: "lines", siem: "layers", sigma: "target", ids: "wire", phishing: "mail",
   winlogs: "window", hunting: "glass", malware: "bug", forensics: "disk", ir: "siren",
-  vulnscan: "sort", passwords: "secret", errors: "speech", logic: "clock", threatmodel: "pencil", devsecops: "pipe", supplychain: "box" };
+  vulnscan: "sort", passwords: "secret", errors: "speech", logic: "clock", threatmodel: "pencil", devsecops: "pipe", supplychain: "box",
+  sqli: "data", nosql: "data", data: "shield", xss: "page", browser: "page", js: "code", csrf: "page", upload: "up", traversal: "folder", lfi: "folder", auth: "person", iam: "person", ad: "person", career: "person", discovery: "glass", recon: "glass", nmap: "target", cloud: "cloud", iac: "plan", architecture: "plan", containers: "box", deserialization: "box", cms: "page", mobile: "phone", grc: "paper", audit: "paper", reporting: "paper", process: "paper", thirdparty: "paper", certification: "paper", ai: "spark", api: "between", httpheaders: "between", ssrf: "between", pivoting: "nodes", xxe: "paper", codereview: "glass", automation: "pipe", endpoint: "shield", resilience: "layers", threatintel: "target", linprivesc: "up", shells: "wire", cmdi: "shell", chain: "flag" };
 const icon = (name) => h("span", { class: "icon", "aria-hidden": "true", html: `<svg viewBox="0 0 24 24">${ICONS[name] ?? ICONS.shell}</svg>` });
 const roomIcon = (r) => icon(r.mode.includes("G") ? "flag" : TOPICS[r.topic]);
 
