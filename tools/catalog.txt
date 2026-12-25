@@ -38,11 +38,9 @@ privesc-1|Climbing to Root I|2|LAFD|own|shells-1|linprivesc|Sudo, SUID y tareas 
 privesc-2|Climbing to Root II|2|LAFD|own|privesc-1|linprivesc|Servicios, capabilities y secretos olvidados: auditarlos y arreglarlos. Se ataca fuera
 services-1|Old Services, Open Doors|2|LAFD|own|privesc-2|nmap misconfig|Archivos compartidos y bases de datos expuestas: encontrarlos y cerrarlos. Se ataca fuera
 services-2|The Quiet Protocols|2|LAFD|own|services-1|nmap misconfig services|SNMP, correo, DNS y NFS: lo que cuentan de más y cómo cerrarlos. Se ataca fuera
-cve-1|A Known Hole|2.5|LAFD|own|vuln-1 services-2|exploits vulnscan|Leer un aviso, saber si te afecta, parchear y vigilar. Se ataca fuera
-msf-1|Metasploit Without Magic|2|LA|link|cve-1|metasploit|Qué hace la herramienta por dentro y cuándo usarla, en una plataforma externa
-cms-1|The WordPress Problem|2|LAFD|own|msf-1|cms|Aplicaciones conocidas, extensiones viejas y mantenimiento. Se ataca fuera
+cms-1|The WordPress Problem|2|LAFD|own|services-2 vuln-1|cms|Aplicaciones conocidas, extensiones viejas y mantenimiento. Se ataca fuera
 pivot-1|Through the Wall|2.5|LAFD|own|cms-1|pivoting|Cómo la segmentación protege una red interna, y cómo viajan los archivos entre máquinas. Se ataca fuera
-gate-3|Gate 3: Foundry|4|G|link|pivot-1|chain|Examen: máquinas sin guía en una plataforma externa, con informe
+gate-3|Gate 3: Foundry|4|G|link|pivot-1|chain|Examen: máquinas sin guía en una plataforma externa, y un informe
 #4|Defence|Detectar, investigar y responder
 soc-1|A Day in the SOC|1.5|LD|data|gate-1|soc|Cómo se clasifica una alerta: real, falsa o urgente
 logs-1|What Happened Last Night|2|D|data|soc-1|logs|Reconstruir una intrusión con los registros
@@ -89,16 +87,13 @@ ad-1|The Company Directory|2.5|LF|data|win-1 crypto-1|ad windows|Qué es Active 
 arch-1|The Map of a Company|2|LFD|own|ids-1 harden-1|architecture|Capas de red, segmentos, VPN, confianza cero, Wi-Fi, y alguien en medio de la conversación
 iam-1|Who Still Has a Key?|2|LFD|data|ad-1 jwt-1|iam|Altas y bajas, roles, segundo factor, SAML y revisión de permisos
 resil-1|The Day After the Fire|2|LFD|own|cloud-1 ir-1|resilience|Copias que se pueden recuperar, RTO y RPO, y seguir trabajando cuando todo falla
-ad-2|Reading an AD Attack|2.5|D|data|ad-1 winlog-1|ad winlogs|Reconocer los ataques conocidos en registros públicos
-winpriv-1|Climbing on Windows|4|A|link|win-1 privesc-2|winprivesc|Escalada en Windows, en una plataforma externa
-ad-3|A Real Domain|10|A|link|ad-2 winpriv-1 pivot-1|ad pivoting|Dominio Windows real, en una plataforma externa
 #7|Professional|Método, informes y proyectos que puedas enseñar
 method-1|Scope and Method|1.5|L|none|threat-1 vuln-1|process|Alcance, autorización por escrito y fases de un trabajo real
 report-1|Nobody Reads Your Exploit|2.5|L|own|method-1|reporting|Escribir un informe que alguien pueda usar
 grc-1|Risk, Rules and Paper|2|L|none|report-1|grc|Riesgo, ENS, NIS2 y RGPD, lo justo para un junior
 grc-2|The Paper That Works|2|L|none|grc-1|thirdparty|Políticas, cambios, proveedores, auditorías, formación y riesgo en euros
-cap-1|Capstone Red: Meridian|8|G|own|gate-3 report-1|chain reporting|Empresa de tres máquinas: prueba completa e informe
-mock-1|The Long Exam|10|G|link|ad-3 cap-1|chain reporting|Simulacro de examen: varias máquinas, un reloj y un informe
-cap-2|Capstone Blue: Meridian|6|G|own|cap-1 gate-4|chain ir siem|Defender esa misma empresa y detectar tu propio ataque
+cap-1|Capstone Red: Somebody Else's Network|8|G|link|gate-3 report-1|chain reporting|Una red entera en una plataforma externa, con permiso, notas e informe profesional
+mock-1|The Long Exam|10|G|link|cap-1|chain reporting|Simulacro de examen: varias máquinas, un reloj y un informe
+cap-2|Capstone Blue: Meridian|6|G|own|gate-4 pivot-1 soar-1|chain ir siem|Defender una empresa de tres máquinas: preparar la vigilancia, detectar e informar
 cap-3|Capstone Code: Real World|6|G|link|gate-5|codereview devsecops|Auditar un proyecto tuyo y proponer una mejora a uno libre
 career-1|Show Your Work|3|L|none|cap-3 cap-2 mock-1|career|Portfolio, CV y entrevistas técnicas

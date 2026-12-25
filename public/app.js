@@ -1,6 +1,6 @@
 "use strict";
 const $main = document.getElementById("main"), $machine = document.getElementById("machine"), $due = document.getElementById("due");
-let state, commands, certs, room, term, socket, tab = 0, timer, open, side = "terminal", typed = 0;
+let state, commands, certs, practice, room, term, socket, tab = 0, timer, open, side = "terminal", typed = 0;
 
 // Small DOM helper: h("p", { class: "x" }, "text", child). Text is always escaped.
 function h(tag, props = {}, ...kids) {
@@ -125,7 +125,12 @@ function mapPage() {
 }
 
 // ---- certifications: every point of the official programme, and the rooms where it is learned ----
-const points = (c) => c.points.map(([title, ids, note]) => ({ title, note, rooms: ids.split(" ").map(find) }));
+// A block of exercises on another platform counts as a room: it is finished when all of its free ones are.
+function outsideBlock(id) {
+  const b = practice.find((x) => x.id === id), must = b.items.filter((i) => i.price.startsWith("free")), items = must.length ? must : b.items;
+  return { id, outside: true, title: b.title, ready: true, total: items.length, done: items.filter((i) => i.done).length };
+}
+const points = (c) => c.points.map(([title, ids, note]) => ({ title, note, rooms: ids.split(" ").map((id) => find(id) ?? outsideBlock(id)) }));
 const learned = (p) => p.rooms.every(finished), built = (p) => p.rooms.every((r) => r.ready);
 const bar = (done, total, text) => h("span", { class: "track", role: "img", "aria-label": text }, h("i", { style: "flex:1" }, h("i", { style: `width:${(100 * done) / total}%` })));
 
@@ -146,9 +151,32 @@ function certPage(c) {
     h("p", {}, `You have learned ${p.filter(learned).length} of its ${p.length} points.${later ? ` ${later} still wait for a room that is not built yet.` : ""}`),
     h("p", {}, h("b", {}, "Besides these rooms. "), c.besides),
     h("ul", { class: "points" }, p.map((x) => h("li", { class: learned(x) ? "done" : "" }, icon(learned(x) ? "check" : "target"),
-      h("div", {}, h("b", {}, x.title), h("span", {}, x.rooms.map((r) => (r.ready ? h("a", { class: finished(r) ? "done" : "", href: `#/room/${r.id}` }, r.title) : h("i", { title: "This room is not built yet" }, r.title)))),
+      h("div", {}, h("b", {}, x.title), h("span", {}, x.rooms.map((r) => (r.ready ? h("a", { class: finished(r) ? "done" : "", href: r.outside ? `#/practice/${r.id}` : `#/room/${r.id}` }, r.outside ? `Practice: ${r.title}` : r.title) : h("i", { title: "This room is not built yet" }, r.title)))),
         x.note && h("small", {}, x.note + "."))))),
     later > 0 && h("p", { class: "soft" }, "The rooms with a broken line are not built yet."));
+}
+
+// ---- practice: the exercises of other platforms, in the order of the rooms ----
+function practicePage() {
+  const all = practice.flatMap((b) => b.items), n = all.filter((i) => i.done).length;
+  const set = async (body) => { const r = await fetch("/api/practice", { method: "POST", body: JSON.stringify(body) }); if (r.ok) practice = await r.json(); return r.ok; };
+  const row = (i) => {
+    const li = h("li", { class: i.done ? "done" : "" }), box = h("input", { type: "checkbox", "aria-label": `${i.title}: done`, onchange: async () => { if (await set({ url: i.url, done: box.checked })) $main.replaceChildren(practicePage()); else box.checked = !box.checked; } });
+    box.checked = i.done;
+    const said = h("p", { class: "msg", role: "status" }), text = h("textarea", { rows: 6, "aria-label": `Notes about ${i.title}`, placeholder: "What let you in, what the owner would have seen, and what would have stopped you." });
+    text.value = i.note;
+    li.append(box, h("div", {}, h("a", { href: i.url, target: "_blank", rel: "noreferrer" }, i.title), h("small", {}, `${i.by} · ${i.price}`),
+      h("details", {}, h("summary", {}, i.note.trim() ? "Your notes" : "Write notes"), text, h("button", { onclick: async () => { said.textContent = await set({ url: i.url, done: box.checked, note: text.value }) ? "Saved. They are also in your notebook." : "It could not be saved."; } }, "Save"), said)));
+    return li;
+  };
+  const block = (b) => {
+    const r = find(b.after), wait = !r.ready || !finished(r);
+    return h("section", { id: `practice-${b.id}` }, h("h3", {}, b.title), h("p", { class: "soft" }, b.why ?? "", b.why ? " " : "", wait ? ["First, the room ", r.ready ? h("a", { href: `#/room/${r.id}` }, r.title) : r.title, "."] : "You are ready for this one."), h("ul", { class: "outside" }, b.items.map(row)));
+  };
+  return h("div", { class: "page practice" }, h("h1", {}, "Practice"),
+    h("p", { class: "soft" }, "Here you learn to understand, repair and detect. The attack is practised on the platforms that are made for it, with their machines and their permission. This is the order."),
+    bar(n, all.length, `${n} of ${all.length} exercises done`), h("p", {}, `${n} of ${all.length} done. The free ones are enough to go on. The prices were checked in December 2026: look at the label before you start.`),
+    state.stages.map((s) => { const here = practice.filter((b) => find(b.after).stage === s.n); return here.length > 0 && h("section", {}, h("h2", {}, s.title), here.map(block)); }));
 }
 
 function reviewPage() {
@@ -433,17 +461,19 @@ async function route() {
   [state, commands] = await Promise.all([get("/api/state"), commands ?? get("/api/commands")]);
   const [, page, id] = location.hash.split("/");
   for (const a of document.querySelectorAll("header nav a")) a.toggleAttribute("aria-current", a.getAttribute("href") === `#/${page === "room" ? "" : page ?? ""}`);
-  if (page === "certs") certs ??= await get("/api/certs");
-  else if (id) {
+  const list = page === "certs" || page === "practice"; // pages whose second part is not a room
+  if (list) [certs, practice] = await Promise.all([get("/api/certs"), get("/api/practice")]);
+  if (id && !list) {
     const r = await get(`/api/room/${encodeURIComponent(id)}${page === "review" ? "?review=1" : ""}`);
     if (r.error) { location.hash = "#/"; return; }
     room = r;
     const all = sections(); open = { step: (all.find((s) => !stepDone(s)) ?? all[0]).i };
   }
   const cert = page === "certs" && certs.groups.flatMap((g) => g.certs).find((c) => c.id === id);
-  $main.replaceChildren(room ? roomPage() : page === "certs" ? cert ? certPage(cert) : certsPage() : page === "review" ? reviewPage() : page === "commands" ? commandsPage() : page === "notebook" ? notebookPage() : mapPage());
+  $main.replaceChildren(room ? roomPage() : page === "practice" ? practicePage() : page === "certs" ? cert ? certPage(cert) : certsPage() : page === "review" ? reviewPage() : page === "commands" ? commandsPage() : page === "notebook" ? notebookPage() : mapPage());
   $main.scrollTop = 0;
   if (room && open.step > 0) document.getElementById(`step-${open.step}`).scrollIntoView({ block: "start" });
+  if (page === "practice" && id) document.getElementById(`practice-${id}`)?.scrollIntoView({ block: "start" });
   document.title = room || cert ? `${room ? room.title : cert.name} · Cyberlab` : "Cyberlab";
   drawMachine(); drawSide(); schedule();
 }

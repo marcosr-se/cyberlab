@@ -10,7 +10,7 @@ import { Readable } from "node:stream";
 
 process.env.CYBERLAB_PROGRESS = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "cyberlab-")), "progress.json");
 const { handle, machine, terminalAllowed } = await import("../server.js");
-const { loadRooms, catalog, kind, shape, readLesson } = await import("../content.js");
+const { loadRooms, catalog, outside, kind, shape, readLesson } = await import("../content.js");
 const prog = await import("../progress.js");
 const lab = await import("../lab.js");
 const { untaught, taskTexts, typed, parse } = await import("./taught.js");
@@ -130,13 +130,23 @@ test("the catalog and the built rooms agree", () => {
 
 test("every point of a certification leads to rooms that exist", () => {
   const certs = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "../rooms/certs.json"), "utf8")).groups.flatMap((g) => g.certs);
-  const ids = new Set(catalog().rooms.map((r) => r.id));
+  const ids = new Set([...catalog().rooms.map((r) => r.id), ...outside().map((b) => b.id)]);
   assert.equal(new Set(certs.map((c) => c.id)).size, certs.length);
   for (const c of certs) {
     assert.match(c.url, /^https:/);
     assert.ok(c.name && c.by && c.format && c.besides && c.points.length > 4, c.id);
     for (const [title, rooms] of c.points) for (const r of rooms.split(" ")) assert.ok(ids.has(r), `${c.id}, ${title}: there is no room ${r}`);
   }
+});
+
+test("the exercises of other platforms are listed once, each one after a room", async () => {
+  const blocks = outside(), items = blocks.flatMap((b) => b.items), ids = new Set(catalog().rooms.map((r) => r.id));
+  assert.ok(items.length > 50);
+  assert.equal(new Set(items.map((i) => i.url)).size, items.length);
+  for (const b of blocks) assert.ok(ids.has(b.after) && b.title && b.items.length, b.id);
+  for (const i of items) assert.ok(i.by && i.price && i.title, i.url);
+  const { blocks: written } = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "../rooms/practice.json"), "utf8"));
+  assert.equal(written.length, blocks.filter((b) => b.id.startsWith("out-")).length, "a block comes after a room that does not exist");
 });
 
 test("other websites cannot use the lab", async () => {
@@ -203,6 +213,17 @@ test("finishing a room, its review and the notebook", async () => {
   for (const [task, answer] of [["permission", "b"], ["scope", "c"], ["cia", "availability"]]) await post("rules", "answer", { task, answer, review: true });
   assert.equal((await call("GET", "/api/state")).json().rooms.find((x) => x.id === "rules").level, "solo");
   assert.ok(JSON.parse(fs.readFileSync(process.env.CYBERLAB_PROGRESS, "utf8")).rules.completedAt, "it is saved to disk");
+});
+
+test("an exercise of another platform is marked, and its notes go to the notebook", async () => {
+  const url = "https://tryhackme.com/room/kenobi", send = (body) => call("POST", "/api/practice", { body });
+  const one = (r) => r.json().flatMap((b) => b.items).find((i) => i.url === url);
+  assert.equal(one(await call("GET", "/api/practice")).done, false);
+  assert.equal(one(await send({ url, done: true, note: "The share had no password." })).done, true);
+  assert.equal(one(await send({ url, done: true })).note, "The share had no password.", "to mark it again does not delete the notes");
+  assert.ok((await call("GET", "/api/notebook")).text.includes("The share had no password."));
+  assert.equal(one(await send({ url, done: false })).done, false);
+  assert.equal((await send({ url: "https://evil.example/", done: true })).code, 404);
 });
 
 test("review dates: 2, 7 and 30 days, and 2 again after a failure", () => {

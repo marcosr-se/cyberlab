@@ -121,6 +121,19 @@ textarea { width: 100%; resize: vertical; }
 .points a:hover { background: var(--raised); }
 .points a.done { color: var(--green); }
 .points i { background: none; border: 1px dashed var(--line); color: var(--dim); }
+.practice h3 { margin: 1.75rem 0 .15rem; font-size: 1.0625rem; }
+.practice h3 + p { margin: 0 0 .75rem; font-size: .9375rem; }
+.practice section { scroll-margin-top: 1rem; }
+.outside { list-style: none; margin: 0; padding: 0; }
+.outside li { display: flex; gap: .9rem; padding: .7rem 0; border-top: 1px solid var(--line); }
+.outside li > div { flex: 1; min-width: 0; }
+.outside input { flex: none; width: 1.15rem; height: 1.15rem; margin: .2rem 0 0; accent-color: var(--green); }
+.outside li a { color: var(--text); font-weight: 600; }
+.outside li.done a { color: var(--green); }
+.outside small, .outside summary { color: var(--dim); font-size: .875rem; }
+.outside small { display: block; }
+.outside summary { cursor: pointer; width: fit-content; }
+.outside textarea { margin: .5rem 0; }
 .points small { display: block; margin-top: .3rem; color: var(--dim); font-size: .875rem; }
 
 /* ---- a room ---- */

@@ -1,0 +1,45 @@
+{
+"checked": "2026-12-25",
+"blocks": [
+{ "id": "out-exploits", "after": "services-2", "title": "Known flaws and public exploits", "why": "How a public exploit is found, read and tried, on machines that are there for it.", "items": [
+  ["Vulnerabilities 101", "https://tryhackme.com/room/vulnerabilities101", "free"],
+  ["Vulnversity", "https://tryhackme.com/room/vulnversity", "free"],
+  ["Simple CTF", "https://tryhackme.com/room/easyctf", "free"],
+  ["Getting Started", "https://academy.hackthebox.com/course/preview/getting-started", "see its page"] ] },
+{ "id": "out-metasploit", "after": "services-2", "title": "Metasploit", "why": "The best known tool for testing flaws. Learn what it does before you trust it.", "items": [
+  ["Metasploit: Introduction", "https://tryhackme.com/room/metasploitintro", "free"],
+  ["Using the Metasploit Framework", "https://academy.hackthebox.com/course/preview/using-the-metasploit-framework", "see its page"] ] },
+{ "id": "out-linux", "after": "services-2", "title": "Your first machines without a guide", "why": "One machine, one evening, and your own notes. Write each one as in Nobody Reads Your Exploit.", "items": [
+  ["Kenobi", "https://tryhackme.com/room/kenobi", "free"],
+  ["Bounty Hacker", "https://tryhackme.com/room/cowboyhacker", "free"],
+  ["RootMe", "https://tryhackme.com/room/rrootme", "free"],
+  ["Pickle Rick", "https://tryhackme.com/room/picklerick", "free"],
+  ["Overpass", "https://tryhackme.com/room/overpass", "free"],
+  ["Mr Robot CTF", "https://tryhackme.com/room/mrrobot", "free"],
+  ["Proving Grounds Play: more than fifty machines", "https://www.offsec.com/products/proving-grounds/", "free, three hours at a time"] ] },
+{ "id": "out-apps", "after": "cms-1", "title": "Well-known applications", "why": "The other side of The WordPress Problem, and of many applications like it.", "items": [
+  ["Attacking Common Applications", "https://academy.hackthebox.com/course/preview/attacking-common-applications", "paid"] ] },
+{ "id": "out-pivot", "after": "pivot-1", "title": "From one network to the next one", "why": "The other side of Through the Wall. There is no good free one: leave it for the month when you pay for a platform.", "items": [
+  ["File Transfers", "https://academy.hackthebox.com/course/preview/file-transfers", "see its page"],
+  ["Pivoting, Tunneling, and Port Forwarding", "https://academy.hackthebox.com/course/preview/pivoting-tunneling-and-port-forwarding", "paid"],
+  ["Wreath", "https://tryhackme.com/room/wreath", "paid"] ] },
+{ "id": "out-sqlmap", "after": "sqli-2", "title": "SQLMap", "why": "In The Silent Database you did it by hand. This is the tool that does it alone.", "items": [
+  ["SQLMap Essentials", "https://academy.hackthebox.com/course/preview/sqlmap-essentials", "paid"] ] },
+{ "id": "out-windows", "after": "gate-3", "title": "Windows from the inside", "why": "Cyberlab has no real Windows: it would not fit in your computer. These machines are real.", "items": [
+  ["Introduction to Windows Command Line", "https://academy.hackthebox.com/course/preview/introduction-to-windows-command-line", "see its page"],
+  ["Windows PrivEsc", "https://tryhackme.com/room/windows10privesc", "free"],
+  ["Windows PrivEsc Arena", "https://tryhackme.com/room/windowsprivescarena", "free"],
+  ["Windows Privilege Escalation", "https://academy.hackthebox.com/course/preview/windows-privilege-escalation", "paid"] ] },
+{ "id": "out-ad", "after": "ad-1", "title": "A real domain", "why": "You know what a domain is from The Company Directory. Here you see one from the side of whoever attacks it, and of whoever closes it.", "items": [
+  ["Active Directory Basics", "https://tryhackme.com/room/winadbasics", "free"],
+  ["Breaching Active Directory", "https://tryhackme.com/room/breachingad", "free"],
+  ["Attacktive Directory", "https://tryhackme.com/room/attacktivedirectory", "free"],
+  ["Active Directory Hardening", "https://tryhackme.com/room/activedirectoryening", "free"],
+  ["Active Directory Enumeration & Attacks", "https://academy.hackthebox.com/course/preview/active-directory-enumeration--attacks", "paid"] ] },
+{ "id": "out-exam", "after": "cap-1", "title": "Before a practical exam", "why": "Whole networks, one clock and a report. Do them as if it were the day.", "items": [
+  ["Enterprise", "https://tryhackme.com/room/enterprise", "free"],
+  ["Relevant", "https://tryhackme.com/room/relevant", "free"],
+  ["Attacking Enterprise Networks", "https://academy.hackthebox.com/course/preview/attacking-enterprise-networks", "paid"],
+  ["Proving Grounds Practice: old machines of the OSCP+ exam", "https://www.offsec.com/products/proving-grounds/practice", "paid"] ] }
+]
+}

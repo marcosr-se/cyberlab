@@ -4,7 +4,7 @@ import path from "node:path";
 import { WebSocketServer } from "ws";
 import * as lab from "./lab.js";
 import * as prog from "./progress.js";
-import { catalog, loadRooms, publicTask, isCorrect, kind } from "./content.js";
+import { catalog, loadRooms, outside, publicTask, isCorrect, kind } from "./content.js";
 
 const PORT = Number(process.env.PORT || 5180);
 const ORIGINS = [`http://localhost:${PORT}`, `http://127.0.0.1:${PORT}`];
@@ -129,13 +129,16 @@ function roomView(room, review) {
     tasks: Object.fromEntries(tasks.map((t) => [t.id, publicTask(t, seen[t.id], review, isOn(room) ? machine.answers : {})])) };
 }
 
+const PRACTICE = "outside practice"; // no room can have this name
+const practice = () => outside().map((b) => ({ ...b, items: b.items.map((i) => ({ ...i, done: !!progress[PRACTICE]?.[i.url]?.done, note: progress[PRACTICE]?.[i.url]?.note ?? "" })) }));
+
 function notebook() {
   return loadRooms().filter((r) => progress[r.id]?.note?.trim() || r.tasks.some((t) => progress[r.id]?.tasks[t.id]?.text))
     .map((r) => {
       const said = r.tasks.filter((t) => progress[r.id].tasks[t.id]?.text)
         .map((t) => `**${t.ask}**\n\n${progress[r.id].tasks[t.id].text}`);
       return [`# ${r.title}`, progress[r.id].note.trim(), ...said].filter(Boolean).join("\n\n");
-    }).join("\n\n---\n\n");
+    }).concat(practice().flatMap((b) => b.items).filter((i) => i.note.trim()).map((i) => `# ${i.title}\n\n${i.url}\n\n${i.note.trim()}`)).join("\n\n---\n\n");
 }
 
 async function readBody(req) {
@@ -161,8 +164,16 @@ export async function handle(req, res) {
       if (url.pathname === "/api/state") return send(200, state());
       if (url.pathname === "/api/commands") return send(200, Object.fromEntries(loadRooms().map((r) => [r.id, r.commands])));
       if (url.pathname === "/api/certs") return send(200, JSON.parse(fs.readFileSync(path.join(lab.ROOT, "rooms/certs.json"), "utf8")));
+      if (url.pathname === "/api/practice") return send(200, practice());
       if (url.pathname === "/api/notebook") return send(200, notebook(), "text/markdown");
     } else if (req.method !== "POST" || !ORIGINS.includes(req.headers.origin)) return send(403, { error: "bad origin" });
+    if (url.pathname === "/api/practice") { // an exercise of another platform: done or not, and your notes
+      const { url: which, done, note } = await readBody(req), saved = (progress[PRACTICE] ??= {});
+      if (!practice().some((x) => x.items.some((i) => i.url === which))) return send(404, { error: "not found" });
+      saved[which] = { done: done ? saved[which]?.done || new Date().toISOString() : null, note: String(note ?? saved[which]?.note ?? "").slice(0, 20_000) };
+      save();
+      return send(200, practice());
+    }
     const m = url.pathname.match(/^\/api\/room\/([\w-]+)(?:\/([a-z]+))?$/);
     const room = m && loadRooms().find((r) => r.id === m[1]);
     if (!room) return send(404, { error: "not found" });

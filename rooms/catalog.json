@@ -557,36 +557,6 @@
    ]
   },
   {
-   "id": "cve-1",
-   "stage": 3,
-   "title": "A Known Hole",
-   "hours": 2.5,
-   "mode": "LAFD",
-   "kind": "own",
-   "needs": [
-    "vuln-1",
-    "services-2"
-   ],
-   "topics": [
-    "exploits",
-    "vulnscan"
-   ]
-  },
-  {
-   "id": "msf-1",
-   "stage": 3,
-   "title": "Metasploit Without Magic",
-   "hours": 2.0,
-   "mode": "LA",
-   "kind": "link",
-   "needs": [
-    "cve-1"
-   ],
-   "topics": [
-    "metasploit"
-   ]
-  },
-  {
    "id": "cms-1",
    "stage": 3,
    "title": "The WordPress Problem",
@@ -594,7 +564,8 @@
    "mode": "LAFD",
    "kind": "own",
    "needs": [
-    "msf-1"
+    "services-2",
+    "vuln-1"
    ],
    "topics": [
     "cms"
@@ -1263,54 +1234,6 @@
    ]
   },
   {
-   "id": "ad-2",
-   "stage": 6,
-   "title": "Reading an AD Attack",
-   "hours": 2.5,
-   "mode": "D",
-   "kind": "data",
-   "needs": [
-    "ad-1",
-    "winlog-1"
-   ],
-   "topics": [
-    "ad",
-    "winlogs"
-   ]
-  },
-  {
-   "id": "winpriv-1",
-   "stage": 6,
-   "title": "Climbing on Windows",
-   "hours": 4.0,
-   "mode": "A",
-   "kind": "link",
-   "needs": [
-    "win-1",
-    "privesc-2"
-   ],
-   "topics": [
-    "winprivesc"
-   ]
-  },
-  {
-   "id": "ad-3",
-   "stage": 6,
-   "title": "A Real Domain",
-   "hours": 10.0,
-   "mode": "A",
-   "kind": "link",
-   "needs": [
-    "ad-2",
-    "winpriv-1",
-    "pivot-1"
-   ],
-   "topics": [
-    "ad",
-    "pivoting"
-   ]
-  },
-  {
    "id": "method-1",
    "stage": 7,
    "title": "Scope and Method",
@@ -1370,10 +1293,10 @@
   {
    "id": "cap-1",
    "stage": 7,
-   "title": "Capstone Red: Meridian",
+   "title": "Capstone Red: Somebody Else's Network",
    "hours": 8.0,
    "mode": "G",
-   "kind": "own",
+   "kind": "link",
    "needs": [
     "gate-3",
     "report-1"
@@ -1391,7 +1314,6 @@
    "mode": "G",
    "kind": "link",
    "needs": [
-    "ad-3",
     "cap-1"
    ],
    "topics": [
@@ -1407,8 +1329,9 @@
    "mode": "G",
    "kind": "own",
    "needs": [
-    "cap-1",
-    "gate-4"
+    "gate-4",
+    "pivot-1",
+    "soar-1"
    ],
    "topics": [
     "chain",

@@ -40,6 +40,20 @@ export function loadRooms() {
   });
 }
 
+// The exercises of other platforms: the ones that each lesson links to, and the blocks of rooms/practice.json.
+const PLATFORMS = { "portswigger.net": "PortSwigger", "tryhackme.com": "TryHackMe", "pwn.college": "pwn.college", "academy.hackthebox.com": "HTB Academy", "www.offsec.com": "OffSec" };
+export function outside() {
+  const item = (title, url, price) => ({ title, url, price, by: PLATFORMS[new URL(url).hostname] }), seen = new Set();
+  const once = (items) => items.filter((i) => !seen.has(i.url) && seen.add(i.url));
+  const blocks = JSON.parse(fs.readFileSync(path.join(DIR, "practice.json"), "utf8")).blocks, built = new Set(loadRooms().map((r) => r.id));
+  return catalog().rooms.flatMap((r) => {
+    const lesson = built.has(r.id) ? fs.readFileSync(path.join(DIR, r.id, "lesson.md"), "utf8") : "";
+    const links = once([...lesson.matchAll(/\[([^\]]+)\]\((https:[^)]+)\)/g)].map(([, title, url]) => item(title, url, "free")).filter((i) => i.by && new URL(i.url).pathname.split("/").filter(Boolean).length > 1));
+    return [...(links.length ? [{ id: r.id, after: r.id, title: r.title, items: links }] : []),
+      ...blocks.filter((b) => b.after === r.id).map((b) => ({ ...b, items: once(b.items.map((i) => item(...i))) }))];
+  });
+}
+
 export const normalise = (s) => String(s).trim().replace(/\s+/g, " ").toLowerCase();
 export const kind = (t) => (t.check ? "check" : t.model ? "explain" : "answer");
 
