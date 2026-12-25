@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Tries a Sigma rule against records in JSON lines. It understands the part of Sigma that this lab teaches.
+
+  sigma-try rule.yml              tries it against attack-*.jsonl and normal-*.jsonl of the folder where you are
+  sigma-try -v rule.yml           the same, and shows every record that matches
+  sigma-try --ids rule.yml FILE   prints only the ids of the records that match (used to check)"""
+import glob, json, re, sys
+import yaml
+
+class RuleError(Exception): pass
+
+class Loader(yaml.SafeLoader):
+    def construct_mapping(self, node, deep=False):   # YAML would keep only the last one, and say nothing
+        seen = set()
+        for key, _ in node.value:
+            if not isinstance(key, yaml.ScalarNode): continue
+            if key.value in seen: raise RuleError(f"Line {key.start_mark.line + 1}: «{key.value}» is twice in the same block, and only the last one would count. Write two blocks with different names, and join them in the condition with «and».")
+            seen.add(key.value)
+        return super().construct_mapping(node, deep)
+
+def as_list(x): return x if isinstance(x, list) else [x]
+
+def one(value, wanted, how):
+    if wanted is None: return value is None or value == ""
+    v, w = str("" if value is None else value).lower(), str(wanted).lower()
+    if how == "contains": return w in v
+    if how == "startswith": return v.startswith(w)
+    if how == "endswith": return v.endswith(w)
+    if how == "re": return re.search(str(wanted), str(value or "")) is not None
+    return re.fullmatch(".*".join(re.escape(p) for p in w.split("*")), v, re.S) is not None
+
+def matches(block, event):
+    if isinstance(block, list): return any(matches(b, event) for b in block)          # a list of maps: any of them
+    if not isinstance(block, dict): raise RuleError("Each selection needs lines like «field: value».")
+    for key, wanted in block.items():                                                  # a map: all of them
+        field, *mods = str(key).split("|")
+        if field not in event: raise RuleError(f"The records do not have a field called «{field}». They have: {', '.join(k for k in event if k != 'id')}.")
+        unknown = set(mods) - {"contains", "startswith", "endswith", "re", "all"}
+        if unknown: raise RuleError(f"I do not know the modifier «{unknown.pop()}».")
+        how = next((m for m in mods if m != "all"), "equals")
+        if how != "equals" and None in as_list(wanted): raise RuleError(f"«{key}» has no value yet, or one of its lines is empty.")
+        if not (all if "all" in mods else any)(one(event[field], w, how) for w in as_list(wanted)): return False
+    return True
+
+def condition(text, blocks, event):
+    words = re.findall(r"\(|\)|[\w*]+", str(text)); pos = 0
+    def peek(): return words[pos] if pos < len(words) else None
+    def take():
+        nonlocal pos; pos += 1; return words[pos - 1] if pos <= len(words) else None
+    def either():
+        r = both()
+        while peek() == "or": take(); b = both(); r = r or b
+        return r
+    def both():
+        r = no()
+        while peek() == "and": take(); b = no(); r = r and b
+        return r
+    def no():
+        if peek() == "not": take(); return not no()
+        w = take()
+        if w == "(":
+            r = either()
+            if take() != ")": raise RuleError("A bracket is missing in the condition.")
+            return r
+        if w in ("1", "all") and peek() == "of":
+            take(); name = take() or ""
+            these = [b for n, b in blocks.items() if name == "them" or re.fullmatch(name.replace("*", ".*"), n)]
+            if not these: raise RuleError(f"No selection is called «{name}».")
+            return (any if w == "1" else all)([matches(b, event) for b in these])
+        if w not in blocks: raise RuleError(f"The condition uses «{w}», but there is no selection with that name.")
+        return matches(blocks[w], event)
+    r = either()
+    if pos < len(words): raise RuleError(f"I do not understand the condition from «{peek()}» on.")
+    return r
+
+def load(path):
+    try: rule = yaml.load(open(path), Loader)
+    except FileNotFoundError: raise RuleError(f"There is no file called {path} here. Look at the name, or go to the folder of the rules.")
+    except yaml.YAMLError as e: raise RuleError(f"This is not valid YAML. Look at the spaces at the beginning of the lines.\n{e}")
+    if not isinstance(rule, dict) or not isinstance(rule.get("detection"), dict): raise RuleError("The rule needs a part called «detection».")
+    d = dict(rule["detection"]); cond = d.pop("condition", None)
+    if cond is None: raise RuleError("The detection needs a «condition».")
+    kind = (rule.get("logsource") or {}).get("category")
+    if kind not in ("process", "web"): raise RuleError("In «logsource», «category» must be process or web.")
+    return rule, d, cond, kind
+
+def run(path, file):
+    _, blocks, cond, _ = load(path)
+    return [e for e in map(json.loads, open(file)) if condition(cond, blocks, e)]
+
+if __name__ == "__main__":
+    args = [a for a in sys.argv[1:] if not a.startswith("-")]
+    if not args: sys.exit(__doc__)
+    try:
+        if "--ids" in sys.argv: print("\n".join(str(e["id"]) for e in run(args[0], args[1]))); sys.exit()
+        rule, _, _, kind = load(args[0]); print(f"Rule: {rule.get('title', '(no title)')}")
+        for what in ("attack", "normal"):
+            found = run(args[0], f"{what}-{kind}.jsonl")
+            print(f"  {what:<7} {len(found):>4} records match")
+            if "-v" in sys.argv:
+                for e in found[:40]: print("         ", json.dumps({k: v for k, v in e.items() if k != "id"}))
+    except RuleError as e: sys.exit(f"The rule does not work: {e}")
+    except FileNotFoundError as e: sys.exit(f"I cannot find {e.filename} here. Go to the folder of the rules, where the records are too.")

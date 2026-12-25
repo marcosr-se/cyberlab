@@ -1,0 +1,176 @@
+{
+ "about": "Forty alerts, one morning, and you. Find the five or six that are the same story, ask without being heard, and leave it ready for the next one.",
+ "machine": {
+  "targets": [
+   {
+    "name": "target",
+    "image": "case-1",
+    "ips": {
+     "front": 10
+    }
+   }
+  ]
+ },
+ "terminals": [
+  {
+   "label": "student@target",
+   "container": "target",
+   "user": "student",
+   "side": "detect"
+  }
+ ],
+ "commands": [
+  [
+   "grep -E 'ONE|OTHER' FILE",
+   "the lines that have one text or the other"
+  ],
+  [
+   "cut -d, -f1-7 FILE",
+   "keeps the pieces from the first to the seventh"
+  ],
+  [
+   "tar -czf FILE FOLDER",
+   "packs a whole folder into one file"
+  ]
+ ],
+ "tasks": [
+  {
+   "id": "first",
+   "points": 15,
+   "side": "detect",
+   "key": "first",
+   "review": true,
+   "ask": "Four alerts are `high` or `critical`. Which one do you take first? Write its id, like `A-000`.",
+   "hints": [
+    "For each one, ask the four questions of the table. Two of them are already over.",
+    "The other two have the same rule, and they are of two people. What is the work of each one, and where are they today?",
+    "It is the one of the person who pays the suppliers: `grep pays people.csv`, and then their name in `alerts.csv`."
+   ],
+   "solution": "`grep -E ',(critical|high),' alerts.csv`, and `grep pays people.csv`.\n\nThe malware was deleted, in a laptop that is alone. The account of the old shop is closed, and nobody got in. Of the two logins, one is of somebody who works from home. The other one is of the person who **pays**, who is sitting at the desk in Porto while the account comes in from the other side of the world. And there are more alerts with that name."
+  },
+  {
+   "id": "case",
+   "points": 20,
+   "side": "detect",
+   "key": "case",
+   "review": true,
+   "ask": "How many alerts are part of the case of that person? Count the one that you already have. Write the number.",
+   "hints": [
+    "Write the name in `~/thread.txt`, and look for it with `grep -F -w -f ~/thread.txt alerts.csv`. What else is in those lines?",
+    "Add three values, one in each line: the address from outside, the domain of the email, and the inside address that the VPN gave.",
+    "`echo VALUE >> ~/thread.txt` for each one, and then `grep -F -w -f ~/thread.txt alerts.csv | wc -l`. The account `svc-copies` does not go in the list."
+   ],
+   "solution": "With the four values in the list, one in each line: `grep -F -w -f ~/thread.txt alerts.csv | wc -l`\n\nThe name brings four. The domain brings the others who received the same email. And the inside address of the VPN brings the two that matter most: somebody came into the panel with the account of the copies, and packed files."
+  },
+  {
+   "id": "age",
+   "points": 10,
+   "side": "detect",
+   "key": "age",
+   "ask": "How many days old was the domain of the email on the 5th of October? Write the number.",
+   "hints": [
+    "The register of domains says when it was born.",
+    "Look for the domain in `whois.csv`. The second piece is the date.",
+    "From the 1st to the 5th there are four days."
+   ],
+   "solution": "Look for it in `whois.csv`, and subtract.\n\nThe false emails use new domains, because the old ones are already in the lists. That is why many companies treat a domain with less than a month as a stranger, although nobody has said anything bad about it."
+  },
+  {
+   "id": "quiet",
+   "points": 10,
+   "side": "learn",
+   "answers": [
+    "CD",
+    "DC"
+   ],
+   "review": true,
+   "ask": "Which **two** of these would you not do without asking first? Write the two letters together.\n\n**A** Look for the domain in the DNS records of Lantern.\n**B** Look for the hash of an attached file in a public site.\n**C** Upload that file, `customers-october.xlsx`, to the same site.\n**D** Open the link from your computer, to see if the page is still there.\n**E** Look at the date of the domain in the public register.",
+   "hints": [
+    "For each one: who finds out, and what do they learn?",
+    "In one of them, a file leaves the company. In another one, you knock at the door of the attacker.",
+    "A, B and E do not reach the attacker, and nothing of yours goes out."
+   ],
+   "solution": "**C** and **D**. With C, the data of your customers are in a place where others can download them, and it cannot be undone. With D, the attacker sees the address of Lantern, the time, and that the email was read.\n\nThe hash is only a number. It says nothing about the content to somebody who does not have the file."
+  },
+  {
+   "id": "facts",
+   "points": 10,
+   "side": "detect",
+   "key": "facts",
+   "ask": "One of the five sentences of `notes.txt` is an opinion: no record says it. Write its letter.",
+   "hints": [
+    "For each sentence, look for the line that proves it.",
+    "The dates are in `whois.csv`, and the hours are in `alerts.csv`. How many received the email can be counted.",
+    "One of them tells what is in the head of a person, or something that happened after the last alert."
+   ],
+   "solution": "The one that has no line behind it, in any file. It may be true. It goes in the column *what I think*, and next to it, in *what is missing*, how to find out.\n\nThis is not only style. If you write that the data are outside, the clock of 72 hours of **The Worst Morning** may start to run. And if you write that it is not known yet, somebody will look."
+  },
+  {
+   "id": "rows",
+   "points": 10,
+   "side": "learn",
+   "answers": [
+    "1"
+   ],
+   "review": true,
+   "ask": "There are three stories for the login from the other country. **Travelling**: the person is there. **Stolen**: somebody else has the password. **On purpose**: the person is doing it, and hides behind a rented machine. Which of these four rows helps you with nothing? Write its number.\n\n1. The password was right the first time.\n2. The person is at the desk in Porto, and three colleagues see them.\n3. The address belongs to a company that rents machines by the hour.\n4. Twenty minutes before, an email arrived with a link to a domain that was born this week.",
+   "hints": [
+    "Read each row, and ask the three stories: does it fit with you?",
+    "You are looking for the row that fits with the three.",
+    "Who knows the password: the person, or somebody who stole it?"
+   ],
+   "solution": "**1**. A right password fits with the three. It feels important, because it is where you began, and it decides nothing.\n\nThe second one ends with *travelling*. The third one makes it very strange too. And the fourth one fits with *stolen* much better than with the others. *On purpose* is still alive, so you do not write *it was stolen*. You write that it is the story with fewest things against it, and you ask the person, by telephone."
+  },
+  {
+   "id": "close",
+   "points": 20,
+   "side": "detect",
+   "key": "close",
+   "review": true,
+   "ask": "How do you close each of the four alerts of `to-close.txt`? Write four letters together, in that order: `T` true positive, `B` benign true positive, `F` false positive.",
+   "hints": [
+    "For each one, two questions. Did what the alert says really happen? And did somebody have permission?",
+    "Look for its values in `whois.csv`, `reputation.csv`, `seen.csv` and `changes.csv`. The login from Germany and the bad address are explained by who owns the address.",
+    "The administrator is planned, so it is `B`. The program is in one computer only, since today, and 31 say that it installs advertising: `T`. In the other two, what the alert says did not happen."
+   ],
+   "solution": "For each one, `grep` of its id in `alerts.csv`, and then of its values in the tables.\n\n- **New administrator: B.** It happened, and it is in `changes.csv`, with a name and an end.\n- **Program never seen before: T.** Nobody asked for it, and it brings advertising. It is a small case, and not part of the big one.\n- **Bad list: F.** The address is shared by 3400 websites. One of them sent false emails in February. Here somebody was looking at the menu of the canteen.\n- **Two countries: F.** Nobody was in Germany. It is the exit of your own VPN. That rule needs to know it."
+  },
+  {
+   "id": "hidden",
+   "points": 15,
+   "side": "detect",
+   "key": "hidden",
+   "ask": "The assistant wants to close 21 alerts together, and one of them is not like the others. Write its id.",
+   "hints": [
+    "What do the good ones have in the last column?",
+    "Take away the lines that you can explain, with `grep -v`, and look at what is left.",
+    "`grep 'Many files packed' alerts.csv | grep -v 'started by /opt'`"
+   ],
+   "solution": "`grep 'Many files packed' alerts.csv | grep -v 'started by /opt'`\n\nThe same rule, the same account and the same severity. But `/bin/bash` started it: a person who types, and not a program that works at ten past the hour. It is also the only one with an address. You already had it in your case, and that is why you could see it.\n\nWith one click, the most important line of the morning would have been closed as *benign*."
+  },
+  {
+   "id": "rule",
+   "points": 25,
+   "side": "fix",
+   "check": {
+    "where": "target",
+    "script": "check-rule.sh",
+    "user": "root"
+   },
+   "ask": "Repair `~/queue/rule/packed.yml`: the program of the copies does not set it off, and anybody else who packs files does. For today it must find 1, and for Monday 0.",
+   "hints": [
+    "Which program starts `tar` in the twenty good ones? And which one is in the `filter` of the rule?",
+    "The program moved on Sunday: it is in `changes.csv`. The exception still has the old place.",
+    "`nano packed.yml`, and in the line `parent:`, between the quotes, the new path. If you put `user: 'svc-copies'` instead, look at what happens with the 1 of today."
+   ],
+   "solution": "In the `filter`, the line `parent:` with the new path of `changes.csv`, whole.\n\nThe tempting one is `user: 'svc-copies'`. Everything becomes quiet, also the thief, who was using that account. An exception for an account is a present for whoever steals it.\n\nAnd write in the list of Leo: *when the copies move, tell the ones who look after the rules*. The rule was not wrong. Nobody had told it."
+  },
+  {
+   "id": "handover",
+   "points": 20,
+   "side": "detect",
+   "ask": "Your shift ends, and the case is not finished. Write the handover note for whoever comes in: what is open, what you are waiting for and until when, what you have closed, and what has changed in the rules. Facts apart from opinions.",
+   "model": "**1. OPEN, priority 1. Somebody is using the account of the person who pays the suppliers.** *Times in UTC, 5 October.*\n\n*What is in the records:*\n- *Between 07:38 and 07:49, an email arrived with a link to a domain that was born this week. Two people received it.* (The number of yours may be another one.)\n- *About 08:00, the account comes into the mail from an outside address, in a machine rented by the hour. The person is at the desk in Porto.*\n- *Ten minutes later, a rule in the mailbox hides the emails with the word* invoice.\n- *Then the VPN, and with the inside address that it gave, somebody opened a session on `panel` with the account `svc-copies`.*\n- *Between 08:39 and 08:49, that session packed a folder of the panel in a file in `/tmp`, with a name that begins with a dot.*\n\n*What I think: the password was stolen with the email. It is not proved.*\n\n*What is not known: if the file has left the company, how they got the password of `svc-copies`, and if the others who received the email pressed the link.*\n\n**2. WAITING.** *I asked Ada at 09:20 to close the VPN session, the sessions of the mail and the two passwords, and not to delete the file in `/tmp`. I need her yes before 09:35. If there is none, call her on the phone. The person of the account has been told by telephone, and not by email: somebody else is reading it.*\n\n**3. CLOSED, and could come back.** *20 of the copies (benign). An advertising program in one computer: it is still to be deleted. The canteen and the VPN of Germany, false: their two rules need work.*\n\n**4. RULES.** *`packed.yml`: the exception has the new place of the program of the copies. Tried with today (1) and with Monday (0).*\n\nCompare it with yours. Could somebody who has just arrived begin to work without calling you? Is there an hour next to each thing that you are waiting for? And did you say who **has** been told, and by which way?"
+  }
+ ]
+}
