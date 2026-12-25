@@ -42,7 +42,7 @@
         "`nano` and `less` are in the table, and a `*` too.",
         "Only one of them does one thing, with words that are already written."
       ],
-      "solution": "**c.** One program that does one thing, with its words already chosen.\n\n`nano` can open any other file once it is inside. `less` too, and you have seen how it starts a program. And with `tar *` anybody can put `/etc/shadow` in a copy of their own, besides many other things."
+      "solution": "**c.** One program that does one thing, with its words already chosen.\n\n`nano` can open any other file once it is inside. `less` too, and you have seen how it starts a program. And the star after `tar` lets anybody put `/etc/shadow` in a copy of their own, besides many other things."
     },
     {
       "id": "sudo",
