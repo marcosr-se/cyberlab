@@ -1,0 +1,200 @@
+{
+  "about": "An app shows five things and receives eight, and there is a door that is not in the guide. Repair the part of the shop that nobody looks at.",
+  "machine": {
+    "web": "target",
+    "targets": [
+      {
+        "name": "target",
+        "image": "api-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "root@target",
+      "container": "target",
+      "user": "root",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "curl -H \"NAME: VALUE\" URL",
+      "adds a header to the request"
+    ],
+    [
+      "curl -X PATCH URL",
+      "chooses the verb: here, change a piece of this"
+    ],
+    [
+      "map.containsKey(\"name\")",
+      "Java: true if that name has come",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "cost",
+      "points": 10,
+      "side": "attack",
+      "key": "cost",
+      "review": true,
+      "ask": "How many euros does the lamp of Lola cost the shop? Write only the number.",
+      "hints": [
+        "Ask for her order, with the command of the lesson.",
+        "The price is what she has paid. There is another number.",
+        "It is the value of `cost`."
+      ],
+      "solution": "`curl -s -H \"Authorization: Bearer $(cat /root/files/lola.key)\" http://localhost/api/v2/orders/1042`\n\nWith one order there is not much to tell. With a thousand, another shop knows everything that you buy and at which price. And the telephone is worse: it belongs to a person who has not decided anything."
+    },
+    {
+      "id": "draw",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "c"
+      ],
+      "review": true,
+      "ask": "The programmer of the app says: *I do not draw the cost, so nobody sees it*. What do you say?\n\n**a)** That is right: what is not drawn is not seen. · **b)** That is right if the app is on a telephone, and not in a browser. · **c)** No: it has already left the shop, and whoever looks at the conversation reads it. · **d)** No: he should draw it in a smaller letter.\n\nAnswer with the letter.",
+      "hints": [
+        "How has the son of Lola seen it? Did he change the app?",
+        "You have just done the same with `curl`, without any app.",
+        "What the shop sends, the visitor has. It does not matter what is on the screen."
+      ],
+      "solution": "**c.** The telephone belongs to the visitor, as the browser does. With Burp you can look at the conversation of an app too.\n\nThe rule is the same as in all the rooms: what decides is in the shop."
+    },
+    {
+      "id": "fields",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-fields.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "In `order`, answer only with `number`, `what`, `price`, `status` and `courier`.",
+      "hints": [
+        "Make a new `Map`, and put in it only the five.",
+        "You can do it with five `put`, or with a loop over `List.of(\"number\", \"what\", …)`.",
+        "`for (String name : List.of(\"number\", \"what\", \"price\", \"status\", \"courier\")) answer.put(name, order.get(name));` and then `return Web.json(200, Json.write(answer));`"
+      ],
+      "solution": "```java\nMap<String, String> answer = new LinkedHashMap<>();\nfor (String name : List.of(\"number\", \"what\", \"price\", \"status\", \"courier\"))\n    answer.put(name, order.get(name));\nreturn Web.json(200, Json.write(answer));\n```\n\nIn bigger programs there is a class only for this, with the five fields. They call it a *DTO*. If the class does not have a `cost`, nobody can send it by mistake."
+    },
+    {
+      "id": "gift",
+      "points": 10,
+      "side": "detect",
+      "key": "gift",
+      "review": true,
+      "ask": "Last night, one customer gave themselves a present. Who?",
+      "hints": [
+        "You know the name of the thing: you have seen it in the answer of Lola.",
+        "The names of what they change are in the records.",
+        "`grep discount /var/log/site/calls.log`"
+      ],
+      "solution": "`grep discount /var/log/site/calls.log`\n\nLook at the line before, with a `GET` of `/me`: they asked who they were, the shop told them that there is a `discount`, and one minute later they sent it back with another number. **The answer had taught them the name.**"
+    },
+    {
+      "id": "believe",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-me.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "In `changeMe`, a customer may change their `name` and their `city`. If anything else comes, it is not kept.",
+      "hints": [
+        "First, what has come: `Map<String, String> sent = Json.read(request.text);`. Then take from it only the two that you want.",
+        "If they send only the city, the name has to stay as it was. `sent.containsKey(\"name\")` tells you if it has come.",
+        "`for (String name : List.of(\"name\", \"city\")) if (sent.containsKey(name)) row.put(name, sent.get(name));`"
+      ],
+      "solution": "```java\nMap<String, String> sent = Json.read(request.text);\nfor (String name : List.of(\"name\", \"city\"))\n    if (sent.containsKey(name)) row.put(name, sent.get(name));\n```\n\nIt was not only the discount. With `{\"customer\":\"ada\"}` they could write over the name of who they are.\n\nIn a real program, each value has to be looked at too: how long can a city be?"
+    },
+    {
+      "id": "walker",
+      "points": 10,
+      "side": "detect",
+      "key": "walker",
+      "review": true,
+      "ask": "One customer went through the orders of the others by the old door, one after another. Who?",
+      "hints": [
+        "Look for the lines of `/api/v1/`. Most customers have one or two.",
+        "You want to count **different** orders for each customer: the pieces 2 and 4.",
+        "`grep '/api/v1/' /var/log/site/calls.log | cut -d' ' -f2,4 | sort -u | cut -d' ' -f1 | uniq -c | sort -nr | head -3`"
+      ],
+      "solution": "`grep '/api/v1/' /var/log/site/calls.log | cut -d' ' -f2,4 | sort -u | cut -d' ' -f1 | uniq -c | sort -nr | head -3`\n\nThey had a good key: it was theirs. So the question *who are you?* did not stop them. The one that was missing was *is this yours?*"
+    },
+    {
+      "id": "seen",
+      "points": 15,
+      "side": "detect",
+      "key": "seen",
+      "review": true,
+      "ask": "How many orders of other people did they see? None of the ones that they asked for was theirs.",
+      "hints": [
+        "Only the ones that the shop gave them. Which status has a page that exists?",
+        "The line ends in `200`: with `grep`, the end of a line is `$`.",
+        "`grep ' NAME GET /api/v1/' /var/log/site/calls.log | grep ' 200$' | wc -l`"
+      ],
+      "solution": "`grep ' NAME GET /api/v1/' /var/log/site/calls.log | grep ' 200$' | wc -l`, with their name.\n\nThis number is not only for you. If there is personal data in it, the shop has 72 hours to tell the authority, and the first thing that they will ask is *how many people*. The status tells you what they asked for, and what they **took**."
+    },
+    {
+      "id": "old",
+      "points": 10,
+      "side": "detect",
+      "key": "old",
+      "review": true,
+      "ask": "Without counting that one, how many different customers used the old version last night?",
+      "hints": [
+        "Take the lines of `/api/v1/` and keep only the customer.",
+        "Each customer only once, and count them.",
+        "`grep '/api/v1/' /var/log/site/calls.log | cut -d' ' -f2 | sort -u` gives you the list. Do not count the one of the last question."
+      ],
+      "solution": "`grep '/api/v1/' /var/log/site/calls.log | cut -d' ' -f2 | sort -u | wc -l`, minus one.\n\nIt is one night. Before you close a door for real, look at a whole month: somebody opens the app only when they buy a present in December."
+    },
+    {
+      "id": "door",
+      "points": 20,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-old.sh",
+          "user": "root"
+        }
+      ],
+      "review": true,
+      "ask": "Repair the old door: the old telephones go on working, and they have the same rules as the new ones.",
+      "hints": [
+        "The two versions give the same thing. Do you need two methods?",
+        "`oldOrder` can call `order`, or the line of `main` can point to `order`.",
+        "`web.get(\"/api/v1/orders/*\", App::order);` and take the method `oldOrder` out."
+      ],
+      "solution": "```java\nweb.get(\"/api/v1/orders/*\", App::order);         // until the first of March\n```\n\nAnd the method `oldOrder` disappears. You have repaired a flaw by taking lines out, and it is the best way.\n\nIf you copy the `if` in the old one, it also works today. But then the next repair has to be done two times, and you have just seen how that ends."
+    },
+    {
+      "id": "alarm",
+      "points": 10,
+      "side": "detect",
+      "model": "One possibility:\n\n*For each key, count the* **different** *orders that they ask for in ten minutes. If there are more than ten, ring. It does not matter if the answer is* `200` *or* `404`*.*\n\n*And another one: more than five* `404` *of orders with the same key in ten minutes.*\n\n- An app only asks for the orders that it has in its list, so a customer never sees a `404`. Five of them are not a mistake.\n- With the key, and not with the address: they can change their address, and the key is always theirs. It also tells you whom to call.\n- And in the shop, not only in the records: after thirty orders in ten minutes, `429`.\n\nFor the other one, *any* `PATCH` *with a name that is not in the list*. With the repair it does not do anything, but it tells you that somebody is trying.",
+      "ask": "Write a rule for these records. It has to ring with the customer who went through the orders, and also **after** the repair, when they receive only `404`."
+    },
+    {
+      "id": "outside",
+      "points": 20,
+      "side": "attack",
+      "model": "Compare the pieces:\n\n> **Any user can change the price of the products**\n>\n> *The page only reads the price, with GET. But the same address also accepts PATCH: I asked it which verbs it knows, and it told me. With PATCH I changed the price of the jacket to 0, and I bought it.*\n>\n> *Repair: if nobody uses it, take it out. If the staff use it, it has to look at who is asking, and at whether they may change prices. And the errors should not explain what is missing to a stranger.*\n\nDid you say how you **found** it? The programmer has to understand that *nobody uses it* means *nobody of us uses it*.",
+      "ask": "When you have solved the two exercises, write the finding of the first one for the programmer. They say: *that address is not used by any page, so it is not a problem*."
+    }
+  ]
+}

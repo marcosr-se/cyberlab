@@ -191,4 +191,4 @@ One more thing. There are pages where you paste a card and they open it for you.
 
 Tell Paul that he can throw the telephone away, and thank him.
 
-Write your five lines in the notebook.
+Write your five lines in the notebook. The next room is **APIs Without a Face**: what the shop says to a telephone when nobody is looking.

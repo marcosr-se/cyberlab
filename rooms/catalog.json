@@ -886,10 +886,9 @@
    "stage": 5,
    "title": "APIs Without a Face",
    "hours": 2.5,
-   "mode": "AFD",
-   "kind": "embed",
+   "mode": "LAFD",
+   "kind": "own",
    "needs": [
-    "access-1",
     "jwt-1"
    ],
    "topics": [
