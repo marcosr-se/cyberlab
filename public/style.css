@@ -109,6 +109,20 @@ textarea { width: 100%; resize: vertical; }
 .rows li > div { flex: 1; min-width: 0; }
 .rows small { display: block; color: var(--dim); font-size: .875rem; }
 
+.page .track { color: var(--green); margin: .6rem 0; }
+.rows .count { font-size: .875rem; font-variant-numeric: tabular-nums; }
+.rows a { color: var(--text); }
+.points { list-style: none; margin: 1.5rem 0; padding: 0; }
+.points li { display: flex; gap: 1rem; padding: .8rem 0; border-top: 1px solid var(--line); }
+.points .icon { color: var(--dim); width: 1.25rem; height: 1.25rem; margin-top: .15rem; }
+.points .done .icon { color: var(--green); }
+.points li span:not(.icon) { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .35rem; font-size: .875rem; }
+.points a, .points i { padding: .1rem .6rem; border: 1px solid transparent; border-radius: 6px; background: var(--panel); color: var(--text); text-decoration: none; font-style: normal; }
+.points a:hover { background: var(--raised); }
+.points a.done { color: var(--green); }
+.points i { background: none; border: 1px dashed var(--line); color: var(--dim); }
+.points small { display: block; margin-top: .3rem; color: var(--dim); font-size: .875rem; }
+
 /* ---- a room ---- */
 .room { display: grid; grid-template-columns: var(--split, 48%) 8px minmax(0, 1fr); height: 100%; }
 .room.single { grid-template-columns: minmax(0, 1fr); }

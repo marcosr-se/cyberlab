@@ -541,6 +541,22 @@
    ]
   },
   {
+   "id": "services-2",
+   "stage": 3,
+   "title": "The Quiet Protocols",
+   "hours": 2.0,
+   "mode": "LAFD",
+   "kind": "own",
+   "needs": [
+    "services-1"
+   ],
+   "topics": [
+    "nmap",
+    "misconfig",
+    "services"
+   ]
+  },
+  {
    "id": "cve-1",
    "stage": 3,
    "title": "A Known Hole",
@@ -549,7 +565,7 @@
    "kind": "own",
    "needs": [
     "vuln-1",
-    "services-1"
+    "services-2"
    ],
    "topics": [
     "exploits",
@@ -786,6 +802,64 @@
    ]
   },
   {
+   "id": "threats-1",
+   "stage": 4,
+   "title": "Who Is Out There",
+   "hours": 2.0,
+   "mode": "LD",
+   "kind": "data",
+   "needs": [
+    "ir-1"
+   ],
+   "topics": [
+    "threatintel",
+    "malware"
+   ]
+  },
+  {
+   "id": "siem-2",
+   "stage": 4,
+   "title": "Same Question, Other Words",
+   "hours": 2.5,
+   "mode": "LD",
+   "kind": "data",
+   "needs": [
+    "threats-1"
+   ],
+   "topics": [
+    "siem",
+    "logs"
+   ]
+  },
+  {
+   "id": "soar-1",
+   "stage": 4,
+   "title": "Let the Machine Answer",
+   "hours": 2.0,
+   "mode": "LFD",
+   "kind": "own",
+   "needs": [
+    "siem-2"
+   ],
+   "topics": [
+    "automation"
+   ]
+  },
+  {
+   "id": "endpoint-1",
+   "stage": 4,
+   "title": "The Laptop in the Taxi",
+   "hours": 2.0,
+   "mode": "LFD",
+   "kind": "own",
+   "needs": [
+    "soar-1"
+   ],
+   "topics": [
+    "endpoint"
+   ]
+  },
+  {
    "id": "gate-4",
    "stage": 4,
    "title": "Gate 4: The Long Weekend",
@@ -993,6 +1067,78 @@
    ]
   },
   {
+   "id": "include-1",
+   "stage": 5,
+   "title": "Pages Made of Pieces",
+   "hours": 2.0,
+   "mode": "LAFD",
+   "kind": "own",
+   "needs": [
+    "llm-1"
+   ],
+   "topics": [
+    "lfi",
+    "ssti"
+   ]
+  },
+  {
+   "id": "nosql-1",
+   "stage": 5,
+   "title": "Other Languages, Same Mistake",
+   "hours": 2.0,
+   "mode": "LAFD",
+   "kind": "own",
+   "needs": [
+    "include-1"
+   ],
+   "topics": [
+    "nosql",
+    "graphql"
+   ]
+  },
+  {
+   "id": "browser-1",
+   "stage": 5,
+   "title": "Who May Read the Answer?",
+   "hours": 2.0,
+   "mode": "LAFD",
+   "kind": "own",
+   "needs": [
+    "nosql-1"
+   ],
+   "topics": [
+    "browser"
+   ]
+  },
+  {
+   "id": "proxy-2",
+   "stage": 5,
+   "title": "Two Readers, One Request",
+   "hours": 2.0,
+   "mode": "LAFD",
+   "kind": "own",
+   "needs": [
+    "browser-1"
+   ],
+   "topics": [
+    "httpheaders"
+   ]
+  },
+  {
+   "id": "js-1",
+   "stage": 5,
+   "title": "JavaScript That Hides",
+   "hours": 2.0,
+   "mode": "LAFD",
+   "kind": "data",
+   "needs": [
+    "proxy-2"
+   ],
+   "topics": [
+    "js"
+   ]
+  },
+  {
    "id": "gate-5",
    "stage": 5,
    "title": "Gate 5: The Audit",
@@ -1041,6 +1187,21 @@
    ]
   },
   {
+   "id": "iac-1",
+   "stage": 6,
+   "title": "Buildings Written in a File",
+   "hours": 2.5,
+   "mode": "LFD",
+   "kind": "own",
+   "needs": [
+    "cont-1",
+    "cloud-1"
+   ],
+   "topics": [
+    "iac"
+   ]
+  },
+  {
    "id": "ad-1",
    "stage": 6,
    "title": "The Company Directory",
@@ -1054,6 +1215,51 @@
    "topics": [
     "ad",
     "windows"
+   ]
+  },
+  {
+   "id": "arch-1",
+   "stage": 6,
+   "title": "The Map of a Company",
+   "hours": 2.0,
+   "mode": "LFD",
+   "kind": "own",
+   "needs": [
+    "ids-1",
+    "harden-1"
+   ],
+   "topics": [
+    "architecture"
+   ]
+  },
+  {
+   "id": "iam-1",
+   "stage": 6,
+   "title": "Who Still Has a Key?",
+   "hours": 2.0,
+   "mode": "LFD",
+   "kind": "data",
+   "needs": [
+    "ad-1",
+    "jwt-1"
+   ],
+   "topics": [
+    "iam"
+   ]
+  },
+  {
+   "id": "resil-1",
+   "stage": 6,
+   "title": "The Day After the Fire",
+   "hours": 2.0,
+   "mode": "LFD",
+   "kind": "own",
+   "needs": [
+    "cloud-1",
+    "ir-1"
+   ],
+   "topics": [
+    "resilience"
    ]
   },
   {
@@ -1148,6 +1354,20 @@
    ]
   },
   {
+   "id": "grc-2",
+   "stage": 7,
+   "title": "The Paper That Works",
+   "hours": 2.0,
+   "mode": "L",
+   "kind": "none",
+   "needs": [
+    "grc-1"
+   ],
+   "topics": [
+    "thirdparty"
+   ]
+  },
+  {
    "id": "cap-1",
    "stage": 7,
    "title": "Capstone Red: Meridian",
@@ -1157,6 +1377,22 @@
    "needs": [
     "gate-3",
     "report-1"
+   ],
+   "topics": [
+    "chain",
+    "reporting"
+   ]
+  },
+  {
+   "id": "mock-1",
+   "stage": 7,
+   "title": "The Long Exam",
+   "hours": 10.0,
+   "mode": "G",
+   "kind": "link",
+   "needs": [
+    "ad-3",
+    "cap-1"
    ],
    "topics": [
     "chain",
@@ -1204,7 +1440,8 @@
    "kind": "none",
    "needs": [
     "cap-3",
-    "cap-2"
+    "cap-2",
+    "mock-1"
    ],
    "topics": [
     "career"

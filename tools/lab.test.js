@@ -128,6 +128,17 @@ test("the catalog and the built rooms agree", () => {
   for (const d of fs.readdirSync(path.join(lab.ROOT, "rooms"), { withFileTypes: true })) if (d.isDirectory()) assert.ok(ids.includes(d.name), d.name);
 });
 
+test("every point of a certification leads to rooms that exist", () => {
+  const certs = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "../rooms/certs.json"), "utf8")).groups.flatMap((g) => g.certs);
+  const ids = new Set(catalog().rooms.map((r) => r.id));
+  assert.equal(new Set(certs.map((c) => c.id)).size, certs.length);
+  for (const c of certs) {
+    assert.match(c.url, /^https:/);
+    assert.ok(c.name && c.by && c.format && c.besides && c.points.length > 4, c.id);
+    for (const [title, rooms] of c.points) for (const r of rooms.split(" ")) assert.ok(ids.has(r), `${c.id}, ${title}: there is no room ${r}`);
+  }
+});
+
 test("other websites cannot use the lab", async () => {
   assert.equal((await call("GET", "/api/state", { headers: { host: "evil.example" } })).code, 403);
   assert.equal((await post("rules", "answer", { task: "cia", answer: "availability" }, { origin: "https://evil.example" })).code, 403);

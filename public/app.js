@@ -1,6 +1,6 @@
 "use strict";
 const $main = document.getElementById("main"), $machine = document.getElementById("machine"), $due = document.getElementById("due");
-let state, commands, room, term, socket, tab = 0, timer, open, side = "terminal", typed = 0;
+let state, commands, certs, room, term, socket, tab = 0, timer, open, side = "terminal", typed = 0;
 
 // Small DOM helper: h("p", { class: "x" }, "text", child). Text is always escaped.
 function h(tag, props = {}, ...kids) {
@@ -122,6 +122,33 @@ function mapPage() {
           h("div", { class: "cards" }, rooms.filter((r) => r.ready).map(roomCard)),
           planned.length > 0 && h("details", { class: "planned" }, h("summary", {}, `${planned.length} rooms still to be built`), h("p", {}, planned.map((r) => r.title).join(" · "))));
       })));
+}
+
+// ---- certifications: every point of the official programme, and the rooms where it is learned ----
+const points = (c) => c.points.map(([title, ids, note]) => ({ title, note, rooms: ids.split(" ").map(find) }));
+const learned = (p) => p.rooms.every(finished), built = (p) => p.rooms.every((r) => r.ready);
+const bar = (done, total, text) => h("span", { class: "track", role: "img", "aria-label": text }, h("i", { style: "flex:1" }, h("i", { style: `width:${(100 * done) / total}%` })));
+
+function certsPage() {
+  return h("div", { class: "page" }, h("h1", {}, "Certifications"),
+    h("p", { class: "soft" }, "What the official programme of each exam asks for, and the rooms where you learn it. Compared point by point on ", new Date(certs.checked).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }), "."),
+    certs.groups.map((g) => h("section", {}, h("h2", {}, g.title), h("ul", { class: "rows" }, g.certs.map((c) => {
+      const p = points(c), n = p.filter(learned).length, text = `${n} of ${p.length} points learned`;
+      return h("li", {}, h("div", {}, h("b", {}, h("a", { href: `#/certs/${c.id}` }, c.name)), h("small", {}, `${c.by} · ${c.format}`), bar(n, p.length, text)), h("span", { class: "soft count" }, `${n} of ${p.length}`));
+    })))));
+}
+
+function certPage(c) {
+  const p = points(c), later = p.filter((x) => !built(x)).length;
+  return h("div", { class: "page" }, h("p", {}, h("a", { href: "#/certs" }, "All certifications")), h("h1", {}, c.name),
+    h("p", { class: "soft" }, [c.by, c.code, c.format].filter(Boolean).join(" · "), ". ", h("a", { href: c.url, target: "_blank", rel: "noreferrer" }, "Official page")),
+    bar(p.filter(learned).length, p.length, `${p.filter(learned).length} of ${p.length} points learned`),
+    h("p", {}, `You have learned ${p.filter(learned).length} of its ${p.length} points.${later ? ` ${later} still wait for a room that is not built yet.` : ""}`),
+    h("p", {}, h("b", {}, "Besides these rooms. "), c.besides),
+    h("ul", { class: "points" }, p.map((x) => h("li", { class: learned(x) ? "done" : "" }, icon(learned(x) ? "check" : "target"),
+      h("div", {}, h("b", {}, x.title), h("span", {}, x.rooms.map((r) => (r.ready ? h("a", { class: finished(r) ? "done" : "", href: `#/room/${r.id}` }, r.title) : h("i", { title: "This room is not built yet" }, r.title)))),
+        x.note && h("small", {}, x.note + "."))))),
+    later > 0 && h("p", { class: "soft" }, "The rooms with a broken line are not built yet."));
 }
 
 function reviewPage() {
@@ -406,16 +433,18 @@ async function route() {
   [state, commands] = await Promise.all([get("/api/state"), commands ?? get("/api/commands")]);
   const [, page, id] = location.hash.split("/");
   for (const a of document.querySelectorAll("header nav a")) a.toggleAttribute("aria-current", a.getAttribute("href") === `#/${page === "room" ? "" : page ?? ""}`);
-  if (id) {
+  if (page === "certs") certs ??= await get("/api/certs");
+  else if (id) {
     const r = await get(`/api/room/${encodeURIComponent(id)}${page === "review" ? "?review=1" : ""}`);
     if (r.error) { location.hash = "#/"; return; }
     room = r;
     const all = sections(); open = { step: (all.find((s) => !stepDone(s)) ?? all[0]).i };
   }
-  $main.replaceChildren(room ? roomPage() : page === "review" ? reviewPage() : page === "commands" ? commandsPage() : page === "notebook" ? notebookPage() : mapPage());
+  const cert = page === "certs" && certs.groups.flatMap((g) => g.certs).find((c) => c.id === id);
+  $main.replaceChildren(room ? roomPage() : page === "certs" ? cert ? certPage(cert) : certsPage() : page === "review" ? reviewPage() : page === "commands" ? commandsPage() : page === "notebook" ? notebookPage() : mapPage());
   $main.scrollTop = 0;
   if (room && open.step > 0) document.getElementById(`step-${open.step}`).scrollIntoView({ block: "start" });
-  document.title = room ? `${room.title} · Cyberlab` : "Cyberlab";
+  document.title = room || cert ? `${room ? room.title : cert.name} · Cyberlab` : "Cyberlab";
   drawMachine(); drawSide(); schedule();
 }
 

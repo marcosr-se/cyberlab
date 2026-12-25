@@ -3,7 +3,8 @@
 import json, sys, re, pathlib
 CORE = """networking linux windows http principles crypto scripting cloud process reporting recon nmap vulnscan exploits metasploit
 shells passwords linprivesc winprivesc pivoting ad cms phishing proxy discovery sqli xss cmdi traversal upload ssrf access xxe auth csrf
-api logic misconfig ai soc siem logs winlogs traffic ids ir increport hunting attck malware forensics chain""".split()
+api logic misconfig ai soc siem logs winlogs traffic ids ir increport hunting attck malware forensics chain
+services threatintel automation endpoint lfi ssti nosql graphql browser httpheaders js iac architecture iam resilience thirdparty""".split()
 root = pathlib.Path(__file__).parent.parent
 stages, rooms = [], []
 for line in open(sys.argv[1]):

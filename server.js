@@ -160,6 +160,7 @@ export async function handle(req, res) {
       if (file) return send(200, fs.readFileSync(path.join(lab.ROOT, file[0])), file[1]);
       if (url.pathname === "/api/state") return send(200, state());
       if (url.pathname === "/api/commands") return send(200, Object.fromEntries(loadRooms().map((r) => [r.id, r.commands])));
+      if (url.pathname === "/api/certs") return send(200, JSON.parse(fs.readFileSync(path.join(lab.ROOT, "rooms/certs.json"), "utf8")));
       if (url.pathname === "/api/notebook") return send(200, notebook(), "text/markdown");
     } else if (req.method !== "POST" || !ORIGINS.includes(req.headers.origin)) return send(403, { error: "bad origin" });
     const m = url.pathname.match(/^\/api\/room\/([\w-]+)(?:\/([a-z]+))?$/);
