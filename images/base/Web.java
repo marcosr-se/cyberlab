@@ -24,6 +24,8 @@ public class Web {
     /** What the browser sent. Every value here was chosen by the visitor. */
     public static class Request {
         public final String method, path;
+        /** Where the request comes from. The visitor cannot choose it. */
+        public final String address;
         public final Map<String, String> query, form, cookies = new HashMap<>();
         public final Map<String, Upload> files = new HashMap<>();
         /** Who is asking, for the access log. The site fills it in. */
@@ -33,6 +35,7 @@ public class Web {
         Request(HttpExchange x) throws IOException {
             exchange = x;
             method = x.getRequestMethod();
+            address = x.getRemoteAddress().getAddress().getHostAddress();
             path = x.getRequestURI().getPath();
             query = parse(x.getRequestURI().getRawQuery());
             String type = header("Content-Type");

@@ -10,6 +10,7 @@ while args:
     if a == "--data-urlencode":
         k, _, v = args.pop(0).partition("="); data.append(f"{k}={U.quote(v, safe='')}"); continue
     if a in ("--connect-timeout", "--retry"): args.pop(0); continue
+    if a == "--interface": opt["from"] = args.pop(0); continue
     if a in FULL: a = "-" + FULL[a]
     if a.startswith("--") or not a.startswith("-") or a == "-":
         if a.startswith("--"): sys.exit(f"curl (dry): {a} is not simulated")
@@ -46,7 +47,7 @@ for url in urls:
         if not (wire / "up").exists(): code = 7; break
         q = "&".join(x for x in (u.query, send if "G" in opt else "") if x)
         head = [method, U.quote(path, safe="/%:@!$&'()*+,;=~-._") + ("?" + U.quote(q, safe="%:@!$&'()*+,;=/?~-._") if q else ""), f"Host: {u.netloc}", f"User-Agent: {opt.get('A', 'curl/7.88.1')}",
-                "Accept: */*", "X-dry-from: " + ("127.0.0.1" if u.hostname == "localhost" else "10.13.37.5")] + heads
+                "Accept: */*", "X-dry-from: " + opt.get("from", "127.0.0.1" if u.hostname == "localhost" else "10.13.37.5")] + heads
         if jar: head.append("Cookie: " + "; ".join(f"{k}={v}" for k, v in jar.items()))
         body = send.encode() if method not in ("GET", "HEAD") and "G" not in opt else b""
         if body: head.append("Content-Type: application/x-www-form-urlencoded")
