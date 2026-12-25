@@ -1,0 +1,118 @@
+{
+  "about": "Policies, changes, suppliers, money and people: the papers that make things happen also when the good person is on holiday.",
+  "tasks": [
+    {
+      "id": "papers",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "PSGR"
+      ],
+      "review": true,
+      "ask": "Each sentence comes from a different paper: `P` policy, `S` standard, `R` procedure, `G` guideline. Write the four letters together, in the order of the sentences.\n\n1. The data of our customers is only seen by whoever needs it for their work.\n2. A password has at least fourteen characters.\n3. It is a good idea to use a sentence that you can picture.\n4. Open *Accounts*, press *New person*, and choose the group of their department.",
+      "hints": [
+        "Which one says what we want, and which one gives a number?",
+        "One of them does not oblige: it only advises.",
+        "The last one could be done by somebody who has never done it, step by step."
+      ],
+      "solution": "`PSGR`. The first one is a wish that will still be true in ten years. The second one has a number that somebody can check. The third one is advice, and the fourth one is a recipe."
+    },
+    {
+      "id": "controls",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "CADBE"
+      ],
+      "review": true,
+      "ask": "When does each one act? `A` preventive, `B` detective, `C` deterrent, `D` corrective, `E` compensating. Write the five letters together.\n\n1. A sign at the door: *this room is recorded*. There is no camera.\n2. The lock of the server room.\n3. Bringing back the copy of last night.\n4. An alarm when somebody logs in from another country.\n5. The old machine of the factory cannot be updated, so it goes alone on its own network.",
+      "hints": [
+        "The sign does not stop anybody and does not see anything. What does it do?",
+        "The third one acts when the harm is done, and the fourth one when it is happening.",
+        "The fifth one takes the place of the update, which is the control that you would like to have."
+      ],
+      "solution": "`CADBE`. The sign only takes away the wish. The lock does not let you. The copy repairs. The alarm sees. And the separate network **compensates** for the update that is not possible.\n\nIn an exam, look for the verb: *discourage*, *stop*, *notice*, *restore*, *instead of*."
+    },
+    {
+      "id": "change",
+      "points": 15,
+      "side": "learn",
+      "ask": "Leo wants to change the server of names on Friday at 18:00: *it is five minutes, and the new one is faster*. Write what you ask him before you say yes, and what you propose.",
+      "model": "**What I ask.**\n1. Why now? What happens if we wait until Tuesday?\n2. Who asks this server for names? The shop, the mail, the alarm of the door, the program of the salaries? If you are not sure, we look at its records of a week.\n3. Who is the owner, and has that person said yes?\n4. How do we know, in five minutes, that it works? Which three names do we ask for, and from where?\n5. If it goes wrong, how do we go back, and how long does it take? Remember that the other computers keep the old answer for some time.\n\n**What I propose.** Tuesday at 07:00, with somebody from the warehouse who can say if the labels print. The old one stays switched on, without touching it, for one week. If at 07:30 the three checks are not good, we go back, without discussing it. And today we tell people.\n\n(Is there an hour to give up in yours? *If at 07:30…* is the sentence that saves the morning.)"
+    },
+    {
+      "id": "contracts",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "SLA, DPA, SOW",
+        "SLA DPA SOW",
+        "SLADPASOW"
+      ],
+      "review": true,
+      "ask": "Which paper do you open for each question? Write the three initials in order, with a space between them.\n\n1. The shop has been down for six hours this month. Does the company of the cloud owe us something?\n2. May the company of the emails use the list of our customers for its own things?\n3. Was the new page of offers included in the price of this job?",
+      "hints": [
+        "The first one is about a number: how well it has to work.",
+        "The second one is about personal data that you have given to somebody.",
+        "The third one is about one job: what, when and how much."
+      ],
+      "solution": "`SLA`, `DPA` and `SOW`. If the general rules between the two companies are needed, they are in the MSA, and the other papers hang from it."
+    },
+    {
+      "id": "supplier",
+      "points": 15,
+      "side": "learn",
+      "ask": "A company offers a program to manage the holidays of the staff. It is cheap, and Vera likes it. To work, it asks for the list of employees and an administrator account of the directory. Write five questions for the company, and what you would tell Vera.",
+      "model": "**For the company.**\n1. Why do you need an administrator? Reading names and e-mail addresses should be enough. Can it work with an account that only reads?\n2. Where are the data, who can see them, and which other companies work for you?\n3. If something happens to you, in how many hours do you tell us? Is it in the contract?\n4. Can you show me a report that somebody from outside has made, and of which months?\n5. When we leave, how do we take the data out, and when and how do you delete yours?\n\n**For Vera.** I like it too. But with that account, whoever comes into *their* company also comes into ours, and could be the owner of everything, only so that we can see who is on holiday. If they accept an account that only reads the list, and sign the paper about the data, go ahead. If they say that it is not possible, that answer also tells us something about how they work.\n\n(Did you begin with the account? It is the only thing in the message that can sink the company.)"
+    },
+    {
+      "id": "ale",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "6000",
+        "6,000",
+        "6.000",
+        "6 000"
+      ],
+      "review": true,
+      "ask": "If the shop stops for a day, Lantern loses 60 % of what it sells that day, which is 40,000 euros. It has happened twice in the last eight years. How much is the **ALE**, in euros? Write only the number.",
+      "hints": [
+        "First what it costs once: 40,000 × 0.6.",
+        "Then, how many times a year: twice in eight years.",
+        "24,000 × 0.25."
+      ],
+      "solution": "40,000 × 0.6 = 24,000 euros each time (SLE). Twice in eight years is 0.25 a year (ARO). 24,000 × 0.25 = **6,000 euros a year** (ALE).\n\nA second server costs 4,000 a year, and it would avoid almost all of it. With this number, that conversation lasts two minutes. And say also what is missing in it: the customers who do not come back."
+    },
+    {
+      "id": "audit",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "C"
+      ],
+      "review": true,
+      "ask": "A customer wants to know if your copies are really tried every month. Which of these proves it? **A** The policy of copies, signed. **B** A SOC 2 of type I. **C** A SOC 2 of type II that includes it. **D** A pentest without serious findings.",
+      "hints": [
+        "The question says *every month*. Which one looks at a time, and not at a day?",
+        "The first one says what you want. The last one speaks about something else.",
+        "A photo, or a film?"
+      ],
+      "solution": "**C**. The policy says that you want to. Type I says that you have it well thought. Type II says that somebody has looked at it during months. And read which controls are inside: a report can be perfect and not speak of the copies."
+    },
+    {
+      "id": "click",
+      "points": 15,
+      "side": "learn",
+      "ask": "Vera looks at the table and says: *9 % still click. This has been useless.* What do you answer? And which number of the table would you put on the wall?",
+      "model": "Vera, the 9 % will never be zero. In a company of a hundred people it means nine, and an attacker needs only one. So we cannot live from nobody clicking.\n\nLook at the other two lines. In January, if somebody clicked at nine, we knew it after midday. Now somebody tells us in six minutes, and almost half of the people do it. In six minutes I can delete that email from the other mailboxes and close the session of whoever has clicked. In three hours, I arrive for the funeral.\n\nI would put on the wall the **time until the first one tells**. And I would thank whoever did it, by name, if they like it. Never the list of the ones who clicked: if we do that, next time nobody will tell us anything.\n\n(Did you see that the best number has to do with the ones who help, and not with the ones who fall?)"
+    },
+    {
+      "id": "page",
+      "points": 20,
+      "side": "learn",
+      "ask": "Write that page: the policy of the devices that leave the office. With its parts, and five sentences that somebody can check.",
+      "model": "**Devices that leave the office.** Version 1, September 2027.\n\n**Why.** Laptops and phones get lost. We want that day to cost us a laptop, and not our customers.\n\n**For whom.** For everybody who takes home a device with things of work, also if it is their own.\n\n**What has to be done.**\n1. Every laptop is in the inventory, with the name of whoever has it, before it leaves.\n2. Its disk is encrypted, and only that person and the rescue key open it.\n3. The screen locks by itself after five minutes, and on a trip it is switched off.\n4. If it is lost or stolen, you call 555 0100 within one hour, at any time. **Nobody will be punished for calling.**\n5. It is given back on the last day of work, and the disk is erased before it is given to somebody else.\n\n**If you cannot do it.** Write to Ada. She says yes or no in two days, with a date when it ends, and it is written down.\n\n**Who looks after it.** Ada. Each three months she compares the inventory with the staff.\n\n**It is looked at again** in September 2028, or after the first device that is lost.\n\n(Take your five sentences, one by one: *how would I prove this one tomorrow?* If one does not have an answer, it is a wish. And is there anything in yours that makes people hide a loss?)"
+    }
+  ]
+}

@@ -272,4 +272,4 @@ All of this was read on 24 December 2026 in these places. When you need a date f
 
 You can turn a flaw into a line that a director understands, and say what would prove that it is repaired. When something happens, you know which clock starts, at what time, and who has to know. And if you do not remember an article, you know where to look.
 
-Write your five lines in the notebook. This road ends here for now, but its two halves go on in other rooms. In **The Worst Morning** the clock is running, and the attacker is still inside. In **Security in the Pipeline**, a computer makes the evidence for you, on every change of the code.
+Write your five lines in the notebook. The papers go on in **The Paper That Works**: changes, suppliers, money and people. And there are two halves of this room in others. In **The Worst Morning** the clock is running, and the attacker is still inside. In **Security in the Pipeline**, a computer makes the evidence for you, on every change of the code.
