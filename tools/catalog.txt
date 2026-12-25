@@ -84,9 +84,9 @@ cloud-1|Someone Else's Computer|2|LFD|own|crypto-1 harden-1|cloud|Identidades, p
 cloud-2|Who Else Fits Here?|4|LAFD|own|cloud-1 jwt-1 review-1|cloud|Permisos con condiciones que parecen cerrados, y dos juegos de Wiz con AWS de verdad
 iac-1|Buildings Written in a File|2.5|LFD|own|cont-1 cloud-1|iac|Terraform y Kubernetes: leer, encontrar el fallo y repararlo antes de construir
 ad-1|The Company Directory|2.5|LF|data|win-1 crypto-1|ad windows|Qué es Active Directory y por qué manda en las empresas
-arch-1|The Map of a Company|2|LFD|own|ids-1 harden-1|architecture|Capas de red, segmentos, VPN, confianza cero, Wi-Fi, y alguien en medio de la conversación
+arch-1|The Map of a Company|2|LFD|data|ids-1 harden-1|architecture|Capas de red, segmentos, VPN, confianza cero, Wi-Fi, y alguien en medio de la conversación
 iam-1|Who Still Has a Key?|2|LFD|data|ad-1 jwt-1|iam|Altas y bajas, roles, segundo factor, SAML y revisión de permisos
-resil-1|The Day After the Fire|2|LFD|own|cloud-1 ir-1|resilience|Copias que se pueden recuperar, RTO y RPO, y seguir trabajando cuando todo falla
+resil-1|The Day After the Fire|2|LFD|data|cloud-1 ir-1|resilience|Copias que se pueden recuperar, RTO y RPO, y seguir trabajando cuando todo falla
 #7|Professional|Método, informes y proyectos que puedas enseñar
 method-1|Scope and Method|1.5|L|none|threat-1 vuln-1|process|Alcance, autorización por escrito y fases de un trabajo real
 report-1|Nobody Reads Your Exploit|2.5|L|own|method-1|reporting|Escribir un informe que alguien pueda usar

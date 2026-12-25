@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Asks the rules of the firewall between the zones, without touching any network.
+
+    reach FROM TO PORT      would it get there? FROM and TO are zones or machines
+    blast MACHINE           every door that this machine can knock at"""
+import csv, os, sys
+HERE = os.environ.get("MAP") or os.path.expanduser("~/map"); ME = os.path.basename(sys.argv[0])
+ZONES = ["office", "servers", "dmz", "cameras", "guests", "internet"]
+devices = {d["name"]: d for d in csv.DictReader(open(f"{HERE}/devices.csv"))}
+zone = lambda x: devices[x]["zone"] if x in devices else x
+rules = []
+for n, line in enumerate(open(f"{HERE}/rules.txt"), 1):
+    words = line.split("#")[0].split()
+    if not words: continue
+    bad = "it needs four words: allow FROM TO PORT" if len(words) != 4 else f"it begins with {words[0]}, and not with allow or deny" if words[0] not in ("allow", "deny") else None
+    for w in words[1:3] if not bad else []:
+        if w != "any" and w not in ZONES and w not in devices: bad = f"there is no zone or machine called {w}. The zones are: {' '.join(ZONES)}"
+    if not bad and words[3] != "any" and not words[3].isdigit(): bad = f"{words[3]} is not a port"
+    if bad: sys.exit(f"rules.txt, line {n}: {bad}.")
+    rules.append((n, line.strip(), *words))
+def ask(a, b, port):
+    if zone(a) == zone(b): return True, "they are in the same zone, so it does not go through the firewall"
+    for n, line, what, f, t, p in rules:
+        if f in ("any", a, zone(a)) and t in ("any", b, zone(b)) and p in ("any", str(port)): return what == "allow", f"line {n}: {line}"
+    return False, "no line speaks of this, and then the answer is no"
+if __name__ == "__main__":
+    if ME == "reach":
+        if len(sys.argv) != 4: sys.exit("reach FROM TO PORT      for example: reach guests servers 443")
+        a, b, port = sys.argv[1:]
+        for x in (a, b):
+            if x not in ZONES and x not in devices: sys.exit(f"There is no zone or machine called {x}.")
+        yes, why = ask(a, b, port); print(("YES" if yes else "NO ") + f"   {why}")
+    else:
+        a = sys.argv[1] if len(sys.argv) == 2 else ""
+        if a not in devices: sys.exit("blast MACHINE      for example: blast camera-1")
+        doors = [(n, p, d["what"]) for n, d in devices.items() if n != a for p in d["doors"].split() if ask(a, n, p)[0]]
+        for n, p, what in doors: print(f"{n:<12} {p:<6} {what}")
+        print(f"({len(doors)} doors)")

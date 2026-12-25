@@ -81,6 +81,7 @@
 | resil-1 | RPO and RTO, a copy that is tried (`tar tzf`, `xzOf`, `xzf -C`), a program of copies that does not lie, 3-2-1 and a copy that nobody can change, what is switched on first, RAID is not a copy, a drill around a table |
 | grc-2 | policy, standard, procedure and guideline, the two surnames of a control, six questions before a change, suppliers and the initials of a contract, SLE and ALE, audits, SOC 2 of type I and II, the number that matters in a campaign |
 | iam-1 | joiner, mover and leaver, DAC, MAC, RBAC and ABAC, permissions that pile up, separation of duties (`uniq -d`), real second factors and passkeys, SAML in base64, an account for emergencies, an access review |
+| arch-1 | a flat network and the blast radius, OSI, zones and deny by default, DHCP, IPv6 as a second door, ARP and somebody in the middle, Wi-Fi and the evil twin, VPN against zero trust, OT |
 | threat-1 | drawings with their borders of trust, STRIDE, the four answers to a threat, misuse stories, requirements that can be tested |
 
 ## Words

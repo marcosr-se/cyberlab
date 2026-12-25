@@ -1,0 +1,135 @@
+{
+  "about": "Draw the network of a company so that a cheap camera cannot reach the salaries. Zones, addresses, the Wi-Fi, and somebody in the middle.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "arch-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {"label":"student@target","container":"target","user":"student","side":"fix"}
+  ],
+  "commands": [
+    ["column -s, -t FILE","shows a CSV file as a table"],
+    ["blast MACHINE","every door that this machine can knock at"],
+    ["reach FROM TO PORT","would it get there, and which rule decides"],
+    ["allow ZONE ZONE 443","a rule: from, to, and the port","code"],
+    ["diff FILE OTHER-FILE","the lines that are different"]
+  ],
+  "tasks": [
+    {
+      "id": "flat",
+      "points": 10,
+      "side": "detect",
+      "key": "flat",
+      "review": true,
+      "ask": "At how many doors can `camera-1` knock today? Write the number.",
+      "hints": [
+        "The program counts them for you, at the end.",
+        "`blast camera-1`, without the `head`.",
+        "It is the number in brackets of the last line."
+      ],
+      "solution": "`blast camera-1`, and the last line.\n\nThe database, the salaries, all the computers of the office. A camera needs to talk with one machine. Everything else is a gift for whoever comes in through it."
+    },
+    {
+      "id": "layers",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "7324"
+      ],
+      "review": true,
+      "ask": "On which floor does each one happen? Write the four numbers together.\n\n1. The website answers `404`.\n2. A router sends a packet from 10.13.10.20 to another network.\n3. A switch looks for a MAC address.\n4. Port 443 is closed.",
+      "hints": [
+        "The page that does not exist is said by a program.",
+        "The IP addresses are on 3, and the cards of the machines are on 2.",
+        "The ports belong to TCP and UDP."
+      ],
+      "solution": "`7324`. When somebody says *it does not work*, begin from below: is it plugged in, does it have an address, is the port open, what does the program say? You will save hours."
+    },
+    {
+      "id": "rules",
+      "points": 25,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-rules.sh"
+      },
+      "ask": "Write `rules.txt` so that everything in `needs.csv` gets there, and nothing else does.",
+      "hints": [
+        "Each line of `needs.csv` is a rule: the first three columns, with `allow` in front.",
+        "Delete `allow any any any`. If it stays at the beginning, it decides before the others.",
+        "`allow internet dmz 443`, `allow dmz servers 5432`, `allow office servers 443`, and so on, nine in all. For the one of Ada, `allow pc-ada servers 22`."
+      ],
+      "solution": "```\nallow internet dmz 443\nallow dmz servers 5432\nallow office servers 443\nallow office servers 53\nallow pc-ada servers 22\nallow servers cameras 554\nallow office internet 443\nallow servers internet 443\nallow guests internet 443\ndeny any any any\n```\n\nThe last one is not necessary, because what is not mentioned is not allowed. It is written so that whoever reads it does not have to know it.\n\nLook at the direction in the one of the cameras. The recorder asks them. They never begin a conversation, so for them there is no line."
+    },
+    {
+      "id": "six",
+      "points": 10,
+      "side": "detect",
+      "key": "six",
+      "ask": "Which machine still answers on port 22, and Ada does not know it?",
+      "hints": [
+        "`diff` shows the lines that are only in one of the two files.",
+        "The line that begins with `>` is only in the second one, the one of IPv6.",
+        "It is the name that goes with the `22`."
+      ],
+      "solution": "The one of the line with `>`. Port 22 is closed on its IPv4 address, and open on the other one. The firewall had good rules, and only for one of the two families.\n\nWhen you check a repair, check it by every road that arrives there."
+    },
+    {
+      "id": "liar",
+      "points": 15,
+      "side": "detect",
+      "key": "liar",
+      "review": true,
+      "ask": "Which machine of the office says that it is the way out, without being it? Write its name.",
+      "hints": [
+        "The two cards are in what you have just seen. One of them has its own name in `devices.csv`.",
+        "Look for each of the two MAC with `grep`, in `devices.csv`.",
+        "`grep '10.13.10.1 ' arp.log | cut -d' ' -f5 | sort -u` gives the two. Then, `grep` with each one."
+      ],
+      "solution": "One of the two MAC belongs to a computer of the office, and it is in `devices.csv`. The real one is not there, because it belongs to the router.\n\nLook at the times too: it says it every two seconds, without anybody asking. The real one says it now and then. And before you speak to its owner: it is probable that somebody else is using that computer."
+    },
+    {
+      "id": "twin",
+      "points": 10,
+      "side": "detect",
+      "key": "twin",
+      "ask": "One of the networks with the name of Lantern is false. Write its MAC.",
+      "hints": [
+        "There are three with the same name. How many aerials have we put up?",
+        "Compare the MAC with the ones of `our-wifi.txt`.",
+        "It is also the only one of the three without protection, and the strongest."
+      ],
+      "solution": "The one that is not in `our-wifi.txt`. It is open, and it is the strongest one, so it is near: perhaps in a backpack, in the meeting room.\n\nWith **Enterprise** well configured, the computers of the company would not join it, because they ask the network for its certificate before they say anything."
+    },
+    {
+      "id": "trust",
+      "points": 5,
+      "side": "learn",
+      "answers": [
+        "C"
+      ],
+      "review": true,
+      "ask": "Somebody steals the password and the VPN of Tom, who works in the warehouse. In which of the three companies do they get the least? **A** With the VPN, you are in the office network, which is flat. **B** With the VPN, you are in the zone `office`. **C** Without a VPN: each program asks who you are, which computer you have, and only opens the two that Tom uses.",
+      "hints": [
+        "What can they knock at in each one?",
+        "In B there is a wall, but behind it are all the computers of the office.",
+        "In C they also need the computer of Tom."
+      ],
+      "solution": "**C**. They need the computer too, and even so there are two programs, and not a network. B is much better than A. Between A and C there are years of work, and it is done piece by piece, beginning with what is most valuable."
+    },
+    {
+      "id": "map",
+      "points": 20,
+      "side": "learn",
+      "ask": "Lantern buys a small workshop where a machine cuts glass. The machine has a Windows of 2009 that cannot be updated, and its maker connects from outside when it breaks. Draw or describe the network that you would make: which zones, what crosses, and what you do with the maker.",
+      "model": "**One more zone, `workshop`**, only for the machine and the computer that sends it the drawings. Nothing else, and without internet.\n\n**What crosses.**\n- From one computer of `office` to that computer of the workshop, one port, to leave the drawings. It is the only one that begins a conversation with that zone.\n- From the workshop to outside: nothing. The machine does not need it, and an old Windows with internet does not last a day.\n\n**The maker.** They do not have a door that is always open. When something breaks, they call, somebody of ours opens the way for two hours, with their name and a second step, and it is seen on a screen what they do. Afterwards it is closed. It is in the contract.\n\n**The Windows of 2009.** I cannot update it, so I compensate: alone, without mail or browser, without USB sticks from outside, and with an alarm if it speaks with anybody who is not on the list. That one hardly ever rings for nothing.\n\n**And before I touch anything**, I ask whoever works with the machine: what happens if it stops in the middle of a cut? Changes are made with the machine stopped.\n\n(Did you think of people's hands? In a workshop, that is the first question.)"
+    }
+  ]
+}

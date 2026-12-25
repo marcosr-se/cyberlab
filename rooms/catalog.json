@@ -1194,7 +1194,7 @@
    "title": "The Map of a Company",
    "hours": 2.0,
    "mode": "LFD",
-   "kind": "own",
+   "kind": "data",
    "needs": [
     "ids-1",
     "harden-1"
@@ -1224,7 +1224,7 @@
    "title": "The Day After the Fire",
    "hours": 2.0,
    "mode": "LFD",
-   "kind": "own",
+   "kind": "data",
    "needs": [
     "cloud-1",
     "ir-1"
