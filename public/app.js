@@ -171,7 +171,7 @@ function practicePage() {
   };
   const block = (b) => {
     const r = find(b.after), wait = !r.ready || !finished(r);
-    return h("section", { id: `practice-${b.id}` }, h("h3", {}, b.title), h("p", { class: "soft" }, b.why ?? "", b.why ? " " : "", wait ? ["First, the room ", r.ready ? h("a", { href: `#/room/${r.id}` }, r.title) : r.title, "."] : "You are ready for this one."), h("ul", { class: "outside" }, b.items.map(row)));
+    return h("section", { id: `practice-${b.id}` }, h("h3", {}, b.title), (b.why || wait) && h("p", { class: "soft" }, b.why ?? "", " ", wait && ["First, the room ", r.ready ? h("a", { href: `#/room/${r.id}` }, r.title) : r.title, "."]), h("ul", { class: "outside" }, b.items.map(row)));
   };
   return h("div", { class: "page practice" }, h("h1", {}, "Practice"),
     h("p", { class: "soft" }, "Here you learn to understand, repair and detect. The attack is practised on the platforms that are made for it, with their machines and their permission. This is the order."),
