@@ -110,7 +110,7 @@ textarea { width: 100%; resize: vertical; }
 .rows small { display: block; color: var(--dim); font-size: .875rem; }
 
 .page .track { color: var(--green); margin: .6rem 0; }
-.rows .count { font-size: .875rem; font-variant-numeric: tabular-nums; }
+.rows .count { min-width: 4.5rem; text-align: right; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .rows a { color: var(--text); }
 .points { list-style: none; margin: 1.5rem 0; padding: 0; }
 .points li { display: flex; gap: 1rem; padding: .8rem 0; border-top: 1px solid var(--line); }
