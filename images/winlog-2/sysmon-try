@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Tries a configuration of Sysmon against everything that happened in the three computers. It understands the part of the
+real one that this lab teaches: include and exclude, RuleGroup and Rule with groupRelation, and the conditions.
+
+  sysmon-try CONFIG.xml              what it would write on Monday, and today, and if it sees the chain of today
+  sysmon-try --ids CONFIG.xml FILE   prints only the numbers of the events that it would write (used to check)"""
+import json, sys
+import xml.etree.ElementTree as ET
+
+class ConfigError(Exception): pass
+TAGS = {"ProcessCreate": (1,), "NetworkConnect": (3,), "ImageLoad": (7,), "FileCreate": (11,), "RegistryEvent": (13,), "DnsQuery": (22,)}
+OTHER = {"FileCreateTime", "ProcessTerminate", "DriverLoad", "CreateRemoteThread", "RawAccessRead", "ProcessAccess", "FileCreateStreamHash", "PipeEvent", "WmiEvent",
+         "FileDelete", "ClipboardChange", "ProcessTampering", "FileDeleteDetected", "FileBlockExecutable", "FileBlockShredding", "FileExecutableDetected"}
+FIELDS = {1: "Image CommandLine User Hashes ParentImage ParentCommandLine", 3: "Image User Protocol Initiated SourceIp SourcePort DestinationIp DestinationHostname DestinationPort",
+          7: "Image ImageLoaded Hashes Signed Signature SignatureStatus", 11: "Image TargetFilename", 13: "EventType Image TargetObject", 22: "Image QueryName QueryStatus"}
+some = lambda w: [p.strip() for p in w.split(";") if p.strip()]
+CONDITIONS = {"is": lambda v, w: v == w, "is not": lambda v, w: v != w, "contains": lambda v, w: w in v, "excludes": lambda v, w: w not in v, "begin with": lambda v, w: v.startswith(w), "end with": lambda v, w: v.endswith(w),
+              "not begin with": lambda v, w: not v.startswith(w), "not end with": lambda v, w: not v.endswith(w), "is any": lambda v, w: v in some(w), "contains any": lambda v, w: any(p in v for p in some(w)),
+              "contains all": lambda v, w: all(p in v for p in some(w)), "image": lambda v, w: v == w or v.endswith("\\" + w)}
+
+def test(rule, tag, number):                                  # one line of a filter → a function that looks at an event
+    if rule.tag == "Rule":
+        inside = [test(r, tag, number) for r in rule]; how = all if rule.get("groupRelation", "and").lower() == "and" else any
+        if not inside: raise ConfigError(f"There is an empty <Rule> in {tag}.")
+        return lambda e: how(t(e) for t in inside)
+    if rule.tag not in FIELDS[number].split(): raise ConfigError(f"{tag} cannot filter by «{rule.tag}». It has: {', '.join(FIELDS[number].split())}.")
+    condition, wanted = (rule.get("condition") or "is").lower(), (rule.text or "").strip().lower()
+    if condition not in CONDITIONS: raise ConfigError(f"I do not know the condition «{condition}».")
+    if not wanted: raise ConfigError(f"A line <{rule.tag}> of {tag} is empty.")
+    return lambda e: CONDITIONS[condition](str(e.get(rule.tag, "")).lower(), wanted)
+
+def load(path):
+    try: root = ET.parse(path).getroot()
+    except FileNotFoundError: raise ConfigError(f"There is no file called {path} here. Go to ~/trail.")
+    except ET.ParseError as e: raise ConfigError(f"This is not valid XML: line {e.position[0]}. Is every tag closed, and every < and > in its place?")
+    if root.tag != "Sysmon" or root.find("EventFiltering") is None: raise ConfigError("The file needs <Sysmon> and, inside, <EventFiltering>.")
+    blocks = []
+    for x in root.find("EventFiltering"): blocks += [(b, x.get("groupRelation", "or").lower()) for b in x] if x.tag == "RuleGroup" else [(x, "or")]
+    config = {}
+    for b, relation in blocks:
+        if b.tag in OTHER: continue
+        if b.tag not in TAGS: raise ConfigError(f"There is no block with the name «{b.tag}».")
+        match = (b.get("onmatch") or "").lower()
+        if match not in ("include", "exclude"): raise ConfigError(f"{b.tag} needs onmatch=\"include\" or onmatch=\"exclude\".")
+        for n in TAGS[b.tag]: config.setdefault(n, []).append((match, relation, [test(r, b.tag, n) for r in b]))
+    for tag, (n, *_) in TAGS.items():
+        if n not in config: raise ConfigError(f"The block {tag} is missing. Leave it in the file, even if it is empty.")
+    return config
+
+def written(config, event):
+    blocks = config.get(event["EventID"]); hit = {"include": False, "exclude": False}
+    if not blocks: return False
+    for match, relation, tests in blocks: hit[match] |= bool(tests) and (all if relation == "and" else any)(t(event) for t in tests)
+    return not hit["exclude"] and (hit["include"] or not any(m == "include" for m, _, _ in blocks))   # exclude wins
+
+read = lambda f: [json.loads(l) for l in open(f)]
+if __name__ == "__main__":
+    args = [a for a in sys.argv[1:] if not a.startswith("-")]
+    if not args: sys.exit(__doc__)
+    try:
+        config = load(args[0])
+        if "--ids" in sys.argv: print("\n".join(str(e["EventRecordID"]) for e in read(args[1]) if written(config, e))); sys.exit()
+        days = [read(f) for f in ("normal.jsonl", "sysmon.jsonl")]; kept = [[e for e in d if written(config, e)] for d in days]
+        print(f"{'':20}{'MONDAY':>14}{'TODAY':>16}\n{'':20}{'all  written':>14}{'all  written':>16}")
+        for tag, (n, *_) in TAGS.items(): print(f"{n:>3} {tag:<16}" + "".join(f"{sum(e['EventID'] == n for e in d):>{w}}{sum(e['EventID'] == n for e in k):>9}" for d, k, w in zip(days, kept, (5, 7))))
+        ids = {e["EventRecordID"] for e in kept[1]}; print("\nThe chain of today:")
+        for number, what in json.load(open(".chain.json")): print("  " + ("seen     " if number in ids else "NOT SEEN ") + what)
+    except ConfigError as e: sys.exit(f"The configuration does not work: {e}")
+    except FileNotFoundError as e: sys.exit(f"I cannot find {e.filename} here. Go to ~/trail.")

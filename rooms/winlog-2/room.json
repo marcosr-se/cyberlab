@@ -1,0 +1,194 @@
+{
+ "about": "One computer is slow since lunch. Read the real notes of Windows, climb from a strange program to the email that brought it, and decide what two hundred computers must write down.",
+ "machine": {
+  "targets": [
+   {
+    "name": "target",
+    "image": "winlog-2",
+    "ips": {
+     "front": 10
+    },
+    "memory": "1g"
+   }
+  ]
+ },
+ "terminals": [
+  {
+   "label": "student@target",
+   "container": "target",
+   "user": "student",
+   "side": "detect"
+  }
+ ],
+ "commands": [
+  [
+   "$e = Get-Content FILE | ConvertFrom-Json",
+   "reads a file of JSON lines and turns each one into an object"
+  ],
+  [
+   "$p = $e | Where-Object FIELD -eq VALUE | Select-Object -First 1",
+   "keeps one object in p, to ask about it later"
+  ],
+  [
+   "$e | Where-Object ProcessGuid -eq $p.ParentProcessGuid",
+   "compares with a field of another object: here, looks for its parent"
+  ],
+  [
+   "Get-WinEvent -FilterHashtable @{ LogName='System'; Id=7045 }",
+   "on a real Windows: asks a log, with a filter",
+   "code"
+  ],
+  [
+   "sysmon-try CONFIG.xml",
+   "what that configuration of Sysmon would have written of the two days"
+  ],
+  [
+   "<ProcessCreate onmatch=\"exclude\">",
+   "Sysmon: writes everything, except what fits; include is the opposite",
+   "code"
+  ],
+  [
+   "<Image condition=\"end with\">\\powershell.exe</Image>",
+   "Sysmon: a field, a condition and a text",
+   "code"
+  ]
+ ],
+ "tasks": [
+  {
+   "id": "numbers",
+   "points": 10,
+   "side": "learn",
+   "answers": [
+    "22 1 11 13"
+   ],
+   "review": true,
+   "ask": "Which event of Sysmon answers each question? Write the four numbers in this order, with a space between them.\n\n1. Which name of the internet did it ask for?\n2. Who started this program?\n3. When was this file made?\n4. What was written in the registry?",
+   "hints": [
+    "The four are in the table. Look at the last column.",
+    "A name is asked in the DNS. Who starts whom is in the event of the programs.",
+    "The file is 11 and the registry is 13. The other two are the first and the last of the table."
+   ],
+   "solution": "`22 1 11 13`. With 3, the connections, you have the five that you will use every week. Learn them as you learned 4624 and 4688."
+  },
+  {
+   "id": "parent",
+   "points": 10,
+   "side": "learn",
+   "answers": [
+    "C"
+   ],
+   "review": true,
+   "ask": "Which of these pairs should you go and look at? The parent is on the left. **A** `services.exe` → `svchost.exe`. **B** `winlogon.exe` → `userinit.exe`. **C** `explorer.exe` → `svchost.exe`. **D** `svchost.exe` → `RuntimeBroker.exe`.",
+   "hints": [
+    "Look for the four pairs in the drawing.",
+    "Three of them are lines of the drawing. In the other one, somebody is in the wrong half.",
+    "A `svchost.exe` holds services. Who starts the services?"
+   ],
+   "solution": "**C**. A `svchost.exe` that somebody has opened from the desktop is not a `svchost.exe`: it is a program with its name. The next thing to look at is its folder. The good one lives in `C:\\Windows\\System32`, and its command line has a `-k`."
+  },
+  {
+   "id": "script",
+   "points": 15,
+   "side": "detect",
+   "key": "script",
+   "review": true,
+   "ask": "Word has started something that is not the browser: a program that runs scripts. What is the name of the **script**? Only the name, with its ending.",
+   "hints": [
+    "It is the question of the example, with the other program of Office.",
+    "Take away the browser with `Where-Object Image -notlike '*msedge.exe'`, and ask for the `CommandLine`.",
+    "`$e | Where-Object EventID -eq 1 | Where-Object ParentImage -like '*\\WINWORD.EXE' | Where-Object Image -notlike '*msedge.exe' | Format-List`"
+   ],
+   "solution": "`$e | Where-Object EventID -eq 1 | Where-Object ParentImage -like '*\\WINWORD.EXE' | Where-Object Image -notlike '*msedge.exe' | Format-List`\n\n`wscript.exe` is an honest program of Windows, and it is signed. An antivirus that looks at files has nothing to say. But a document has no reason to start scripts, and even less one that is in `Temp`."
+  },
+  {
+   "id": "document",
+   "points": 15,
+   "side": "detect",
+   "key": "document",
+   "ask": "Which document was open in that Word? Only its name, with its ending.",
+   "hints": [
+    "Keep the process of the script in `$p`. You want to go **up**.",
+    "`$p = ` and the question before, without the `Format-List`. Then, the one that has as `ProcessGuid` the `ParentProcessGuid` of `$p`.",
+    "`$e | Where-Object EventID -eq 1 | Where-Object ProcessGuid -eq $p.ParentProcessGuid | Format-List`. The name is at the end of the `CommandLine`."
+   ],
+   "solution": "```\n$p = $e | Where-Object EventID -eq 1 | Where-Object ParentImage -like '*\\WINWORD.EXE' | Where-Object Image -notlike '*msedge.exe'\n$e | Where-Object EventID -eq 1 | Where-Object ProcessGuid -eq $p.ParentProcessGuid | Format-List\n```\n\nLook at the folder: `Content.Outlook`. It is where the mail program leaves the attached files that somebody opens. And its parent is `OUTLOOK.EXE`. With two steps up you are already in the email."
+  },
+  {
+   "id": "decoded",
+   "points": 15,
+   "side": "detect",
+   "key": "decoded",
+   "review": true,
+   "ask": "In the 4104 of the PowerShell that the script started, there is the name of a server. Which one?",
+   "hints": [
+    "First go down: which process has the `ProcessGuid` of the script as its `ParentProcessGuid`?",
+    "You need its `ProcessId` and its `Computer`. With both, look in `$b`.",
+    "`$c = $e | Where-Object EventID -eq 1 | Where-Object ParentProcessGuid -eq $p.ProcessGuid`, and then `$b | Where-Object Computer -eq $c.Computer | Where-Object ProcessId -eq $c.ProcessId | Format-List`"
+   ],
+   "solution": "```\n$c = $e | Where-Object EventID -eq 1 | Where-Object ParentProcessGuid -eq $p.ProcessGuid\n$b | Where-Object Computer -eq $c.Computer | Where-Object ProcessId -eq $c.ProcessId | Format-List\n```\n\n(In this lab the text is harmless, and it only writes a sentence.) There are more `-EncodedCommand` in these computers: the agent of the company uses it every two hours. That is why the option alone is a bad rule. The parent is what tells them apart."
+  },
+  {
+   "id": "autostart",
+   "points": 15,
+   "side": "detect",
+   "key": "autostart",
+   "ask": "One of the things that start by themselves should not be there. What is it called? Write the name of the value: the last piece of its place, with no `\\`.",
+   "hints": [
+    "The services and the tasks are clean. The place that is left is the registry: event 13.",
+    "There are hundreds of 13. Keep the ones whose `TargetObject` has `\\CurrentVersion\\Run\\` in it, and look at `Details`.",
+    "`$e | Where-Object EventID -eq 13 | Where-Object TargetObject -like '*\\CurrentVersion\\Run\\*' | Format-List`"
+   ],
+   "solution": "`$e | Where-Object EventID -eq 13 | Where-Object TargetObject -like '*\\CurrentVersion\\Run\\*' | Format-List`\n\nThe browser and OneDrive put themselves there too, and they live in `C:\\Program Files`. The other one was written by `powershell.exe`, and it points to `AppData\\Roaming`, a folder where any person can write without being an administrator. It is also in the life of `$c`, a few seconds after the file appeared."
+  },
+  {
+   "id": "talk",
+   "points": 10,
+   "side": "detect",
+   "key": "talk",
+   "review": true,
+   "ask": "To which address does that program talk?",
+   "hints": [
+    "You know where it lives: it is in the `Details` of the line before.",
+    "Connections are number 3. Keep the ones whose `Image` is that program.",
+    "`$e | Where-Object EventID -eq 3 | Where-Object Image -like '*\\Roaming\\*' | Select-Object UtcTime, Image, DestinationIp`"
+   ],
+   "solution": "`$e | Where-Object EventID -eq 3 | Where-Object Image -like '*\\Roaming\\*' | Select-Object UtcTime, DestinationIp`\n\nEvery five minutes, until the end of the day. It is not the address from which PowerShell brought it: one server to give it out, and another one to talk. If you block only the first one, the conversation goes on.\n\nAnd look at its children: a `cmd.exe` that asks `whoami`. Behind the program there is somebody."
+  },
+  {
+   "id": "other",
+   "points": 10,
+   "side": "detect",
+   "key": "other",
+   "ask": "The same document arrived at another computer. Which one? Write its name.",
+   "hints": [
+    "What does the mail program do with an attached file? Which number is that?",
+    "Event 11, and the name of the document in `TargetFilename`.",
+    "`$e | Where-Object EventID -eq 11 | Where-Object TargetFilename -like '*.docm' | Select-Object Computer, UtcTime, TargetFilename`"
+   ],
+   "solution": "`$e | Where-Object EventID -eq 11 | Where-Object TargetFilename -like '*.docm' | Select-Object Computer, UtcTime, TargetFilename`\n\nThere, nobody went further than the preview: no Word has it in its command line. That person is one click away from the same story. Call them now, and ask for the email to be taken out of all the mailboxes."
+  },
+  {
+   "id": "config",
+   "points": 25,
+   "side": "fix",
+   "check": {
+    "where": "target",
+    "script": "check-config.sh"
+   },
+   "ask": "Repair `~/trail/config.xml`: the chain has to be seen from end to end, and without filling the notebook with the browser, the mail and the libraries.",
+   "hints": [
+    "`sysmon-try config.xml` says what it does not see. Each `NOT SEEN` belongs to a block: 1, 3 or 13.",
+    "In block 1, one line takes out all the children of Office. In block 13, the text is almost the right one: compare it with the `TargetObject` that you found.",
+    "In block 3 do not add the port 443, because the browser comes in with it. Add two lines with `Image`: one for `\\powershell.exe`, and one for what lives in `C:\\Users\\`. In block 13, `\\CurrentVersion\\Run` is good for `Run` and for `RunOnce`."
+   ],
+   "solution": "**Block 1.** Delete the line of `ParentImage`. What tires is the browser, and not Office. If you want fewer lines, take out the browser by its `Image`, with its whole path.\n\n**Block 3.** By who talks, and not by the port:\n\n```xml\n<Image condition=\"end with\">\\powershell.exe</Image>\n<Image condition=\"begin with\">C:\\Users\\</Image>\n```\n\n**Block 13.** `<TargetObject condition=\"contains\">\\CurrentVersion\\Run</TargetObject>`\n\nLook at the numbers of `sysmon-try` before and after. The chain is seen, and of a thousand conversations a day it writes about fifty. An exception by the parent or by the port is comfortable, and it is the first thing that an attacker tries."
+  },
+  {
+   "id": "timeline",
+   "points": 20,
+   "side": "detect",
+   "ask": "Write the timeline of Tuesday in eight lines. In each one: the hour in UTC, the computer, what happened, and the event that proves it. Below, one sentence with what you do not know.",
+   "model": "(Your hours, names and computers are other ones.)\n\n1. *09:14:20 · PC-31 · The mail program saves `invoice-4471.docm`, which came in an email. Sysmon 11.*\n2. *09:14:23 · PC-31 · Word opens it, started by Outlook. It loads the library of the macros. Sysmon 1 and 7.*\n3. *09:15:02 · PC-31 · Word starts `wscript.exe` with a script in `Temp`. Sysmon 1, and Security 4688.*\n4. *09:15:06 · PC-31 · The script starts a hidden PowerShell. The 4104 has its text, with the name of a server. Sysmon 1, PowerShell 4104.*\n5. *09:15:09 · PC-31 · PowerShell asks for that name and connects to it. Then a new program appears in `AppData\\Roaming`, and a value in the key `Run`. Sysmon 22, 3, 11 and 13.*\n6. *09:24 · PC-48 · The same document is in another computer. No Word opens it. Sysmon 11.*\n7. *13:55 · PC-31 · The person logs in after lunch, and the program starts alone. From then on it talks to an outside address every five minutes, until 17:00. Sysmon 1, 22 and 3.*\n8. *14:52 · PC-31 · Through that program, somebody asks `whoami`. Sysmon 1.*\n\n*What I do not know: if anything has left the computer (event 3 says where, and not how much), and who else received the email outside these three computers.*\n\nCheck yours. Is every line a fact, with its number? Is it clear which computer comes first? And somebody who was not there, would they know what to isolate now, without asking you?"
+  }
+ ]
+}
