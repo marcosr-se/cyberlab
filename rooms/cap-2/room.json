@@ -1,0 +1,285 @@
+{
+ "about": "A company with three machines and one defender. Prepare it, find who has been inside, put them out and tell it.",
+ "machine": {
+  "targets": [
+   {
+    "name": "target",
+    "image": "cap-2",
+    "ips": {
+     "front": 10
+    },
+    "firewall": true
+   },
+   {
+    "name": "web",
+    "image": "cap-2-others",
+    "ips": {
+     "front": 20
+    },
+    "memory": "128m"
+   },
+   {
+    "name": "logs",
+    "image": "cap-2-others",
+    "ips": {
+     "front": 30
+    },
+    "memory": "128m"
+   }
+  ]
+ },
+ "terminals": [
+  {
+   "label": "student@target",
+   "container": "target",
+   "user": "student",
+   "side": "detect"
+  },
+  {
+   "label": "root@target",
+   "container": "target",
+   "user": "root",
+   "side": "fix"
+  }
+ ],
+ "commands": [
+  [
+   "three-weeks-later",
+   "in this lab, leaves the machine as it was after the case"
+  ]
+ ],
+ "tasks": [
+  {
+   "id": "missing",
+   "points": 10,
+   "side": "detect",
+   "answers": [
+    "D"
+   ],
+   "review": true,
+   "ask": "Somebody who is allowed to be on `files` opens the list of customers and copies it by hand into a notebook. No `sudo`, no program that is strange, nothing that leaves by the network. Which record will tell you **that the list was opened**?\n\n`A` files-auth.log\n`B` flows.log\n`C` files-cron.log\n`D` none of the seven",
+   "hints": [
+    "What does each one of those three write, exactly? Read its line in `inventory.csv`.",
+    "One knows who came in. Another one knows how many bytes travelled. Does any of them know which file was opened?",
+    "If nobody writes something down, it is not in any record."
+   ],
+   "solution": "**D**. `files-auth.log` says that this person came in, and what they did with `sudo`. `flows.log` says that two machines talked. Nobody writes down who opens a file.\n\nIt is worth more to know this today than on the day of the case. Write it as a gap: *we do not know who reads the papers*. Then somebody can decide whether it is worth repairing. A gap that nobody has written down looks, from outside, like a quiet week."
+  },
+  {
+   "id": "silent",
+   "points": 15,
+   "side": "detect",
+   "key": "silent",
+   "ask": "One of the seven records has stopped arriving, and nobody has noticed. Which one? Write the name of the file, with its ending.",
+   "hints": [
+    "How would you see the **end** of seven files without opening them one by one?",
+    "`tail` accepts several files. Compare the last day of each one with the last day of the week, and with *how often* in the inventory. One of them writes only on Mondays, and that is right.",
+    "`tail -1 ~/meridian/1-before/records/*.log`. The week ends on Sunday 24."
+   ],
+   "solution": "`tail -1 ~/meridian/1-before/records/*.log`\n\nAll of them arrive at Sunday 24, except two. `logs-disk.log` stops on Monday, and the inventory says *on Mondays*: it is healthy. The other one stops in the middle of the week, and should write every hour, every night or all day.\n\nA record that stops makes no noise. For a rule of detection it is the most peaceful week of the year. That is why a good SIEM has one alarm more: *this source has said nothing since yesterday*."
+  },
+  {
+   "id": "clock",
+   "points": 20,
+   "side": "detect",
+   "key": "clock",
+   "ask": "How many minutes is the clock of `files` **ahead** of UTC? Write only the number.",
+   "hints": [
+    "Is there something that two machines wrote down at the same moment, each one with its own clock?",
+    "When a program of the shop goes from `web` to `files`, `flows.log` writes it in UTC, and `files-auth.log` writes who came in. It is the same second in both.",
+    "In `records`: `grep ' web files 22 ' flows.log | head -3` and `grep Accepted files-auth.log | head -3`. Take the first line of each one, and subtract. The seconds are the same, so only minutes are left."
+   ],
+   "solution": "`grep ' web files 22 ' ~/meridian/1-before/records/flows.log | head -3`\n\n`grep Accepted ~/meridian/1-before/records/files-auth.log | head -3`\n\nThe first conversation of one is the first login of the other. The seconds are the same, and the difference is a number of whole minutes. Try it with the second and the third line too: if the three give the same, it is not luck.\n\nIt is not an exact hour, so it is not a time zone. Somebody set it by hand. The real repair is that the three machines ask the same server for the time. Until then, write the number on the first page of your notes: **of `files`, take away so many minutes**."
+  },
+  {
+   "id": "harden",
+   "points": 30,
+   "side": "fix",
+   "check": {
+    "where": "target",
+    "script": "machine-harden.sh",
+    "user": "root"
+   },
+   "ask": "In the tab `root@target`: close the three things that are open. Nobody comes in by SSH with a password, and root does not come in at all. Nobody except root can change what root runs at night. Elena can do her work, and nothing else. Everybody has to go on working, also the shop.",
+   "hints": [
+    "For each line of `README.txt`: does the machine allow that, or does it allow more than that?",
+    "Three places: `/etc/ssh/sshd_config`, the files of `/opt/meridian`, and those of `/etc/sudoers.d`. The one called `shop` stays as it is until December.",
+    "SSH: two values on `no`, `sshd -t`, and `station restart ssh`. The script: `chmod 755`. Elena: `visudo -f /etc/sudoers.d/elena`, with the whole path of the program and its words, as in `README.txt`."
+   ],
+   "solution": "```\nnano /etc/ssh/sshd_config            # PermitRootLogin no, PasswordAuthentication no\nsshd -t\nstation restart ssh\nchmod 755 /opt/meridian/nightly.sh\nvisudo -f /etc/sudoers.d/elena       # the line below\n```\n\n```\nelena ALL=(root) NOPASSWD: /usr/local/sbin/station restart tasks\n```\n\nThe order of thinking: first who needs what, then what there is, and the difference is your work. If you write only `/usr/local/sbin/station`, Elena can also stop SSH.\n\nBefore you closed the passwords, did you look at whether Hugo had a key? And did you leave `shop` alone? It is a real hole, and you will remember it in act 3. But it was accepted by somebody who can accept it, with a date. Closing it without asking would have stopped the shop."
+  },
+  {
+   "id": "rules",
+   "points": 30,
+   "side": "detect",
+   "check": {
+    "where": "target",
+    "script": "check-rules.sh",
+    "user": "root"
+   },
+   "ask": "Leave the two rules ready in `~/meridian/1-before/rules`. `shell.yml` finds a shell started by the website, except the normal work of the small photos. `pack.yml` finds `tar` with something of `/srv/files/`, except the copy of the night. On the normal day, both of them are silent.",
+   "hints": [
+    "What do all the records that it finds on the normal day have in common, and what is the smallest sentence that describes them?",
+    "Look at them: `sigma-try -v shell.yml`. In both rules, the second block is a `filter`, and the condition ends with `and not filter`. Could a stranger write something that fits your filter? For `pack.yml`, look at who started the good `tar`: `grep '/tar' normal-process.jsonl`.",
+    "For the first one, the filter is the whole command, with `command:` and not with `contains`. For the second one: `program|endswith: '/tar'` and `command|contains: '/srv/files/'`, and the filter is `parent:` with the whole path of the script of the night."
+   ],
+   "solution": "In `shell.yml`, below the selection:\n\n```yaml\n  filter:\n    command: 'sh -c /opt/shop/small-photos.sh'\n  condition: selection and not filter\n```\n\nAnd `pack.yml`:\n\n```yaml\ntitle: Somebody packs the files of the company\nlogsource:\n  category: process\ndetection:\n  selection:\n    program|endswith: '/tar'\n    command|contains: '/srv/files/'\n  filter:\n    parent: '/opt/meridian/nightly.sh'\n  condition: selection and not filter\nlevel: high\n```\n\nWith `contains`, the first exception would also let through `sh -c '/opt/shop/small-photos.sh; id'`: the normal work, and something else behind it. Your colleague tried exactly that on the day of the exercise.\n\nIn the second one, an exception for the user `root` would be a disaster. Whoever steals papers with `sudo` is root too."
+  },
+  {
+   "id": "since",
+   "points": 25,
+   "side": "detect",
+   "key": "since",
+   "ask": "When did the stranger get into `web` for the **first** time? Answer in UTC, such as `2027-11-08 21:05:33`.",
+   "hints": [
+    "Of all the people who come into `web` with a password, who does it from an address that is not the one of every day?",
+    "Look only at the ones that got in. Two addresses come at night. For one of them, `calendar.txt` has an explanation. And the first time is not the night when things happened: look for that same address before.",
+    "`grep 'Accepted password' web-auth.log`, in `~/meridian/2-case`. Then all the lines of the address that nobody explains, and of them, the first one that says `Accepted`."
+   ],
+   "solution": "`grep 'Accepted password' ~/meridian/2-case/web-auth.log`\n\nEach person has their own address, by day. Two addresses are left over, both at night. One belongs to the person who is at the fair, on those same dates. The other one uses the account of somebody who was at their desk by day.\n\nThen `grep 'from <address> ' ~/meridian/2-case/web-auth.log`, and the first `Accepted`. They came in, looked, and left. Two nights later they came back to work. If you had written the date of the second visit, all your sums would be short, and the copies of those two days would look clean.\n\nThe robots with hundreds of failures are noise: they never got in."
+  },
+  {
+   "id": "how",
+   "points": 15,
+   "side": "detect",
+   "key": "how",
+   "ask": "How did the stranger get that password? Write the letter.\n\n`A` They guessed it, at the door of SSH of `web`.\n`B` They guessed it, on the login page of the website, and it was the same one.\n`C` It was in a file that the website gave to whoever asked for it.",
+   "hints": [
+    "What did **that** address do before it came in? Not the others: that one.",
+    "You have two files of `web`. In one there would be failures of SSH, and in the other one, pages. Many people try all three things. Which one worked, and from which address?",
+    "`grep ' <address> ' web-access.log` and `grep 'from <address> ' web-auth.log`. Look for one of these three: many `Failed` and then an `Accepted`; many `401` of `/login` and then a `302`; or a file of `/old/` with a `200`."
+   ],
+   "solution": "`grep 'from <address> ' ~/meridian/2-case/web-auth.log | head -5`\n\n`grep ' <address> ' ~/meridian/2-case/web-access.log | head -5`\n\n| What you see from that address | Letter |\n|---|---|\n| many `Failed password` for one account, and then `Accepted` | **A** |\n| many `POST /login` with `401`, one `302`, and SSH at the first attempt | **B** |\n| a file of `/old/` with a `200`, and SSH at the first attempt | **C** |\n\nIn every case there are others who try the same doors and get nothing. If you search by what is loudest, you find them, and not the stranger. Search by address.\n\nThe letter changes your first measure: keys in the place of passwords (**A** and **B**), or nothing old inside the website (**C**). What had been asked for in writing, in the `README.txt` of `files`? Keys, for `web`."
+  },
+  {
+   "id": "second",
+   "points": 20,
+   "side": "detect",
+   "key": "second",
+   "ask": "From `web`, the stranger went on to `files` with the key of another account, one that belongs to a program. Which one? Write its name.",
+   "hints": [
+    "What does a conversation of a program look like, and what does one of a person look like?",
+    "In `flows.log`, the programs go from `web` to `files` for less than a minute. That same night there is one that lasts for most of an hour. Then look for it in `files-auth.log`. And its clock?",
+    "`grep ' web files 22 ' flows.log | sort -k6 -n | tail`. Take the one of the night of the stranger, add the minutes of act 1 to its hour, and look for that minute in `grep Accepted files-auth.log`. What that account does next with `sudo` tells you if you are right."
+   ],
+   "solution": "`grep ' web files 22 ' ~/meridian/2-case/flows.log | sort -k6 -n | tail -5`\n\nThere are two long ones at night. The one of Saturday is Hugo, and it is in the calendar. The other one begins a few minutes after the stranger came back to `web`.\n\nAdd the minutes of the clock, and look for that hour in `grep Accepted ~/meridian/2-case/files-auth.log`. If you forget them, you find **another** program, which was working at that hour of its own clock, as every night. That is how an innocent account ends up in a report.\n\nAnd the check: `grep sudo: ~/meridian/2-case/files-auth.log | grep -v '/usr/bin/cp /srv'`. In twenty minutes, that account looks at the papers, packs them, makes a user, and writes in the keys of Hugo and in `/etc/cron.d`. A program that comes for a list does not do that.\n\nYou had closed the passwords of `files`, and it did not help here. They came in with a key that was right, because it was kept on the machine next door."
+  },
+  {
+   "id": "much",
+   "points": 25,
+   "side": "detect",
+   "key": "much",
+   "ask": "Look at which folder they packed: you need it for the report. Then: how many bytes went out of `files` to the address of the stranger, adding up **all** the conversations? Write the whole number.",
+   "hints": [
+    "Whom does `files` call, and who of them is not in the `README.txt` of act 1?",
+    "The biggest one is not the one: on Thursdays the drawings go to the printers. The columns are `from to port seconds sent received`. Look for an address that appears only in the last nights.",
+    "`grep ' files ' flows.log | grep ' 443 ' | sort -k4` puts together the lines of each address. For the sum, `python3` is a good calculator."
+   ],
+   "solution": "`grep ' files ' ~/meridian/2-case/flows.log | grep ' 443 ' | sort -k4`\n\nThree addresses. The updates, which **receive** a lot. The printers, with two thousand million bytes on a Thursday afternoon. And one that is in no paper, with several conversations, one each night: that is the one. Add the column *sent* with `python3`.\n\nThe folder is in the line of `tar`: `grep 'COMMAND=/usr/bin/tar' ~/meridian/2-case/files-auth.log`. The one of Hugo has drawings, and he made it on Saturday, as the calendar says. The other one has people.\n\nLook at the shape too: it did not leave all at once. A piece each night, smaller than the copy and smaller than the drawings, so that no rule about *too much* would ring."
+  },
+  {
+   "id": "order",
+   "points": 15,
+   "side": "fix",
+   "answers": [
+    "DBFA",
+    "D B F A",
+    "D,B,F,A",
+    "D, B, F, A",
+    "D-B-F-A"
+   ],
+   "review": true,
+   "ask": "What leaves the company leaves once each night, and now it is morning. Put these steps in order, and leave out the ones that you must not do. Write the letters together.\n\n`A` Give the shop a new key, and look for some days at whether anybody comes back.\n`B` Forbid the calls that are not in `README.txt`, and close the key that they took.\n`C` Delete the records of those nights, because they have data of people.\n`D` Copy the strange program and the records to another place, with their hashes.\n`E` Look for a way into the machine of the stranger, to know who they are.\n`F` Take out the task, then the program, the new account and the line of keys that is not ours.",
+   "hints": [
+    "Which of these steps would destroy something that you will need for another step?",
+    "Two of the six must not be done: one destroys the proof, and the other one is an attack on somebody else's machine. The other four are the ones of **The Worst Morning**.",
+    "Evidence, contain, clean, recover."
+   ],
+   "solution": "`DBFA`. Evidence, contain, clean, recover.\n\n**D** goes first only because nothing is leaving at this moment. If it were three in the morning and the bytes were going out, you would cut the calls first, and copy afterwards.\n\n**B** before **F**: if you begin to clean with the door open, they see you, and they hurry. And inside **F** there is another order: the task before the program, or in ten minutes it is back.\n\n**C** destroys the only thing that can say what happened, also to the authority. **E** is a crime, although they began it. And that address probably belongs to another victim."
+  },
+  {
+   "id": "out",
+   "points": 40,
+   "side": "fix",
+   "check": [
+    {
+     "where": "web",
+     "script": "machine-door.sh",
+     "user": "root"
+    },
+    {
+     "where": "target",
+     "script": "machine-wall.sh",
+     "user": "root"
+    },
+    {
+     "where": "target",
+     "script": "machine-out.sh",
+     "user": "root"
+    }
+   ],
+   "ask": "In the tab `root@target`. **Contain:** `files` calls only whom `README.txt` says, at those ports, and it is written in `/etc/nftables.conf`. The key that they took opens nothing. **Clean:** take out the four things that they left. Hugo, Pablo, the shop and the work of the night go on.",
+   "hints": [
+    "If you were the stranger, and somebody closed one of your ways in tonight, by which one would you come back tomorrow?",
+    "The wall: only the chain `output` changes, its policy and the rules for three addresses. The five ways back: the account whose key they took, and what its lines of `sudo` say: `useradd`, a file of keys, a program and a task. Whose is each account? The calendar knows about Pablo.",
+    "`policy drop;`, one rule for logs with `tcp dport { 22, 5514 }`, and one for each of the other two with `tcp dport 443`. Then `usermod -L -e 1 <account>`, `rm` the task of `/etc/cron.d`, `pkill -f` and `rm -r` with the hidden folder of `/var/tmp`, `userdel -r <new account>`, and in `/home/hugo/.ssh/authorized_keys` only the line `hugo@meridian` stays."
+   ],
+   "solution": "The wall, in the chain `output` of `/etc/nftables.conf`:\n\n```\ntype filter hook output priority 0; policy drop;\n…\nip daddr 10.13.37.30 tcp dport { 22, 5514 } accept\nip daddr <updates> tcp dport 443 accept\nip daddr <printers> tcp dport 443 accept\n```\n\n```\nnft -f /etc/nftables.conf\nusermod -L -e 1 <the account of the key>\nrm /etc/cron.d/<task>\npkill -f /var/tmp/<folder>\nrm -r /var/tmp/<folder>\nuserdel -r <the new account>\nnano /home/hugo/.ssh/authorized_keys     # only hugo@meridian stays\n```\n\nYou can also take the key out of the file of that program, and leave the account. Both close the door. With `passwd -l` alone it stays open: a locked password does not stop a key.\n\nWhich one is easy to forget? The line in the keys of Hugo. It ends in `hugo@home`, and it looks like his other computer. The name at the end of a key is written by whoever makes it.\n\nAnd Pablo was made on a Saturday night, as strange accounts are. Two things separate him from the other one: who made him, and a line in a calendar.\n\nIf you had only blocked the address of the stranger, tomorrow they would use another one. The list of whom you **may** call is short, and it does not get old."
+  },
+  {
+   "id": "playbook",
+   "points": 30,
+   "side": "fix",
+   "check": {
+    "where": "target",
+    "script": "check-playbook.sh",
+    "user": "root"
+   },
+   "ask": "Finish `~/meridian/3-answer/playbook.py`, for the first call of a machine to a new address:\n\n- an address that is not in `ours.csv`: cut for a time, a day at most, and the phone rings\n- one of ours: only the phone\n- it has already cut five times in the last hour: only the phone, with a sentence of its own\n- an alert without an address: only the phone, and the program does not stop",
+   "hints": [
+    "What is the worst thing that this program could do to Meridian on a normal Thursday?",
+    "You need the list `OURS`, `alert.get(\"address\")`, and four ways out. Which question has to come before you look for the address in a list?",
+    "In this order: `if address is None:`, `elif address in OURS:`, `elif do.last_hour >= 5:` and `else:`. Only the last one has a `do.block`, with its minutes and a `do.wake` below."
+   ],
+   "solution": "```python\nOURS = [line.split(\",\")[0] for line in open(\"ours.csv\")]\n\ndef answer(alert, do):\n    address = alert.get(\"address\")\n    if address is None:\n        do.wake(\"An alert came without an address, from \" + alert[\"machine\"])\n    elif address in OURS:\n        do.wake(\"Look at this one, it is ours: \" + address)\n    elif do.last_hour >= 5:\n        do.wake(\"Five cuts in one hour. I have stopped\")\n    else:\n        do.block(address, 60)\n        do.wake(alert[\"machine\"] + \" was sending something to \" + address)\n```\n\nLook at your week with `replay -s`. The four strangers are cut in the same minute, and in the real case that would have saved everything except the beginning of the first piece. The price is there too: on Wednesday, five places that the new shop needed were cut for an hour, until the brake stopped it.\n\nAnd who can cause this alert? Whoever is inside `web` can make it call twenty strange places, to use up your brake, and then call the good one. That is why the brake ends in a phone and not in silence."
+  },
+  {
+   "id": "time",
+   "points": 15,
+   "side": "detect",
+   "key": "time",
+   "ask": "On Thursday 18 November 2027 at 08:12 UTC the customer called, and that is when Meridian knew. How many **complete hours** had passed since the stranger got into `web` for the first time? Write only the whole number, without the minutes that are left over.",
+   "hints": [
+    "From which of the two visits do you count?",
+    "From the first one, the one of your question of act 2. Count the days, multiply by 24, and then the hours that are left.",
+    "For example, from the 8th at 09:30 to the 18th at 08:12 there are 9 complete days and 22 hours and a bit: 9 × 24 + 22 = 238."
+   ],
+   "solution": "The days by 24, and the hours that are left over. If you have started the machine again, the first visit is in `handover.txt`.\n\nMore than a week, and a customer had to tell you. That is the **time to detect** of this case. The rule `pack.yml` of act 1 would have rung on the third night: how many hours is that? This is the best sentence of your report, because it says in one number what a rule is worth.\n\nThe other number, the time to respond, is yours: from 08:12 until the wall was up."
+  },
+  {
+   "id": "law",
+   "points": 10,
+   "side": "learn",
+   "answers": [
+    "2027-11-21 08:12",
+    "2027-11-21 08:12 UTC",
+    "2027-11-21 08:12:00"
+   ],
+   "review": true,
+   "ask": "What left has names and addresses of people. Meridian knew it on Thursday 18 November 2027 at 08:12 UTC. Until when can it tell the data protection authority? Write the day and the hour, such as `2027-11-08 21:05`.",
+   "hints": [
+    "When does the clock start: when they got in, or when the company knew?",
+    "72 hours, and the weekend counts.",
+    "Three days, at the same hour. From Thursday to Sunday."
+   ],
+   "solution": "`2027-11-21 08:12`, a Sunday. The 72 hours of the GDPR begin when the company **knows**, and they do not stop for the weekend.\n\nYou will not know everything by then, and nobody expects it. You tell what you know, you say what is missing, and you complete it later. What cannot be explained is silence."
+  },
+  {
+   "id": "report",
+   "points": 40,
+   "side": "learn",
+   "model": "**1. For Iris** (the numbers and the names are the ones of your case)\n\n> **Somebody took the list of our customers. The way out is closed since this morning. I need two decisions from you today.**\n>\n> *On Wednesday 10 November, at 02:10 UTC, a stranger came into the machine of the shop with the password of an employee. Two nights later they went on to the machine of the papers, with a key that the shop keeps there. They packed the folder of customers, and it left in four nights: 424 million bytes.*\n>\n> *We took 198 hours to know it, and it was a customer who told us. From his call until the door was closed: 1 hour and 29 minutes.*\n>\n> ***Done.*** *Records and program kept, with their hashes. The machine of the papers can only call the three places that it needs. We have closed the stolen key and taken out what they had left so that they could come back. The shop sells, and one of its programs waits for a new key.*\n>\n> ***We do not know*** *whether they opened other folders without taking them: no record says who opens a file. Nor who they are. The password had been guessed. The employee did nothing wrong.*\n>\n> ***Your decisions.*** *1) Who tells the authority, before Sunday at 08:12 UTC, and who writes to the customers. 2) A new machine for the papers, made from zero: two days. They had complete control of this one.*\n>\n> ***So that it does not come back,*** *in this order: keys and not passwords on `web`; the three programs of the shop without unlimited `sudo`, now and not in December; the alarm for new destinations, two weeks only looking; one clock for the three machines; an alarm for a record that goes quiet.*\n\n**2. For the customers**\n\n> *On 18 November we learned that somebody had copied data of our customers without permission. Yours are among them: your name, your address and your email.*\n>\n> *Your password and your card were not in that list.* (Only if you have checked it.)\n>\n> *What can happen: somebody may write to you or call you in our name. We will never ask you for a password or a payment by email. If you doubt, call us at the number that you already have.*\n>\n> *We have closed the way by which they came in, and we have told the data protection authority. We are sorry. For any question: Iris, and a telephone that somebody answers.*\n\n**What a good one has.** Give yourself one point for each:\n\n- The first sentence says what happened, and that it is closed or not.\n- The date is the one of the **first** visit, and every hour is in one clock.\n- What you know is separate from what you suppose, and there is a list of what you do **not** know.\n- Nobody is accused: not the employee, nor Hugo, nor the person at the fair.\n- There are decisions with a date, and somebody can say yes or no to them.\n- It says that a known hole was open, without looking for somebody to blame.\n- The word SSH does not appear in the text for Iris. In the one for the customers there is no technical word at all.\n- The customers know what to **do**, and it does not say *we take your security very seriously*.\n\nSix or more: you can send it.",
+   "ask": "Write two texts.\n\n**1. One page for Iris**, the director. What happened and since when, what left, what you have done, what you do not know, and what you ask her to decide. With your two numbers: how long until you knew, and how long until you stopped it.\n\n**2. The message to the customers** whose data left. At most eight lines."
+  }
+ ]
+}
