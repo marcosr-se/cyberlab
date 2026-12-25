@@ -63,7 +63,7 @@ cd website
 exiftool compass.jpg
 ```
 
-For the place, ask for `GPSPosition`. The photos that do not have it stay silent:
+For the place, ask for `GPSPosition`. Of the photos that do not have it, you only see the name:
 
 ```run
 exiftool -GPSPosition *.jpg

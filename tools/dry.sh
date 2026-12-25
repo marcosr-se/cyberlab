@@ -37,7 +37,7 @@ for f in files:
         if 2 in g: found["GPS Position"] = ", ".join("%d deg %d' %.2f\" %s" % (*g[k], g[k - 1]) for k in (2, 4))
     else: found = {k.decode(): v.decode() for k, v in re.findall(rb"/(Author|Creator|Title) \((.*?)\)", b)}
     rows = [(k, v) for k, v in found.items() if not tags or k.replace(" ", "").lower() in tags]
-    if len(files) > 1 and rows: print("========", f)
+    if len(files) > 1: print("========", f)
     for k, v in rows: print(f"{k:32}: {v}")
 P
 chmod +x "$T"/bin/*; export PATH="$T/bin:$PATH"
