@@ -21,7 +21,7 @@ flat = sum(len(d[2].split()) for d in D if d[0] != "camera-1")
 
 # The same machines, looked at by their two addresses
 S = [d for d in D if d[1] in ("servers", "dmz")]; odd = R.choice([d[0] for d in S if d[1] == "servers"]); shut = {d[0]: [p for p in d[2].split() if p != "22"] for d in S}
-save("open4.txt", [f"{d[0]} {p}" for d in S for p in shut[d[0]]]); save("open6.txt", sorted([f"{d[0]} {p}" for d in S for p in shut[d[0]]] + [f"{odd} 22"]))
+save("open4.txt", sorted(f"{d[0]} {p}" for d in S for p in shut[d[0]])); save("open6.txt", sorted([f"{d[0]} {p}" for d in S for p in shut[d[0]]] + [f"{odd} 22"]))
 
 # Who has which address, in the office. In the middle of the morning, one machine begins to say that it is the way out
 gate, gmac = "10.13.10.1", mac(); liar = R.choice([p for p in pcs if p != "pc-ada"]); t0 = datetime(2027, 9, 13, 8); L = []
