@@ -210,6 +210,35 @@ button.try:hover::after { background: var(--green); color: #06130c; }
 .notes h2 { font-size: 1.125rem; margin: 0; }
 .notes p { margin: .25rem 0 .75rem; font-size: .9375rem; }
 
+/* ---- the timed test ---- */
+.test .score b { font: 400 3.5rem/1 Title, Georgia, serif; margin-right: .5rem; }
+.domain { display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; margin-top: .9rem; }
+.domain .track { grid-column: 1 / -1; }
+.back { display: flex; flex-wrap: wrap; gap: .5rem; }
+.back a { padding: .3rem .8rem; border-radius: 6px; background: var(--panel); color: var(--text); text-decoration: none; }
+.back a:hover { background: var(--raised); }
+.back small { color: var(--dim); }
+.missed li { margin-bottom: 1.5rem; }
+.missed p { margin: .3rem 0; }
+.missed s { color: var(--dim); }
+.clock { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; position: sticky; top: 0; margin: 0; padding: .75rem 0; background: var(--bg); }
+.clock > b { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.clock summary { list-style: none; cursor: pointer; }
+.test fieldset { border: 0; padding: 0; margin: 1rem 0; min-height: 21rem; }
+.test legend { font-size: 1.25rem; line-height: 1.45; margin-bottom: 1.25rem; padding: 0; }
+.test legend small { display: block; font-size: .875rem; color: var(--dim); margin-bottom: .4rem; }
+.test fieldset label { display: flex; gap: .9rem; align-items: baseline; padding: .8rem 1.1rem; margin-top: .6rem; border-radius: 10px; background: var(--panel); cursor: pointer; }
+.test fieldset label:hover { background: var(--raised); }
+.test fieldset label.on { background: color-mix(in srgb, var(--green) 22%, var(--panel)); }
+.test fieldset label:has(:focus-visible) { outline: 2px solid var(--green); outline-offset: 2px; }
+.test fieldset input { position: absolute; opacity: 0; }
+.test .later { display: flex; gap: .5rem; align-items: center; }
+.numbers { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.6rem, 1fr)); gap: .35rem; margin-top: 2rem; }
+.numbers button { padding: .35rem 0; font-size: .8125rem; background: var(--panel); color: var(--dim); font-variant-numeric: tabular-nums; }
+.numbers .on { background: var(--raised); color: var(--text); }
+.numbers button.later { justify-content: center; display: block; box-shadow: inset 0 -3px var(--detect); }
+.numbers [aria-current] { outline: 2px solid var(--green); }
+
 /* ---- the machine ---- */
 .divider { cursor: col-resize; background: var(--panel); touch-action: none; }
 .divider:hover { background: var(--line); }

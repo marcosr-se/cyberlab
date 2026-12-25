@@ -82,3 +82,9 @@ export function publicTask(task, p = {}, review = false, live = {}) {
     hints: (review ? [] : task.hints ?? []).slice(0, p.hints ?? 0).map(md),
     solution: p.done ? md(task.model ?? task.solution) : undefined };
 }
+
+export function shuffle(list) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}

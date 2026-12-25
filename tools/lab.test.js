@@ -9,7 +9,7 @@ import vm from "node:vm";
 import { Readable } from "node:stream";
 
 process.env.CYBERLAB_PROGRESS = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "cyberlab-")), "progress.json");
-const { handle, machine, terminalAllowed } = await import("../server.js");
+const { timedTest, handle, machine, terminalAllowed } = await import("../server.js");
 const { loadRooms, catalog, outside, kind, shape, readLesson } = await import("../content.js");
 const prog = await import("../progress.js");
 const lab = await import("../lab.js");
@@ -157,6 +157,26 @@ test("the exercises of other platforms are listed once, each one after a room", 
   for (const i of items) assert.ok(i.by && i.price && i.title, i.url);
   const { blocks: written } = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "../rooms/practice.json"), "utf8"));
   assert.equal(written.length, blocks.filter((b) => b.id.startsWith("out-")).length, "a block comes after a room that does not exist");
+});
+
+test("the timed test: a good bank, no answers in the browser, and a clock that closes it", () => {
+  const bank = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "../rooms/exam-1/test.json"), "utf8")), ids = new Set(catalog().rooms.map((r) => r.id));
+  assert.equal(new Set(bank.questions.map((q) => q[2])).size, bank.questions.length);
+  for (const q of bank.questions) { assert.equal(q.length, 8, q[2]); assert.ok(ids.has(q[1]), q[1]); assert.equal(new Set(q.slice(3, 7)).size, 4, q[2]); }
+  for (const [n, , count] of bank.domains) assert.ok(bank.questions.filter((q) => q[0].startsWith(n)).length > count, n);
+  const right = new Map(bank.questions.map((q) => [q[2], q[3]])), t0 = 1e12;
+  let t = timedTest({ do: "start" }, t0);
+  assert.equal(t.running.items.length, 90);
+  assert.ok(!JSON.stringify(t.running).includes('"why"') && !("order" in t.running.items[0]));
+  const first = t.running.items.map((i) => i.ask);
+  t.running.items.forEach((i, n) => n < 60 && timedTest({ do: "answer", n, chosen: i.options.indexOf(right.get(i.ask)) }, t0 + 1000));
+  assert.ok(timedTest({ do: "answer", n: 200, chosen: 1 }, t0 + 1000).error);
+  t = timedTest({ do: "answer", n: 61, chosen: 0 }, t0 + 91 * 60_000);
+  assert.equal(t.running, null, "the time is over");
+  assert.deepEqual([t.last.right, t.last.total, t.last.minutes, t.last.wrong.length], [60, 90, 90, 30]);
+  t = timedTest({ do: "start" }, t0 + 1e8);
+  assert.ok(t.running.items.filter((i) => !first.includes(i.ask)).length >= 60, "the second one brings the questions that were not seen");
+  timedTest({ do: "finish" }, t0 + 1e8 + 1);
 });
 
 test("other websites cannot use the lab", async () => {

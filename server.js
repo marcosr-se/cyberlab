@@ -4,6 +4,7 @@ import path from "node:path";
 import { WebSocketServer } from "ws";
 import * as lab from "./lab.js";
 import * as prog from "./progress.js";
+import * as exam from "./exam.js";
 import { catalog, loadRooms, outside, publicTask, isCorrect, kind } from "./content.js";
 
 const PORT = Number(process.env.PORT || 5180);
@@ -132,6 +133,27 @@ function roomView(room, review) {
 const PRACTICE = "outside practice"; // no room can have this name
 const practice = () => outside().map((b) => ({ ...b, items: b.items.map((i) => ({ ...i, done: !!progress[PRACTICE]?.[i.url]?.done, note: progress[PRACTICE]?.[i.url]?.note ?? "" })) }));
 
+// The timed test. The clock is here, so that closing the page does not stop it.
+const TEST = "timed test"; // no room can have this name
+const bank = () => JSON.parse(fs.readFileSync(path.join(lab.ROOT, "rooms/exam-1/test.json"), "utf8"));
+function closeTest(t, b, now) {
+  const { wrong, ...result } = exam.mark(b, t.running, now);
+  for (const i of t.running.items) t.seen[i.id] = (t.seen[i.id] ?? 0) + 1;
+  t.past.push(result); t.last = { ...result, wrong }; t.running = null; save();
+}
+export function timedTest(body, now = Date.now()) {
+  const b = bank(), t = (progress[TEST] ??= { seen: {}, running: null, past: [], last: null });
+  if (t.running && now >= t.running.endsAt) closeTest(t, b, now);
+  if (body?.do === "start" && !t.running) { t.running = exam.begin(b, t.seen, now); save(); }
+  else if (body?.do === "finish" && t.running) closeTest(t, b, now);
+  else if (body?.do === "answer" && t.running) {
+    const i = t.running.items[body.n];
+    if (!i || !(body.chosen === null || [0, 1, 2, 3].includes(body.chosen))) return { error: "unknown answer" };
+    i.chosen = body.chosen; i.later = body.later === true; save();
+  }
+  return { title: b.title, code: b.code, minutes: b.minutes, domains: b.domains, questions: b.questions.length, past: t.past, last: t.last, now, running: t.running && exam.view(b, t.running) };
+}
+
 function notebook() {
   return loadRooms().filter((r) => progress[r.id]?.note?.trim() || r.tasks.some((t) => progress[r.id]?.tasks[t.id]?.text))
     .map((r) => {
@@ -165,8 +187,10 @@ export async function handle(req, res) {
       if (url.pathname === "/api/commands") return send(200, Object.fromEntries(loadRooms().map((r) => [r.id, r.commands])));
       if (url.pathname === "/api/certs") return send(200, JSON.parse(fs.readFileSync(path.join(lab.ROOT, "rooms/certs.json"), "utf8")));
       if (url.pathname === "/api/practice") return send(200, practice());
+      if (url.pathname === "/api/test") return send(200, timedTest());
       if (url.pathname === "/api/notebook") return send(200, notebook(), "text/markdown");
     } else if (req.method !== "POST" || !ORIGINS.includes(req.headers.origin)) return send(403, { error: "bad origin" });
+    if (url.pathname === "/api/test") { const r = timedTest(await readBody(req)); return send(r.error ? 400 : 200, r); }
     if (url.pathname === "/api/practice") { // an exercise of another platform: done or not, and your notes
       const { url: which, done, note } = await readBody(req), saved = (progress[PRACTICE] ??= {});
       if (!practice().some((x) => x.items.some((i) => i.url === which))) return send(404, { error: "not found" });
