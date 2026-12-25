@@ -28,7 +28,7 @@ pass-1|Hash Day|2|LAF|own|access-1 crypto-1 py-2|passwords|Por qué se rompen lo
 auth-1|Who Are You?|2.5|LAFD|own|upload-1 pass-1|auth|Inicio de sesión, sesiones y recuperación de cuenta. Se ataca en PortSwigger
 csrf-1|Clicks You Never Made|2|LAFD|own|auth-1|csrf|Peticiones forzadas, tokens y SameSite. Se ataca en PortSwigger
 enum-1|Hidden Doors|2|LAFD|own|csrf-1|discovery misconfig|Páginas y copias olvidadas: encontrarlas en tu servidor antes que otro. Se ataca en PortSwigger
-pass-2|The Front Door|1.5|LAFD|own|pass-1 recon-1|passwords|Ataques al inicio de sesión, bloqueo y segundo factor. Se ataca en PortSwigger
+pass-2|The Front Door|2|LAFD|own|enum-1|passwords|Ataques al inicio de sesión, bloqueo y segundo factor. Se ataca en PortSwigger
 juice-1|Juice Shop Safari|3|A|embed|access-1 sqli-1 xss-1 auth-1|access sqli xss auth|Practicar sin guía en una tienda realista (OWASP Juice Shop)
 gate-2|Gate 2: Harbor|3|G|own|recon-1 enum-1 path-1 pass-2 upload-1 sqli-2 csrf-1|chain|Examen: ejercicios sorpresa en PortSwigger, y arreglo e informe aquí
 #3|Systems|Del primer acceso al control de la máquina, y a cerrarla bien

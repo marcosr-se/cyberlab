@@ -151,4 +151,4 @@ You can make the list of everything that a website shows without knowing it, and
 
 And you know the sentence that is worth more than all the rest: **a secret address is not a lock**.
 
-Write your five lines in the notebook.
+Write your five lines in the notebook. The next room is **The Front Door**. After so many windows, somebody tries the simplest thing: to guess the key.

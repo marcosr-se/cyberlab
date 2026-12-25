@@ -1,0 +1,3 @@
+#!/bin/bash
+# phone NAME: the code that this person sees now in their telephone
+cd /srv/site && exec java -XX:TieredStopAtLevel=1 -cp /usr/local/lib/lab App.java phone "${1:-mia}"

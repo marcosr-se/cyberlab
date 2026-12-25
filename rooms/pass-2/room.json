@@ -1,0 +1,146 @@
+{
+  "about": "Leo is locked out of his account, and he has not failed one single time. Repair a lock that stops the wrong person, and a second step that nobody had to give.",
+  "machine": {
+    "web": "target",
+    "targets": [
+      {
+        "name": "target",
+        "image": "pass-2",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "root@target",
+      "container": "target",
+      "user": "root",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "phone mia",
+      "the six digits that Mia sees now in her telephone (only in this room)"
+    ],
+    [
+      "request.address",
+      "Java, in this lab: where the request comes from",
+      "code"
+    ],
+    [
+      "map.merge(key, 1, Integer::sum)",
+      "Java: adds one to the count of that key",
+      "code"
+    ],
+    [
+      "map.clear()",
+      "Java: empties a Map",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "why",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "c"
+      ],
+      "review": true,
+      "ask": "What does somebody need to lock the account of a customer of this shop?\n\n**a)** The password of the customer. · **b)** An account in the shop. · **c)** Only the name of the customer. · **d)** The telephone of the customer.\n\nAnswer with the letter.",
+      "hints": [
+        "What did you write to lock the account of Leo?",
+        "The password was a wrong one, so you did not need the good one.",
+        "You only needed to know that he is called `leo`."
+      ],
+      "solution": "**c.** And the names are not a secret: in many places they are your email.\n\nWhen you add a protection, ask always what somebody can do **with the protection**. This one gives any visitor a button to throw a customer out."
+    },
+    {
+      "id": "kinds",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "b"
+      ],
+      "review": true,
+      "ask": "This shop counts the failures of each name, and it stops at three. Which of the ways does it **not** see at all?\n\n**a)** Many passwords with one name. · **b)** One password with many names. · **c)** It sees them all.\n\nAnswer with the letter.",
+      "hints": [
+        "Write the count of the shop after each way. How much has each name?",
+        "With the first one, one name has three failures at once.",
+        "With the second one there are a thousand names, and each one has one failure."
+      ],
+      "solution": "**b.** Nobody arrives at three. The shop sees a thousand people who have failed once, which is the most normal thing in the world.\n\nThe third way, the stolen pairs, has the same shape, and it is not seen either."
+    },
+    {
+      "id": "lock",
+      "points": 30,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-lock.sh",
+          "user": "www"
+        }
+      ],
+      "review": true,
+      "ask": "Repair the lock: count by address, with a limit of ten, and never by name. A good password does not clean the count, and every fifteen minutes the count begins again.",
+      "hints": [
+        "`failures` is used in three places of `login`. In two of them, change what you count. What do you do with the third one, `failures.remove(user)`?",
+        "The `LIMIT` is at the top of the file. And change the text of the page too: *Call the shop* is not true any more.",
+        "In `main`, before `web.start(80)`: `everyQuarter(failures::clear);`"
+      ],
+      "solution": "```java\nstatic final int LIMIT = 10;\n\n// main\neveryQuarter(failures::clear);\n\n// login\nif (failures.getOrDefault(request.address, 0) >= LIMIT)\n    return Web.page(429, \"Too many times\", \"<p>Wait a quarter of an hour.</p>\");\n…\nfailures.merge(request.address, 1, Integer::sum);\n```\n\nand the line `failures.remove(user)` goes away.\n\n`429 Too Many Requests` is the code for this. With it, the programs of other people also know that they have to wait.\n\nWhen a shop is behind another machine that receives the visitors, all the requests seem to come from **that** machine, and this lock would stop everybody at once. In a real place, try it from two different connections before you go home."
+    },
+    {
+      "id": "second",
+      "points": 30,
+      "side": "fix",
+      "check": [
+        {
+          "where": "target",
+          "script": "check-second.sh",
+          "user": "www"
+        }
+      ],
+      "review": true,
+      "ask": "Repair the second step. For the people who have it, there is no session until the code is good, and after a wrong code they begin again from the password. The people who do not have it go in as before.",
+      "hints": [
+        "You need a new `Map`, like `sessions`, for the people who wait. In `login`, the number goes to one table or to the other: it depends on `secrets.containsKey(user)`.",
+        "In `checkCode`, the user comes from the new table. If you take them out with `remove`, a second attempt finds nobody there.",
+        "If the code is good: `sessions.put(number, user);`, just before going to `/account`."
+      ],
+      "solution": "```java\nstatic final Map<String, String> waiting = new ConcurrentHashMap<>();\n\n// login\nif (secrets.containsKey(user)) waiting.put(number, user); else sessions.put(number, user);\n\n// checkCode\nString user = waiting.remove(number);\nif (user == null) return Web.redirect(\"/\");\nif (!goodCode(user, …)) return Web.page(401, \"That is not the code\", …);\nsessions.put(number, user);\nreturn Web.redirect(\"/account\");\n```\n\nThe rest of the shop does not change, and that is the best part. `account` still asks one thing, *are you in the table?*, and now the answer is worth something.\n\nThe code of the telephone can also be stolen, with a page that looks like yours and asks for it. The newest keys, the *passkeys*, do not have that problem: they look at the address of the website by themselves."
+    },
+    {
+      "id": "fell",
+      "points": 15,
+      "side": "detect",
+      "key": "fell",
+      "review": true,
+      "ask": "Somebody tried one password with many names, and it was the good one for one of them. Whose account is it?",
+      "hints": [
+        "Keep the fields 2 and 3 of the lines that end in `no`, and use `sort -u`, so that each pair is only once.",
+        "Now keep only the address, and count: `cut -d' ' -f1 | uniq -c | sort -nr`. The first one has failed with many people.",
+        "`grep` that address, and look for its only `yes`."
+      ],
+      "solution": "```bash\ngrep ' no$' /var/log/site/door.log | cut -d' ' -f2,3 | sort -u | cut -d' ' -f1 | uniq -c | sort -nr | head -3\n```\n\nand then `grep` with that address and `' yes$'`.\n\nThe tablet and the one who tried with Mia are now at the end, with **one** name each. And the office, from where many people go in, does not appear, because it does not fail.\n\nThat person has to have a new password today, and somebody has to look at what was done with the account since then."
+    },
+    {
+      "id": "alarm",
+      "points": 10,
+      "side": "detect",
+      "model": "One possibility:\n\n*Ring if the same address fails with more than ten* **different names** *in one hour. And ring much louder if, after that, it goes in with one of them.*\n\n- It made one attempt a minute. In a rule of *twenty failures in five minutes*, it never appears.\n- The tablet of Leo fails 144 times a day, and it is always one name. It must not ring.\n- An office can have ten people who fail in one hour, on a Monday. If it is a customer that you know, write it down as normal, with its address.\n\nAgainst somebody who uses many addresses, count the other way round: how many **names** have failed in the whole shop, compared with yesterday at the same hour.",
+      "ask": "Write the rule for that person, who goes slowly and makes little noise. What does it count, in how much time, and why would a rule of *many failures* not find it?"
+    },
+    {
+      "id": "outside",
+      "points": 20,
+      "side": "attack",
+      "model": "Compare the pieces:\n\n> *The code works. But nobody has to write it. After the password, the website already considers that the person is inside, and only shows them the page of the code. If they write the address of the account by hand, they go in.*\n>\n> *You have tried that the good code opens and that the wrong code does not. What was missing was to try* **not to write any***.*\n>\n> *The session has to begin after the second step, and not before.*\n\nDid you say what the owner had not tried? It is the most useful sentence for a team: next time they will try it themselves.",
+      "ask": "When you have solved the exercise of PortSwigger, write the finding for the owner of the website. They will say: *but the code works, I have tried it*. What do you answer?"
+    }
+  ]
+}

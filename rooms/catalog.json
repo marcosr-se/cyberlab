@@ -428,12 +428,11 @@
    "id": "pass-2",
    "stage": 2,
    "title": "The Front Door",
-   "hours": 1.5,
+   "hours": 2.0,
    "mode": "LAFD",
    "kind": "own",
    "needs": [
-    "pass-1",
-    "recon-1"
+    "enum-1"
    ],
    "topics": [
     "passwords"
