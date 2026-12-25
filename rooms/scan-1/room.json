@@ -1,0 +1,107 @@
+{
+  "about": "Run a real scanner against a machine, from the street and from inside. Decide what is true, repair it, scan again, and say how long the rest may wait.",
+  "machine": {"attackbox": true, "targets": [{"name": "target", "image": "scan-1", "ips": {"front": 10}}]},
+  "terminals": [
+    {"label": "root@target", "container": "target", "user": "root", "side": "fix"},
+    {"label": "hacker@attackbox", "container": "attackbox", "user": "hacker", "side": "learn"}
+  ],
+  "commands": [
+    ["column -s, -t FILE", "shows a CSV file as a table"],
+    ["pkgscan", "a program of this lab: the packages with a known flaw"],
+    ["from=\"ADDRESS\" ssh-ed25519 …", "authorized_keys: this key works only from that address", "code"],
+    ["apt changelog PACKAGE", "downloads and shows what changed in each version", "code"],
+    ["dpkg -S FILE", "which package brought this file"],
+    ["lynis audit system --no-plugins --tests-from-group ssh", "looks at the settings of SSH and gives its opinion"],
+    ["lynis audit system --quiet", "looks at everything, and only writes its report"],
+    ["sshd -T", "all the settings that SSH understands from its files", "code"],
+    ["MaxAuthTries 4", "SSH: how many mistakes before it hangs up", "code"],
+    ["X11Forwarding no", "SSH: no windows through the session", "code"]
+  ],
+  "tasks": [
+    {
+      "id": "window",
+      "points": 10,
+      "side": "learn",
+      "key": "window",
+      "ask": "It is Tuesday, and the scan of tonight goes from 22:00 to 24:00. A machine cannot be scanned while it works, and only the ones where *nothing happens* can be scanned without their owner. Only **one** machine of `machines.csv` is left. Which one? Write its name.",
+      "hints": ["Take away the ones where something happens if somebody knocks. Then look at the hours of the others.", "Be careful with a machine that works from the evening until six in the morning: at 22:00 it is working.", "Its day begins in the morning, and ends before 22:00."],
+      "solution": "The one with *nothing happens* and a day that ends before 22:00.\n\nThe others are not forgotten. You talk with each owner and look for another hour, or for another way: ask the machine what it has with an account, and do not knock at its doors. And the shop, which never sleeps, is scanned on its copy for tests."
+    },
+    {
+      "id": "seen",
+      "points": 10,
+      "side": "detect",
+      "key": "seen",
+      "review": true,
+      "ask": "`pkgscan` has three findings. One of them can also be guessed from the street, without any account. Write its number, such as `LAB-2027-0000`.",
+      "hints": ["What did the website say about itself to `curl -i`?", "It is the line `Server:`. It has the name of a program and its version.", "`pkgscan`, and the line of `lantern-web`."],
+      "solution": "From outside, `curl -i http://target/` says `Server: lantern-web/1.4.2`. From inside, `pkgscan` has the same package with the same version.\n\nIts CVSS is the lowest of the three. But everybody can see it, and the last column says that somebody already uses that flaw: it is the first one to repair."
+    },
+    {
+      "id": "hidden",
+      "points": 15,
+      "side": "detect",
+      "key": "hidden",
+      "review": true,
+      "ask": "On this machine there is a program with a known flaw, and `pkgscan` says nothing about it. Which program? Write its name.",
+      "hints": ["There are three programs in `/opt`. Look for each one in the list of flaws.", "One of the three is not in the list, and another one already has the repaired version.", "It is the one whose version is **lower** than the one in the column `repaired_in`."],
+      "solution": "```\ncat /opt/*/about.txt\ncolumn -s, -t scan/advisories.csv\n```\n\nCompare the version of each one. The scanner asks `dpkg`, and `dpkg` only knows what it has installed.\n\nThe repair is not only to update it. It is to bring it as a package, or to write it in a list that somebody looks at every month. If not, next year it will be the same."
+    },
+    {
+      "id": "settings",
+      "points": 20,
+      "side": "fix",
+      "review": true,
+      "check": {"where": "target", "script": "check-settings.sh", "user": "root"},
+      "ask": "Apply rules 5.1, 5.2 and 5.3 of the guide. The copies of tonight have to go on working, so leave rule 5.4 as it is.",
+      "hints": ["Two of the rules are lines of `/etc/ssh/sshd_config`. The other one is the permissions of that same file.", "`nano /etc/ssh/sshd_config`: change `MaxAuthTries` and `X11Forwarding`. Then `chmod`, `sshd -t`, and start the service again.", "`MaxAuthTries 4`, `X11Forwarding no`, `chmod 600 /etc/ssh/sshd_config`, `sshd -t` and `station restart ssh`."],
+      "solution": "```\nnano /etc/ssh/sshd_config        # MaxAuthTries 4, X11Forwarding no\nchmod 600 /etc/ssh/sshd_config\nsshd -t\nstation restart ssh\nsshd -T | grep -i -e maxauthtries -e x11forwarding\n```\n\nThe scanner also wanted `AllowTcpForwarding no`. If you do everything that it says, the copies fail tonight, and nobody knows until the day when they are needed."
+    },
+    {
+      "id": "packages",
+      "points": 15,
+      "side": "fix",
+      "check": {"where": "target", "script": "check-packages.sh", "user": "root"},
+      "ask": "Repair the two findings of `pkgscan` that are true, with the packages of `/srv/updates`. The website has to go on working, with the new version.",
+      "hints": ["The third finding has no new package, and it does not need one.", "`dpkg -i` with each file. The website is a program that is already running.", "`dpkg -i /srv/updates/*.deb`, then `station restart website`, and then `pkgscan`."],
+      "solution": "```\ndpkg -i /srv/updates/*.deb\nstation restart website\npkgscan\ncurl -i http://localhost/\n```\n\nThe last two lines are the second scan, from inside and from outside. Without the restart, `pkgscan` would say that all is well, and the website would still be the old one. It only looks at the disk."
+    },
+    {
+      "id": "mark",
+      "points": 20,
+      "side": "fix",
+      "review": true,
+      "check": {"where": "target", "script": "check-mark.sh", "user": "root"},
+      "ask": "Write two lines in `/root/scan/exceptions.txt`. One is the false positive, with the number of its finding and the whole version as a proof. The other one is `AllowTcpForwarding`, with the reason, the person who answers for the copies, and a day before the end of September to look at it again.",
+      "hints": ["The false positive is the finding that `pkgscan` still has. In its version, look at what comes after the last `-`.", "The changelog of that package has the number of the finding. And in `NOTES.txt` you have who is responsible for the copies, and when the program changes.", "`LAB-2027-…… | false positive | …+deb12u1, the repair is in the changelog | Ada | 2027-12-31`, and `AllowTcpForwarding | exception | the copies travel inside SSH | Nina | 2027-08-31`"],
+      "solution": "With `nano /root/scan/exceptions.txt`:\n\n```\nLAB-2027-…… | false positive | 2.3.1-2+deb12u1, the repair is in the changelog | Ada | 2027-12-31\nAllowTcpForwarding | exception | the copies travel inside SSH until Nina changes the program | Nina | 2027-08-31\n```\n\n(The number and the version are the ones of your `pkgscan`.) The false positive has a date too: once a year, somebody makes sure that the proof is still good.\n\nThe person of an exception is not the one who writes it. It is the one who loses if something happens."
+    },
+    {
+      "id": "late",
+      "points": 15,
+      "side": "detect",
+      "key": "late",
+      "review": true,
+      "ask": "Today is 30 June 2027. Which open finding is out of its deadline, and has no exception that is still in force? Write its number.",
+      "hints": ["Leave out the closed ones. For the others, count the days from `found` until today, and compare them with the table.", "A *low* one may be very old and still be in time: it has 180 days. And two findings have an exception: look at its date.", "Two findings are late. One has an exception that ends in July or in August. The other one ended in June."],
+      "solution": "The one with an exception that ended in June. While it was in force, nobody looked at it. The day after, it is late by weeks.\n\nThat is why somebody reads the ends of the exceptions every month, **before** they arrive."
+    },
+    {
+      "id": "visitor",
+      "points": 15,
+      "side": "detect",
+      "key": "visitor",
+      "review": true,
+      "ask": "In `website-week.log`, two addresses have asked for many **different** pages that do not exist. One is our scanner. Which is the other one? Write the address.",
+      "hints": ["Take only the lines with a `404`. Counting them is not enough: somebody has an old bookmark, and it fails many times with the same page.", "Keep the address and the page (words 1 and 7), take away the repeated lines, and count how many are left for each address.", "`grep '\" 404 ' scan/website-week.log | cut -d' ' -f1,7 | sort -u | cut -d' ' -f1 | sort | uniq -c`. Our scanner is in `NOTES.txt`."],
+      "solution": "```\ngrep '\" 404 ' scan/website-week.log | cut -d' ' -f1,7 | sort -u | cut -d' ' -f1 | sort | uniq -c\n```\n\nOne of the two big numbers is `10.13.37.40`, our scanner. Look at the lines of the other one: it came on Tuesday, in **our** hours, and it says that its name is `LanternScan`. Only the address gives it away. Somebody has read the calendar.\n\nIt is an address of the office. First you ask whose it is: perhaps Leo was trying something. If nobody knows, it is an alert, and a serious one."
+    },
+    {
+      "id": "page",
+      "points": 15,
+      "side": "learn",
+      "ask": "A supplier maintains the machine that cuts the glass. You send them a finding, and they answer: *The scanner is wrong. We will not touch anything.* Write your answer, in five or six lines. They may be right.",
+      "model": "For example:\n\n> Thank you for the quick answer. You may be right: our scanner only compares version numbers, and we have had a false positive this month.\n>\n> So that we can close it, please send us one of these two things before 9 July. **If the flaw is not there**, the exact version that is installed, and the note of your company or of the distribution that says that the repair is in it. **If the flaw is there** and you cannot repair it now, the reason, the date when you will, and the name of the person who decides it.\n>\n> In the meantime we will let only two computers reach that machine. We will not scan it again without telling you first, because we know that it can stop.\n\nWhat matters:\n\n- You do not discuss who is right. You ask for a **proof** or for a **date**, and both of them close the subject.\n- *The scanner is wrong* is not a proof, and *the scanner says so* is not one either.\n- There is a day, and there is something that you do today without them.\n- You recognise what is dangerous for them. If the scan stopped their machine once, they will never help you again.\n\nAnd for the director, the same thing in one line: *one finding in the machine of a supplier, with an answer before 9 July, and closed to the rest of the network until then.*"
+    }
+  ]
+}

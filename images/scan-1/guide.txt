@@ -1,0 +1,38 @@
+LANTERN. GUIDE FOR A LINUX SERVER, version 3
+Written with the shape of a CIS Benchmark. The rules are ours.
+
+------------------------------------------------------------------------------
+5.1  Only root reads the settings of SSH
+     Level          1
+     Why            The file says who may come in, and how. Nobody else needs it.
+     It may break   Nothing.
+     Look           ls -l /etc/ssh/sshd_config
+                    The owner is root, and the permissions are 600.
+     Repair         chmod 600 /etc/ssh/sshd_config
+------------------------------------------------------------------------------
+5.2  SSH hangs up after a few mistakes
+     Level          1
+     Why            It makes trying many passwords or keys slower.
+     It may break   Somebody with six keys on their laptop fails before they
+                    reach the good one.
+     Look           sshd -T | grep -i maxauthtries
+                    The number is 4 or less.
+     Repair         MaxAuthTries 4, in /etc/ssh/sshd_config
+------------------------------------------------------------------------------
+5.3  No windows through SSH
+     Level          1
+     Why            A server has no windows to show. The person who logs in would
+                    open their own screen to the server.
+     It may break   Programs with windows that are started from far away.
+     Look           sshd -T | grep -i x11forwarding
+                    It says no.
+     Repair         X11Forwarding no, in /etc/ssh/sshd_config
+------------------------------------------------------------------------------
+5.4  Nothing travels inside SSH
+     Level          2
+     Why            With this, a session of SSH is a way around the firewall.
+     It may break   Every program that travels inside a session: ask first.
+     Look           sshd -T | grep -i allowtcpforwarding
+                    It says no.
+     Repair         AllowTcpForwarding no, in /etc/ssh/sshd_config
+------------------------------------------------------------------------------

@@ -1,0 +1,12 @@
+# SSH of this machine. After a change: sshd -t, and then station restart ssh
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+UsePAM yes
+# How many times somebody may fail before SSH hangs up
+MaxAuthTries 6
+# Windows with drawings from this machine, on the screen of whoever logs in
+X11Forwarding yes
+# Other programs may travel inside a session of SSH
+AllowTcpForwarding yes
+Subsystem sftp /usr/lib/openssh/sftp-server

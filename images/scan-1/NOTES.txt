@@ -1,0 +1,15 @@
+LANTERN. The machine of the shop window, called "target"
+
+Today is Wednesday, 30 June 2027.
+
+website   port 80   what lantern.lab shows. Its program is the package lantern-web
+ssh       port 22   Ada looks after the machine. And every night the copies travel
+                    inside a session of SSH: for that, AllowTcpForwarding has to
+                    stay at yes. Nina is responsible for the copies, and she will
+                    change the program in August
+
+The scanner is at 10.13.37.40. It works on Tuesdays, from 22:00 to 24:00, and it
+logs in here with its own account, called scan.
+
+/srv/updates        the new packages
+/root/scan          everything for the scan. Begin with README.txt
