@@ -1,0 +1,9 @@
+#!/bin/bash
+# The program of Tom: a photo every few seconds. First with SFTP and his key; if that does not work, with FTP as always.
+cd /home/tom || exit 1
+for n in $(seq 1001 99999); do
+  head -c 3000 /dev/urandom > photo.jpg
+  echo "put photo.jpg /srv/photos/shop-$n.jpg" | sftp -q -b - -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=3 tom@target > /dev/null 2>&1 \
+    || curl -s -m 5 -T photo.jpg --user "tom:$(cat password.txt)" "ftp://target//srv/photos/shop-$n.jpg"
+  sleep 6
+done

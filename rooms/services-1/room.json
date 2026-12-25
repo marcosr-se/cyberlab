@@ -1,0 +1,174 @@
+{
+  "about": "Three services that were made for a network of friends. See what they give to anybody, and close each one without stopping the work of the office.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "services-1",
+        "ips": {
+          "front": 10
+        },
+        "memory": "768m"
+      },
+      {
+        "name": "laptop",
+        "image": "services-1-laptop",
+        "ips": {
+          "front": 30
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {"label":"root@target","container":"target","user":"root","side":"fix"},
+    {"label":"nina@laptop","container":"laptop","user":"nina","side":"attack"}
+  ],
+  "commands": [
+    ["smbclient -N -L //MACHINE","which folders a machine shares, asked without a password"],
+    ["smbclient -N //MACHINE/SHARE -c 'ls'","what is in a shared folder"],
+    ["get FILE -","inside smbclient: shows a file without saving it","code"],
+    ["guest ok = no","Samba: nobody comes in without a name","code"],
+    ["valid users = @GROUP","Samba: who may open this share","code"],
+    ["testparm -s","looks for mistakes in the settings of Samba"],
+    ["smbclient -A FILE //MACHINE/SHARE","the same, with the name and the password of a file"],
+    ["redis-cli -h MACHINE keys '*'","all the names that a Redis has"],
+    ["redis-cli -h MACHINE get NAME","the value of one of them"],
+    ["bind 127.0.0.1","Redis: only this machine can talk to it","code"]
+  ],
+  "tasks": [
+    {
+      "id": "share",
+      "points": 15,
+      "side": "attack",
+      "key": "share",
+      "review": true,
+      "ask": "From the laptop, without any password, read the paper of the other share that says what each person earns. Copy its `FLAG{…}`.",
+      "hints": [
+        "The list of shares gave you two names of folders. One is `catalogue`.",
+        "First look at what is inside, with `ls`. Then bring the file whose name has to do with money.",
+        "The two lines are the ones that you have just used, with `office` in the place of `catalogue`, and with the name of that file in the place of `prices.txt`."
+      ],
+      "solution": "```\nsmbclient -N //target/office -c 'ls'\n```\n\nand then `get` with the name of the paper about salaries, whose year changes each time.\n\nNina is of the office, but you have not said that you were Nina. **Any** computer on that network can do it: the one of a visitor, or the telephone of a customer if they share the wifi."
+    },
+    {
+      "id": "line",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "b"
+      ],
+      "review": true,
+      "ask": "The screen of the shop window has no password, and it only shows prices. Which two lines are right for its share?\n\n**a)** `guest ok = no` and `read only = yes`\n\n**b)** `guest ok = yes` and `read only = yes`\n\n**c)** `guest ok = yes` and `read only = no`\n\n**d)** `guest ok = no` and `valid users = @office`\n\nAnswer with the letter.",
+      "hints": [
+        "Can the screen say a name? The sheet has the answer.",
+        "And does the screen need to change the prices?",
+        "It has to come in without a name, and it has to be unable to write."
+      ],
+      "solution": "**b.** The screen cannot say who it is, so guests have to come in. And it only reads.\n\nWith **c**, anybody on the network could change the prices of the shop window. An open door is not always a mistake. It is a mistake when nobody has decided it, or when it gives more than it has to."
+    },
+    {
+      "id": "close-share",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-shares.sh"
+      },
+      "ask": "Repair the share `office`: only the five of the office can open it, and they can read and write as always. The catalogue does not change.",
+      "hints": [
+        "Everything is under `[office]` in `/etc/samba/smb.conf`. One line changes, and one line is new.",
+        "`guest ok` has to say `no`. The new line says who may come in, and the five are in the group `office`.",
+        "Under `[office]`: `guest ok = no`, and below it `valid users = @office`. Leave `read only = no` as it is. Then `station restart shares`."
+      ],
+      "solution": "```\n[office]\n   path = /srv/office\n   read only = no\n   guest ok = no\n   valid users = @office\n```\n\nand `station restart shares`.\n\nThe permissions of the files in `/srv/office` are also too open: they are for everybody. The share was the door that led to them from the network, and it is the first one to close. On a real server, the folder is the next one."
+    },
+    {
+      "id": "plain",
+      "points": 15,
+      "side": "detect",
+      "key": "plain",
+      "review": true,
+      "ask": "What is the password of Tom?",
+      "hints": [
+        "It is in the conversation of port 21, and the laptop says it. Which of those words means *password*?",
+        "If you have not seen it, you have stopped listening too early or too late. Run it again and wait: a photo leaves every few seconds.",
+        "Look for the line with `PASS`. The password is the word that comes after it."
+      ],
+      "solution": "It is in the line that says `PASS`, just after the one that says `USER tom`.\n\nThe program of the server is not old or broken: it is the last version. **What is old is the language.** It has no way of saying this in secret."
+    },
+    {
+      "id": "ftp",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-ftp.sh"
+      },
+      "ask": "Move Tom to SFTP. At the end, his photos go on arriving, FTP is off and does not come back, and the password that you have read is worth nothing.",
+      "hints": [
+        "Follow the four points in their order. The first one is one line with `cat` and `>>`.",
+        "The key is in `/root/tom.pub`, and it goes at the end of `/home/tom/.ssh/authorized_keys`. To change the password of somebody, you know `passwd` and their name.",
+        "`cat /root/tom.pub >> /home/tom/.ssh/authorized_keys`, then `station disable ftp`, and then `passwd tom` with a long one that you invent."
+      ],
+      "solution": "```\ncat /root/tom.pub >> /home/tom/.ssh/authorized_keys\nstation disable ftp\npasswd tom\n```\n\nThe order matters. If you close FTP first, the photos of the shop stop, somebody calls, and somebody opens FTP again *only for today*. That is how a door lives for ten years."
+    },
+    {
+      "id": "session",
+      "points": 15,
+      "side": "attack",
+      "key": "session",
+      "review": true,
+      "ask": "Ada is logged in on the website, which is at `http://target/`. From the laptop, open her page with her card, and copy the `FLAG{…}` of her private note.",
+      "hints": [
+        "There are three names that begin with `session:`. Ask what is behind each one, until one says `ada`.",
+        "The card is the long number after `session:`. You know how to send a cookie with `curl -b`.",
+        "`curl -b \"session=THE-LONG-NUMBER\" http://target/`, without the word `session:` in front of the number."
+      ],
+      "solution": "With `keys '*'` you see the three cards, and with `get` you see whose each one is. Then, with the number of Ada:\n\n```\ncurl -b \"session=NUMBER\" http://target/\n```\n\nThe same memory also has the private notes and the counter of visits. And whoever can read it can also **write** in it."
+    },
+    {
+      "id": "memory",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-memory.sh"
+      },
+      "ask": "Take Redis off the network. The website has to go on working, and the card of Ada that you have read must not open anything any more.",
+      "hints": [
+        "Two lines of `/etc/redis/lantern.conf` change, and then the service has to read the file again.",
+        "The address where it waits has to be the one of the machine itself. And `protected-mode` changes from `no` to `yes`.",
+        "`bind 127.0.0.1` and `protected-mode yes`. Then `station restart redis`, which also empties the memory."
+      ],
+      "solution": "In `/etc/redis/lantern.conf`:\n\n```\nbind 127.0.0.1\nprotected-mode yes\n```\n\nand `station restart redis`. The website does not notice, because it already asked at `127.0.0.1`. The change of Leo was never necessary: what had failed that day was something else."
+    },
+    {
+      "id": "locked",
+      "points": 10,
+      "side": "learn",
+      "ask": "The company of the printers writes: *to look after them from our office, open port 445 to the internet. We will put a password.* What do you answer, and what do you offer them?",
+      "model": "**No, and here is another way.** For example:\n\n*We cannot open that port to the internet. Every day there are programs that knock on it in the whole world, and a password does not stop a flaw in the program itself. Tell us what you need to see. If it is the state of the printers, we can send it to you every morning. If you have to come in, it will be through a VPN or SSH, with an account of yours, only to that machine, and while the contract lasts.*\n\n- A port 445 open to the internet is how some of the worst attacks of the last ten years travelled, WannaCry among them.\n- The good *no* asks **what they need**, as with Tom. Nobody needs port 445: they need to look after some printers.\n- An account of their own can be closed the day when they leave. A password that a whole company knows cannot."
+    },
+    {
+      "id": "alarm",
+      "points": 15,
+      "side": "detect",
+      "key": "alarm",
+      "review": true,
+      "ask": "In the record of the shared folder, which computer encrypted the files? Write its address.",
+      "hints": [
+        "It is not the one with most names changed in the whole day. First find **the minute** with most of them.",
+        "Keep only the lines with `renameat`, cut the hour and the minute with `cut -d: -f1,2`, and count them as always. Then look at the lines of that minute.",
+        "`grep renameat /var/log/lantern/shares.log | cut -d: -f1,2 | sort | uniq -c | sort -n | tail -3` gives the minute. Then `grep` that minute in the record: the third piece is the address."
+      ],
+      "solution": "```\ngrep renameat /var/log/lantern/shares.log | cut -d: -f1,2 | sort | uniq -c | sort -n | tail -3\n```\n\nOne minute has more than a hundred, and a normal one has two or three. Look at the lines of that minute: always the same address, one file after another, and all of them with the same new ending.\n\nThat is also the alarm: ***ring if one address changes more than thirty names in a minute***. Tom would never make it ring. And it has to ring in the first minute, because in the third one there was nothing left."
+    },
+    {
+      "id": "outside",
+      "points": 20,
+      "side": "attack",
+      "ask": "After the exercise outside, choose one of the services that you went through. Which setting let you in, what would the owner change, and who would notice the change?",
+      "model": "Compare yours with this shape:\n\n- **What let me in**: the share accepted guests, and inside there was a file that opened another door. Or: FTP accepted the name `anonymous`, which is its word for *guest*.\n- **The change**: one line, with its name. `guest ok = no`, or `anonymous_enable=NO`.\n- **Who would notice**: the most forgotten part. Somebody put that line there for a reason, and before you take it away you ask who uses it. If the answer is *nobody*, the service is not repaired: it is switched off.\n\nThe third point is what makes the difference between a list of flaws and a piece of work that a company can use."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+LANTERN, HEAD OFFICE. What the machine called "target" does for us
+
+who                     what they need
+----------------------  ------------------------------------------------------------
+the five of the office  the folder "office": read and write
+the screen of the       the folder "catalogue": only read. The screen has no name
+  shop window             and no password, and nothing in that folder is a secret
+tom                     sends the photos of the shop, all day, from his laptop
+the website             remembers who has logged in, in the memory called Redis.
+                          The website and Redis live in this same machine
+
+The new key of Tom, for SFTP, is in /root/tom.pub. His laptop already tries SFTP first.
+It has never worked, because nobody has put the key in its place.
