@@ -77,6 +77,10 @@
       ],
       "solution": "`Get-ADUser nina`. The first `OU=` is the folder where the account is. If there is a second one, it is the folder where that folder is."
     },
+    { "id": "ldap", "points": 10, "answers": ["BE 636"], "side": "learn", "review": true,
+      "ask": "Which accounts does the search of the printer give back? And at which port should it ask, so that everything is encrypted from the first word? Write the letters together and in order, a space, and the port, such as `AC 389`.",
+      "hints": ["Three things have to be true: it is under the base, the department is Sales, and there is something in `mail`.", "For the base, read the long name from right to left. An OU inside `Office` is also under `Office`.", "A is not of Sales, C has no mail, and D is in the warehouse. The port is the one of LDAPS."],
+      "solution": "**BE 636.** Bruno is in `Reception`, which is inside `Office`, so the search reaches him. Diego is of Sales, but he lives in another branch.\n\nWith plain 389, the names and perhaps the password of the printer go in the clear. And that account should only be able to read: a printer never needs to be an administrator." },
     {
       "id": "ticket",
       "points": 10,
@@ -100,6 +104,10 @@
       "model": "Compare the pieces:\n\n> *The disk is much worse. It has the records of the passwords of everybody, and the keys of all the computers, also of the people who were not in the office. The thief can try passwords at home for weeks, without anybody noticing. Tomorrow, all the passwords have to change, and first the ones of the administrators and of the domain itself. From today, the copies of DC-1 are encrypted and locked away.*\n\nDid you say that it affects **everybody**, and not one computer? And that a **copy** is worth the same as the machine? Many companies have a very well protected domain controller, and its copy on a shelf.\n\nThe laptop is also a problem, of one computer: you close its account, and change the password of the person who used it.",
       "ask": "On the same night, two things are stolen: the laptop of the reception, and a disk with a **copy** of `DC-1`. The laptop costs 900 euros and the disk costs 60. Which one is worse, and what does Lantern have to do the next morning because of it? Write three or four sentences."
     },
+    { "id": "again", "points": 10, "answers": ["F2"], "side": "detect", "review": true,
+      "ask": "In which line is something stolen used again? And what would have prevented it?\n\n**1** a password of 30 letters · **2** repairing the printer with an account that has no power over the servers · **3** encrypting the disk of `SRV-COPIES`\n\nWrite the letter and the number together, such as `A1`.",
+      "hints": ["Showing a ticket is normal when the same person has typed the password on that computer just before.", "Look for a proof that arrives when its owner is not there. Then ask how it got to that computer.", "It is the line of 11:17. The hash was in the memory of the reception since 08:40."],
+      "solution": "**F2.** At 08:40, `ada` typed her password at the reception, and her hash stayed in the memory. At 11:17 somebody used it from there, while she was in a meeting.\n\nThirty letters give a hash that works just as well. The disk of the server has nothing to do with it. If Ada repairs printers with a small account, at the reception there is nothing worth stealing.\n\nLine E is a good ticket: the same person, on her own computer, one minute after writing the password." },
     {
       "id": "hidden",
       "points": 20,

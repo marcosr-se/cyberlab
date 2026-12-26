@@ -62,6 +62,41 @@ Do not mix it up with a group. An OU says **where** an account is, and it is onl
 
 [[ou]]
 
+## The programs ask too
+
+You ask the directory with PowerShell. The printer and the website of the holidays do not speak PowerShell. They speak a common language, **LDAP** (*Lightweight Directory Access Protocol*). The long name that you have just read comes from it: its *distinguished name*, or **DN**.
+
+A search has three pieces. This is the printer, looking for the people of Sales who have an address, to send them what it scans:
+
+```
+ base     OU=Office,DC=lantern,DC=example       begin in this folder, and go down
+ filter   (&(department=Sales)(mail=*))         which ones
+ fields   displayName, mail                     what I want to know about them
+```
+
+In the filter, the sign goes **before** the conditions: `&` is *all of them*, `|` is *one of them*, and `!` is *not*. `mail=*` means *it has something in `mail`*.
+
+And there are two doors:
+
+| Port | It is | What somebody on the cable sees |
+|---|---|---|
+| **389** | LDAP | the questions and the answers. With a simple login, also the **password** of the printer. (It can change to encrypted after saying hello, with *StartTLS*) |
+| **636** | **LDAPS**, LDAP inside TLS | that somebody is talking, and nothing else |
+
+LDAP **asks** the directory. It is not Kerberos, which you will see now, and which **proves who you are**.
+
+These are five accounts of a test directory:
+
+```
+A   CN=Alba Cruz,OU=Office,DC=lantern,DC=example                  department=Management  mail=alba@…
+B   CN=Bruno Sanz,OU=Reception,OU=Office,DC=lantern,DC=example    department=Sales       mail=bruno@…
+C   CN=Celia Rius,OU=Accounting,OU=Office,DC=lantern,DC=example   department=Sales       mail=
+D   CN=Diego Paz,OU=Warehouse,DC=lantern,DC=example               department=Sales       mail=diego@…
+E   CN=Elsa Vila,OU=Office,DC=lantern,DC=example                  department=Sales       mail=elsa@…
+```
+
+[[ldap]]
+
 ## One password, many doors
 
 Nina logs in once in the morning. Then she opens the shared folder, the printer and the calendar, and nobody asks for her password again. This is why:
@@ -101,6 +136,35 @@ To check Nina, DC-1 needs something to compare with. So it keeps a record of the
 That is why a domain controller does only that. Nobody reads the email on it, nobody installs a small program there, and its copies are looked after like the machine itself.
 
 [[prize]]
+
+## A stolen pass is used again
+
+Sometimes a thief does not need the password, only what it left behind. While Ada works on a computer, its memory keeps her ticket, and often also the record of her password, its **hash**. Whoever controls that computer can take them and use them:
+
+| Its name | What is used again | Why it works |
+|---|---|---|
+| **pass the ticket** | a ticket of Kerberos | the server looks at the ticket, and not at the face |
+| **pass the hash** | the hash of the password | the old way of logging in, **NTLM**, proves who you are with the hash. Nobody has to know the password |
+
+Both are a **replay**: something good, used a second time by somebody else. A longer password does not help, because nobody is guessing it. What helps is this:
+
+- **The accounts with power never log in to normal computers.** What was never there cannot be stolen. So Ada should have two accounts: one for the mail, and one for the servers.
+- **Each computer has a different password for its own administrator.** If not, one hash opens all of them.
+- **NTLM is switched off** where nobody needs it, and tickets end soon: ten hours, if nobody changes it.
+- If it has already happened, a new password makes the old hash useless. But a ticket that is out goes on until its hour, so you also take that computer off the network.
+
+This is a morning at Lantern, made simple. *Typed* means that somebody wrote the password on that keyboard:
+
+```
+A  08:02  nina  OFFICE-3      typed the password
+B  08:03  nina  OFFICE-3      showed a ticket  ──► SRV-FILES
+C  08:40  ada   RECEPTION-1   typed the password                   (she repairs the printer)
+D  09:05  ada   IT-1          typed the password
+E  09:06  ada   IT-1          showed a ticket  ──► SRV-COPIES
+F  11:17  ada   RECEPTION-1   NTLM, nobody typed  ──► SRV-COPIES   (Ada is in a meeting)
+```
+
+[[again]]
 
 ## Groups inside groups
 
@@ -228,7 +292,7 @@ There is almost always one old computer, and there is almost always a reason: *i
 
 ## What you can do now
 
-You can read a directory: where somebody is, what they can open, and who has the real power behind the names. You have left the most important group with three names on it, and the people who left are out.
+You can read a directory, with PowerShell or with a search of LDAP: where somebody is, what they can open, and who has the real power behind the names. You have left the most important group with three names on it, and the people who left are out.
 
 Look again at your job. You did not need any strange tool. The flaws were in a list that anybody in the company can read, and nobody had read it for years. Reading it once a month is one of the cheapest defences that exist.
 
