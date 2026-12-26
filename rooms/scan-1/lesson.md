@@ -148,6 +148,44 @@ root@target:~/scan# column -s, -t advisories.csv
 
 A good question for any scanner is not *how many flaws has it found?* It is **how much has it not looked at?**
 
+## Whose address is this?
+
+To answer that, you need a list of all the addresses, and the person behind each one. In a small company it is a sheet, and it is always old. In a bigger one it is a program: **IPAM**, *Internet Protocol Address Management*. For each address, it says if it is free or taken, by which machine, and who answers for it.
+
+Do not mix it up with its neighbours:
+
+| | It answers |
+|---|---|
+| **DNS** | which address does this **name** have? |
+| **DHCP** | it lends an address to each machine that arrives, such as a laptop or a telephone |
+| **IPAM** | who has **each** address, which ones are free, and whose are they? It usually reads the other two |
+| a **scanner** | who **answers** today? |
+
+IPAM is what should be. The scanner is what is there. When you put one next to the other, the interesting thing is the difference. This is the network of the shop in the IPAM of Lantern:
+
+| Address | State | Machine | Who answers for it |
+|---|---|---|---|
+| `10.20.0.10` | taken | website | Ada |
+| `10.20.0.21` | taken | printer | Nina |
+| `10.20.0.30` | **free** since June | *(it was the old till)* | |
+| `10.20.0.34` | taken | label machine, only used in summer | Tom |
+| `10.20.0.100` to `.149` | lent by DHCP | laptops and telephones | whoever has it that day |
+| all the others | free | | |
+
+And these answered the scan of last night:
+
+```
+10.20.0.10    80/tcp    open
+10.20.0.21    9100/tcp  open
+10.20.0.30    22/tcp    open
+10.20.0.57    8080/tcp  open
+10.20.0.112   (no open doors)
+```
+
+A machine that nobody knows is not always an attacker. Often it is a small box that somebody plugged in *only for a week*. But nobody updates it, so you look for it the same day: in the DHCP, in the switch where its cable ends, and in the memory of your colleagues.
+
+[[unknown]]
+
 ## A guide, and a program with opinions
 
 Not everything is a version. A program without any flaw can be badly configured, as you saw in **Locking Down Linux**. For that there are guides, and the best known are the **CIS Benchmarks**. All their rules have the same shape. Ours copies that shape:
@@ -164,7 +202,21 @@ root@target:~/scan# head -12 guide.txt
 | **Look** | how you check it, before and after |
 | **Repair** | the line, or the command |
 
-Nobody goes through three hundred rules by hand. **OpenSCAP** is a free program that checks a whole guide of this kind. One warning: the package of Debian 12 that has its guides, `ssg-debian`, only brings the ones for Debian 10 and 11. For 12 you need a later version of the project. A guide for another system is one more way of having false positives.
+Nobody goes through three hundred rules by hand. **OpenSCAP** is a free program that checks a whole guide of this kind.
+
+Its name comes from **SCAP**, the *Security Content Automation Protocol*, of NIST (the office of standards of the United States). It is not one program. It is a **family of common languages**, so that a guide written by one company works in the scanner of another. You already know two of the family:
+
+| Piece | What it writes | Example |
+|---|---|---|
+| **CVE** | the number of a flaw | `CVE-2024-6387` |
+| **CVSS** | how severe a flaw is | 8.1 |
+| **CPE** | the name of a product, always written in the same way | `cpe:2.3:a:openbsd:openssh:9.2:…` |
+| **XCCDF** | the guide: the list of rules, with their why | *5.1: no windows through SSH* |
+| **OVAL** | how a machine **checks** a rule: what to look at, and what it should find | *in this file, this line, with this value* |
+
+So XCCDF is the exam paper, and OVAL is how it is corrected.
+
+One warning about OpenSCAP: the package of Debian 12 that has its guides, `ssg-debian`, only brings the ones for Debian 10 and 11. For 12 you need a later version of the project. A guide for another system is one more way of having false positives.
 
 Here you will use **Lynis**, which is real, small, and works without internet. It does not follow your guide: it has its own ideas. This asks it only about SSH:
 
@@ -296,7 +348,7 @@ Never the total alone. A better scanner finds more, and it looks as if you were 
 
 ## What you can do now
 
-You can run a scan, from outside and from inside, and you know what each one does not see. You ask for permission and for an hour before you knock. You tell a false positive from an exception, you prove the first and you put an end to the second. You repair, you scan again, and only then you close. And you find your own scan in a record, and the one that is not yours.
+You can run a scan, from outside and from inside, and you know what each one does not see. You ask for permission and for an hour before you knock. You put the scan next to the list of addresses, and look for the machine that nobody knows. You tell a false positive from an exception, you prove the first and you put an end to the second. You repair, you scan again, and only then you close. And you find your own scan in a record, and the one that is not yours.
 
 If you want a bigger scanner at home, **OpenVAS** is free and comes in Docker, and the first time it needs some hours to download its lists. Only against your own machines.
 
