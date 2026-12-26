@@ -11,3 +11,4 @@ echo "year=$(openssl x509 -in website.crt -noout -dates | grep notAfter | grep -
 ask=$(mktemp); printf '#!/bin/sh\necho "%s"\n' "$(grep -oE '[a-z]+-[0-9]+$' ivan-note.txt)" > "$ask"; chmod 700 "$ask"
 echo "login=$(SSH_ASKPASS=$ask SSH_ASKPASS_REQUIRE=force ssh -n -o StrictHostKeyChecking=no -o LogLevel=ERROR ivan@target cat message.txt)"
 rm "$ask"
+echo "keys=CABC"; echo "chat=B24"

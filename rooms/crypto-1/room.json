@@ -1,5 +1,5 @@
 {
-  "about": "Fingerprints, locks, signatures and certificates: what each one gives you, and what it does not.",
+  "about": "Fingerprints, locks, signatures, certificates and the keys of a conversation: what each one gives you, and what it does not.",
   "machine": { "targets": [ { "name": "target", "image": "crypto-1", "ips": { "front": 10 } } ] },
   "terminals": [ { "label": "student@target", "container": "target", "user": "student", "side": "learn" } ],
   "commands": [
@@ -50,6 +50,14 @@
       "ask": "`website.crt` is the certificate of a website. In which year does it expire? Write the four digits.",
       "hints": ["You want its dates. Are you back in your home? `cd` takes you there.", "`openssl x509 -in website.crt -noout -dates`", "Look at `notAfter`."],
       "solution": "`openssl x509 -in website.crt -noout -dates`, in the line `notAfter`." },
+    { "id": "keys", "points": 10, "side": "learn", "review": true, "answers": ["CABC", "C A B C", "C,A,B,C", "C, A, B, C", "C-A-B-C"],
+      "ask": "Three keys: `A` the public key in the certificate of the shop, `B` the private key of the shop, `C` the session key. Which one is it in each line? Write the four letters together.\n\n1. A bad program copied it from the memory of Nina's browser. The thief can read what Nina is doing in the shop now, but not what she does tomorrow.\n2. The shop gives it to every visitor, and nobody worries.\n3. If it is stolen, the thief can pretend to be the shop. But the conversations that were recorded last week stay closed.\n4. It closes thousands of pages very fast, and tonight nobody will need it any more.",
+      "hints": ["Which one lives only for one conversation?", "Which one is made to be given away? And which one proves that the shop is the shop?", "The session key appears twice, in the first line and in the last one. The second is the public one."],
+      "solution": "`CABC`. The third one is **perfect forward secrecy**: the private key of the shop only signs. The secrets that made each session key are gone, so there is nothing to steal from the past." },
+    { "id": "chat", "points": 10, "side": "learn", "review": true, "answers": ["B24", "B 24", "B 2 4", "B, 2, 4", "B-2-4", "B2,4"],
+      "ask": "Vera wants to write to the lawyer of Lantern, and not even the company of the app may read it. Three apps say this about themselves:\n\n- `A` *Everything travels with HTTPS. If you forget your password, we give you a new one, and all your old messages are there.*\n- `B` *The keys are made in your telephone. If you lose it and you did not keep your code, your old messages are lost. We cannot help you.*\n- `C` *We keep your messages with AES-256, and the key is in our safest server.*\n\nWhich app? And what will its company know anyway?\n\n`1` the text of the contract · `2` that Vera wrote to a lawyer eleven times on Sunday · `3` what is in the photo that she sent · `4` that the photo was big\n\nWrite the letter and then the numbers, from small to big, all together. For example, `A13`.",
+      "hints": ["For each app, ask the question of this room: who has the key?", "In two of the three, the company can open the messages. The one that *cannot help you* is telling you something good.", "It is `B`. Its server has to know who writes to whom, when, and how big it is. The text and the photo travel closed."],
+      "solution": "`B24`. `A` can give you your old messages with a new password, so it can read them. `C` has the key next to the box. Only in `B` the ends have the keys.\n\nWhat the company of `B` still sees is called **metadata**. That Vera writes to a lawyer eleven times on a Sunday already tells a story.\n\nAnd it is not always the right choice: if the law asks a company to keep its messages, nobody can keep what nobody can read." },
     { "id": "login", "points": 10, "key": "login", "review": true,
       "ask": "`ivan-note.txt` has the password of the user `ivan`. Log in to the machine `target` as `ivan` with SSH, read the file `message.txt` in his home and paste the flag. Then come back with `exit`.",
       "hints": ["Read the note first. Then you need `ssh`, the user, an `@` and the machine.", "`ssh ivan@target`. Type `yes`, and then the password of the note.", "When the prompt says `ivan@target`, `cat message.txt`."],

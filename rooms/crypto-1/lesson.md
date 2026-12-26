@@ -169,6 +169,48 @@ The padlock means that **nobody can listen to the conversation**. It does not me
 
 [[year]]
 
+## A key that nobody sends
+
+Encryption with two keys is slow, and it only closes small things. AES is fast, but both sides need the same key. So a real conversation uses the two: the pair of keys only **starts** it. Then the two sides talk with AES and a new key, made for this conversation: the **session key**. The rules of this game are called **TLS**, and HTTPS is the web with TLS.
+
+How do they agree on that key, if somebody is listening? With paint:
+
+```
+      LEO                     everybody sees                 THE SHOP
+ secret: red                      yellow                  secret: blue
+ red + yellow = orange  ──────── orange ────────►
+                        ◄──────── green ─────────  blue + yellow = green
+ green + red            =  the same dark brown  =         orange + blue
+```
+
+The brown never travelled. Whoever saw the yellow, the orange and the green cannot take the red out of the orange. With enormous numbers in the place of paint, this is **Diffie-Hellman**, and to agree on a key like this is a **key exchange**.
+
+It has one hole: it does not say **who** is painting on the other side. For that there is the certificate, and the shop signs its part of the exchange with its private key.
+
+| How somebody gets a session key | What stops it |
+|---|---|
+| copying it from the memory of one of the two computers | a clean computer. There is no trick with keys for this |
+| in the old way, the key travelled, closed with the public key. Somebody records everything, steals the private key years later, and opens it all | a new exchange each time, whose secrets are thrown away: **perfect forward secrecy** |
+
+Do not mix it up with the session number in the cookie of **How the Web Talks**. With the *key*, a thief reads one conversation. With the *cookie*, the thief enters the shop as you.
+
+[[keys]]
+
+## Who opens it on the way?
+
+You write to a friend with an app. There is HTTPS, there is a padlock. But look at where it ends:
+
+```
+ only HTTPS     you ══════► [ server: opens it, reads it, closes it ] ══════► friend
+ end to end     you ══════════════► server: only carries it ═══════════════► friend
+```
+
+In **end-to-end encryption** (**E2EE**), the keys are made in the telephones and never leave them. The company that carries the message cannot read it, and neither can a thief in its servers. Signal and WhatsApp work like this.
+
+It does not hide everything. To carry a letter, the server has to know **who** writes to **whom**, **when**, and **how big** it is. And the two ends are open: a stolen telephone, a friend who takes a photo of the screen, or a copy in the cloud without its own encryption.
+
+[[chat]]
+
 ## SSH: a terminal on another machine
 
 You saw port 22 in **Talking to Machines**. **SSH** opens a terminal on another machine, and everything that travels is encrypted:
