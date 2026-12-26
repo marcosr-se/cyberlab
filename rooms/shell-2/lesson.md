@@ -177,6 +177,45 @@ The whole line, program and `args`, is the **command line** of the process. It i
 
 [[process-why]]
 
+## The machine that goes slowly
+
+Monday morning. The shop of Lantern takes ten seconds to open a page, and the server sounds like a plane. Nobody has changed anything.
+
+A machine has four things to spend, and any process can spend too much of them:
+
+| What runs out | What people notice | Who may be doing it |
+|---|---|---|
+| processor (CPU) | all is slow, the fans shout | a loop with no end, or a **miner** |
+| memory | programs close by themselves | a program that never gives memory back |
+| disk | nobody can save anything | a log that grows and grows |
+| network | pages do not arrive | too many visitors, or a big copy that is going out |
+
+The name for all of them is **excessive resource consumption**. It is a sign, and not yet an answer: it may be an attack, a fault, or just a busy day.
+
+When it is an attack, there are two kinds, and they want opposite things:
+
+- **A miner** makes digital coins by doing sums all day. The thief gets the coins, and you pay the electricity. This is **cryptojacking**. It wants your machine *alive*, so it hides.
+- **A denial of service** (DoS) uses everything up so that nobody else can work. It wants your machine *dead*, and it makes noise.
+
+The column `%CPU` tells you who is spending. It is an average since the process started, and 100 is **one** whole processor. With four processors, one process can reach almost 400.
+
+This is the server of the shop. It has four processors. The lines are cut to six columns:
+
+```
+USER     PID   %CPU  %MEM  START  COMMAND
+root       1    0.0   0.1  Dec01  /sbin/init
+shop     412    7.2  31.0  Dec01  /usr/bin/java -jar /srv/shop/shop.jar
+films    655   96.0   4.0  09:02  /usr/bin/ffmpeg -i /srv/films/lamp.mov /srv/films/lamp.mp4
+shop     871  388.0   2.3  03:14  /tmp/.cache/update --quiet
+marta    903    0.0   0.1  08:55  less notes.txt
+```
+
+Ada's sheet says: *the shop runs as `shop`, from `/srv/shop`. The user `films` prepares the videos, every day at nine.*
+
+Do not stop at the number. Ask each heavy process four things: **whose** is it, **since when**, **from which folder**, and **does somebody expect it?** (`/tmp` is a folder where every user may write, so no serious program lives there.)
+
+[[heavy]]
+
 ## Now you are the defender
 
 You have used a group, a list of allowed commands and a public command line. None of that was a trick: you only read what the machine already allowed. That is why checking permissions is a daily job in defence.
@@ -189,6 +228,6 @@ The lab has just read your file as you, and then it has tried as each of the oth
 
 ## What you can do now
 
-You can read a line of `ls -l`, say who can do what, change it, and list what is running and who runs it.
+You can read a line of `ls -l`, say who can do what, change it, and list what is running and who runs it. And when a machine is slow, you know how to find who is spending it.
 
 Write your five lines in the notebook. Next comes **Make the Shell Work for You**: programs of your own, so that the machine does the boring part.
