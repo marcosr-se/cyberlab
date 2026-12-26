@@ -161,7 +161,7 @@ An EDR watches one computer. This is a morning of Tom, told by four programs tha
 
 Tom typed his password in a false page. In his laptop **nothing bad happened**, so the EDR has nothing to say. The program that joins email, computers, network, accounts and cloud in one story is called **XDR** (*Extended Detection and Response*).
 
-How is it different from a **SIEM**? A SIEM takes the records of anything, and you write most of the questions. An XDR brings its own eyes and its own rules, usually from one seller, and it can also act: close the session, isolate the laptop, delete the email.
+And a **SIEM**? It takes the records of anything, and you write most of the questions. An XDR brings its own eyes and rules, usually from one seller, and it can act: close the session, isolate the laptop, delete the email.
 
 [[xdr]]
 
@@ -184,7 +184,7 @@ The program that gives the orders is called **MDM** (*Mobile Device Management*)
 | **delete everything** (*remote wipe*) | it belongs to the company, and it was stolen |
 | **one application and nothing else** (*kiosk*) | everybody uses it |
 
-**Tablets** are the ones that people forget. The one on the counter of the shop belongs to nobody: ten hands use it, it is always open, and it was last updated when it was bought. It needs the last order of the table, a line in the inventory, and a person who answers for it.
+**Tablets** are the ones that people forget. The one on the counter of the shop belongs to nobody: ten hands use it, it is always open, and it was last updated when it was bought. It needs the last order of the table, and a person who answers for it.
 
 And be careful with a **trusted device**: one to which you once said *do not ask me again*. A laptop that skips the second step for thirty days, a phone paired with a computer, a machine with an exception. The trust belongs to the **device**, so a thief gets the trust with it. Give it to few, with a last day. When one is lost, take the trust away first.
 
