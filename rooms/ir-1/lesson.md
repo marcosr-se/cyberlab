@@ -15,7 +15,7 @@ The first thing you will want to do is to delete it. **Wait.** Responding well h
 |---|---|
 | identify | you close one door, and there were three |
 | contain | they see you cleaning, and they hurry |
-| clean | they come back tomorrow |
+| clean (its official name is *eradication*) | they come back tomorrow |
 | learn | they come back next year |
 
 Press **Start machine**. Today you are `root`: be careful. Read what Ada has left for you:
@@ -180,11 +180,11 @@ An intrusion is a crime, so there is one more call: to **law enforcement**, the 
 | **What do they need?** | the hours in UTC, the addresses, copies with their hashes and the list of who has had them |
 | **What do they not do?** | repair your server, or tell the data protection authority for you. That is another call |
 
-(In Spain, INCIBE also helps, free, in the telephone 017.)
+(In Spain, INCIBE also helps, free, on the telephone number 017.)
 
-Now imagine a worse morning: a ransomware has locked the files, and a note asks for money. To talk with them is called **ransom negotiation**:
+Now imagine a worse morning: ransomware has locked the files, and a note asks for money. To talk with them is called **ransom negotiation**:
 
-- **Who decides:** the director, with the lawyer. Nobody answers the note alone. If somebody talks, it is a specialist, and sometimes only to win time.
+- **Who decides:** Vera, the director, with the lawyer. Nobody answers the note alone. If somebody talks, it is a specialist, and sometimes only to win time.
 - **The insurer** hears it early. The contract may say which specialist to use, and may not pay for another one.
 - **It can be illegal.** Some of these groups are on the **sanctions** lists of the European Union or the United States, and it is forbidden to send them money.
 - **There is no guarantee.** The key may not come, or not work, and they still have their copy. The police and the FBI advise you not to pay.
