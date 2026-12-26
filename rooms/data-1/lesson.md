@@ -71,7 +71,7 @@ And look at the shape. A table with columns is **structured** data: easy to sear
 | | Does | At Lantern |
 |---|---|---|
 | **Owner** | decides: which box, who may see it, until when. Answers for it | the head of sales, for the customers |
-| **Steward** | looks after the **meaning**: is it correct, has it a label, is *Lugo* written in only one way? | Nora, in sales |
+| **Steward** | looks after the **meaning**: is it correct, has it a label, is *Lugo* written in only one way? | one person in sales |
 | **Custodian** | looks after the **machine**: copies, permissions, encryption | Ada |
 | **Operator** | works on it each day, by a procedure: types the orders | whoever answers the telephone |
 | **User** | uses it, by the rules | Nina, Leo |
