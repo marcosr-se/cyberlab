@@ -1,5 +1,5 @@
 {
-  "about": "What data is worth, whose it is, how to give an answer without giving the table, how long it is kept, and in which country it is.",
+  "about": "What data is worth, what kind it is and whose, how to give an answer without giving the table, its life from birth to the bin, in which country it is, and what a person can ask you.",
   "tasks": [
     {
       "id": "boxes",
@@ -22,6 +22,26 @@
       "solution": "`IPCSC`. The third one is the trap: it begins as a rota and it ends with the health of people, and one column takes the whole sheet up. (For the law, health is a special kind of data, with stricter rules: article 9 of the GDPR.) If you take that column out, it is internal again."
     },
     {
+      "id": "kinds",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "SPCTHL",
+        "S P C T H L",
+        "S,P,C,T,H,L",
+        "S, P, C, T, H, L",
+        "S-P-C-T-H-L"
+      ],
+      "review": true,
+      "ask": "What is each one? `P` patent, `T` trademark, `C` copyright, `S` trade secret, `H` health data, `L` legal data. Write the six letters together.\n\n1. The mixture for a glass that never turns yellow. Two people know it, and Vera wants it to stay like that.\n2. A new hinge. Vera accepts that everybody reads how it works, if nobody may make it for years.\n3. The photos of the catalogue, which Nina took.\n4. The word *Lantern* and the drawing on the box.\n5. The list for the Christmas dinner: who cannot eat nuts.\n6. An email from Olga: *in this trial, our weak point is…*",
+      "hints": [
+        "Begin with the last two: one is about bodies, and the other comes from a lawyer.",
+        "A name and a logo have their own door. A photo is a work that somebody has made.",
+        "The first two are both inventions. One is hidden, and the other is shown to everybody in exchange for years of protection."
+      ],
+      "solution": "`SPCTHL`. The first two are the same decision with two answers. With a patent you tell it, and you are protected for some years. With a secret you tell nobody, and one careless email ends it. That is why the mixture goes in the box *secret*, and the text of the patent is public.\n\nThe fifth one looks like a menu, and it is health."
+    },
+    {
       "id": "owner",
       "points": 10,
       "side": "learn",
@@ -36,6 +56,26 @@
         "Look for the word *answers for it* in the table."
       ],
       "solution": "**C**, the owner. Ada is the custodian: she will do what the owner decides, and she can say *careful with this*. Leo and Nina are users.\n\nIt does not have to be a meeting. The owner can decide it once and for all: *sales by province, yes, always. The names, never by email.*"
+    },
+    {
+      "id": "chain",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "BFADCE",
+        "B F A D C E",
+        "B,F,A,D,C,E",
+        "B, F, A, D, C, E",
+        "B-F-A-D-C-E"
+      ],
+      "review": true,
+      "ask": "Who does each thing? `A` owner, `B` steward, `C` custodian, `D` operator, `E` processor, `F` subprocessor. Write the six letters together.\n\n1. Sees that *Lugo*, *LUGO* and *Lugoo* are three provinces in the table, and writes the rule for the name.\n2. Has the data centre where the company that sends our emails keeps the addresses.\n3. Says: *sales may see the provinces, and not the names*.\n4. Types into the program the orders that come by telephone.\n5. Makes the copy of every night, and tries it.\n6. Sends our emails, with the text and the list that we give it.",
+      "hints": [
+        "Two of them are other companies. Which one did we hire, and which one did **they** hire?",
+        "One of the four people of the house only decides.",
+        "The three that are left: one looks after the meaning, one after the machine, and one works on the data each day."
+      ],
+      "solution": "`BFADCE`. Steward and custodian are the pair that everybody mixes. If the name of the province is wrong, call the steward. If the disk is full, call the custodian.\n\nAnd for number 2 there is a question for the company of the emails: *did you ask us before you hired them?*"
     },
     {
       "id": "less",
@@ -111,6 +151,26 @@
       "solution": "**D**. The average of one person is that person. If your grandmother lives in Soria and likes lamps, you know now what she has spent.\n\nIt is repaired by joining the line with others (*Castilla y León, 60 or more*) or by not publishing it. The same happens with *the only nurse of the village* or *the director*."
     },
     {
+      "id": "life",
+      "points": 15,
+      "side": "detect",
+      "answers": [
+        "BD",
+        "B D",
+        "B,D",
+        "B, D",
+        "B-D"
+      ],
+      "review": true,
+      "ask": "The list of salaries of January, 2027. In which **two** lines does somebody break the rule of Lantern? Write their letters together, in order.\n\n```\nA  04 Jan  creation      made by accounts. Label at the foot: confidential\nB  05 Jan  placement     saved in the folder that all the company can open\nC  08 Jan  distribution  to the bank, by its website: names, accounts, amounts\nD  12 Jan  management    list of who can open it: Vera, accounts, Hugo (in sales since October)\nE  20 Jan  disposal      old laptop of accounts. Disk always encrypted; key destroyed; note signed by Ada\n```",
+      "hints": [
+        "Take the lines one by one to the drawing, and then to the table of the boxes.",
+        "Where may a *confidential* thing live? And does everybody in the list of line D still need it?",
+        "The bank needs those three things to pay. And a disk without its key is only noise."
+      ],
+      "solution": "`BD`. In B the label is right and the place is wrong: a label does not close any door. In D nobody did anything: Hugo changed job, and his permission stayed behind. That is why *management* says that somebody looks **again**.\n\nE is well done, and it has its note. In an audit, a disposal without a note did not happen."
+    },
+    {
       "id": "keep",
       "points": 15,
       "side": "fix",
@@ -148,6 +208,26 @@
         "*Looking is also moving*. And for the United States you do not look at the country, but at the company."
       ],
       "solution": "`BD`. In B the disk does not move, but the data goes out every night, on a screen. In D, the country is only accepted for the companies that are on that list.\n\nIt does not mean *forbidden*. It means that a contract with the clauses of the Commission is missing, and thinking about whether they can keep it there. And in all four, also in A and C, there must be a contract that says what the other company may do with our data (article 28 of the GDPR): it is the processor, and we answer for it."
+    },
+    {
+      "id": "letters",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "BCAEF",
+        "B C A E F",
+        "B,C,A,E,F",
+        "B, C, A, E, F",
+        "B-C-A-E-F"
+      ],
+      "review": true,
+      "ask": "Five messages of this morning. What is each one? `A` objection, `B` rectification, `C` restriction of processing, `D` erasure, `E` legal order, `F` the yes of a parent is missing. One letter is left over. Write the five letters together.\n\n1. *I live in Paseo del Viento, and you have Paseo del Vieno. My lamp is in another village.*\n2. *You say that I did not pay in May. I did. Until you have looked at it, do not use that line for anything, but do not lose it either.*\n3. *I want to go on being a customer. But no more offers, please.*\n4. *The court of Lugo asks for the orders of customer 4417 in November.*\n5. *I am 12, I live in Lugo, and I want an account in the club of lamps.*",
+      "hints": [
+        "Two of them do not come to ask for something about their own data: one is a judge, and one is too young to say yes alone.",
+        "Nobody here asks you to delete anything.",
+        "The first wants it corrected. The second wants it kept and not touched. The third wants one use of it to stop."
+      ],
+      "solution": "`BCAEF`. The second is the strange one: the data stays, and it sleeps. In a program, it is one more column, `restricted`, and every report has to look at it.\n\nThe third keeps her account and her invoices: she has said no to **one use**. The fourth goes to Olga, who hands over the orders of November, and not the ones of all the year. And the fifth waits: in Spain, below 14, a parent has to say yes."
     },
     {
       "id": "nina",
