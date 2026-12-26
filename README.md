@@ -21,6 +21,10 @@ It is made for people who have **never opened a terminal**:
 
 It is in English, written with simple words. It expects that you can program a little: the applications that you repair are in Java, and Python is taught from the beginning.
 
+## Who wrote it
+
+An AI. Claude, from Anthropic, wrote the lessons, the questions and the code, and I decide what it builds. Automatic tests check that every room works and can be solved, but no expert has reviewed the lessons. If you find a mistake, [tell me](https://github.com/marcosr-se/cyberlab/issues).
+
 ## What there is
 
 | Stage | Rooms ready |
@@ -40,7 +44,11 @@ That is about 260 hours of work.
 
 The page **Certifications** takes 16 exams, from Security+ and CC to CPTS and OSCP+, and shows for each point of the official programme the room where you learn it. Security+ also has a timed test: 90 questions in 90 minutes, from a bank of 154, with the reason of each answer and the rooms to go back to.
 
-What to expect: the rooms explain most of what Security+, CySA+ and CC ask for. For the practical exams of attack (CPTS, OSCP+) they are the base, and not enough alone. There is no real Windows machine here, and attacking is practised on the platforms that are made for it: the page **Practice** puts 158 of their exercises in order, most of them free.
+**Read this before the timed test.** An AI wrote its questions. They do not come from the real exam, and CompTIA has not reviewed or approved them. [Its rules](https://www.comptia.org/en-us/resources/test-policies/unauthorized-training-materials/) do not authorize practice questions made with AI, and it can punish people who study with real ones. If you prefer to be safe, use only the [official sample questions](https://www.comptia.org/en-gb/certifications/security/v8/practice-questions/).
+
+Cyberlab is an independent project: CompTIA, ISC2 and the others have not made it, reviewed it or approved it. The names of the exams are theirs.
+
+What to expect: the rooms explain most of what Security+, CySA+ and CC ask for. They are not enough yet to pass with nothing else. For the practical exams of attack (CPTS, OSCP+) they are the base, and not enough alone. There is no real Windows machine here, and attacking is practised on the platforms that are made for it: the page **Practice** puts 158 of their exercises in order, most of them free.
 
 ## Install
 
