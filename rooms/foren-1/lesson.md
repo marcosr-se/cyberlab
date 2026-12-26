@@ -33,6 +33,29 @@ The **chain of custody** is the list of everybody who has had the evidence. Each
 
 [[tampered]]
 
+## How do you make that copy?
+
+`usb.img` was already here. Somebody had to make it, and the first mistake is very easy: when you plug a stick in, your computer **writes** on it. A date, a small index, the picture of a photo. So you put something in the middle:
+
+```
+ the stick ──────► [ WRITE BLOCKER ] ──────► your computer ──────► usb.img
+                    reading: yes
+                    writing: no
+```
+
+A **write blocker** is a small box, or sometimes a program. After it comes the copy. One classic tool is `dd`:
+
+```
+dd if=/dev/sdb of=usb.img
+   └─ from: the whole stick   └─ to: a file
+```
+
+`if` is *input file* and `of` is *output file*. `/dev/sdb` is the name that Linux gives to the stick. If you change the two by mistake, you write on top of the evidence, and here the blocker saves you.
+
+This is a **bit-level copy** (also *bit by bit*, or *bit-stream*). It takes everything, even the parts that look empty. `cp` is not one: it asks the index of the disk for the files, and what is deleted stays behind. You will see now why that matters.
+
+[[acquire]]
+
 ## Deleting does not delete
 
 A disk is like a book with an index:
@@ -111,6 +134,35 @@ Everything that is open is in the memory: addresses, parts of documents, sometim
 
 [[memory]]
 
+## Which copy do you ask for?
+
+Three things are called *a copy*, and only one of them is an image. The one in the middle is for a **virtual machine**, a computer that is only a program inside a bigger one. Most servers are like that today:
+
+| | What it keeps | What it lacks | Good for |
+|---|---|---|---|
+| **image** | the whole disk, bit by bit, with what was deleted | the memory | proving something |
+| **snapshot** | the disk of a virtual machine in one instant, and its memory too, if you ask for it | a place of its own: it usually lives next to the machine, and needs its disk | keeping a server as it is **now**, without switching it off |
+| **backup** | the files that somebody chose, in another place | what was deleted, and the memory | working again, or seeing how a file was before |
+
+So a snapshot can be evidence, with three conditions: ask for the memory, **copy it out** of there, and calculate its hash. If not, whoever deletes the machine deletes your evidence too.
+
+And sometimes nobody asks what happened. The lawyers of Lantern are arguing with a supplier, and the judge wants *all the emails about the contract of 2025*. This is **e-discovery**:
+
+```
+ keep       ──►  search      ──►  filter        ──►  hand over
+ nobody          words,           take out what      with a list of what
+ deletes         people,          is private, or     goes, and from where
+ anything        dates            about something else
+```
+
+| | Forensics | E-discovery |
+|---|---|---|
+| asks | what happened in this device? | which documents talk about this matter? |
+| looks at | everything, also what was deleted | normal documents: mail, chats, files |
+| ends with | an explanation | a set of documents for the lawyers |
+
+[[copies]]
+
 ## Close the case
 
 Calculate the hash of `usb.img` once more. Is it the same as at the beginning? Then you have done it well.
@@ -119,7 +171,7 @@ Calculate the hash of `usb.img` once more. Is it the same as at the beginning? T
 
 ## What you can do now
 
-You can receive a device, keep it safe, recover what was deleted, uncover a disguised file, and explain why your work can be trusted.
+You can receive a device, keep it safe, choose the right kind of copy, recover what was deleted, uncover a disguised file, and explain why your work can be trusted.
 
 Before you give or sell an old USB stick, remember this room.
 
