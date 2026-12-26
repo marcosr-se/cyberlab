@@ -35,7 +35,7 @@ An open account of somebody who left is a mistake. But one of them is something 
 
 An email arrives: *"I am Jonas, the new designer. I need my account today."* Before you make it, somebody checks that Jonas is Jonas. That is **identity proofing**: the staff department (*HR*) looks at his document and his contract, in person or in a video call. It comes **before** the account. The password comes after, and only proves that he is still the same person.
 
-The same check is needed when "Jonas" telephones because he has lost his second step. A voice is not a document, and today a computer can copy a voice.
+The same check is needed when "Jonas" telephones because he has lost his second step. Today a computer can copy a voice.
 
 Making the account with its permissions is **provisioning**. Taking them away is **de-provisioning**. So that nobody forgets, a script compares the list of HR with the accounts, every night:
 
@@ -122,7 +122,7 @@ And not all the second ones are worth the same:
 | a **hard token** (or *hardware token*): an object that does only this | it can be lost. If it shows a code, the false page is still a problem |
 | **a hard token that is a security key, or a *passkey*** | almost nothing: the key only answers to the real page |
 
-The last one is called **phishing resistant**. For whoever has the big keys of the company, it should be compulsory.
+The last one is called **phishing resistant**. For whoever has the big keys, it should be compulsory.
 
 And if the phone falls in the sea? On the first day, the website gives you some **backup codes**: ten codes on paper, and each one works **once**. Keep them away from the phone and from the password. A photo of them in your email is a present for a thief. If you lose the paper, ask for new ones, and the old ones die.
 
@@ -139,7 +139,7 @@ A **passkey** is a pair of keys, like the ones of **Hashes, Keys and Certificate
                                                where the pair was born
 ```
 
-On a false page there is no key for that address, so there is nothing to give. And if the website is robbed, the thief gets public keys, which are good for nothing.
+A false page has another address, so there is nothing to give. And a thief who robs the website gets only public keys.
 
 So you can come in without any password: **passwordless**. It is not the same as **MFA** (*multifactor*), which counts how many **kinds** you show:
 
@@ -158,7 +158,7 @@ A password is right or wrong. A **biometric** reader only says *it looks like he
 | a stranger comes in | **FAR**, *false acceptance rate* | the company |
 | Nina stays outside | **FRR**, *false rejection rate* | Nina |
 
-If you make the reader stricter, the first goes down and the second goes up. The point where they are equal is the **CER** (*crossover error rate*). It is good for comparing two readers: the lower, the better. It is **not** always the setting that you want.
+If you make the reader stricter, the first goes down and the second goes up. The point where they are equal is the **CER** (*crossover error rate*). The lower it is, the better the reader. But it is **not** always the setting that you want.
 
 A reader can also be shown a photo, a false finger or a recorded voice. A good one has **liveness detection**: it looks for signs of life. And nobody can change a stolen finger. So for a serious door, it goes together with a card or a PIN.
 
