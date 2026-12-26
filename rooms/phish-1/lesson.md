@@ -16,6 +16,29 @@ less mail-1.eml
 
 > **You are reading them as text.** That is the safe way: no images are loaded, no link can be pressed, and nothing runs. Never investigate an email by opening it in your normal mail program.
 
+## Who is the hook for?
+
+The more they know about you, the more work it cost them, and the more they want something of **yours**:
+
+| Name | Who receives it | How you recognise it |
+|---|---|---|
+| **phishing** | thousands of people, the same text | *Dear customer*. It would be good for anybody |
+| **spear phishing** | one person, or one team | your name, your project, the fair of last week |
+| **whaling** | a spear phishing for a big fish: the director | courts, contracts, something *confidential* |
+| **business email compromise** (BEC) | whoever can pay, or send data | it speaks **as** the boss or a supplier, often from their real mailbox. Usually no link and no file: only a request |
+
+An email *to* the director is whaling. An email *from* the "director" to the person who pays is BEC.
+
+These five arrived in other shops of the street:
+
+1. To the person who pays, from the real mailbox of a supplier: *from today, please use our new account.*
+2. To four thousand addresses: *your parcel is waiting, pay 1.99 euros.*
+3. To the director of a shop, with her full name and the number of her company: *a court calls you, open the document.*
+4. To Nina: *I liked your talk about shelves on Thursday. Here are my photos of it.* And a link.
+5. To the same director, and to the whole street: *you have won a telephone!*
+
+[[aim]]
+
 ## What is inside an email
 
 The lines before the first empty line are the **headers**, as in **How the Web Talks**:
@@ -79,7 +102,36 @@ Your server writes the three results in `Authentication-Results`: `pass`, `fail`
 
 [[failed]]
 
+SPF looks at the **machine**: an honest email that somebody forwards can fail it, because now it comes from another machine. DKIM looks at the **seal**: it breaks if the text changes on the way. This one came from the supplier of glass (*body hash* is the fingerprint of the text):
+
+```
+Authentication-Results: mx.lantern.example;
+   spf=pass smtp.mailfrom=glass.example;
+   dkim=fail (body hash did not verify) header.d=glass.example;
+   dmarc=pass header.from=glass.example
+```
+
+[[seal]]
+
 Be careful with the opposite mistake: `pass` does **not** mean that the email is good. It means that it really comes from that domain. If the domain belongs to the attacker, everything passes.
+
+## Now protect your own name
+
+Somebody can also write to Mia in the name of Lantern. So the owner of a domain publishes in the DNS what the others should do with an email that fails DMARC:
+
+| The policy | What the other servers are asked to do |
+|---|---|
+| `p=none` | nothing, only send me reports: who writes in my name? |
+| `p=quarantine` | put it in the spam folder |
+| `p=reject` | do not let it in |
+
+Nobody begins with `reject`. In the reports there is always an honest machine that everybody had forgotten, such as the one of the newsletter.
+
+At the end there is a prize. **BIMI** (*Brand Indicators for Message Identification*) shows the **logo** of the company next to its emails. It is not a fourth check: it needs the others, with DMARC in `quarantine` or `reject`.
+
+Many mailboxes also ask for a certificate that says that the logo is yours, and each one decides if it shows it. So *no logo* does not mean *false*.
+
+[[logo]]
 
 ## Attachments: look without touching
 
@@ -94,6 +146,16 @@ Then you calculate the **hash**, with `sha256sum`. If somebody has already studi
 In real life there are public sites for this. Look for the hash there, and do not upload the file: it could have data from your company, and the attacker could notice.
 
 [[malware]]
+
+## More than words
+
+Links, pictures, a document inside: all that a message carries is **embedded content**, and each thing is a door:
+
+| What it carries | What can go wrong | What helps |
+|---|---|---|
+| **a remote image**, sometimes of one *pixel* that you cannot see | it is on the server of the sender. When it loads, they know that you exist, and when you read it | the mail program does not load images until you say yes |
+| **text inside a picture**, or a square for the phone (a *QR code*) | the filter reads words, and here there are none | an email that is **only** a picture is strange |
+| **a document inside another one** | the first one looks clean, and asks you to open the second | do not open it. Look at its hash |
 
 ## Not everything is an attack
 

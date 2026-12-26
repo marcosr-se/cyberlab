@@ -1,42 +1,184 @@
 {
   "about": "Six emails that your colleagues have reported. Find out which ones lie, how, and who believed them.",
-  "machine": { "targets": [{ "name": "target", "image": "phish-1", "ips": { "front": 10 } }] },
-  "terminals": [{ "label": "student@target", "container": "target", "user": "student", "side": "detect" }],
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "phish-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "student@target",
+      "container": "target",
+      "user": "student",
+      "side": "detect"
+    }
+  ],
   "commands": [
-    ["grep '^Subject' *.eml", "the same header of all the emails, with the file names"],
-    ["munpack FILE", "takes the attached files out of an email, without opening them"]
+    [
+      "grep '^Subject' *.eml",
+      "the same header of all the emails, with the file names"
+    ],
+    [
+      "munpack FILE",
+      "takes the attached files out of an email, without opening them"
+    ]
   ],
   "tasks": [
-    { "id": "reply", "points": 15, "key": "reply", "review": true, "side": "detect",
+    {
+      "id": "aim",
+      "points": 15,
+      "side": "detect",
+      "review": true,
+      "answers": [
+        "DACBA"
+      ],
+      "ask": "Give a name to each of the five: **A** phishing · **B** spear phishing · **C** whaling · **D** business email compromise. Write five letters together, from the email 1 to the email 5. One letter appears twice.",
+      "hints": [
+        "Ask first: could this same text be sent to anybody?",
+        "Two of them could: they are the ones that a lot of people received. In another one, a supplier asks for a payment.",
+        "The 3 and the 5 go to the same person. Only one of them was written for her."
+      ],
+      "solution": "`DACBA`\n\nThe 5 goes to a director, and it is not whaling: nobody has thought about her. What counts is if it was **made for** that person.\n\nAnd look at the 1. There is no link, no file, and the address is real. A filter has nothing to find. The person who pays has: *a new account? I will phone.*"
+    },
+    {
+      "id": "reply",
+      "points": 15,
+      "key": "reply",
+      "review": true,
+      "side": "detect",
       "ask": "One email pretends to be from the director. If your colleague pressed *Reply*, to which **domain** would the answer go? Write only what comes after the `@`.",
-      "hints": ["Look for the email whose `From` has the director's name.", "There is a header that changes where the answers go. The lesson has just explained it.", "`grep '^Reply-To' *.eml`"],
-      "solution": "`grep '^Reply-To' *.eml`. The name in the `From` is only a text: anybody can write *Ada Moreno (Director)* there." },
-    { "id": "lookalike", "points": 15, "key": "lookalike", "review": true, "side": "detect",
+      "hints": [
+        "Look for the email whose `From` has the director's name.",
+        "There is a header that changes where the answers go. The lesson has just explained it.",
+        "`grep '^Reply-To' *.eml`"
+      ],
+      "solution": "`grep '^Reply-To' *.eml`. The name in the `From` is only a text: anybody can write *Ada Moreno (Director)* there."
+    },
+    {
+      "id": "lookalike",
+      "points": 15,
+      "key": "lookalike",
+      "review": true,
+      "side": "detect",
       "ask": "Another email comes from a domain that **imitates** `lantern.example`. Write that domain, letter by letter.",
-      "hints": ["Put all the senders together and read them slowly.", "`grep '^From' *.eml`", "Compare it with `lantern.example` letter by letter: `m` instead of `rn` or of `n`, a `1` instead of an `l`, or an extra word."],
-      "solution": "`grep '^From' *.eml`. The email really comes from that domain, because the domain belongs to the attacker. It is just not yours." },
-    { "id": "link", "points": 20, "key": "link", "review": true, "side": "detect",
+      "hints": [
+        "Put all the senders together and read them slowly.",
+        "`grep '^From' *.eml`",
+        "Compare it with `lantern.example` letter by letter: `m` instead of `rn` or of `n`, a `1` instead of an `l`, or an extra word."
+      ],
+      "solution": "`grep '^From' *.eml`. The email really comes from that domain, because the domain belongs to the attacker. It is just not yours."
+    },
+    {
+      "id": "link",
+      "points": 20,
+      "key": "link",
+      "review": true,
+      "side": "detect",
       "ask": "One email has a link that shows one address and goes to another. To which domain does it **really** go? Write only the last two parts, like `something.example`.",
-      "hints": ["Look for `href` in the emails: that is where the link goes.", "The address is longer than it looks. A name is read from the right.", "`grep href *.eml`. Take what is between `//` and the next `/`, and keep the last two pieces."],
-      "solution": "In `http://portal.lantern.example.X.example/holidays`, the owner is `X.example`. Everything on its left is chosen by the owner, and they can write anything there, even your company's name." },
-    { "id": "failed", "points": 15, "key": "failed", "review": true, "side": "detect",
+      "hints": [
+        "Look for `href` in the emails: that is where the link goes.",
+        "The address is longer than it looks. A name is read from the right.",
+        "`grep href *.eml`. Take what is between `//` and the next `/`, and keep the last two pieces."
+      ],
+      "solution": "In `http://portal.lantern.example.X.example/holidays`, the owner is `X.example`. Everything on its left is chosen by the owner, and they can write anything there, even your company's name."
+    },
+    {
+      "id": "failed",
+      "points": 15,
+      "key": "failed",
+      "review": true,
+      "side": "detect",
       "ask": "One email says that it is from `lantern.example`, but it was sent from a machine that is not allowed to do so. Which file is it? Answer like `mail-7.eml`.",
-      "hints": ["The mail server has already checked it, and it wrote the result in the headers.", "Which of the three checks is about the machine that sends? You want the one that did not pass.", "`grep 'spf=fail' *.eml`"],
-      "solution": "`grep 'spf=fail' *.eml`. The `From` is perfect, because it is only a text. SPF and DMARC are what shows that it is false." },
-    { "id": "malware", "points": 20, "key": "malware", "side": "detect",
+      "hints": [
+        "The mail server has already checked it, and it wrote the result in the headers.",
+        "Which of the three checks is about the machine that sends? You want the one that did not pass.",
+        "`grep 'spf=fail' *.eml`"
+      ],
+      "solution": "`grep 'spf=fail' *.eml`. The `From` is perfect, because it is only a text. SPF and DMARC are what shows that it is false."
+    },
+    {
+      "id": "seal",
+      "points": 10,
+      "side": "detect",
+      "review": true,
+      "answers": [
+        "c"
+      ],
+      "ask": "What do we know about this email of the supplier?\n\n**a)** It was sent from a machine that is not allowed. · **b)** It comes from a domain that imitates the one of the supplier. · **c)** It was sent from an allowed machine, and its text changed after it was signed. · **d)** It is false, because one of the three checks failed.\n\nAnswer with the letter.",
+      "hints": [
+        "Read the three results one by one. Only one did not pass.",
+        "The machine is the question of SPF, and SPF says `pass`.",
+        "The fingerprint of the text is not the one that was signed. So something in the text is different now."
+      ],
+      "solution": "**c.** The seal is broken, and the machine is good. DMARC passes because it needs only **one** of the two, for the domain of the `From`.\n\nIs it an attack? Usually not: a program on the way added a line at the end, such as *this email comes from outside*. But if the text talks about a new bank account, you do not argue about seals. You phone."
+    },
+    {
+      "id": "logo",
+      "points": 10,
+      "side": "fix",
+      "review": true,
+      "answers": [
+        "CBDA"
+      ],
+      "ask": "Ada wants the logo of Lantern next to its emails. Put her four jobs in order, and write the four letters together:\n\n**A.** Publish the logo with BIMI. · **B.** Publish DMARC with `p=none`, and read the reports for some weeks. · **C.** Write the list of allowed machines (SPF), and sign the emails (DKIM). · **D.** Change DMARC to `p=quarantine`, and then to `p=reject`.",
+      "hints": [
+        "DMARC looks at the results of two other checks. So those two have to exist before.",
+        "The logo is the prize: it goes at the end.",
+        "Between the reports and the hard policy: first you look, and then you close."
+      ],
+      "solution": "`CBDA`\n\nIf you do the D before the B, the first emails that disappear are your own: the invoices, or the newsletter, from a machine that nobody had written in the list.\n\nThe four in one line: SPF is **the machine**, DKIM is **the seal**, DMARC is **the decision**, and BIMI is **the logo**."
+    },
+    {
+      "id": "malware",
+      "points": 20,
+      "key": "malware",
+      "side": "detect",
       "ask": "One email has an attachment. Without opening it, find out whether it is in `known-bad.txt`. Which name does it have on that list?",
-      "hints": ["Which email has a line with `filename=`? Take the attachment out of it with `munpack`.", "Calculate its hash with `sha256sum`, and look for that hash in the list with `grep`.", "`sha256sum *.exe`, and then `grep <the 64 characters> known-bad.txt`. The name is after the hash."],
-      "solution": "```\ngrep filename= *.eml\nmunpack mail-<number>.eml\nsha256sum *.exe\ngrep <hash> known-bad.txt\n```\nLook at the name of the file too: `invoice-20931.pdf.exe` is a program, not a PDF. Windows hides the last part by default." },
-    { "id": "genuine", "points": 10, "key": "genuine", "side": "detect",
+      "hints": [
+        "Which email has a line with `filename=`? Take the attachment out of it with `munpack`.",
+        "Calculate its hash with `sha256sum`, and look for that hash in the list with `grep`.",
+        "`sha256sum *.exe`, and then `grep <the 64 characters> known-bad.txt`. The name is after the hash."
+      ],
+      "solution": "```\ngrep filename= *.eml\nmunpack mail-<number>.eml\nsha256sum *.exe\ngrep <hash> known-bad.txt\n```\nLook at the name of the file too: `invoice-20931.pdf.exe` is a program, not a PDF. Windows hides the last part by default."
+    },
+    {
+      "id": "genuine",
+      "points": 10,
+      "key": "genuine",
+      "side": "detect",
       "ask": "One of the six is **genuine**, although it says URGENT. Which file is it? Answer like `mail-7.eml`.",
-      "hints": ["You have already found five reasons for five emails. Which one is left?", "Check it as well: the domain, the results of the checks and what it asks for.", "It is from `lantern.example`, everything says `pass`, and it does not ask for data or for a click."],
-      "solution": "The one that is left. It is hurried, but the domain is yours, the checks pass, and it does not ask for anything dangerous. It even gives you another way to check it: calling an extension." },
-    { "id": "victim", "points": 20, "key": "victim", "review": true, "side": "detect",
+      "hints": [
+        "You have already found five reasons for five emails. Which one is left?",
+        "Check it as well: the domain, the results of the checks and what it asks for.",
+        "It is from `lantern.example`, everything says `pass`, and it does not ask for data or for a click."
+      ],
+      "solution": "The one that is left. It is hurried, but the domain is yours, the checks pass, and it does not ask for anything dangerous. It even gives you another way to check it: calling an extension."
+    },
+    {
+      "id": "victim",
+      "points": 20,
+      "key": "victim",
+      "review": true,
+      "side": "detect",
       "ask": "`proxy.log` has the pages that people visited. Several colleagues opened the false link, but only one **sent** something to it. Who?",
-      "hints": ["Look for the real domain of the false link in `proxy.log`.", "Several people asked for the page. Who used the method that **sends** something?", "`grep <domain> proxy.log | grep POST`"],
-      "solution": "`grep <domain> proxy.log | grep POST`. The ones with only a `GET` looked at the page. The one with a `POST` filled in the form." },
-    { "id": "message", "points": 15,
+      "hints": [
+        "Look for the real domain of the false link in `proxy.log`.",
+        "Several people asked for the page. Who used the method that **sends** something?",
+        "`grep <domain> proxy.log | grep POST`"
+      ],
+      "solution": "`grep <domain> proxy.log | grep POST`. The ones with only a `GET` looked at the page. The one with a `POST` filled in the form."
+    },
+    {
+      "id": "message",
+      "points": 15,
       "ask": "Now do two things. First, list what you would do with the account of that person, in order. Then write the message that you would send to the whole company: five lines at most, with no technical words.",
-      "model": "**With the account:** 1) call the person, without blaming them; 2) change the password now and close all their open sessions; 3) look at what the account has done since that minute; 4) block the domain, and delete the email from the other mailboxes; 5) check whether anybody else received it.\n\n**The message:**\n\n*This morning some of you received an email called «Confirm your holidays today». It is false. Please delete it.*\n*If you wrote your password there, call us now on extension 204. Nobody will be angry: the sooner we know, the easier it is to fix.*\n*We will never ask you for your password by email.*\n\nThe second line is the important one. If people are afraid to tell you, you will find out weeks later." }
+      "model": "**With the account:** 1) call the person, without blaming them; 2) change the password now and close all their open sessions; 3) look at what the account has done since that minute; 4) block the domain, and delete the email from the other mailboxes; 5) check whether anybody else received it.\n\n**The message:**\n\n*This morning some of you received an email called «Confirm your holidays today». It is false. Please delete it.*\n*If you wrote your password there, call us now on extension 204. Nobody will be angry: the sooner we know, the easier it is to fix.*\n*We will never ask you for your password by email.*\n\nThe second line is the important one. If people are afraid to tell you, you will find out weeks later."
+    }
   ]
 }
