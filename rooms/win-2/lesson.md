@@ -241,7 +241,7 @@ At 10:30 the program is going to pass over four computers:
 |---|---|---|---|
 | **A** | remote desktop: off | on | nothing |
 | **B** | firewall: on | on | nothing |
-| **C** | screen lock: 10 minutes | 30 minutes | approved this morning: the screen of the workshop needs 30, for always |
+| **C** | screen lock: 10 minutes | 30 minutes | approved this morning: 30 minutes for the screen of the workshop, until 20 January |
 | **D** | SMBv1: off, since yesterday | on | it was switched off yesterday |
 
 [[state]]
