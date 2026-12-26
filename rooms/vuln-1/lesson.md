@@ -44,6 +44,23 @@ cat assets.csv
 
 `assets.csv` says what each machine does, and if the internet can reach it. No scanner knows that. Somebody who works there has to write it.
 
+## Four words for one window
+
+People mix up four words, also in meetings. Take the office of Lantern, with a window that does not close:
+
+| Word | It is | In the office | In a computer |
+|---|---|---|---|
+| **Vulnerability** | a weak point. It is **yours** | the window does not close | a program with a flaw |
+| **Threat** | who or what could do harm. It is **outside** of the flaw, and you do not control it | a thief in the street. Also the rain | a criminal group. Also a fire, or a tired colleague |
+| **Exploit** | the way of using the flaw: a tool or a trick | a ladder of the right size | a small program made for that flaw |
+| **Risk** | how likely the harm is, and how much it would cost | *this month somebody may take the laptops* | *this month somebody may take the orders* |
+
+They fit in one sentence: a **threat** uses an **exploit** against a **vulnerability**, and the **risk** is what you may lose.
+
+It tells you what you can do. You cannot remove the thief. You can repair the window. If you cannot, you move the laptops: the vulnerability is the same, and the risk is smaller.
+
+[[words]]
+
 ## CVSS: how bad could it be?
 
 **CVSS** is a mark from 0 to 10. It comes from questions such as: *can it be done through the network? Is an account needed? What is lost?*
@@ -60,7 +77,7 @@ The current version of CVSS is 4.0. You will still see many marks made with vers
 The mark is about the **flaw**, and it does not know anything about **your** machine. That is the difference between two words:
 
 - **Severity**: how bad it could be. That is what CVSS measures.
-- **Risk**: how likely it is to happen to you, and what you would lose.
+- **Risk**, from the table above: how likely it is to happen to you, and what you would lose.
 
 A broken window on the tenth floor is severe. The open door in the street is the risk.
 
@@ -284,6 +301,16 @@ Doing nothing is not the only choice. A **mitigation** does not repair the flaw,
 | turn the whole program off | only if nobody needs it |
 
 A good mitigation lets people go on working. And it always has a **date**. Without one, everybody forgets it, and in three years nobody knows why that line is there.
+
+Sometimes the repair will never come. Three words sound the same here, and each one asks for something different:
+
+| The system is | It means | Example | What you do |
+|---|---|---|---|
+| **unpatched** | the repair exists, and you have not installed it | your beacon, ten minutes ago | install it |
+| **unsupported** (after its **end of life**) | its maker does not repair it any more. It may work perfectly | Windows 7, since January 2020 | change it. Until then, a mitigation with a date |
+| **obsolete** | its time has passed: there is something better, even if somebody still looks after it | Telnet, which sends passwords without encryption | plan the change. No patch repairs an old idea |
+
+*Unsupported* is a date in a calendar. *Obsolete* is an opinion about the technology. An old system that a company still needs is also called **legacy**, and it is often the three things at once.
 
 In the tab **root@target**, `nano` opens the settings. A note about a mitigation can be one line like this:
 

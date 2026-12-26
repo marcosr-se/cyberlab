@@ -18,6 +18,10 @@
     ["station restart NAME", "stops a service and starts it again"]
   ],
   "tasks": [
+    { "id": "words", "points": 10, "answers": ["CADB"], "side": "learn", "review": true,
+      "ask": "Ada writes four notes about the printer of the warehouse:\n\n**1.** *Its web page lets anybody in with an empty password.*\n**2.** *A gang is attacking the printers of small shops this month.*\n**3.** *We could lose two days of parcels, and it is quite likely.*\n**4.** *On a forum there is a script that opens this model.*\n\n`A` is threat, `B` is exploit, `C` is vulnerability and `D` is risk. Write the four letters together, in the order of the notes.",
+      "hints": ["Which note is about the printer itself, and which ones are about people outside?", "A tool for using the flaw is not the same as the person who uses it. And one note has a probability and a loss.", "The printer has the vulnerability, the gang is the threat, the script is the exploit. The one that is left is the risk."],
+      "solution": "**CADB.** The weak point of the printer is the vulnerability. The gang is the threat. The two days of parcels, with their probability, are the risk. And the script is the exploit.\n\nWith one good password, note 1 disappears. The gang and the script are still there, but the risk of this printer is much smaller." },
     { "id": "highest", "points": 10, "key": "highest", "review": true, "side": "detect",
       "ask": "Which machine has the finding with the **highest CVSS**? Write only the name of the machine.",
       "hints": ["It is the same command as in the example, with another column.", "Count the columns in the first line of the file: `head -1 findings.csv`. The CVSS is number 6.", "`sort -t',' -k6 -nr findings.csv | head -1`. The machine is the second column."],
