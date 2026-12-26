@@ -158,6 +158,25 @@ $b | Select-Object -First 1 | Format-List
 
 [[decoded]]
 
+## A program that is not on the disk
+
+Think of what you have just read. That code was never a file. It came as a text, PowerShell put it in the memory, and there it ran. An antivirus that looks at files had nothing to look at.
+
+This is **fileless malware**: it works from the memory, with the programs that are already in the computer. It is not the same as the honest programs of before. Those are the **tool**, and a LOLBin can also bring a normal file. *Fileless* says that the malware itself is not on the disk.
+
+It has a weak point: when the computer is switched off, the memory is empty. So, to come back, it has to leave something written: a line of the registry, a task, or a normal file after all. Many cases are half and half: they begin without a file, and end with one.
+
+And it leaves other traces. Where there is no file, you look at **what was run**: the 4104, and the parent in the Sysmon 1. These are four starts from other companies:
+
+| | Who started it | Its 11, new files | Its 4104 |
+|---|---|---|---|
+| **A** | the person, from `Downloads` | `invoice.exe`, one minute before | nothing |
+| **B** | a PowerShell, started by `EXCEL.EXE` | none | a text that asks a server for more code, and runs it without saving it |
+| **C** | a PowerShell, started by `explorer.exe` | none | `Get-Service` |
+| **D** | a PowerShell, started by `WINWORD.EXE` | `C:\Users\Public\updater.exe`, and then it starts it | a text that asks a server for a program, and saves it |
+
+[[fileless]]
+
 ## Four places where things start alone
 
 The computer was switched off at lunch, or at least the person logged out. And after lunch it is slow. So something came back. You know that this is called **persistence**, and in Windows there are four places where you look first:
@@ -266,6 +285,6 @@ To see the hours together, keep the life of each program that you have found in 
 
 ## What you can do now
 
-You can read what a Windows writes with its real numbers. You know who should be the child of whom, you climb a tree from a strange program to the email that brought it, you know where to look for what comes back, and you can decide what two hundred computers must write down.
+You can read what a Windows writes with its real numbers. You know who should be the child of whom, you climb a tree from a strange program to the email that brought it, you find what never was a file, you know where to look for what comes back, and you can decide what two hundred computers must write down.
 
 Write your five lines in the notebook. Today you were lucky: Ada had switched everything on the day before. The day that nobody has, the disk still remembers: **What Windows Forgets to Hide**.

@@ -128,6 +128,23 @@
    "solution": "```\n$c = $e | Where-Object EventID -eq 1 | Where-Object ParentProcessGuid -eq $p.ProcessGuid\n$b | Where-Object Computer -eq $c.Computer | Where-Object ProcessId -eq $c.ProcessId | Format-List\n```\n\n(In this lab the text is harmless, and it only writes a sentence.) There are more `-EncodedCommand` in these computers: the agent of the company uses it every two hours. That is why the option alone is a bad rule. The parent is what tells them apart."
   },
   {
+   "id": "fileless",
+   "points": 10,
+   "side": "detect",
+   "answers": [
+    "B 4104",
+    "B4104"
+   ],
+   "review": true,
+   "ask": "Which of the four is **fileless** from the beginning to the end, and which event kept its code? Write the letter, a space and the number of the event, like `A 22`.",
+   "hints": [
+    "Look at the column of the new files. Two lines have something there.",
+    "Of the two that are left, one is a person who does their work. Who is the parent?",
+    "It has no 11, its parent is a program of Office, and its code is in the last column."
+   ],
+   "solution": "`B 4104`. There is no file to send to the antivirus, and no hash to look for. Without the 4104, you would only know that Excel started PowerShell.\n\nIf you meet it alive, do not switch the computer off: the malware is only in the memory. Cut it off from the network, and save the memory first.\n\nD begins in the same way, but it leaves `updater.exe`. A is a normal malware, with its file. And C is a colleague."
+  },
+  {
    "id": "autostart",
    "points": 15,
    "side": "detect",
