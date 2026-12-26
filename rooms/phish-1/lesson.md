@@ -34,7 +34,7 @@ These five arrived in other shops of the street:
 1. To the person who pays, from the real mailbox of a supplier: *from today, please use our new account.*
 2. To four thousand addresses: *your parcel is waiting, pay 1.99 euros.*
 3. To the director of a shop, with her full name and the number of her company: *a court calls you, open the document.*
-4. To Nina: *I liked your talk about shelves on Thursday. Here are my photos of it.* And a link.
+4. To one seller: *I liked your talk about shelves on Thursday. Here are my photos of it.* And a link.
 5. To the same director, and to the whole street: *you have won a telephone!*
 
 [[aim]]
@@ -117,7 +117,7 @@ Be careful with the opposite mistake: `pass` does **not** mean that the email is
 
 ## Now protect your own name
 
-Somebody can also write to Mia in the name of Lantern. So the owner of a domain publishes in the DNS what the others should do with an email that fails DMARC:
+Somebody can also write to a customer in the name of Lantern. So the owner of a domain publishes in the DNS what the others should do with an email that fails DMARC:
 
 | The policy | What the other servers are asked to do |
 |---|---|
