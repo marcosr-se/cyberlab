@@ -95,6 +95,22 @@
       "solution": "```java\nstatic final int LIMIT = 10;\n\n// main\neveryQuarter(failures::clear);\n\n// login\nif (failures.getOrDefault(request.address, 0) >= LIMIT)\n    return Web.page(429, \"Too many times\", \"<p>Wait a quarter of an hour.</p>\");\n…\nfailures.merge(request.address, 1, Integer::sum);\n```\n\nand the line `failures.remove(user)` goes away.\n\n`429 Too Many Requests` is the code for this. With it, the programs of other people also know that they have to wait.\n\nWhen a shop is behind another machine that receives the visitors, all the requests seem to come from **that** machine, and this lock would stop everybody at once. In a real place, try it from two different connections before you go home."
     },
     {
+      "id": "otp",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "HTXH"
+      ],
+      "review": true,
+      "ask": "`T` only happens with TOTP, `H` only with HOTP, `X` with the two. Write the four letters together, in the order of the sentences.\n\n1. Tom's little son has pressed the button of the key ring forty times. Today the shop says no.\n2. Mia comes back from a trip. The clock of her phone was changed by hand, and it is ten minutes slow. No code is good.\n3. Nina types the code in a false page, and the page uses it at once.\n4. Leo writes a code on a paper at nine, and nobody uses it or any other. At six in the evening it still opens.",
+      "hints": [
+        "In which sentences does the clock matter?",
+        "One family counts presses. Its codes do not know what time it is.",
+        "In number 3 the code is good and is used at once, by somebody else. Neither of the two sums looks at the page."
+      ],
+      "solution": "`HTXH`. The key ring is far ahead of the shop: they have to be put in step again. And number 4 is why TOTP is preferred today: a code that nobody has used does not stay alive in a drawer.\n\nNumber 3 is the limit of both. The code does not know where it is written."
+    },
+    {
       "id": "second",
       "points": 30,
       "side": "fix",
@@ -134,6 +150,22 @@
       "side": "detect",
       "model": "One possibility:\n\n*Ring if the same address fails with more than ten* **different names** *in one hour. And ring much louder if, after that, it goes in with one of them.*\n\n- It made one attempt a minute. In a rule of *twenty failures in five minutes*, it never appears.\n- The tablet of Leo fails 144 times a day, and it is always one name. It must not ring.\n- An office can have ten people who fail in one hour, on a Monday. If it is a customer that you know, write it down as normal, with its address.\n\nAgainst somebody who uses many addresses, count the other way round: how many **names** have failed in the whole shop, compared with yesterday at the same hour.",
       "ask": "Write the rule for that person, who goes slowly and makes little noise. What does it count, in how much time, and why would a rule of *many failures* not find it?"
+    },
+    {
+      "id": "vault",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "DEBCA"
+      ],
+      "review": true,
+      "ask": "Which piece of the lesson, `A` to `E`, solves each case or explains it? Write the five letters together, in the order of the sentences.\n\n1. The password of the parcel company is in a message that eleven people have. Tom leaves on Friday.\n2. Nina opens a link in an email. The page of the bank looks perfect, and her manager does nothing.\n3. Leo looks for the manager in a search engine. The first result is an advertisement, with the right logo.\n4. Sara goes for a coffee. On her screen the vault is open.\n5. The company of the manager was robbed. The vaults were encrypted, and the thieves have all the time in the world.",
+      "hints": [
+        "Number 1 is a secret that belongs to a team, and not to a person.",
+        "In number 2 the manager is right. What has it looked at, that Nina has not?",
+        "Number 5 is **Hash Day** again: the file is stolen, and only what is not on a list resists."
+      ],
+      "solution": "`DEBCA`. In number 1, Tom's access goes and the password is changed too, because he has read it. In number 2, Nina must not copy the password by hand *because the manager is broken today*: that is the mistake that the thief is waiting for.\n\nOne box is a risk. But ninety doors with the same key are a bigger one."
     },
     {
       "id": "outside",
