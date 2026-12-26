@@ -129,7 +129,7 @@ Three things show the same numbers, and they are not for the same moment:
 |---|---|---|
 | **dashboard** | you look at it | *how are we now?* |
 | **alert** | it calls you | *somebody has to come* |
-| **report** | it arrives every Monday | *how was the week?*, for Vera |
+| **report** | it arrives every Monday | *how was the week?*, for Vera, the director |
 
 ## Let it warn you
 
@@ -149,7 +149,7 @@ If you want to see it working in Grafana: *Alerting → Alert rules → New aler
 
 ## Two halves of a story
 
-Somebody logs in from outside. It happens every day. Somebody makes a rule that hides emails. That happens too. The same person does the first thing and, four minutes later, the second one: now it is a story.
+Somebody logs in from outside. It happens every day. Somebody makes a rule in their mailbox that hides emails. That happens too. The same person does the first thing and, four minutes later, the second one: now it is a story.
 
 To join events of different places that have something in common, such as a person, an address or a few minutes, is called **correlation**. One machine alone cannot do it, because each half lives in a different file:
 
