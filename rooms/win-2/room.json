@@ -146,6 +146,10 @@
       ],
       "solution": "Compare the two photos again, with the values, and read the requests of each one of those computers. All of them are explained except one. Its only request is about a keyboard with coffee.\n\nIt may be a favour that nobody wrote down. It may be somebody who is preparing something. You do not know, and that is why today you **ask**: first the person of that computer, and then the records of that day. Until somebody answers, put the setting back.\n\nAnd look at the requests that you did accept: *until January*, *until Friday*. The day has passed, and the setting is still there."
     },
+    { "id": "state", "points": 10, "answers": ["2132"], "side": "learn", "review": true,
+      "ask": "What has to happen with each computer? `1` nothing · `2` let the program put it back · `3` change the file **before** 10:30. Write the four numbers together, in the order A, B, C, D.",
+      "hints": ["Compare the two columns first. Where they are the same, there is nothing to do.", "Where they are different, ask which one is right: the file, or the computer?", "In only one line the computer is right and the file is old. If nobody changes the file, the workshop calls at 10:31."],
+      "solution": "**2132.**\n\n- **A** is drift: nobody asked for it. The program puts it back, and somebody asks who did it.\n- **B** is the same in both places.\n- **C** is a good change, made in the wrong place. The file has to say it, for that computer.\n- **D** is probably a computer that was switched off yesterday. This is the beautiful part: you do not have to remember it. When it comes back, the program puts it right." },
     {
       "id": "rule",
       "points": 10,
@@ -162,6 +166,10 @@
       ],
       "solution": "`ACB`. The signature stays the same after an update. The hash needs a new rule for each version, and here there are no versions. And the path does not look at the program, only at where it is.\n\nA path rule is only as good as the permissions of that folder. So the first half of this room and the second one are the same subject."
     },
+    { "id": "lists", "points": 10, "answers": ["BC1"], "side": "learn", "review": true,
+      "ask": "Which programs start, although nobody wants them? And for which computer is an allow list the better idea: `1` the till, which always opens the same three programs, or `2` the laptop of Leo, who tries a new tool every day? Write the letters in order and then the number, together, such as `AD2`.",
+      "hints": ["A hash is one exact file. A name is only a name.", "The list knows version 3.1 and `coins.exe`. What has changed in B and in C? And E is a program of the company.", "B has another hash, and C has another name. For the computer, choose the one where the list never changes."],
+      "solution": "**BC1.** One new version, or one new name, and the block list looks at the wrong thing. The rule by publisher did stop the toolbar, but a new publisher every week would beat it too.\n\nAt the till, an allow list with three programs stops B and C without knowing that they exist. On the laptop of Leo it would ring all day. There, a block list, no administrator rights and a good antivirus are more reasonable." },
     {
       "id": "old",
       "points": 15,

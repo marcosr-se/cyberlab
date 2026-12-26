@@ -222,6 +222,30 @@ Import-Csv requests.csv | Format-List
 
 [[nobody]]
 
+To look once a month is good. But a door that is opened on the 2nd stays open until the photo of the 1st. The next idea is a program that does not only look: every half an hour it compares each computer with a file, and **puts back** what has moved. This is **desired state management**: you do not write *what to do*, you write *how it must be*.
+
+```
+ the file: how it must be ──► compare ──► the same?     nothing
+        ▲                        ▲    ──► different?    put it back, and write it down
+        │                        └──────── again, in 30 minutes
+        └── the only place where a change is made
+```
+
+Group Policy already does a part of this, about every hour and a half. *PowerShell DSC*, *Ansible* and *Puppet* are well-known programs for the rest.
+
+It has one price. If somebody changes a computer by hand, **also with a good reason**, half an hour later the change is gone. So the good changes go into the file first.
+
+At 10:30 the program is going to pass over four computers:
+
+| | In the file | On the computer | What the book says |
+|---|---|---|---|
+| **A** | remote desktop: off | on | nothing |
+| **B** | firewall: on | on | nothing |
+| **C** | screen lock: 10 minutes | 30 minutes | approved this morning: the screen of the workshop needs 30, for always |
+| **D** | SMBv1: off, since yesterday | on | it was switched off yesterday |
+
+[[state]]
+
 ## A guard who was told to look away
 
 **Microsoft Defender** is the antivirus that comes with Windows. It has three parts that an audit always looks at:
@@ -276,6 +300,33 @@ And how do you say *ours*? There are three ways:
 | **the path**: where it is | *he was inside, so he must work here* | it goes on working |
 
 The path is the easiest one, and the weak one: it does not look at the program at all. If inside an allowed folder there is **one** place where everybody can write, whatever somebody puts there is *ours*. You have just closed two folders like that.
+
+Until now, *ours* is an **allow list**: nothing starts, except what is on it. The opposite is a **block list** (or *deny list*): everything starts, except what is on it.
+
+| | Block list | Allow list |
+|---|---|---|
+| Something new, that nobody knows | **starts** | does not start |
+| Work to begin | five minutes | weeks of audit |
+| When it is wrong | you do not notice | the telephone rings |
+| It is enough when | you know exactly what you do not want, and the computer needs freedom | the computer always does the same: a till, a server |
+
+Many companies use both. Windows itself brings a block list, with drivers that have known flaws.
+
+This is a small block list of Lantern, and what tried to start in the workshop last week:
+
+```
+BLOCKED    the hash of  freegame 3.1
+           the name     coins.exe
+           the publisher  Cheap Toolbar Inc
+
+A   freegame 3.1
+B   freegame 3.2                              it came out on Thursday
+C   notes.exe                                 it is coins.exe, with another name
+D   toolbar.exe, signed by Cheap Toolbar Inc
+E   labels.exe, signed by Lantern
+```
+
+[[lists]]
 
 Here you also start in audit. AppLocker writes **8003** for what it would have stopped, and **8004** for what it stopped.
 
@@ -362,7 +413,7 @@ You have an exception with the name of a server. In thirty days it has to be gon
 
 ## What you can do now
 
-You can say what somebody can really do in a shared folder, and find a service that anybody could change. You can compare a company with how it must be, and with how it was last month. And you can switch an old thing off without the telephone ringing, because you asked first who used it.
+You can say what somebody can really do in a shared folder, and find a service that anybody could change. You can compare a company with how it must be, and with how it was last month, and let a program put it back. You know when a block list is enough, and when it is not. And you can switch an old thing off without the telephone ringing, because you asked first who used it.
 
 Question nine now has a better answer than *yes*: a list, a date, and two exceptions with a name.
 
