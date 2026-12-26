@@ -103,6 +103,30 @@ A good login of type 10, at night and from outside, is one of the most interesti
 
 [[clear]]
 
+## A page torn out
+
+You have found a 1102. It is the clumsy way of doing it: the whole log is gone, and there is a line that says so. **Log manipulation** has quieter ways: to stop the service that writes, or to take out only some lines. Then what you see is a hole, the **missing logs** of the exams.
+
+But not every hole is an attack. A computer that is switched off does not write either. Two more numbers help you:
+
+| Id | What happened |
+|---|---|
+| **1100** | the service that writes the log has stopped. It also happens each time that Windows shuts down normally |
+| **4608** | Windows is starting |
+
+And the best witness is the copy that you send to another place, because the attacker cannot reach it so easily. If the computer says *nothing happened*, and the copy has two hundred lines of that same hour, somebody is lying.
+
+This is one night in four computers:
+
+| | Its own log | The copy, in another place |
+|---|---|---|
+| **A** `PC-03` | `1100` at 19:05, nothing all night, `4608` at 08:10 | the same |
+| **B** `FILES` | nothing from 21:40 to 22:15, and no 1100 | 214 events between 21:40 and 22:15 |
+| **C** `REMOTE` | its first line is of 22:31, and it is a `1102` | everything since January, up to 22:31 and after |
+| **D** `PC-09` | about 300 events each hour, as always | the same |
+
+[[hole]]
+
 ## Who started that program?
 
 Event 4688 has the program that started (`Process`) and the one that started it (`Parent`). That relationship says a lot:
@@ -128,6 +152,32 @@ A real one is long, and the screen cuts it into several lines. Copy all of them:
 
 [[word]]
 
+## Who has locked Mia out?
+
+One more number, and this one rings the telephone of the help desk every Monday. Many companies lock an account after some failures, for example ten. It is called an **account lockout**, and Windows writes it with the number **4740**: which account, and **from which computer** the last failure came (*Caller Computer Name*).
+
+It stops whoever is guessing. It also stops the owner of the account, and most of the time there is no attacker at all. So do not only unlock it. Ask how it happened:
+
+| What you see | What it usually is |
+|---|---|
+| one account, once, from its own computer in the morning | a person with tired fingers |
+| one account, again and again, a short time after it is unlocked. It began when the password changed | a telephone that keeps the **old password**, and tries it alone |
+| an account of a program, always at the same hour | a task with the old password inside |
+| many accounts in a few minutes, from one strange place | somebody guessing, or somebody who wants to leave everybody outside |
+
+A telephone does not appear with its name. It asks the server of the mail, so the 4740 says the name of **that server**. The next step is the log of the mail, to see which device it was.
+
+These are the 4740 of another week:
+
+| | Account | When | From which computer |
+|---|---|---|---|
+| **A** | `nina` | Monday, 09:02 | `PC-04`, which is hers |
+| **B** | `leo`, `sara`, `omar`, `rosa`, `ivan` | Tuesday, from 03:10 to 03:14 | `KIOSK-2`, the screen of the entrance |
+| **C** | `mia` | Friday 17:20, 17:51, 18:22, 18:53 and all the weekend | `MAIL`. She changed her password on Friday at 17:00 |
+| **D** | `backup-svc` | every day at 02:00 | `FILES` |
+
+[[lockout]]
+
 ## Rules for tomorrow
 
 You have found two attacks by hand. In **Rules That Catch** you learnt what a good rule needs: it finds the attack, and it is quiet on a normal day. This time, plain words are enough.
@@ -136,7 +186,7 @@ You have found two attacks by hand. In **Rules That Catch** you learnt what a go
 
 ## What you can do now
 
-You know the numbers that matter, you can tell brute force from spraying, and you can follow an attacker through a Windows network with a few questions.
+You know the numbers that matter, you can tell brute force from spraying and an attack from an old password, you can find a hole in a log, and you can follow an attacker through a Windows network with a few questions.
 
 Learn the six numbers of the first table by heart. They come up in almost every interview for a defence job.
 
