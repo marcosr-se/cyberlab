@@ -35,7 +35,7 @@ Before you cut the network, a list that you will hear all your life: the **OSI m
 
 The last column is the shorter list, the one with which the internet was really built: the **TCP/IP model**, with four layers. It puts 5, 6 and 7 together, and also 1 and 2. When somebody says *layer 7*, they are counting with OSI.
 
-It is of use for one thing: to say *where*. *The firewall works on 3 and 4. The one that reads the pages works on 7. This problem is on 1: it is unplugged.*
+The seven floors are of use for one thing: to say *where*. *The firewall works on 3 and 4. The one that reads the pages works on 7. This problem is on 1: it is unplugged.*
 
 [[layers]]
 
@@ -50,6 +50,8 @@ There is a stronger way, **physical segmentation**: other cables and other switc
 | to change it | a line in the switch | a person with a ladder |
 | what can go wrong | one mistake in one switch joins two zones | somebody has to plug in a cable |
 | for | almost everything in an office | what can hurt people, or must never meet the rest |
+
+These are the zones of Lantern:
 
 ```
    internet ──► [ firewall ] ──► dmz       the shop, which everybody can visit
@@ -93,7 +95,7 @@ The next step is a wall around **each machine**, or each program, with its own s
 
 ## Fewer doors, less behind them
 
-The website of Lantern had five open doors in January: the shop (443), an old copy of it (8080), the machine itself (22), a panel (9000) and an FTP that nobody remembered (21). Now the street sees one, 443. You did this in **Talking to Machines**: all the points where somebody can try to come in are the **attack surface**.
+The website of Lantern had five open doors in January: the shop (443), an old copy of it (8080), the machine itself (22), a panel (9000) and an FTP that nobody remembered (21). Now the street sees one, 443. All the points where somebody can try to come in are the **attack surface**, and Ada has made it smaller, as you did in **Talking to Machines**.
 
 There are three ideas here, and they answer three questions:
 
@@ -145,7 +147,7 @@ The way out has two different cards. That cannot be.
 
 The switches have a guard for this, *dynamic ARP inspection*, which is almost always switched off.
 
-And what do they do there? Often they only listen, which is called **sniffing**: reading the messages that go by. In an open Wi-Fi they do not even have to be in the middle, because the radio reaches everybody. What they get depends on the protocol:
+And what do they do there? Often they only listen, which is called **sniffing**: reading the messages that go by. In a Wi-Fi without a password they do not even have to be in the middle, because the radio reaches everybody. What they get depends on the protocol:
 
 | They read everything | Its brother, encrypted |
 |---|---|
@@ -182,7 +184,7 @@ cat our-wifi.txt
 
 [[twin]]
 
-The evil twin copies your name. A **rogue access point** is any one that nobody allowed, such as the cheap one that somebody of the office plugs in *because the signal is bad*. It is a door to your network, without a lock.
+The exam calls each aerial an *access point*. The evil twin copies your name. A **rogue access point** is any one in your building that nobody allowed, such as the cheap one that somebody of the office plugs in *because the signal is bad*. It is a door to your network, without a lock.
 
 You found it with a list. At three in the morning a **WIPS** does it (*Wireless Intrusion Prevention System*): its sensors listen to the radio, compare with the list of our aerials, and **cut**. They throw the phones off the false network, or close the socket where it is plugged in. If it only warns, it is a *WIDS*, with a D for *detection*. And the Wi-Fi of the café is strange, but it is not yours: cutting that one is against the law in many countries.
 
