@@ -149,6 +149,7 @@ const bar = (done, total, text) => h("span", { class: "track", role: "img", "ari
 function certsPage() {
   return h("div", { class: "page" }, h("h1", {}, "Certifications"),
     h("p", { class: "soft" }, "What the official programme of each exam asks for, and the rooms where you learn it. Compared point by point on ", new Date(certs.checked).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }), "."),
+    h("p", { class: "soft" }, "Cyberlab is an independent project. None of these organizations has made it, reviewed it or approved it, and the names of the exams are theirs."),
     certs.groups.map((g) => h("section", {}, h("h2", {}, g.title), h("ul", { class: "rows" }, g.certs.map((c) => {
       const p = points(c), n = p.filter(learned).length, text = `${n} of ${p.length} points learned`;
       return h("li", {}, h("div", {}, h("b", {}, h("a", { href: `#/certs/${c.id}` }, c.name)), h("small", {}, `${c.by} · ${c.format}`), bar(n, p.length, text)), h("span", { class: "soft count" }, `${n} of ${p.length}`));
@@ -158,7 +159,7 @@ function certsPage() {
 function certPage(c) {
   const p = points(c), later = p.filter((x) => !built(x)).length;
   return h("div", { class: "page" }, h("p", {}, h("a", { href: "#/certs" }, "All certifications")), h("h1", {}, c.name),
-    h("p", { class: "soft" }, [c.by, c.code, c.format].filter(Boolean).join(" · "), ". ", h("a", { href: c.url, target: "_blank", rel: "noreferrer" }, "Official page")),
+    h("p", { class: "soft" }, [c.by, c.code, c.format].filter(Boolean).join(" · "), ". ", h("a", { href: c.url, target: "_blank", rel: "noreferrer" }, "Official page"), c.samples && [" · ", h("a", { href: c.samples, target: "_blank", rel: "noreferrer" }, "Official sample questions")]),
     bar(p.filter(learned).length, p.length, `${p.filter(learned).length} of ${p.length} points learned`),
     h("p", {}, `You have learned ${p.filter(learned).length} of its ${p.length} points.${later ? ` ${later} still wait for a room that is not built yet.` : ""}`),
     c.id === "secplus" && h("p", { class: "go" }, h("a", { class: "button primary", href: "#/test" }, "Timed test")),
@@ -191,7 +192,11 @@ function testPage(n = 0) {
         h("p", {}, w.chosen ? ["You said ", h("s", {}, w.chosen), ". "] : "You left it empty. ", "It was ", h("strong", {}, w.right), "."), h("p", { class: "soft" }, w.why, " ", h("a", { href: `#/room/${w.room}` }, find(w.room).title)))))));
   } else add(h("p", {}, `${test.domains.reduce((a, d) => a + d[2], 0)} questions in ${test.minutes} minutes, like the ${test.code}, and with the weight that each domain has there. They come from ${test.questions}, so the next one will be different.`),
     h("ul", {}, h("li", {}, "The clock does not stop, even if you close the page."), h("li", {}, "A mistake does not take points away: leave nothing empty."), h("li", {}, "The real exam also has small simulations. For those you have the machines.")),
-    h("p", {}, "First, the room ", h("a", { href: "#/room/exam-1" }, find("exam-1").title), "."), h("p", { class: "go" }, start));
+    h("p", {}, "First, the room ", h("a", { href: "#/room/exam-1" }, find("exam-1").title), "."),
+    h("p", {}, h("b", {}, "Before you start. "), "An AI wrote these questions for Cyberlab. They do not come from the real exam, and CompTIA has not reviewed or approved them. ",
+      h("a", { href: "https://www.comptia.org/en-us/resources/test-policies/unauthorized-training-materials/", target: "_blank", rel: "noreferrer" }, "Its rules"), " do not authorize practice questions made with AI, and it can punish people who study with real ones. If you prefer to be safe, use only its ",
+      h("a", { href: certs.groups.flatMap((g) => g.certs).find((c) => c.id === "secplus").samples, target: "_blank", rel: "noreferrer" }, "official sample questions"), "."),
+    h("p", { class: "go" }, start));
   if (test.past.length > 1) add(h("p", { class: "soft" }, "Your tests: ", test.past.map((r) => `${percent(r)} %`).join(" · ")));
   return intro;
 }

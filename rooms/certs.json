@@ -20,7 +20,7 @@
     ["5.3 Incident response", "ir-1"],
     ["5.4 Protecting the assets", "endpoint-1 grc-2"],
     ["5.5 Security testing", "method-1 vuln-1"] ] },
-  { "id": "secplus", "name": "Security+", "by": "CompTIA", "code": "SY0-801", "url": "https://www.comptia.org/en-us/certifications/security/v8/", "format": "90 questions at most in 90 minutes", "besides": "It asks for exact names. Read the list of acronyms of its official document in the last two weeks.", "points": [
+  { "id": "secplus", "name": "Security+", "by": "CompTIA", "code": "SY0-801", "url": "https://www.comptia.org/en-us/certifications/security/v8/", "samples": "https://www.comptia.org/en-gb/certifications/security/v8/practice-questions/", "format": "90 questions at most in 90 minutes", "besides": "It asks for exact names. Read the list of acronyms of its official document in the last two weeks.", "points": [
     ["1.1 Security concepts and controls", "rules harden-1 grc-1 grc-2 exam-1"],
     ["1.2 Change management", "vuln-1 grc-2"],
     ["1.3 Cryptography", "crypto-1 pass-1 crypto-2"],
@@ -110,7 +110,7 @@
     ["Attacking Active Directory Authentication", "out-ad"],
     ["Lateral Movement in Active Directory", "out-ad"],
     ["The exam day", "gate-3 cap-1 mock-1 out-exam"] ] },
-  { "id": "pentestplus", "name": "PenTest+", "by": "CompTIA", "code": "PT0-003", "url": "https://www.comptia.org/en-us/certifications/pentest/", "format": "90 questions at most in 165 minutes", "besides": "If you go for CPTS or OSCP+, you do not need this one.", "points": [
+  { "id": "pentestplus", "name": "PenTest+", "by": "CompTIA", "code": "PT0-003", "url": "https://www.comptia.org/en-us/certifications/pentest/", "samples": "https://www.comptia.org/en-gb/certifications/pentest/practice-questions/", "format": "90 questions at most in 165 minutes", "besides": "If you go for CPTS or OSCP+, you do not need this one.", "points": [
     ["Engagement management", "method-1 report-1 grc-1"],
     ["Reconnaissance and enumeration", "recon-1 recon-2 enum-1 py-2 services-2"],
     ["Vulnerability discovery and analysis", "vuln-1 pipeline-1 out-exploits scan-1"],
@@ -197,7 +197,7 @@
     ["Alert triage", "soc-1 case-1"],
     ["Writing the report of a case", "soc-1 ir-1 gate-4 case-1 cap-2"],
     ["The way an analyst thinks", "soc-1 hunt-1 case-1"] ] },
-  { "id": "cysa", "name": "CySA+", "by": "CompTIA", "code": "CS0-004", "url": "https://www.comptia.org/en-us/certifications/cybersecurity-analyst/v4/", "format": "85 questions at most in 165 minutes", "besides": "It goes well after Security+, if you look for work in a SOC.", "points": [
+  { "id": "cysa", "name": "CySA+", "by": "CompTIA", "code": "CS0-004", "url": "https://www.comptia.org/en-us/certifications/cybersecurity-analyst/v4/", "samples": "https://www.comptia.org/en-gb/certifications/cybersecurity-analyst/v4/practice-questions/", "format": "85 questions at most in 165 minutes", "besides": "It goes well after Security+, if you look for work in a SOC.", "points": [
     ["Systems and networks", "arch-1 iam-1 cloud-1 m365-1 arch-2"],
     ["Signs of malicious activity and tools", "logs-1 siem-1 pcap-1 winlog-1 endpoint-1 winlog-2 zeek-1 mal-2"],
     ["Threat intelligence and hunting", "threats-1 hunt-1"],
