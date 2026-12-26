@@ -43,13 +43,61 @@ In **Thinking Before Coding** you made a page with the threats of one program. A
 | The computer that sells burns, and nobody can buy for a week | 1 x 3 = 3 | reduce | a copy each night, in another building | Carla | 29 January | the last time that we recovered a real file |
 | Somebody parks in front of the door, and the van is late | 3 x 1 = 3 | accept | nothing | Vera | – | – |
 
-You know the two numbers, likelihood and damage from 1 to 3, and the four answers: avoid, reduce, transfer and accept. Three columns are new, and they are the important ones:
+L is the likelihood and D the damage, from 1 to 3. There are four answers: **avoid** (we stop doing it), **reduce** (a control), **transfer** (an insurance pays a part) and **accept** (we live with it, and somebody signs). These three columns are the important ones:
 
 - **Who.** One person, with a name. *The team* is nobody.
 - **Until.** A date. Without it, a risk lives in the table for ever.
 - **Evidence.** How will we know that it is done, and that it is still done in June?
 
 [[register]]
+
+## The wheel does not stop
+
+A register that is written once is a photo of last year. The work is a circle, the **risk management lifecycle**:
+
+```
+   ┌─► IDENTIFY ───► ASSESS ─────► TREAT ──────► MONITOR ──┐
+   │   what could    how likely,   one of the    is it     │
+   │   happen?       how bad?      four answers  still so? │
+   └───────────────────────────────────────────────────────┘
+      again: each quarter, after a big change, after an incident
+```
+
+The last line is the **review**. And everybody whom the risk touches is a **stakeholder**, with a different part:
+
+| | Who | With the computer that sells |
+|---|---|---|
+| **is asked** | whoever does the work, and knows what really happens | Carla, who makes the copies |
+| **decides** | the owner of the risk, with a budget | Vera |
+| **is told** | whoever has to live with it | the people who answer the telephone |
+
+What is left after the controls is the **residual risk**, and it is never zero. Ada cannot accept it alone: Vera signs. That is **management oversight**: the directors do not repair anything, but they look at the numbers, ask, and answer for what they accepted.
+
+## The number that warns you
+
+Every Monday Ada has these four numbers:
+
+| | Number | This week | The line |
+|---|---|---|---|
+| **A** | visits to the shop | 41,000 | goal: 40,000 |
+| **B** | repairs finished on their date | 96 % | goal: 95 % |
+| **C** | serious flaws open for more than 30 days | 7 | call Vera at 5 |
+| **D** | laptops without updates for a month | 2 | call Vera at 4 |
+
+They are of two families:
+
+- **KPI**, *key performance indicator*: **are we doing our work well?** It has a goal that you want to reach.
+- **KRI**, *key risk indicator*: **is the danger growing?** It has a **threshold**, a line. Crossing it makes somebody act *before* the bad day.
+
+And numbers are shown in three ways:
+
+| | Who reads it | When | What it is |
+|---|---|---|---|
+| **Dashboard** | Ada and her team | all day | a screen that changes by itself |
+| **Score card** | whoever leads each department | each month | goal, result, and a colour |
+| **Report** | Vera and the directors | each quarter, or after something serious | what it means, in words, and what they have to decide |
+
+[[kri]]
 
 ## Evidence: show me
 
@@ -255,13 +303,32 @@ One company can have several at the same time. And a contract can ask for more t
 
 [[touch]]
 
+## And if we do not?
+
+*What can they do to us?*, asks Vera. *A fine?* Not doing what a rule asks is called **non-compliance**, and it is paid in six ways:
+
+| Consequence | Who does it | Example |
+|---|---|---|
+| **Fine** | an authority, and it is money | GDPR: for not telling a breach, up to 10 million euros or 2 % of the sales in the whole world in a year. For breaking the principles of article 5, up to **20 million or 4 %**. For a company, the limit is the higher one |
+| **Sanction** | an authority too: it limits or **forbids** | *You may not use that data until this is repaired* |
+| **Loss of license** | whoever gave the permission to work | a bank or a clinic without its permission has to close |
+| **Contractual** | the other company, with the contract in its hand | a penalty for each day, the end of the contract, or no more payments with cards |
+| **Legal** | a judge | Elena asks for money for the harm. A director may have to answer too |
+| **Reputational damage** | nobody, and everybody | the customers buy their lamps in another place |
+
+In many books *sanction* is any punishment of an authority, the fine too. When you see the two together, the fine is the **money**, and the sanction is what you **may no longer do**.
+
+The last one has no limit written in any law, and it can cost more than the fine.
+
+[[price]]
+
 ## Where it was checked
 
 All of this was read on 24 December 2026 in these places. When you need a date for something serious, go there, and not to a blog.
 
 | What | Where |
 |---|---|
-| GDPR, NIS2 and CRA, the texts | EUR-Lex: 2016/679 (articles 4, 5, 33 and 34), 2022/2555 (2, 3 and 23) and 2024/2847 (14 and 71) |
+| GDPR, NIS2 and CRA, the texts | EUR-Lex: 2016/679 (articles 4, 5, 33, 34, 58, 82 and 83), 2022/2555 (2, 3 and 23) and 2024/2847 (14 and 71) |
 | how the 72 hours are counted | the guide of the AEPD about breaches, and the guidelines 9/2022 of the EDPB, the board of all the European authorities. They send you to Regulation 1182/71 (article 3) |
 | ENS | BOE-A-2022-7191 (articles 2, 31, 38 and 40, and annex I) |
 | Spain and NIS2 | the European Commission, note of 8 July 2026, and the BOE: the search of new laws, and the page of the Royal Decree-law 12/2018 |
@@ -270,6 +337,6 @@ All of this was read on 24 December 2026 in these places. When you need a date f
 
 ## What you can do now
 
-You can turn a flaw into a line that a director understands, and say what would prove that it is repaired. When something happens, you know which clock starts, at what time, and who has to know. And if you do not remember an article, you know where to look.
+You can turn a flaw into a line that a director understands, choose the number that warns before the bad day, and say what would prove that it is repaired. When something happens, you know which clock starts, at what time, and who has to know. And if you do not remember an article, you know where to look.
 
-Write your five lines in the notebook. The papers go on in **The Paper That Works**: changes, suppliers, money and people. And there are two halves of this room in others. In **The Worst Morning** the clock is running, and the attacker is still inside. In **Security in the Pipeline**, a computer makes the evidence for you, on every change of the code.
+Write your five lines in the notebook. The papers go on in **The Paper That Works**: policies, money, courses and ethics. And there are two halves of this room in others. In **The Worst Morning** the clock is running, and the attacker is still inside. In **Security in the Pipeline**, a computer makes the evidence for you, on every change of the code.
