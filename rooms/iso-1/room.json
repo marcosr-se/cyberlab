@@ -1,5 +1,5 @@
 {
-  "about": "An auditor at the door: what a certificate covers, the statement of applicability, findings, six frameworks, DORA and the law of AI.",
+  "about": "An auditor at the door: who sends each one, what a certificate covers, the statement of applicability, how to test what people say, findings, six frameworks, DORA and the law of AI.",
   "tasks": [
     {
       "id": "scope",
@@ -16,6 +16,26 @@
         "An audit is not a test of intrusion either."
       ],
       "solution": "**C**, nothing. The certificate is real, and it talks about something else. Ask for the scope before you ask for the logo, and then: *and who audits the servers?*"
+    },
+    {
+      "id": "visit",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "SAIXE",
+        "S A I X E",
+        "S,A,I,X,E",
+        "S, A, I, X, E",
+        "S-A-I-X-E"
+      ],
+      "review": true,
+      "ask": "Five people look at something this year. What is each one? `S` self-assessment, `I` internal audit, `A` external assessment, `E` independent external audit, `X` examination. Write the five letters together.\n\n1. Ada takes a list of 56 tasks and marks, alone, which ones she has done.\n2. Vera pays an expert for a week. He leaves twelve pieces of advice, and nobody passes or fails.\n3. A colleague from accounts looks at how Ada closes the accounts of the people who leave, and writes what she finds for Vera.\n4. The supervisor of the banks arrives at the bank that is a customer of Lantern. The bank did not choose the day.\n5. Irene compares the office with ISO 27001, and at the end there is a certificate or there is not.",
+      "hints": [
+        "Begin with who looks: the same person who does the work, somebody of the house, or somebody from outside?",
+        "The first and the third are from inside. Only one of them looks at the work of **another** person.",
+        "The other three come from outside: one gives advice, one gives a result, and one is an authority that nobody invited."
+      ],
+      "solution": "`SAIXE`. The word that you use promises something. If Vera writes to the hotels *we have been audited*, and it was number 2, it is not true: it was an assessment. And number 1 is a very good way to begin, as long as nobody sells it as more."
     },
     {
       "id": "soa",
@@ -51,6 +71,26 @@
         "Look at 3, 6 and 8. The last one, slowly: from 18:00 to 18:45 of the next day."
       ],
       "solution": "**3**: number 3 (almost two days), number 6 (more than five weeks) and number 8 (24 hours and 45 minutes).\n\nThe eighth is only 45 minutes, and it counts too. You do not decide whether the rule is good: you look at whether it is followed. If 24 hours are too few, the company can change the rule. What it cannot do is have one and do another thing."
+    },
+    {
+      "id": "tests",
+      "points": 15,
+      "side": "detect",
+      "answers": [
+        "IAFBS",
+        "I A F B S",
+        "I,A,F,B,S",
+        "I, A, F, B, S",
+        "I-A-F-B-S"
+      ],
+      "review": true,
+      "ask": "Irene wants to know more things. What is she using each time? `S` sampling, `A` assertion, `I` interview, `F` functional testing, `B` behavioral testing. Write the five letters together.\n\n1. She asks the person who opens the door in the morning: *tell me what you did today, step by step*.\n2. She keeps a page signed by Vera: *all our laptops are encrypted*.\n3. She asks Ada to plug in a laptop that is not on the list. The network has to refuse it.\n4. During a week, somebody counts how many people let in a stranger who carries two coffees.\n5. Of 900 invoices, she chooses 12 and asks who approved them.",
+      "hints": [
+        "In two of them there are only words: one is said, and the other is signed.",
+        "In another one, she looks at a few of many.",
+        "The two that are left: in one, a control is made to act once, on purpose. In the other, people do what they do every day."
+      ],
+      "solution": "`IAFBS`. Now put them together. Number 2 says *all*. So she does not file it and go home: she chooses eight laptops and looks at them. An assertion is where the work of the auditor **begins**."
     },
     {
       "id": "finding",
