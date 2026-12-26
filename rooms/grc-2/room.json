@@ -1,5 +1,5 @@
 {
-  "about": "Policies, changes, suppliers, money and people: the papers that make things happen also when the good person is on holiday.",
+  "about": "Policies, controls in layers, money, audits, courses and ethics: the papers and the habits that make things happen also when the good person is on holiday.",
   "tasks": [
     {
       "id": "papers",
@@ -16,6 +16,26 @@
         "The last one could be done by somebody who has never done it, step by step."
       ],
       "solution": "`PSGR`. The first one is a wish that will still be true in ten years. The second one has a number that somebody can check. The third one is advice, and the fourth one is a recipe."
+    },
+    {
+      "id": "drawer",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "CAEBFD",
+        "C A E B F D",
+        "C,A,E,B,F,D",
+        "C, A, E, B, F, D",
+        "C-A-E-B-F-D"
+      ],
+      "review": true,
+      "ask": "Which paper does each person need? Write the six letters together, in the order of the sentences.\n\n1. Three in the morning. Ada wants to disconnect the shop, and does not know if she may do it without waking Vera.\n2. A visitor took a photo of a table: on it there was the list of salaries, and nobody was sitting there.\n3. Ada installs a new database, and wants to know which value to put in each line so that it is safe.\n4. Mia asks how long Lantern keeps her address.\n5. Lantern is going to build its second website. Leo does not want to begin with an empty sheet.\n6. Leo is going to sign the updates, and an old example uses SHA-1.\n\n`A` clean desk policy · `B` privacy policy · `C` incident response policy · `D` encryption standard · `E` implementation guide · `F` reference architecture",
+      "hints": [
+        "For each one: does the paper speak to people of the company, to a customer, or about a machine?",
+        "Two of them come from outside. One is about one product, line by line. The other one is a drawing of the whole.",
+        "The first one asks *who is in charge?*, and the last one asks *which algorithm?*"
+      ],
+      "solution": "`CAEBFD`. The two that people mix are the third and the fifth: the **implementation guide** takes you by the hand with **one product**, and the **reference architecture** shows how all the pieces fit, before you buy any of them.\n\nAnd in the first one, the *policy* says that Ada may do it. The *plan* says how."
     },
     {
       "id": "controls",
@@ -106,6 +126,46 @@
       "side": "learn",
       "ask": "Vera looks at the table and says: *9 % still click. This has been useless.* What do you answer? And which number of the table would you put on the wall?",
       "model": "Vera, the 9 % will never be zero. In a company of a hundred people it means nine, and an attacker needs only one. So we cannot live from nobody clicking.\n\nLook at the other two lines. In January, if somebody clicked at nine, we knew it after midday. Now somebody tells us in six minutes, and almost half of the people do it. In six minutes I can delete that email from the other mailboxes and close the session of whoever has clicked. In three hours, I arrive for the funeral.\n\nI would put on the wall the **time until the first one tells**. And I would thank whoever did it, by name, if they like it. Never the list of the ones who clicked: if we do that, next time nobody will tell us anything.\n\n(Did you see that the best number has to do with the ones who help, and not with the ones who fall?)"
+    },
+    {
+      "id": "course",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "ABDCE",
+        "A B D C E",
+        "A,B,D,C,E",
+        "A, B, D, C, E",
+        "A-B-D-C-E"
+      ],
+      "review": true,
+      "ask": "Choose how to teach each one. Write the five letters together, in the order of the sentences.\n\n1. An auditor asks who has finished the compulsory course on bank cards, and on which day.\n2. Vera signs the big payments, and there are calls going round with false voices of directors.\n3. It is Tuesday, 11:10. Tom has to send a file with a password now, and does not remember how it is done.\n4. This morning three people have received the same false message from *the post office*. The fourteen have to know before lunch.\n5. Nina wrote her password in the practice email of ten minutes ago.\n\n`A` LMS · `B` one-to-one · `C` one-to-many · `D` self-service portal · `E` corrective lesson",
+      "hints": [
+        "Which one keeps a list with names and dates?",
+        "One person with a lot of power, one person with a doubt, and one person who has just made a mistake: three different ways.",
+        "The same news for everybody, today: it does not matter if the attention is not perfect."
+      ],
+      "solution": "`ABDCE`. The LMS is the memory: without its list, the course did not happen for an auditor. Vera deserves half an hour alone, with her own cases. Tom looks for it himself. The news goes to everybody at once.\n\nAnd Nina gets five minutes **today**, in private, and with a *thank you* if it was she who told it."
+    },
+    {
+      "id": "canons",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "2143",
+        "2 1 4 3",
+        "2,1,4,3",
+        "2, 1, 4, 3",
+        "2-1-4-3"
+      ],
+      "review": true,
+      "ask": "You have a certificate of ISC2. Which canon speaks loudest in each story? If two pull in different directions, write the one that wins. Write the four numbers together, in the order of the stories.\n\n1. Yesterday you deleted a folder of a customer by mistake. Nobody has noticed. You think of saying nothing.\n2. A maker of heaters pays you to look at its app. You find that a stranger can turn the heat to the maximum at night, and there have already been two fires. The maker says: *you work for us, so silence*.\n3. One Saturday a month you teach people who are starting, for free.\n4. A customer wants you to check a system that you have never seen. You say so before you accept, and you bring somebody who knows it.",
+      "hints": [
+        "Read the four canons again: society, honesty, the one who pays, the profession.",
+        "In the second story, two canons pull. What comes first, the customer or the people who sleep beside the heater?",
+        "One of them is about doing your work well for the one who pays: it is the story where you know your own limits."
+      ],
+      "solution": "`2143`.\n\n1. **Honestly** and **responsibly**. You say it today, while there is still a copy.\n2. The maker is your *principal*, and that is canon 3. The people beside the heater are canon **1**, and it wins. That does not mean putting the flaw in a newspaper tonight. It means that silence is not possible: you insist in writing, and you look for advice and for the right authority.\n3. You help the **profession** to grow.\n4. *Diligent and competent*: to say *I do not know this one* is also good service."
     },
     {
       "id": "page",
