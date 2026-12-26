@@ -171,7 +171,7 @@ Ada takes a pencil and goes through the room piece by piece. For each one she as
 | one whole server | a **cluster**: several machines that work as one. *Active-active*, all of them work; *active-passive*, one waits | the change to the other one is called **failover** |
 | nothing: too many customers come | **autoscaling**, in the cloud: machines are added, and taken away afterwards | put a maximum, or the invoice has none |
 | the cloud provider | **multicloud**: two providers | twice the work, and people who know both |
-| a model of server that is not sold any more | **virtualization**: a virtual machine is a computer made of files, and it starts on any hardware | its **snapshot**, a photo to go back to, lives on the same disk. It is not a copy |
+| a model of server that is not sold any more | **virtualization**: a virtual machine is a computer made of files, and it starts on almost any hardware | its **snapshot**, a photo to go back to, lives on the same disk. It is not a copy |
 
 One danger is left: that **the same thing** kills all of them. Ten disks from the same box can fail in the same month. One flaw stops every server with the same system. So you mix: **hardware** from different batches, **platforms** (Linux and Windows, for example), and **vendors**. It costs more, and somebody has to know both.
 
