@@ -177,7 +177,7 @@ A program normally has the account of its parent. When a small account ends up w
 | | Example |
 |---|---|
 | **vertical**: up | the account of the printer becomes `root` |
-| **horizontal**: to the side | a customer reads the invoice of another customer, as in **Not Your Invoice** |
+| **horizontal**: to the side | a customer reads the invoice of another customer (**Not Your Invoice**) |
 
 Some steps up are normal. `systemd` and `cron` were `root` from the beginning, so their children are too. `passwd` goes up for a moment to change your password. And with `sudo`, the people on a list may do it. At Lantern the list has one name: Ada.
 
