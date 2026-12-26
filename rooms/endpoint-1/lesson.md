@@ -105,6 +105,26 @@ It asks you to write `YES`. Look twice at the name before you do: there is no wa
 
 Then write it down: which device, which day, how, and who. In an audit, what is not written was not done.
 
+## Five steps in the life of a laptop
+
+Why was the laptop of Nina not encrypted? Because it was bought in a hurry, on a Saturday, and it never went through the hands of Leo. A device has a life, and each step can spoil the next ones. It is called the **asset management life cycle**:
+
+```
+  PLAN ───► BUY ───► HAND OVER ───► LOOK AFTER ───► RETIRE
+   ▲                                                  │
+   └──────────────────────────────────────────────────┘
+```
+
+| Step | What is decided | If nobody does it |
+|---|---|---|
+| **plan** (*planning and scoping*) | who needs it and for what, how many, with how much money, until which year its maker repairs it, and what it must have: an encrypted disk, a PIN | a cheap one, whose repairs end in March |
+| **buy** (*acquisition*, *procurement*) | a model from the approved list, and a seller that you trust: the box passes through many hands before yours, the **supply chain** | a copy, or a used one with a surprise inside |
+| **hand over** | prepare it, and write who has it | it is not in the inventory |
+| **look after** | updates, repairs, and who has it **now** | the one in the drawer |
+| **retire** | clear, purge or destroy, and the paper | your customers are sold with it |
+
+Sometimes somebody pays with their own card and tells nobody. Then the first three steps disappear. What works in your company and is on no list is called **shadow IT**.
+
 ## What watches while you work
 
 Encryption protects a laptop that somebody has lost. For one that somebody is using there are two programs, and people mix them up:
@@ -128,6 +148,23 @@ When you decide that it is serious, you **isolate** the computer: it stays switc
 
 [[isolate]]
 
+## What one laptop cannot see
+
+An EDR watches one computer. This is a morning of Tom, told by four programs that do not talk to each other:
+
+| Who saw it | What it saw |
+|---|---|
+| the email | 09:02, a link to a page that copies the one of the mail |
+| the laptop | 09:04, the browser opens a page. Normal |
+| the cloud | 09:11, the account of Tom comes in from another country |
+| the network | 09:20, that same account comes in by the VPN, and asks for every server |
+
+Tom typed his password in a false page. In his laptop **nothing bad happened**, so the EDR has nothing to say. The program that joins email, computers, network, accounts and cloud in one story is called **XDR** (*Extended Detection and Response*).
+
+How is it different from a **SIEM**? A SIEM takes the records of anything, and you write most of the questions. An XDR brings its own eyes and its own rules, usually from one seller, and it can also act: close the session, isolate the laptop, delete the email.
+
+[[xdr]]
+
 ## The phone in your pocket
 
 Phones belong to the person or to the company, and that changes what you may do:
@@ -137,7 +174,19 @@ Phones belong to the person or to the company, and that changes what you may do:
 | **BYOD** (*bring your own device*) | yours | only a separate box, with the mail and the files of work |
 | **COPE** (*company owned, personally enabled*) | the company's, and you may use it for your things | everything, and it has to tell you |
 
-The program that gives the orders is called **MDM** (*Mobile Device Management*): it asks for a PIN, checks that the system is up to date, chooses which applications there are, and can delete from far away.
+The program that gives the orders is called **MDM** (*Mobile Device Management*). These are its orders:
+
+| Order | When |
+|---|---|
+| **block the entry** until it obeys | it has no PIN, or its system is old |
+| **lock and locate** | it is lost, and perhaps it is under a sofa |
+| **delete only the box of work** (*selective wipe*) | it belongs to the person |
+| **delete everything** (*remote wipe*) | it belongs to the company, and it was stolen |
+| **one application and nothing else** (*kiosk*) | everybody uses it |
+
+**Tablets** are the ones that people forget. The one on the counter of the shop belongs to nobody: ten hands use it, it is always open, and it was last updated when it was bought. It needs the last order of the table, a line in the inventory, and a person who answers for it.
+
+And be careful with a **trusted device**: one to which you once said *do not ask me again*. A laptop that skips the second step for thirty days, a phone paired with a computer, a machine with an exception. The trust belongs to the **device**, so a thief gets the trust with it. Give it to few, with a last day. When one is lost, take the trust away first.
 
 [[phone]]
 
@@ -156,11 +205,35 @@ grep -E '[0-9]{8} ' outgoing.log | head -3
 
 A DLP does not stop somebody who wants to do harm, because they take a photo of the screen. It stops hurry and mistakes, which are most of the cases.
 
+There is another door, and it fits in a pocket. **External media** are USB sticks, disks and memory cards. They take data out and bring bad programs in, and the firewall sees nothing. The company chooses:
+
+| | What it does |
+|---|---|
+| **block** | no stick works, or only the ones on a list |
+| **scan** | the antivirus looks at it before anything opens |
+| **encrypt** | what is copied to it is encrypted, so a lost stick is only a lost stick |
+
+And if you find one in the car park, do not plug it in to see whose it is. Perhaps somebody left it there for you.
+
 ## A file that nobody should open
 
 All the alarms have the same problem: among a thousand good things, find the bad one. There is a way to turn it round. Put something where **nobody has a reason to go**. If somebody touches it, you do not have to wonder.
 
-It is called a **honeypot** when it is a machine, a **honeyfile** when it is a file, and a **honeytoken** when it is a piece of data, such as a password or a key that opens nothing. A false account is a **decoy account**. Outside the exams, many people say *honeytoken* for the last three. Ada put a file, with false passwords inside:
+It is a family, and the name depends on **what is false**:
+
+| Name | What is false | What you learn |
+|---|---|---|
+| **honeypot** | one machine | how strangers attack it |
+| **honeynet** | a whole network: a shop, a database, a printer | what they do **next**, for days. It is a lot of work, and it must be well cut off from the real one |
+| **honeyfile** | a file | somebody has opened it |
+| **honeytoken** | a piece of data: a key, a password, a customer who does not exist | somebody has **used** it, wherever it travelled |
+| **canary account** | an account that nobody uses | somebody has tried to log in with it |
+
+(Outside the exams, many people say *honeytoken* for the last three.)
+
+[[family]]
+
+Ada put a file, with false passwords inside:
 
 ```run
 cat traps.txt
@@ -178,6 +251,20 @@ Now, one of your own. A good trap has a name that a thief wants and a normal per
 
 (For your own things there are free ones that send you an email when somebody opens them: look for *Canarytokens*, from the company Thinkst.)
 
+## The bird in the mine
+
+Miners used to take a small bird with them, a canary. If there was bad gas, the bird felt it first, and they ran. A **canary account** is that bird, and it needs three decisions:
+
+| | Good | Bad |
+|---|---|---|
+| **name** | an old one that somebody forgot to close | `trap`, or one that a colleague could type by mistake |
+| **what it can do** | nothing. Its password is long, random, and nobody keeps it | something real *so that they believe it*: you have made them a present |
+| **alert** | **one** attempt, good or bad. Nobody has a reason to be there | *many failures*: a careful thief tries once |
+
+You know how to write the third one from **One Place for Every Log**.
+
+[[canary]]
+
 ## Back to the taxi
 
 It is 23:20. The laptop of Nina is not encrypted, and in it were her password for the shop panel, the data of 120 customers, and her open sessions. The taxi company does not answer the phone.
@@ -188,7 +275,7 @@ In **The Worst Morning** you saw that there is a clock of 72 hours when there ar
 
 ## What you can do now
 
-You know what is in each hand, what a lost disk says, how its keys work and how it is made to be quiet for ever. You can tell an antivirus from an EDR, choose which computer to isolate, and put a trap that hardly ever rings for nothing.
+You know what is in each hand, what a lost disk says, how its keys work and how it is made to be quiet for ever. You can tell an antivirus from an EDR and an XDR, choose which computer to isolate, give the right order to a lost phone, and put a trap that hardly ever rings for nothing.
 
 Do it for real tonight, because it takes two minutes: look whether the disk of **your** computer is encrypted (on a Mac, *System Settings*, *Privacy & Security*, *FileVault*), and keep the rescue key where you can find it without that computer.
 

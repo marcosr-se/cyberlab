@@ -98,20 +98,36 @@
       "solution": "The one where Word started PowerShell. The parent and the child do not belong together, and then it opened 412 files in three minutes. That is how a ransomware begins, and each minute counts.\n\nThe backup looks more frightening, because it encrypts nine thousand files. What saves it is that it has done the same since March. And the program of Hugo does deserve a question, but it can be over a coffee."
     },
     {
-      "id": "phone",
-      "points": 5,
+      "id": "xdr",
+      "points": 10,
       "side": "learn",
       "answers": [
-        "B"
+        "VXEXE"
       ],
       "review": true,
-      "ask": "Iker, who reads the mail of work on **his own** phone, leaves the company on good terms. What do you do with the phone? **A** Delete it completely from far away. **B** Delete only the box of work. **C** Nothing, it is his. **D** Ask him to hand it in.",
+      "ask": "What is the **simplest** one that sees each whole story? `V` antivirus, `E` EDR, `X` XDR. Write the five letters together, in order.\n\n1. Mia downloads a program, and its hash has been on all the lists for two years.\n2. Somebody types a password in a false page. The account comes in from far away, and a new rule hides the emails.\n3. On one computer, a program that nobody knows opens 400 files in three minutes.\n4. A false email, then a laptop that knocks at every server, and then a new administrator in the cloud.\n5. On one laptop, Excel starts PowerShell. There is no new file to look at.",
       "hints": [
-        "Whose is the phone, and whose is the mail?",
-        "In it are the photos of his children.",
-        "With BYOD the company only controls its own box."
+        "Is it a known file, a strange behaviour in one computer, or a story in several places?",
+        "Two of the stories go through the email and the cloud. No single laptop sees them.",
+        "1 is on a list. 3 and 5 are behaviour, in one computer. 2 and 4 need the email, the accounts and the network together."
       ],
-      "solution": "**B**. The mail belongs to the company, and the photos to Iker. To delete everything would do him harm, and you would have no right to do it. That is why the box is separate from the first day."
+      "solution": "**VXEXE**. In the second one, no laptop did anything strange, so the best EDR in the world stays quiet. And in the fourth one it would see only the piece in the middle.\n\nThe simplest one that works is also the cheapest. But companies do not choose one story: they receive the five in the same week."
+    },
+    {
+      "id": "phone",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "SWKBL"
+      ],
+      "review": true,
+      "ask": "Give one order of the MDM to each device: `B` block the entry until it obeys, `L` lock and locate, `S` delete only the box of work, `W` delete everything, `K` one application and nothing else. Write the five letters together, in order.\n\n1. Iker reads the mail of work on **his own** phone, and leaves the company on good terms.\n2. The company phone of Mia was stolen on a train last night. Her files have a copy.\n3. The new tablet for the counter: the customers will look for lamps on it.\n4. The phone of Omar wants to read the mail, and its system is two years old.\n5. The tablet of Vera, which belongs to the company, was in the office an hour ago. Nobody finds it.",
+      "hints": [
+        "For each one: whose is it, where is it, and who has it in their hands?",
+        "Two of them are not lost and nobody is leaving: one is for everybody, and the other one is old. And in the first one there are the photos of the children of Iker.",
+        "1 belongs to the person. 2 is the company's, and a thief has it. 5 is probably under some papers, so do nothing that cannot be undone."
+      ],
+      "solution": "**SWKBL**. The mail belongs to the company, and the photos to Iker: to delete everything would do him harm, and you would have no right to do it. That is why the box is separate from the first day.\n\nThe second one and the last one look alike. The difference is what you know: a thief, or a sofa. If the tablet does not appear by the evening, the answer changes."
     },
     {
       "id": "leak",
@@ -125,6 +141,22 @@
         "`grep -E 'ES[0-9]{22}' outgoing.log | grep -v invoice`"
       ],
       "solution": "`grep -E 'ES[0-9]{22}' outgoing.log | grep -v invoice`\n\nThe file is called `salaries.csv`, and it went to a page to keep personal files. It is probably somebody who wanted to work at home. Before you accuse anybody, ask. And ask also why the company does not give them a good way to do it.\n\nWithout the `ES`, the shape of twenty-two digits would also have accused the boxes of the carrier."
+    },
+    {
+      "id": "family",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "TCNFP"
+      ],
+      "review": true,
+      "ask": "Which trap does Ada need for each wish? `P` honeypot, `N` honeynet, `F` honeyfile, `T` honeytoken, `C` canary account. Write the five letters together, in order.\n\n1. *If somebody steals the list of customers and writes to them, I want to know. I will put in it a customer who does not exist, with an address that only I read.*\n2. *If somebody goes through our old user names to see if one still works, I want to know at the first one.*\n3. *I want to see where a thief goes after the first machine, for a whole week, without touching anything of ours.*\n4. *If somebody walks through the folder of the accounts at night and opens what looks good, I want to know.*\n5. *I want to know how strangers attack a server like the one of our shop. One is enough.*",
+      "hints": [
+        "In each wish, what is the false thing: a machine, a network, a file, a piece of data, or an account?",
+        "Two of them are about machines. In one, a single one is enough. In the other one, the thief has to walk.",
+        "1 is a piece of data that rings when it is **used**. 2 is a user name. 4 is something that is **opened**."
+      ],
+      "solution": "**TCNFP**. The first one and the fourth one are the easiest to mix up. The file rings when it is opened, in your house. The false customer rings when it is used, also in the house of the thief, six months later."
     },
     {
       "id": "trap",
@@ -157,11 +189,27 @@
       "solution": "For example, `files/accounts/bank-access-2026.txt`, with two invented accounts, and its line in `traps.txt`.\n\nGood ones look as if somebody had left them there out of laziness. And tell one or two people that they exist, with the place written down. A trap that nobody remembers frightens the next administrator to death."
     },
     {
+      "id": "canary",
+      "points": 10,
+      "side": "detect",
+      "answers": [
+        "BEH"
+      ],
+      "review": true,
+      "ask": "Prepare the canary account of Lantern. Choose one letter of each group, and write the three together.\n\n**Name:** `A` `trap-do-not-touch` · `B` `svc-copies-old` · `C` `ada`\n\n**What it can do:** `D` it administers one server, so that they believe it · `E` nothing, and nobody has its password\n\n**Alert:**\n\n`G` `sum by (ip) (count_over_time({job=\"auth\"} |= \"login-ok\" | logfmt | user=\"NAME\" [5m])) > 0`\n\n`H` `sum by (ip) (count_over_time({job=\"auth\"} | logfmt | user=\"NAME\" [5m])) > 0`\n\n`I` `sum by (ip) (count_over_time({job=\"auth\"} | logfmt | user=\"NAME\" [5m])) > 20`",
+      "hints": [
+        "Think as a thief who has found a list of names. And then as the person who receives the alert.",
+        "A real person uses one of the names, and another one gives the trap away. In the alerts, look at what each one asks for, and at the number at the end.",
+        "The account opens nothing, so there will be no `login-ok`. And one attempt has to be enough."
+      ],
+      "solution": "**BEH**. A name that looks forgotten, an account that opens nothing, and an alert with the first attempt.\n\n`G` waits for a good login that will never come: the bird dies in silence. `I` waits for twenty-one attempts, and a careful thief makes one. Every other alarm needs a limit because normal people make mistakes. Here there are no normal people."
+    },
+    {
       "id": "friday",
       "points": 20,
       "side": "learn",
       "ask": "It is 23:20, and Ada asks you what you are going to do. Write the first five things, in order, with one reason for each. And who has to be told, and why.",
-      "model": "1. **Close all the sessions of Nina** (mail, files, panel). Whoever has the laptop may already be inside, and this takes one minute.\n2. **Change the password of the panel of the shop**, and then the ones that the browser had saved. The panel goes first, because with it they reach all the customers.\n3. **Tell the MDM to lock it and delete it** when it is on a network again. Perhaps it never happens, but it costs nothing.\n4. **Look at the records** since 22:00: has anybody used her account, and from where? I need to know if it is a lost laptop or an attack.\n5. **Write down** the times, what was on the disk, and that it was not encrypted. The inventory says it.\n\n**Who has to know:** the person responsible for the data, tonight. There were names, telephones and streets of 120 people, and anybody can read them. The 72 hours began when Nina called. They decide if the authority and the customers are told, not me.\n\nAnd on Monday: the inventory says that there is another laptop that is not encrypted.\n\n(Did you put the sessions before the passwords? Did you see the one of Hugo?)"
+      "model": "1. **Close all the sessions of Nina** (mail, files, panel), and take her laptop off the list of trusted devices. Whoever has the laptop may already be inside, and this takes one minute.\n2. **Change the password of the panel of the shop**, and then the ones that the browser had saved. The panel goes first, because with it they reach all the customers.\n3. **Tell the MDM to lock it and delete it** when it is on a network again. Perhaps it never happens, but it costs nothing.\n4. **Look at the records** since 22:00: has anybody used her account, and from where? I need to know if it is a lost laptop or an attack.\n5. **Write down** the times, what was on the disk, and that it was not encrypted. The inventory says it.\n\n**Who has to know:** the person responsible for the data, tonight. There were names, telephones and streets of 120 people, and anybody can read them. The 72 hours began when Nina called. They decide if the authority and the customers are told, not me.\n\nAnd on Monday: the inventory says that there is another laptop that is not encrypted.\n\n(Did you put the sessions before the passwords? Did you see the one of Hugo?)"
     }
   ]
 }
