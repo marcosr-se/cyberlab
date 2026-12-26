@@ -80,7 +80,7 @@
         "where": "target",
         "script": "check-request.sh"
       },
-      "ask": "Complete `request.txt` (`it touches`, `who says yes`, `who is told`, `downtime`, `window`, `test results`) and the three hours and days of `notice.txt`. Then press the button.",
+      "ask": "Complete `request.txt` (`it touches`, `who says yes`, `who is told`, `downtime`, `window`, `test results`) and the three empty lines of `notice.txt`. Then press the button.",
       "hints": [
         "The yes is of the owner of `orders-db`. Those who are told are the owners of **all** the programs of `connections.csv`, separated with commas. The test results are the number of a trial.",
         "Downtime: add the minutes of the lines with `closed`, without the last one, which is the way back. For the window, first cross out the letters that break rules 1, 2 and 3. Two are left.",

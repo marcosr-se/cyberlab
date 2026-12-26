@@ -1,6 +1,6 @@
 ## Three hours without lamps
 
-Last March Leo moved the machine of the orders one Friday at six. It was five minutes. The website came back, so he went home. On Monday the labels did not print, and the van left empty at nine.
+Last March Leo moved the machine of the orders one Friday at six. It was five minutes. The website came back, so he went home. On Monday the labels did not print for three hours, and the van left empty.
 
 There was no attacker. Leo had done his part well. What was missing was everything **around** it. In **The Paper That Works** you met the six questions. Here you go with one change, the number 118, from the first word to the last paper.
 
