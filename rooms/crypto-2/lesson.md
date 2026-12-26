@@ -80,6 +80,14 @@ openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out ~/tea.key
 
 `EC` means **elliptic curve**. It is a kind of key pair, like RSA, but much smaller: 256 bits here protect more or less as much as 3,072 bits of RSA. So almost everything new uses them. `P-256` is the name of the curve.
 
+A **longer key** is more work for whoever attacks, and for you too: each page needs more time and more battery. So nobody takes the longest one. They take one that is enough for the years that the secret must last. And you only compare lengths **inside the same kind**:
+
+| Kind | Enough today | Not any more |
+|---|---|---|
+| one key (AES, and before it DES) | 128 bits, or 256 for many years | 56 (the old DES) |
+| RSA | 2,048 at least; 3,072 is better | 1,024 |
+| elliptic curve | 256 | 160 |
+
 Two: the request, with its names. In `subjectAltName` go **all** the names of the website. Browsers only look there, and not at the `CN`:
 
 ```run
@@ -118,6 +126,28 @@ openssl verify -CAfile company/root.crt -untrusted company/middle.crt ~/tea.crt
 `-untrusted` does not mean that it is bad. It means: *use it to follow the signatures, but do not believe it by itself*.
 
 [[phone]]
+
+## Which certificate do we need?
+
+Your computer trusts your root because Ada put it there. Mia's telephone has never heard of it. So the first question is **who has to believe it**:
+
+| Who signs | Who believes it | For |
+|---|---|---|
+| a **third-party** authority, such as *Let's Encrypt*. (Third: it is not you, and it is not the visitor) | every browser of the world | what the street visits |
+| your **own** authority, like the one of this room | only the computers where you put its root | inside the house. It is free and fast, but you have to look after it |
+| nobody: the certificate signs itself (**self-signed**) | nobody, unless each one accepts it by hand | a test, on your own computer |
+
+The second question is **which names**. You can write each one, as you did with the tea. Or you can ask for a **wildcard**, with a `*`:
+
+| `*.lantern.example` | |
+|---|---|
+| it covers | `www.lantern.example`, `tea.lantern.example`, and the one that you invent tomorrow |
+| it does not cover | `lantern.example`, which has nothing in the place of the `*` |
+| nor this | `old.tea.lantern.example`: the `*` is **one level** only |
+
+It is comfortable, and it has a price. If nine servers use it, the same private key is in nine servers. A thief needs only the worst one to pretend to be **any** of your websites. And the day when you revoke it, the nine stop together.
+
+[[which]]
 
 ## Bring the panel back
 
@@ -218,6 +248,23 @@ You have seen a private key in a file, and that is the most common thing. There 
 The first three have the same idea: **you ask for a signature, and not for the key**. What cannot be read cannot be left in an old laptop.
 
 [[houses]]
+
+## How big is the box?
+
+*Encrypt the data.* Yes, but at which **level**? A big box is easy, and it opens all at once. A small one is more work, and it stays closed for longer:
+
+| Level | What is closed | What it does not stop |
+|---|---|---|
+| **full disk** | everything in the computer | once it is on and open, it is open for everybody inside |
+| **partition** | one of the pieces into which a disk is divided. The small one that starts the computer usually stays open | the other pieces |
+| **volume** | what you see as one drive: `C:` or `D:`. It can be one partition, or several disks together. BitLocker works at this level: it can close `D:` and not `C:` | the same as the disk, when it is open |
+| **file** | one document, wherever it travels | you have to remember to do it, each time |
+| **database** | its files and its copies, without changing the program. Its name is often **TDE**, *transparent data encryption* | whoever asks **through** the database: it opens the data for each question, also for the one of an attacker who got in by the website |
+| **record** | only one row, or one of its cells. The program closes it before it sends it to the database | little. But you cannot search inside, or put it in order, and the program has to look after the key |
+
+The rule is one: **a box protects from whoever is outside it**. So first say who you are afraid of, and then choose the size. You can also use two: the disk for the taxi, and the record for the curious.
+
+[[level]]
 
 ## The computer that does not exist yet
 

@@ -1,5 +1,5 @@
 {
-  "about": "The life of a key: it is born, somebody signs for it, it works, it dies or it is lost. Requests, chains, revoking, and the day after quantum.",
+  "about": "The life of a key: it is born, somebody signs for it, it works, it dies or it is lost. Requests, chains, revoking, how big the box is, and the day after quantum.",
   "machine": {
     "targets": [
       {
@@ -120,6 +120,26 @@
       "solution": "**b.** Ada's browser had already seen the middle one on another website, and it filled the gap. The phone could not. It is the most common mistake with certificates, and that is why it is always checked **from outside**, with a tool that remembers nothing: `openssl s_client`."
     },
     {
+      "id": "which",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "ABCA",
+        "A B C A",
+        "A,B,C,A",
+        "A, B, C, A",
+        "A-B-C-A"
+      ],
+      "review": true,
+      "ask": "`A` a certificate of a third-party authority, with its names one by one · `B` a certificate of our own authority · `C` a wildcard of a third-party authority. What does each one need? Write the four letters together.\n\n1. The shop, for the whole world. It has two names: `lantern.example` and `www.lantern.example`.\n2. The machine that prints labels in the warehouse. Only the computers that Ada looks after talk to it.\n3. Each small seller has a page, such as `rosa.sellers.lantern.example`. There are 300, new ones arrive every day, and all of them live in one server.\n4. `pay.sellers.lantern.example`, where people write the number of their card. It has a server of its own.",
+      "hints": [
+        "First, who has to believe each one? Then, how many names are there, and do they change?",
+        "Does a `*` cover the first name of the shop? And would you put the key of 300 pages in the server of the cards?",
+        "Only one is for inside the house, and only one has names that nobody knows yet. The other two are the same letter."
+      ],
+      "solution": "`ABCA`.\n\n1. A wildcard would not cover `lantern.example`: it has nothing in the place of the `*`.\n2. Nobody from the street visits it, and Ada can put the root in all its visitors.\n3. The `*` was made for this: many names, one level, one server.\n4. The wildcard of the sellers would work here too. That is the danger: its key would be in two servers, and whoever stole it from the sellers could pretend to be the page of the cards."
+    },
+    {
       "id": "panel",
       "points": 25,
       "side": "fix",
@@ -203,6 +223,26 @@
         "In the last one, somebody has a copy."
       ],
       "solution": "`THKE`. About the last one: a copy of an **encryption** key is reasonable, because without it the files are lost. A copy of a **signing** key is not: then two people can sign as Tom, and the signature proves nothing."
+    },
+    {
+      "id": "level",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "DTRFV",
+        "D T R F V",
+        "D,T,R,F,V",
+        "D, T, R, F, V",
+        "D-T-R-F-V"
+      ],
+      "review": true,
+      "ask": "`D` full disk · `V` volume · `F` file · `T` database · `R` record. Which level is enough for each one, without closing more than is needed? Write the five letters together.\n\n1. A laptop of the shop, switched off, stays in a taxi. Nobody knows what is in it.\n2. Somebody takes the files of the customers' database, and its copies, from a shelf. The program must not change.\n3. The person who looks after the database has to repair it, but may not read the bank account in each row.\n4. Vera sends one contract to the lawyer on a USB stick.\n5. A computer in the shop window has to start alone after a power cut. Only its drive `D:`, with the designs, must stay closed until Leo arrives.",
+      "hints": [
+        "For each one, say who is outside the box, and what they have in their hands.",
+        "The person who looks after the database is inside the box of the database. So it has to be a smaller one.",
+        "The laptop is the biggest box, the contract is one file, and `D:` is a drive. The two of the database are left."
+      ],
+      "solution": "`DTRFV`. The interesting pair is the 2 and the 3. The box of the database protects its files from somebody who takes them away. It does nothing against somebody who has permission to ask, because the database opens everything for them. For that person, the row has to arrive already closed.\n\nAnd an attacker who makes the website ask the wrong question, an **SQL injection**? That goes through the database too. Neither the disk nor the database box would stop it."
     },
     {
       "id": "quantum",
