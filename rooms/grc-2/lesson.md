@@ -2,7 +2,7 @@
 
 In the folder of the policies of Lantern there are fourteen documents. The last one to be opened was opened in 2023, by the person who printed it. Vera, the director, asks you: *does this paper do anything?*
 
-It is a fair question. A paper does not stop anybody. What it does is something else: it makes a thing happen **also on the day when the good person is on holiday**. If not, it is decoration.
+A paper does not stop anybody. It does something else: it makes a thing happen **also on the day when the good person is on holiday**. If not, it is decoration.
 
 In **Risk, Rules and Paper** you learned the words *risk*, *control* and *evidence*. Here you use them for what has no program: people, rules, money and changes.
 
@@ -21,7 +21,7 @@ The first one changes every few years. The third one, every time that a button c
 
 ## Which drawer is it in?
 
-Fourteen papers, and each one answers somebody. The mother of all is the **information security policy**: what Lantern protects, why, and who answers for it. The others hang from it:
+The mother of all is the **information security policy**: what Lantern protects, why, and who answers for it. The others hang from it:
 
 | Paper | Who opens it, and why |
 |---|---|
@@ -35,7 +35,7 @@ Other papers come from outside:
 
 | | What it gives you | Example |
 |---|---|---|
-| **Implementation guide** | how to install **one product** safely, line by line | the guide of the maker, or a **STIG**, from the army of the United States |
+| **Implementation guide** | how to install **one product** safely, line by line | the guide of the maker, or a **STIG**, from the defence department of the United States |
 | **Reference architecture** | a **model drawing** of a whole system, and you adapt it | the drawing of *a shop with a database*, by a cloud company |
 | **RFC**, *request for comments* | the public text that says how a **protocol** or a part of the internet works | RFC 1918: the addresses that are only for inside, such as `10.0.0.0/8` |
 
@@ -43,14 +43,14 @@ Other papers come from outside:
 
 ## Every control has two surnames
 
-When somebody says *we have to put a control*, almost everybody thinks of a program. There are many more, and they are named in two ways. First, **of what it is made**:
+Say *control*, and almost everybody thinks of a program. There are many more, and they are named in two ways. First, **of what it is made**:
 
 - **Technical**: a machine does it. A firewall, the encryption of a disk.
 - **Operational**: people do it, every day. The guard, a course.
 - **Managerial**: it is decided. A policy, an analysis of the risks.
 - **Physical**: you can touch it. A lock, a fence, a camera.
 
-These are the names of Security+. Others cut the cake in another way. CySA+ says *administrative* where Security+ says *managerial*. ISC2, in its CC, has only three: technical, physical and **administrative**. Policies, procedures and training are all administrative. There the guard is *physical*, and the course is *administrative*.
+These are the names of Security+. CySA+ says *administrative* where Security+ says *managerial*. ISC2, in its CC, has only three: technical, physical and **administrative**. Policies, procedures and training are all administrative. There the guard is *physical*, and the course is *administrative*.
 
 And then, **when it acts**:
 
@@ -66,9 +66,7 @@ And then, **when it acts**:
 
 CySA+ adds one more, **responsive**: it acts when the incident is already here, to stop it. For example, taking a machine off the network.
 
-The last one is the most useful in real life. *This machine cannot be updated, so it goes alone on a network.*
-
-One thing can have two names: a camera frightens (deterrent) and sees (detective).
+*Compensating* is the most useful in real life: *this machine cannot be updated, so it goes alone on a network*. And one thing can have two names: a camera frightens (deterrent) and sees (detective).
 
 [[controls]]
 
@@ -99,7 +97,7 @@ Most of the days when a company stops, there is no attacker. Somebody changed so
 5. **How do we know** that it has gone well?
 6. **How do we go back**, and until what time can we? This is the **backout plan**. It is written before, because at four in the morning nobody thinks well.
 
-This is only the door: you will do one from beginning to end in **Before You Touch It**.
+You will do one from beginning to end in **Before You Touch It**.
 
 [[change]]
 
@@ -153,7 +151,7 @@ An **audit** compares what you say with what you do. It is not a pentest: they d
 
 About SOC 2 there is a question in almost every interview. **Type I** says that, on one day, the controls were well designed. **Type II** says that they worked **during months**. A photo, and a film.
 
-How do you go through it without suffering? Each control leaves its evidence by itself: a ticket, a record, a list with a date. If you have to make it for the auditor, the control did not exist.
+The evidence is a ticket, a record, a list with a date. If you have to make it for the auditor, the control did not exist.
 
 [[audit]]
 
@@ -163,7 +161,7 @@ An auditor also asks about rules that have nothing to do with computers:
 
 | Rule | What it is against | How it looks at Lantern |
 |---|---|---|
-| **Anti-bribery** | buying a decision | A supplier sends Ada a ham the week before she chooses. There is a limit for presents, and a **register** where each one is written. |
+| **Anti-bribery** | buying a decision | A supplier sends Ada a ham the week before she chooses. There is a limit for presents, and a **register** where each one is written |
 | **AML/CTF**, *anti-money laundering / counterterrorism financing* | making dirty money look clean, or paying for terror | Somebody buys 90 lamps through a new company, gives them back, and wants the money in **another** account |
 
 Banks, jewellers and some others have duties by law: to **know the customer** (who are you, and whose is the money?), to watch for strange payments, and to **report** them to the authority, without telling the customer. In Spain it is the **SEPBLAC**.
@@ -177,7 +175,7 @@ And **compliance training** is the course that a rule obliges you to give: by jo
 
 ## People are not the weakest link
 
-You will hear that sentence. It is unfair. People open false emails because **opening emails is their job**. If one click destroys the company, the problem is what comes after the click.
+You will often hear that they are. It is unfair: people open false emails because **opening emails is their job**. If one click destroys the company, the problem is what comes after the click.
 
 A good programme is short and often, it speaks of the work of each one (accounts, about invoices; the warehouse, about the person with two coffees), and it makes it easy to **tell**.
 
@@ -228,7 +226,7 @@ The last three change each year. They are the **emerging topics**: that is why a
 
 ## The day when Vera forgot her card
 
-Tom does not know what to do: she is the director. Vera laughs, and signs the book of visitors like everybody else. **Security culture** is what people do when nobody is looking, and it is copied from above:
+Tom is at the door, and does not know what to do: she is the director. Vera laughs, and signs the book of visitors like everybody else. **Security culture** is what people do when nobody is looking, and it is copied from above:
 
 | A good sign | A bad sign |
 |---|---|
@@ -237,7 +235,7 @@ Tom does not know what to do: she is the director. Vera laughs, and signs the bo
 
 **Security leadership** is three things from the directors: they **give example**, they give **money**, and they give **time**. Without them, the policy says one thing and the day another, and people believe the day.
 
-And why everybody? Because Ada does not open the warehouse, and does not pay the invoices. Security is there so that Lantern can go on selling lamps.
+Why is it the work of everybody? Because Ada does not open the warehouse, and does not pay the invoices. Security is there so that Lantern can go on selling lamps.
 
 ## Whom do you owe it to?
 
@@ -258,7 +256,7 @@ What if two of them pull in different directions? The rule that is taught is the
 
 Choose one: the policy of the devices that people take home. **The Laptop in the Taxi** is about what happens without it.
 
-A policy that works has: what it wants and why (two lines), whom it is for, **what has to be done** (five sentences that can be checked), what to do if you cannot, who looks after it, and when it is looked at again. One page. If it needs a lawyer to be understood, nobody will do it.
+A policy that works has: what it wants and why (two lines), whom it is for, **what has to be done** (five sentences that can be checked), what to do if you cannot, who looks after it, and when it is looked at again. If it needs a lawyer to be understood, nobody will do it.
 
 [[page]]
 
@@ -266,4 +264,4 @@ A policy that works has: what it wants and why (two lines), whom it is for, **wh
 
 You can tell a policy from a procedure and find the right paper, call each control by its two surnames and put them in layers, put a price on a risk, choose a course for each person, look at the right number of a campaign, and say to whom you owe the truth first.
 
-Write your five lines in the notebook. The certificate that asks for it first is Security+: in the page *Certifications* you can see which points you already have. Next comes **Before You Touch It**: the change of Leo, from the first question to the last paper.
+Write your five lines in the notebook. The certificate that asks for it first is Security+: in the page *Certifications* you can see which points you already have. Next comes **Before You Touch It**: a whole change, from the first question to the last paper.
