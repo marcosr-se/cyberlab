@@ -309,7 +309,8 @@ function ending() {
   const all = Object.values(room.tasks), next = nextRoom();
   if (room.review || !all.every((t) => t.done)) return h("div", { id: "ending" });
   return h("div", { id: "ending", class: "finished" }, icon("check"),
-    h("div", {}, h("h2", {}, "Room finished"), h("p", {}, `${all.reduce((a, t) => a + t.earned, 0)} of ${all.reduce((a, t) => a + t.points, 0)} points. It comes back in two days, to see what you remember.`)),
+    h("div", {}, h("h2", {}, "Room finished"), h("p", {}, `${all.reduce((a, t) => a + t.earned, 0)} of ${all.reduce((a, t) => a + t.points, 0)} points. It comes back in two days, to see what you remember.`),
+      room.exercises.length > 0 && h("p", {}, "Now use it: ", room.exercises.map((x, i) => [i > 0 && ", ", h("a", { href: `#/exercise/${x.id}` }, x.title)]), ".")),
     next && next.id !== room.id && h("a", { class: "button primary", href: `#/room/${next.id}` }, `Next room: ${next.title}`));
 }
 

@@ -137,6 +137,7 @@ function roomView(room, review) {
   if (review && !p.review) return { error: "There is no review in progress." };
   const seen = prog.bucket(p, review), tasks = review ? prog.reviewTasks(room) : room.tasks;
   const view = { id: room.id, title: room.title, about: room.about, hours: room.hours, stage: room.stage, review, machine: !!room.machine, cards: following()?.cards[room.id] ?? [],
+    exercises: exerciseList().filter((x) => x.room === room.id).map((x) => ({ id: x.id, title: x.title })),
     web: room.machine?.web ?? null, note: p.note, read: p.read ?? [],
     steps: review ? [{ title: "Without help", blocks: tasks.map((t) => ({ task: t.id })) }] : room.steps,
     terminals: (room.terminals ?? []).map((t, i) => ({ i, label: t.label, side: t.side, unlocked: unlocked(room, t) })),

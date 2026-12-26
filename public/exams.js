@@ -111,8 +111,8 @@ const exerciseRows = (list) => list.length > 0 && h("section", {}, h("h2", {}, "
   h("ul", { class: "rows small" }, list.map((e) => h("li", {}, icon(e.last >= 80 ? "check" : "target"), h("div", {}, h("b", {}, h("a", { href: `#/exercise/${e.id}` }, e.title)), h("small", {}, FORMS[e.form])), h("span", { class: "soft count" }, e.last === null ? "" : `${e.last} %`)))));
 
 function exercisePage() {
-  const x = exercise, c = certs.groups.flatMap((g) => g.certs).find((o) => x.certs[o.id]), said = h("div", { role: "status" });
-  const list = exercises.filter((e) => e.certs[state.route?.id] || (!x.certs[state.route?.id] && e.certs[c.id])), next = list[list.findIndex((e) => e.id === x.id) + 1];
+  const x = exercise, c = certOf(x.certs[state.route?.id] ? state.route.id : Object.keys(x.certs)[0]), said = h("div", { role: "status" });
+  const list = exercises.filter((e) => e.certs[c.id]), next = list[list.findIndex((e) => e.id === x.id) + 1];
   const select = (label, options, k) => h("select", { "aria-label": label, "data-gap": k }, h("option", { value: "" }, "Choose…"), options.map((o) => h("option", { value: o }, o)));
   let order = x.items, k = 0, read;
   const body = h("div", { class: `exercise ${x.form}` });
