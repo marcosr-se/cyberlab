@@ -19,7 +19,9 @@
     ["faillock --user NAME --reset", "opens an account that had too many mistakes", "code"],
     ["uname -r", "the kernel that is working now"],
     ["needrestart", "what is still running with an old version", "code"],
-    ["gpasswd -d PERSON GROUP", "takes a person out of a group"]
+    ["gpasswd -d PERSON GROUP", "takes a person out of a group"],
+    ["ls -Z", "the SELinux label of each file", "code"],
+    ["restorecon -v FILE", "gives a file the SELinux label of its folder", "code"]
   ],
   "tasks": [
     {
@@ -69,6 +71,10 @@
       "hints": ["The denied lines tell you the folder. The rule that you need is similar to the one of the orders.", "One more line before the `}`: the path of the folder, something for *all its files*, the letter of reading, and a comma.", "Such as `/srv/labels/FOLDER/** r,` with the name of the folder of your log. Then `profile-try`."],
       "solution": "With `nano /etc/apparmor.d/labels`, one line before the last `}`:\n\n```\n  /srv/labels/FOLDER/**   r,\n```\n\n(`FOLDER` is the one of your log.) On a real machine you load it again with `apparmor_parser -r /etc/apparmor.d/labels`.\n\nThe quick way was `/srv/** r,`, or the mode `complain`. Both make the labels work, and both take away the fence. The other denied file was in the same log, waiting for you to do that."
     },
+    { "id": "labels", "points": 10, "answers": ["2413"], "side": "detect", "review": true,
+      "ask": "Answer with four numbers together, for example `1234`.\n\n- First, the machine where the program was **not** stopped: `1` for WEB-2, `2` for WEB-3.\n- Then, what each machine needs, in this order: WEB-2, and WEB-3 (first today, and then when that is understood).\n\n`1` find out why a website is asking for that file · `2` `chmod 777` · `3` put SELinux in enforcing mode · `4` `restorecon` on the file",
+      "hints": ["`permissive=1` is not a stop. It is only a note.", "WEB-2 is the same story as `prices.html`. WEB-3 is not: a website never needs that file.", "The first number is 2 and the second one is 4. In WEB-3, first you investigate, and then you put the fence to work."],
+      "solution": "**2413.**\n\n- **WEB-3** has `permissive=1`: SELinux said no, and the program read the salaries anyway. That is the serious line.\n- **WEB-2** has a page with the label of a home. `restorecon` repairs it.\n- In **WEB-3** you do not touch the label of the salaries: it is right. A website that looks for that file may have somebody inside. You find that out, and then you put the machine in enforcing mode, so that next time the answer is really no." },
     {
       "id": "pam",
       "points": 20,

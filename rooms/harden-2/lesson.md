@@ -156,8 +156,6 @@ On a real machine, `aa-status` says which profiles there are and in which mode. 
 | Stops it | `enforce` | `enforcing` |
 | Which mode? | `aa-status` | `getenforce` |
 
-You will find this in many companies: something failed, somebody wrote `setenforce 0` (permissive), it worked, and it stayed like that for five years. The machine seems protected, and it only takes notes.
-
 When the fence stops something, it leaves a line. Look for them:
 
 ```run
@@ -175,6 +173,46 @@ profile-try
 ```
 
 [[profile]]
+
+## The other fence: labels
+
+The website of Lantern lives on a Red Hat, with **SELinux** (*Security-Enhanced Linux*). Tom wrote a page in his home and moved it with `mv` to the folder of the website. The permissions are `rw-r--r--`: everybody can read it. And the website says *forbidden*.
+
+SELinux does not look at the folder. It looks at the **label** (or *context*) of the program and of the file. `ls -Z` shows the ones of the files, and the piece that matters ends in `_t`, the **type**:
+
+```
+$ ls -Z /var/www/html
+system_u:object_r:httpd_sys_content_t:s0   index.html      ◄── a page of the website
+unconfined_u:object_r:user_home_t:s0       prices.html     ◄── something from a home
+```
+
+With `mv` a file keeps the label that it had. So this one still says *I am from a home*. The denial is one line of the audit log, and it begins with `AVC`:
+
+```
+type=AVC … avc:  denied  { read } for  pid=2210 comm="nginx" name="prices.html"
+   scontext=system_u:system_r:httpd_t:s0           ◄── who asks: a program with the type httpd_t
+   tcontext=unconfined_u:object_r:user_home_t:s0   ◄── for what: a file with the type user_home_t
+   tclass=file  permissive=0                       ◄── 0: it was stopped.  1: it was only written down
+```
+
+Read it as a sentence: *a web server wanted to **read** a **file of a home**, and it was stopped*. Is it a good "no"? Yes: a website has no business in the homes. The file is the one that has the wrong label:
+
+| What people do | What happens |
+|---|---|
+| `chmod 777 prices.html` | nothing. The permissions were never the problem |
+| `setenforce 0` | the page works, because the **whole machine** is now in permissive mode. It stays like that for five years: the fence only takes notes |
+| `restorecon -v prices.html` | it gives the file the label of the folder where it is now. **This is the repair** |
+
+Two lines more, from two other machines of Lantern:
+
+```
+WEB-2   denied { read } comm="nginx" name="offers.html"   scontext=…:httpd_t:s0 tcontext=…:user_home_t:s0 permissive=0
+WEB-3   denied { read } comm="nginx" name="salaries.csv"  scontext=…:httpd_t:s0 tcontext=…:user_home_t:s0 permissive=1
+```
+
+`offers.html` is in the folder of the website. `salaries.csv` is in the home of Vera.
+
+[[labels]]
 
 ## Who asks for the password?
 
@@ -317,7 +355,7 @@ By itself, that line sends them without encryption: inside a company it is a beg
 - Read an event of `auditd`, and tell the person who logged in (`auid`) from the account that was used (`uid`).
 - Write a rule that catches people and is quiet with the services.
 - Read a profile of AppArmor and a line `DENIED`, and decide if the fence is wrong or the program is.
-- Know what `permissive` means before somebody tells you *we have SELinux*.
+- Read a denial of SELinux, repair a label, and know what `permissive` means before somebody tells you *we have SELinux*.
 - Put a filter for passwords in PAM, in the right order.
 - Find what is repaired on the disk and still old in the memory.
 - Review the folders of the libraries, and the groups that are root with another name.
