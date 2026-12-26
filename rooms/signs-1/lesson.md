@@ -131,10 +131,10 @@ grep renameat shares.log | head -3
 
 A **ransomware** locks the files so that somebody pays. In a shared folder it has a clear shape: it opens a file, writes it again locked, and changes its ending. Then the next one. And it leaves a note in each folder.
 
-But a person also changes names. Nina has spent the day with her photos, and at the end of the day she has more changes than anybody. So do not ask *how many*. Ask **how many in the same minute**. If you cut by `:`, the first two pieces are the day, the hour and the minute. For `pwrite`, which is to write a file, it is a normal day:
+But a person also changes names. Nina has spent the day with her photos, and at the end of the day she has more changes than anybody. So do not ask *how many*. Ask **how many in the same minute**. If you cut by `:`, the first two pieces are the day, the hour and the minute. This is Nina in her busiest minutes:
 
 ```run
-grep pwrite shares.log | cut -d: -f1,2 | sort | uniq -c | sort -nr | head -3
+grep photos shares.log | cut -d: -f1,2 | sort | uniq -c | sort -nr | head -3
 ```
 
 One more thing: the line has an account **and** an address. The account says whose permission it used. The address says which cable you pull out.
