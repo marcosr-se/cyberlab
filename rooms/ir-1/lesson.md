@@ -152,8 +152,71 @@ This is not decided by the technician. But the clock starts when you say *I have
 
 [[report]]
 
+## Meanwhile: who has to know?
+
+You had a machine and some silence. On a real morning, fifty people are asking. Nina cannot charge a customer, and Tom is about to write *we have been hacked* on the page of the shop.
+
+So the company sends a short message to its own people: an **internal advisory**. It is not the report, and it is not for the newspapers.
+
+| It says | It never says |
+|---|---|
+| what does not work, and since when | how they got in, or whose password it was |
+| what to do now, and what **not** to do | what somebody supposes |
+| whom to call with something strange, and who talks to people outside | data of customers |
+| when the next message comes | *everything is fine*, if you do not know it |
+
+And by which channel? If they are inside, they may be reading the email. Use another way, which you chose before: the telephone, a paper on the door, a chat in another place. The name of this is **out-of-band** communication.
+
+[[advisory]]
+
+## The police, and the people who ask for money
+
+An intrusion is a crime, so there is one more call: to **law enforcement**, the police. In Spain, that is the Policía Nacional or the Guardia Civil. In the United States, the FBI.
+
+| | |
+|---|---|
+| **Who calls?** | the person that the plan names, usually the director or the lawyer. Not each one on their own |
+| **When?** | soon, and better before you clean. They can ask you to keep something |
+| **What do they need?** | the hours in UTC, the addresses, copies with their hashes and the list of who has had them |
+| **What do they not do?** | repair your server, or tell the data protection authority for you. That is another call |
+
+(In Spain, INCIBE also helps, free, in the telephone 017.)
+
+Now imagine a worse morning: a ransomware has locked the files, and a note asks for money. To talk with them is called **ransom negotiation**:
+
+- **Who decides:** the director, with the lawyer. Nobody answers the note alone. If somebody talks, it is a specialist, and sometimes only to win time.
+- **The insurer** hears it early. The contract may say which specialist to use, and may not pay for another one.
+- **It can be illegal.** Some of these groups are on the **sanctions** lists of the European Union or the United States, and it is forbidden to send them money.
+- **There is no guarantee.** The key may not come, or not work, and they still have their copy. The police and the FBI advise you not to pay.
+- **First,** look at your backups, and at `nomoreransom.org`, a project with Europol that gives some keys away.
+
+[[ransom]]
+
+## Prepare: before the next morning
+
+The first box of the drawing was *prepare*, and we jumped over it. It is a document, the **Incident Response Plan** (IRP). Print it: on the bad day, the server where it lives may be the one that is locked. It says what counts as an incident and how serious it is, the six steps, whom to tell, and who does what:
+
+| Role | At Lantern | What they do | How they train |
+|---|---|---|---|
+| **incident lead** | Ada | decides the next step, keeps the list and the clock. Does not type commands | leads an invented case |
+| **technical** | Leo, you | evidence, contain, clean | in a lab, like today |
+| **communication** | Tom | one voice, inside and outside | writes the messages before they are needed |
+| **legal** | the lawyer | the 72 hours, the police, the contracts | goes through an old case |
+| **management** | Vera | money, closing the shop, the ransom | decides around a table, knowing very little |
+
+Each role has a second person, because the first one will be on holiday. And **training** goes before the test: first each one learns their part, every year, and then a **drill**, an invented incident, shows if the plan works. Everybody else learns one thing: whom to call.
+
+The plan also has rules for **handling data**. The evidence is full of data of real people:
+
+1. Only the people of the case see it, and there is a list of them.
+2. It is kept encrypted, apart, and it never travels by a private email or a public website.
+3. You copy only what you need.
+4. It is deleted on a date, unless the lawyer says *keep it*.
+
+[[roles]]
+
 ## What you can do now
 
-You have handled an incident from the beginning to the end: you kept the evidence, closed the ways in, cleaned up in the right order, recovered from the right copy, and explained it.
+You have handled an incident from the beginning to the end: you kept the evidence, closed the ways in, cleaned up in the right order, recovered from the right copy, and explained it. And you know who else has a part on that morning, and what has to be written before it.
 
-This report is one of the best pages that you can have in a portfolio. Save it, and write your five lines in the notebook. After this comes **Who Is Out There**: who they are, and who will be next.
+Your report is one of the best pages that you can have in a portfolio. Save it, and write your five lines in the notebook. After this comes **Who Is Out There**: who they are, and who will be next.
