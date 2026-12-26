@@ -151,9 +151,9 @@
       "hints": [
         "Go line by line. As soon as one of the five things fails, that device stays outside.",
         "The name of the owner does not matter, not even if it is the director. Is each device registered?",
-        "For the dates, count 30 days back from 13 October: 13 September. Look at the two columns with dates."
+        "For the dates, count 30 days back from 4 October: 4 September. Look at the two columns with dates."
       ],
-      "solution": "**AF.** Ada passes: 23 September is less than 30 days ago.\n\nB, D and E are ours, and they are ill today. The person sees what is wrong, repairs it, and comes in again: Leo only has to switch the encryption on. E may be perfect, but nobody has heard from it since August, and *I do not know* is a no.\n\nC is the one that will bring you a telephone call. It is up to date and encrypted, or so Vera says: nobody can check it. She can register it, or use the browser of a laptop of the company. An exception for the director is the first thing that an attacker would like."
+      "solution": "**AF.** Ada passes: 14 September is less than 30 days ago.\n\nB, D and E are ours, and they are ill today. The person sees what is wrong, repairs it, and comes in again: Leo only has to switch the encryption on. E may be perfect, but nobody has heard from it since August, and *I do not know* is a no.\n\nC is the one that will bring you a telephone call. It is up to date and encrypted, or so Vera says: nobody can check it. She can register it, or use the browser of a laptop of the company. An exception for the director is the first thing that an attacker would like."
     },
     {
       "id": "order",

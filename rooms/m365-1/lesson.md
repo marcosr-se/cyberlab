@@ -308,16 +308,16 @@ This is the list of Lantern. A device has to pass the **five**:
 4. Nobody has taken off its locks (in a phone, *jailbreak* or *root*).
 5. It has talked to the MDM in the last 30 days. If it is silent, nobody knows how it is.
 
-Today is 13 October, and these six want to open the mail:
+Today is 4 October, and these six want to open the mail:
 
 | | Device | Registered | Encrypted | Last update | Locks | Last talked |
 |---|---|---|---|---|---|---|
-| **A** | laptop of Nina | yes | yes | 8 October | in place | today |
-| **B** | phone of Tom | yes | yes | 3 October | **taken off** | today |
-| **C** | the computer that Vera has at home | no | yes | 12 October | in place | never |
-| **D** | laptop of Leo | yes | **no**: *only for a test* | 10 October | in place | today |
-| **E** | laptop of a colleague on leave | yes | yes | 20 September | in place | 29 August |
-| **F** | laptop of Ada | yes | yes | 23 September | in place | yesterday |
+| **A** | laptop of Nina | yes | yes | 29 September | in place | today |
+| **B** | phone of Tom | yes | yes | 24 September | **taken off** | today |
+| **C** | the computer that Vera has at home | no | yes | 3 October | in place | never |
+| **D** | laptop of Leo | yes | **no**: *only for a test* | 1 October | in place | today |
+| **E** | laptop of a colleague on leave | yes | yes | 11 September | in place | 20 August |
+| **F** | laptop of Ada | yes | yes | 14 September | in place | yesterday |
 
 [[health]]
 
