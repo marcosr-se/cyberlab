@@ -148,7 +148,7 @@ For each box there are two families of programs. The question is not *which one 
 | **cost** | no licence to pay, but you pay with hours, and with people who understand it | a licence, often for each person or each year |
 | **support** | a forum, or a company to which you pay for it | a contract and a telephone, if you pay for that one |
 
-In both cases somebody has to look at the published flaws, and put in the updates. A free program that nobody looks after is a proprietary one with a better conscience.
+In both cases somebody has to look at the published flaws, and put in the updates. An open program that nobody updates is as weak as a closed one.
 
 [[code]]
 

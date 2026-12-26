@@ -1,0 +1,154 @@
+{
+  "about": "A laptop with a perfect password, carried out by the door. One week of cards, doors, cameras and visitors, to find what does not fit and put the lists right. And the doors that go through the wall: Bluetooth, NFC and the Wi-Fi of the car park.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "doors-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {"label":"student@target","container":"target","user":"student","side":"fix"}
+  ],
+  "commands": [],
+  "tasks": [
+    {
+      "id": "sensors",
+      "points": 10,
+      "side": "learn",
+      "review": true,
+      "answers": ["BAFGCED"],
+      "ask": "`A` access control vestibule · `B` bollards · `C` security guard · `D` infrared sensor · `E` lighting · `F` microwave sensor · `G` pressure sensor\n\nChoose one for each problem. Write the seven letters together, in the order of the sentences.\n\n1. The front of the shop is all glass, and vans park in front of it.\n2. Only one person at a time may get to the server room, whatever the others say.\n3. In the warehouse at night, one sensor should also notice somebody **behind** the thin wall of plaster.\n4. An old lamp stands in the hall, and something must ring if anybody lifts it.\n5. At night people ring the bell with all sorts of stories, and each time something has to be decided.\n6. The camera of the back door works, and all its films are black.\n7. The office is empty and cold at night. Something must notice a warm body that moves.",
+      "hints": [
+        "Begin with the easy ones: a car, a story, darkness.",
+        "Weight is noticed by one sensor, and warmth by another one. Which one goes through a thin wall?",
+        "Posts (1), two doors (2), waves of radio (3), weight (4), a person (5), light (6), warmth (7)."
+      ],
+      "solution": "`BAFGCED`.\n\nFor 3, the ultrasonic one would not do: its sound stays in the room. And the same strength is the weakness of the microwave one. If behind that wall there is a corridor of the neighbours, it will ring every night, and in a week somebody will switch it off."
+    },
+    {
+      "id": "forced",
+      "points": 15,
+      "side": "detect",
+      "key": "forced",
+      "review": true,
+      "ask": "One night, a door was open and nobody had used a card or the button. At what time? Write it as in the record: `HH:MM`.",
+      "hints": [
+        "Do the same as with the front door, and change the name of the door. Or leave the name out, and compare all the doors together.",
+        "In `diff`, a line with `>` is only in the second file: open, and without a reason.",
+        "`grep ' yes' badge.log | cut -d' ' -f1,2,3 | sort -u > ~/allowed.txt`, then `cut -d' ' -f1,2,3 contact.log | sort -u > ~/opened.txt`, and `diff ~/allowed.txt ~/opened.txt`."
+      ],
+      "solution": "`grep ' yes' badge.log | cut -d' ' -f1,2,3 | sort -u > ~/allowed.txt`, then `cut -d' ' -f1,2,3 contact.log | sort -u > ~/opened.txt`, and `diff ~/allowed.txt ~/opened.txt`. One line is left, in the small hours.\n\nWith only the record of the cards, that night does not exist. It is the same lesson as with the logs of a server: what an attacker walks round does not write anything. So you need a second witness, of another kind.\n\n(And somebody was in the server room near midnight. Look: it was Ada, with her card. Late is not the same as forced.)"
+    },
+    {
+      "id": "tail",
+      "points": 15,
+      "side": "detect",
+      "key": "tail",
+      "review": true,
+      "ask": "Behind whom did somebody come in without a card? Write the name of the person whose card opened the door.",
+      "hints": [
+        "`grep 'people=2' camera.log` gives the minutes in which two people came in.",
+        "For each of those minutes, look in `badge.log`: how many cards opened the front door?",
+        "`grep '2027-11-08 08:15 front-door' badge.log`, with each date and time of the list. You look for the minute that has only one card."
+      ],
+      "solution": "In one of the minutes there are two heads and only one card. In the others there are two cards: two colleagues, or a visitor with the person who receives them.\n\nBe careful with how you say it. That person did nothing bad, and perhaps did not even notice. If the first conversation is a telling-off, the next one who sees something strange will say nothing."
+    },
+    {
+      "id": "copied",
+      "points": 15,
+      "side": "detect",
+      "key": "copied",
+      "review": true,
+      "ask": "Which card was in both buildings, with less time between them than the journey takes? Write it as in the record: `card-…`.",
+      "hints": [
+        "Three different cards opened the workshop. For each one, look at all its lines.",
+        "Each day, compare the hour of `workshop-door` with the line before it. From one building to the other there are 25 minutes.",
+        "`grep card-12 badge.log`, with each of the three numbers. In one of them there are only a few minutes, and afterwards the card is in the office again."
+      ],
+      "solution": "One of the three opens the front door, and a few minutes later the workshop. Nobody drives like that. There are two cards with the same number.\n\nWhich one is the good one? The record cannot say it, because for the reader they are the same. So the **number** is switched off, and the person gets a new card, better one of those that prove a secret. In the records of computers you will see the same sign with another name: *impossible travel*."
+    },
+    {
+      "id": "visitor",
+      "points": 10,
+      "side": "detect",
+      "key": "visitor",
+      "ask": "Which visitor never left? Write the name and the surname, as in the book.",
+      "hints": [
+        "Two people have no hour in the last column. Look at the card of each one.",
+        "The box writes `returned` when a card goes into it.",
+        "`grep visitor badge.log`. One of the two cards has no `returned`, and the same evening it tried another door."
+      ],
+      "solution": "One forgot to sign, and the card is in the box. The other one has no hour and no card in the box. And at half past seven in the evening, that card asked at the server room: `no`.\n\nSo the control worked, and nobody read it. A `no` at the door of the servers, from a visitor, at that hour, has to ring in somebody's pocket. And at six o'clock somebody counts: how many cards of visitors are missing?"
+    },
+    {
+      "id": "eyes",
+      "points": 10,
+      "side": "learn",
+      "review": true,
+      "answers": ["CEABD"],
+      "ask": "What is each one, with what you do first? Write the five letters together, in the order of the scenes.\n\n`A` **shoulder surfing**: turn the screen, put a filter on it, lock it when you stand up\n`B` **skimming**: nobody uses it, photo, call the bank that owns it\n`C` **tailgating**: *good morning, can I see your card?*\n`D` **forced entry**: do not go in alone, touch nothing, photos, police\n`E` **dumpster diving**: a shredder, and a closed box\n\n1. A man with a ladder says *thank you, love*, and comes in behind Tom.\n2. In the container of the street there are forty delivery notes, with the names and addresses of the customers.\n3. On the train, Olga opens the list of orders. The person beside her has stopped looking at his telephone.\n4. In the shop, the reader for the cards is thicker than on Friday, and its keyboard moves.\n5. At the workshop there are fresh marks on the frame of the door, and a small piece of metal on the floor.",
+      "hints": [
+        "Ask where the attacker is: behind you, beside you, in the bin, inside the reader, or already gone.",
+        "A thicker reader has something on top.",
+        "Behind (1), the bin (2), the eyes (3), the false piece (4), the broken door (5)."
+      ],
+      "solution": "`CEABD`.\n\nLook at the ladder. A ladder, a yellow jacket or a box in the hands open more doors than any tool, because they are a reason to be there. And in 4 and 5 the first idea of everybody is to clean up: take off the piece, sweep the floor. What you sweep is the evidence."
+    },
+    {
+      "id": "radio",
+      "points": 10,
+      "side": "learn",
+      "review": true,
+      "answers": ["DAFBCE"],
+      "ask": "`A` bluejacking · `B` bluesnarfing · `C` jamming · `D` RFID cloning · `E` NFC relay · `F` replay of a remote control\n\nWrite the six letters together, in the order of the cases.\n\n1. Two cards open with the same number. The old readers only ask *which number are you?*\n2. In a café, a stranger sends a contact called *hello* to all the phones around. Nothing is missing from any of them.\n3. The garage has a remote of 1998, which always sends the same word. It opened on Sunday, and all the remotes were at home.\n4. An old phone was visible to everybody and without updates. Its list of contacts is now in the hands of a stranger who sat near it.\n5. Every evening at seven, all the sensors without a cable go silent at the same time, for ten minutes. Their batteries are good.\n6. The bank card of Vera pays for a dinner in another city. The card was in her bag, in the metro, and the real chip answered.",
+      "hints": [
+        "In which ones does something **arrive**, and in which ones does something **leave**?",
+        "All at the same time, with good batteries: nobody can hear them.",
+        "Bluejacking sends and bluesnarfing takes. In 6 nothing was copied: the conversation travelled."
+      ],
+      "solution": "`DAFBCE`.\n\n2 and 4 are the pair to remember: *jacking* **pushes** something to you, and it is a nuisance; *snarfing* **takes** something from you, and it is a theft. And 1, 3 and 6 look alike. In 1 a **number** was copied. In 3, a **word** was recorded and used later. In 6, nothing was kept: the question and the answer of the chip travelled between two phones, at that very moment."
+    },
+    {
+      "id": "wifi",
+      "points": 10,
+      "side": "fix",
+      "review": true,
+      "answers": ["3468"],
+      "ask": "Which four lines of the table of settings do you change? Write their numbers together, from the smallest to the biggest.",
+      "hints": [
+        "One is a little button, and one is a curtain.",
+        "One lets anybody shout *disconnect!* to your visitors.",
+        "The last one is in the heat map: who hears `ap-1` best, after the office?"
+      ],
+      "solution": "`3468`.\n\n- **3**, WPS: off.\n- **4**, WEP: the readers change to a network with WPA2 or WPA3. If they are too old, they are replaced, and until then they live in a zone that only reaches one server.\n- **6**, protection of the management messages: on. With WPA3 it is compulsory.\n- **8**, the power: less, and `ap-1` away from the street, with another access point for the warehouse. The radio will still go out a little. A low power is good manners, and it does not replace the encryption.\n\nThe others are right. The first one is the best line of the table."
+    },
+    {
+      "id": "lists",
+      "points": 25,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-lists.sh"
+      },
+      "ask": "Put `cards.csv` and `locks.csv` right. Off: the cards that are lost, copied, or in the hands of somebody who should not have them. Everybody else goes on working, and their card opens **exactly** the doors of their role (`roles.csv`). In `locks.csv`, `change` for the lock whose key did not come back.",
+      "hints": [
+        "Four cards go to `off`, and one card has a door too many.",
+        "The four: the one in `desk.txt`, the copied one, the one of the visitor who never left, and the one of a person who has a last day in `people.csv`. For the door too many, look at who has `server-room`.",
+        "In `keys.csv`, one person who left has no date in the column `back`. The door of that key is the one that you change in `locks.csv`."
+      ],
+      "solution": "With `nano cards.csv`: `off` for the lost card (the **old** number, not the new one), for the copied number, for the card of the visitor who never left, and for the card that is still `on` of one of the two people who left. And `server-room` goes away from the card of somebody whose role is not `computers`.\n\nWith `nano locks.csv`: `change` in the door whose key is with somebody who left. The other one who left gave the key back, and that lock stays.\n\nThis is the whole difference between a card and a key. Four cards were four words in a file. One key was a locksmith, 140 euros, and a new key for everybody."
+    },
+    {
+      "id": "last",
+      "points": 20,
+      "side": "learn",
+      "ask": "Vera wants the cameras. What do you buy with the 3,000 euros, and in what order? For each thing, say which case of this week it would have stopped, or only told. Say also what you do **not** buy, and what stays without protection.",
+      "model": "There are several good lists. This one costs 3,010, so I ask Vera for ten euros:\n\n1. **The half hour with coffee, 60 €.** It would have stopped the person behind the good card, and it is the only thing that works in all the buildings, from tomorrow. Vera says it herself.\n2. **The alarm for doors, 400 €.** We already had the magnet, and nobody listened to it. It would have **told** us about the forced door in one minute, and not on Monday.\n3. **The new cards and readers, 1,900 €.** They **stop** the copy. Without this, switching off a number is only until the next one.\n4. **The Wi-Fi, 350 €**, and **the filters, the shredder and the box, 300 €.** Cheap, and each one closes a door that is open every day.\n\n**Not the cameras.** We have one, and this week it told us the truth: nobody was reading it. Four more would give us better films of the same thing. **Not the vestibule**: it is the best against tailgating, and it costs five times what we have.\n\n**What stays open.** The door of the workshop can still be broken. The alarm tells us, and does not stop it. So the laptops there get their disks encrypted, and at night they sleep in a locked cabinet. And at six, somebody counts the cards of the visitors: it costs nothing.\n\n(Did you mix the four kinds, *discourage, stop, delay, tell*? If all your list only tells, or only stops, look at it again.)"
+    }
+  ]
+}
