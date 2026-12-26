@@ -153,7 +153,7 @@ One alert came without an address. `alert["address"]` does not exist, Python sto
 
 [[silent]]
 
-You know the way out from **Python for Java Developers**: `alert.get("address")` gives `None`, which is the `null` of Java, when it is not there. You ask with `if address is None:`.
+There is a way out: `alert.get("address")` gives `None`, which is the `null` of Java, when it is not there. You ask with `if address is None:`.
 
 [[brake]]
 

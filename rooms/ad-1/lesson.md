@@ -1,6 +1,6 @@
 ## One list for the whole company
 
-In **Windows for Linux People** you looked at **one** computer, with its own list of accounts. Lantern has ten computers, and tomorrow somebody new starts. Do we write their name ten times? And when they leave, does somebody remember the ten?
+In **Windows for Linux People** you looked at **one** computer, with its own list of accounts. Lantern has twenty computers, and tomorrow somebody new starts. Do we write their name twenty times? And when they leave, does somebody remember the twenty?
 
 So companies keep **one** list, in one place, and all the computers ask it. On Windows it is called **Active Directory**, or AD:
 

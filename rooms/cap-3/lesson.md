@@ -66,7 +66,7 @@ And what do you propose, if you are beginning? You do not have to find a terribl
 
 | Proposal | You learned it in |
 |---|---|
-| a `SECURITY.md`, if there is none: to whom one writes, and what happens next | **Risk, Rules and Paper** |
+| a `SECURITY.md`, if there is none: to whom one writes, and what happens next | the one of this lab. Open it: it is a page |
 | the actions of the pipeline, fixed to their complete number | **Security in the Pipeline** |
 | a library with a known flaw, updated, with the tests passing | **Code You Did Not Write** |
 | a test for a case that nobody had thought of: a negative number, an empty name | **Twice at the Same Time** |

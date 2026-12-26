@@ -46,7 +46,7 @@ You have the pieces already, in your notebook. Choose **three**. No more:
 | a report, without flags and without real names | **Capstone Red: Somebody Else's Network** or **Nobody Reads Your Exploit** |
 | two rules of detection, each with a case that it catches and one that it does not | **Rules That Catch** |
 | a flaw in a program of yours: the test, the repair and the guard | **Capstone Code: Real World** |
-| a small tool with its tests | **Small Tools, Big Help** |
+| a small tool that does one job well | **Small Tools, Big Help** |
 
 And for each one, a page that can be understood in one minute:
 
