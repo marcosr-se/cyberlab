@@ -185,13 +185,13 @@ Your program blocks and calls. On Monday, who remembers what it did on Saturday?
      └─► the same story again? a NOTE in the same ticket, and not a new one
 ```
 
-For that, your program has to talk to the firewall, to the tickets and to the telephone. Each of those wires is an **integration**, and there are three kinds:
+For that, your program talks to the firewall, the tickets and the telephone. Each wire is an **integration**:
 
 | | Who speaks first | Example |
 |---|---|---|
 | **API** | your program asks, and the other one answers | *Open a ticket.* *It is number 212* |
 | **webhook** | the other program calls you when something happens | the bank: *this order is paid* |
-| **connector** | it does not matter: somebody has already written the piece that joins two products | you only fill in an address and a key |
+| **connector** | either: it is a piece, already written, that joins two products | you only fill in an address and a key |
 
 A wire can break without a noise. The firewall gets a new version, and it writes `src_ip` where it wrote `address`. Your program finds `None`, and stops blocking. So keep a list of the wires of each playbook, and send a false alert through them after each change.
 
@@ -248,7 +248,7 @@ And do the sum. Ninety alerts a month, four minutes each: 6 hours. Looking after
 
 ## What did we get?
 
-In a year, Vera will ask. *It is faster* is not an answer. Decide the **intended outcomes** before you begin, and write the number of today next to each one:
+Vera will ask, and *it is faster* is not an answer. Decide the **intended outcomes** before you begin, and write the number of today next to each one:
 
 | Outcome | It means | Before → after |
 |---|---|---|
