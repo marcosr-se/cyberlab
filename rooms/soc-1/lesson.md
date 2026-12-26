@@ -83,6 +83,21 @@ The rules only find what somebody thought of before. From time to time you have 
 
 [[missed]]
 
+## From a fear to a rule
+
+If you want the machine to see it next time, do not begin with the rule. Begin with what you are afraid of, and write four lines. That small page is called a **use case**:
+
+| | The question | Example |
+|---|---|---|
+| **Threat** | what can happen? | somebody guesses a password |
+| **Data** | which records would show it? | `logins.log` |
+| **Rule** | when does it warn? | twenty failures, and then a `login-ok` from the same address |
+| **Answer** | what does the person do who receives it? | close the session, and call the owner of the account |
+
+If the data are missing, the rule is blind. If the answer is missing, the alert is only noise.
+
+[[usecase]]
+
 ## Fixing the alarm
 
 A rule that warns for nothing every day is worse than no rule, because it teaches the team to ignore it. Teams review their rules each month. They correct the ones that warn for nothing too often, for example by leaving their own scanner out.
