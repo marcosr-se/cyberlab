@@ -71,7 +71,16 @@ After the change, `named-checkconf` says if there is a mistake (when it says not
 
 ## A machine that tells how it is
 
-Port 161 is **SNMP**. A company with a hundred machines, printers and boxes with cables needs to know how each one is, and SNMP is the language for that question. The program that watches asks every five minutes.
+Port 161 is **SNMP**. A company with a hundred machines, printers and boxes with cables needs to know how each one is, and SNMP is the language for that question. The program that watches is a **network management system** (NMS). It is one screen with all the machines, in green or in red. On each machine, a small program answers it: the **agent**.
+
+There are two ways of talking, and a good NMS uses both:
+
+| | Who speaks first | Port | Good for | Bad for |
+|---|---|---|---|---|
+| **polling** | the NMS: *how are you?*, every five minutes | UDP 161, on the machine | graphs, and noticing that a machine has **died** | what happens between two questions |
+| **trap** | the machine: *my fan has stopped!* | UDP 162, on the NMS | knowing it in that second | a dead machine sends nothing, and a UDP letter can get lost |
+
+The NMS knows every machine and can ask all of them, so it is a treasure for a thief. Only IT may open it.
 
 The answers are not words, they are a tree of numbers. Each branch has an address, such as `1.3.6.1.2.1.1`. You do not learn them: you look them up.
 
@@ -186,6 +195,39 @@ NFS believes what the other machine says. And on their own laptop, everybody is 
 
 [[exports]]
 
+## A screen that travels
+
+The last quiet door is the one that people open for themselves. *I need to work from home*, and somebody lets a whole computer be used from far away. This is **remote access**:
+
+| | What you get | Port | Does it encrypt? |
+|---|---|---|---|
+| **SSH** | a terminal | TCP 22 | yes, always |
+| **RDP** (*Remote Desktop Protocol*) | the screen of a Windows | TCP 3389 | yes |
+| **VNC** (*Virtual Network Computing*) | the screen of almost any system, with its mouse and keyboard | TCP 5900 | **not by itself** |
+
+VNC is simple, and that is why it lives in tills, in machines of factories and in the computer of a cousin. In its basic form it has two problems. The password counts only up to its **eighth** letter, and there is no user name. And after it, the screen and the keys travel without encryption. Some products add it, so you have to look at yours.
+
+For any remote access, a stranger hopes for three things. Each one has its answer:
+
+| The mistake | The repair |
+|---|---|
+| the port is **exposed**: the whole internet can knock | close it. Who needs it comes first through a **VPN** (an encrypted road into the network of the office) or through SSH |
+| the password is **weak**, or the same as in another place | a long one, a limit of attempts, and one account for each person |
+| the password is **enough** | a second factor (MFA), as in **The Front Door** |
+
+And before the three: does anybody still use it? If not, switch it off. A closed door needs no password.
+
+Ada has looked from outside at four machines of the shops:
+
+| | Machine | What she found |
+|---|---|---|
+| **A** | the till of the old shop | VNC, open to the internet. The shop closed in May |
+| **B** | the server of the photos | SSH, only with keys, and only from the VPN |
+| **C** | the computer of the accounts | RDP, open to the internet. Tom uses it every Friday from home, with a password |
+| **D** | the screen of the shop window | VNC, only inside the shop. Nina uses it each morning, and the password travels in the clear |
+
+[[remote]]
+
 ## Who asked for the whole list?
 
 Each of these answers leaves a line. The record of the names has a whole week:
@@ -214,6 +256,6 @@ In the part of NFS you will see with your own hands what `no_root_squash` does. 
 
 ## What you can do now
 
-You ask twice what is open, for TCP and for UDP. You can say what a zone transfer is and leave it only for the second server. You change `public` for a user with a password, you take passwords out of the command line, you know what an open relay is and how to close it, and you can read a file of NFS and find the line that gives everything away.
+You ask twice what is open, for TCP and for UDP. You can say what a zone transfer is and leave it only for the second server. You change `public` for a user with a password, you take passwords out of the command line, you know what an open relay is and how to close it, you do not leave a screen open to the street, and you can read a file of NFS and find the line that gives everything away.
 
 Write your five lines in the notebook. In these two rooms no program had a flaw: the settings had it. You have looked at them one by one, by hand. There is a program that asks a whole machine hundreds of questions at once, and the difficult part is to read its answer: **Run the Scanner Yourself**.

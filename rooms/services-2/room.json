@@ -144,6 +144,10 @@
       ],
       "solution": "**c.** `*` is everybody, `rw` lets them write, and `no_root_squash` believes them when they say that they are root.\n\nWhoever is root on their own laptop can leave there a program that belongs to root and has the letter `s`. You know the rest from **Climbing to Root I**. The repair has two parts: a list of machines in the place of `*`, and `root_squash`, which is what NFS does if you say nothing."
     },
+    { "id": "remote", "points": 10, "answers": ["1423"], "side": "learn", "review": true,
+      "ask": "Choose what to do with each machine:\n\n**1** switch the service off · **2** close it to the internet, and let people in through the VPN with a second factor · **3** keep it, but inside an SSH connection · **4** leave it as it is\n\nEach number is used once. Write the four together, in the order of the machines A, B, C and D.",
+      "hints": ["First look for the one that nobody needs, and for the one that is already right.", "Two are left, and both have users. One has the problem of *who can knock*, and the other one of *who can listen*.", "The till is 1 and the photos are 4. Tom needs the VPN and the second factor, and the shop window needs encryption."],
+      "solution": "**1423.**\n\n- **A**: nobody uses it. Switch it off, and do not lose time looking for a good password.\n- **B**: keys, and only from the VPN. It is right.\n- **C**: RDP already encrypts. The problem is that the whole world can try passwords, and that the password is enough.\n- **D**: nobody knocks from outside, but the keys of Nina travel without encryption. SSH puts them inside a closed pipe." },
     {
       "id": "alarm",
       "points": 15,
