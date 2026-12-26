@@ -32,6 +32,31 @@ The company that gives the certificate has been accredited by somebody too. In S
 
 [[scope]]
 
+## Who comes, and who sends them?
+
+Irene is not the only one who looks. These visits look alike, and what changes is **who sends the person** and **what is left at the end**.
+
+| From inside | Who looks | What is left |
+|---|---|---|
+| **Self-assessment** | you, at your own work, with a list | what to repair. It is cheap, and nobody else has to believe it. Some customers accept it for something small |
+| **Internal audit** | somebody of the house who does **not** do that job | findings, for the directors |
+
+| From outside | Who sends them | What is left |
+|---|---|---|
+| **Assessment** | you ask an expert | an opinion and advice. No certificate |
+| **Independent audit** | you pay it, often because a customer asks. Irene is this | a result against a standard: yes or no, with findings |
+| **Regulatory audit** | a **law** says that you must have one. The ENS does, for a system of category *media* | the same, and without it you break the law |
+| **Examination** | the authority comes **itself**, such as the supervisor of a bank | it chooses the day and the questions, and it can give orders |
+
+An internal auditor has a problem: she writes bad news about people who have lunch with her. Two things protect her:
+
+- The **audit committee**: a few members of the board, the people above the directors. She reports to them, and not to the head of the computers.
+- The **audit charter**: one or two pages that say what the internal audit is for, what it may open and ask (its **authority**), and that nobody gives it orders about what to find (its **independence**). The board approves it, before the first audit. Nobody can say afterwards *you may not look here*.
+
+Lantern is small, and has no committee. Vera signs the charter, and a colleague from accounts looks at the work of Ada.
+
+[[visit]]
+
 ## Ninety-three questions
 
 At the end of the standard there is a list, *Annex A*, with 93 controls in four groups: **organisation** (37), **people** (8), **physical** (14) and **technology** (34). Another book, ISO 27002, explains how each one is done.
@@ -68,7 +93,26 @@ The rule of Lantern says: *when somebody leaves the company, their account is cl
 
 [[sample]]
 
-This is **sampling**. Nobody can look at everything, so a few are looked at, chosen by the one who asks. And what comes out has a name:
+This is **sampling**. Nobody can look at everything, so a few are looked at, chosen by the one who asks.
+
+## Four more ways to ask
+
+A list of dates does not tell everything. Irene has other tools:
+
+| | What it is | Careful |
+|---|---|---|
+| **Assertion** | the directors write and sign: *our controls worked all year*. A SOC 2 report has one | it is what has to be **tested**. It proves nothing alone |
+| **Interview** | *how did you close the last account?*, to the person who **does** it, and not to the boss | people tell you how it should be. Compare it with the record |
+| **Functional testing** | make the control work once, on purpose: close a test account, and try to log in with it | it says that the control **can** do its job, today |
+| **Behavioral testing** | see how people or a program act in real use: when they are in a hurry, or when something strange arrives | it shows what the paper does not know |
+
+The last two are a pair. The lock of the warehouse closes: functional, very good. On Fridays somebody holds the door open with a box, because the van is waiting: behavioral. The same door, two answers.
+
+[[tests]]
+
+## What do you call what you found?
+
+What comes out has a name:
 
 | Name | When | And then |
 |---|---|---|
@@ -106,6 +150,8 @@ The six words of the **NIST CSF 2.0** are worth learning, because half of the jo
 ```
 
 [[six]]
+
+A framework is also good for comparing yourself. That is **benchmarking**: you put your numbers next to a reference. It can be a list, such as the CIS Benchmarks for how to set up a machine, or other companies like you, or yourself last year. *We repair a serious flaw in 40 days* says little. *Shops of our size need 25* says a lot. But it says where you **are**, and not whether it is enough: everybody can be bad at the same time.
 
 And the **ENS** has its own statement of applicability too, signed by the person responsible for security. If you cannot do one of its measures, you may change it for another one that protects the same or better, and you write why. You know that kind of control: it is a *compensating* one.
 
@@ -160,12 +206,13 @@ Before an audit, there is usually an Excel sheet. A big customer sends you 180 q
 
 ## Where it was checked
 
-Read on 25 December 2026. The ISO standards are not free, so what we say about them comes from the pages of whoever certifies.
+Read on 25 and 26 December 2026. The ISO standards are not free, so what we say about them comes from the pages of whoever certifies.
 
 | What | Where |
 |---|---|
 | ISO/IEC 27001:2022, its 93 controls and the Statement of Applicability (6.1.3 d) | the comparison of ANAB, the American body that accredits, and summaries of companies that certify |
 | ENS: the declaration and the compensating measures | BOE-A-2022-7191, article 28 |
+| the audit charter, and the board that approves it | the *Global Internal Audit Standards* of the IIA, 2024, read in summaries of Wolters Kluwer and Deloitte |
 | the clock of DORA | Delegated Regulation 2025/301, article 5 |
 | NIST CSF 2.0 | NIST, document CSWP 29, February 2024 |
 | CIS Controls 8.1 | the Center for Internet Security |
@@ -173,7 +220,7 @@ Read on 25 December 2026. The ISO standards are not free, so what we say about t
 
 ## What you can do now
 
-You can read what a certificate covers, and what it does not. You can defend a Statement of Applicability, choose a sample, give a finding its name, find your way among six frameworks, and answer a questionnaire without lying and without losing the customer.
+You can read what a certificate covers, and what it does not. You can tell an audit from an assessment, defend a Statement of Applicability, choose a sample, test what people say, give a finding its name, find your way among six frameworks, and answer a questionnaire without lying and without losing the customer.
 
 This is a job by itself, and with very few people who also know how to look at a log or read code. If you liked it, look for *GRC* and *ISO 27001 Foundation*.
 
