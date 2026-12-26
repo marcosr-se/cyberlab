@@ -1,0 +1,142 @@
+{
+  "about": "A company that you do not know will have your keys. Choose it, sign with it, watch it and leave it, without giving it the whole house.",
+  "tasks": [
+    {
+      "id": "three",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "LMSS"
+      ],
+      "review": true,
+      "ask": "`M` managed service provider, `S` SaaS provider, `L` logistic provider. For each question, which one do you send it to first? Write the four letters together.\n\n1. How will I know that nobody has opened it since it left your warehouse?\n2. How many of your technicians can become administrator of our server?\n3. Our salaries live in your program. Who of your people can read them?\n4. You have a key to connect with our calendar. What happens to it if we stop paying?",
+      "hints": [
+        "What does each one have of yours: a key to your machines, your data, or the box?",
+        "The first one speaks of a thing that travels. The second one, of people who come into your machines from far away.",
+        "The last two are programs that live in the house of somebody else. One keeps the salaries, and the other one reads the calendar."
+      ],
+      "solution": "`LMSS`. The MSP comes into your machines. The SaaS keeps your data in its own, and sometimes has a key to another program of yours: that is the one that is forgotten. And the box spends two days in hands that nobody remembers."
+    },
+    {
+      "id": "token",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "CADBE"
+      ],
+      "review": true,
+      "ask": "The company that sends the emails of Lantern writes: *somebody has been in our systems since Monday*. It has a token to read our list of customers. Put this in order, from the most urgent, and write the five letters together.\n\n`A` Look in our records at what that token has read since Monday.\n`B` Send them our questions in writing, and note the hour of each answer.\n`C` Cancel the token.\n`D` In what was read there was a password of the warehouse, in a note. Change it.\n`E` With what we know, decide if the authority and the customers have to be told.",
+      "hints": [
+        "While the door is open, all the rest can wait.",
+        "You cannot change what was read until you know what was read.",
+        "It begins with `CA`, and it ends with the one that needs what all the others have found out."
+      ],
+      "solution": "`CADBE`: cut, look, change, ask, tell.\n\nIn real life several people do them at the same time, and you do not wait days for the last one: the 72 hours are already running. What is never right is to begin with `B` and wait. They do not know yet, and they are not going to look in **your** records."
+    },
+    {
+      "id": "ask",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "QIPE"
+      ],
+      "review": true,
+      "ask": "`I` RFI, `E` EOI, `P` RFP, `Q` RFQ. Which one does Lantern send? Write the four letters together.\n\n1. *Thirty screens, 27 inches, this model, before 15 January. Your best price?*\n2. *We would like somebody to look after our machines at night. How do companies like ours do it?*\n3. *This is what we have, and these are our ten rules. Tell us how you would do it, with which people and for how much.*\n4. *In January we will ask for proposals to look after our machines. If you want to be among them, tell us before the 10th, with three customers of yours.*",
+      "hints": [
+        "In which one do you already know exactly what you want, and only the number is missing?",
+        "In which one do you know the least?",
+        "One asks for a whole solution. Another one only asks who wants to play."
+      ],
+      "solution": "`QIPE`. For the company of the nights, the order would be the second, the fourth and the third: information, interest, proposal.\n\nIf you ask for a price too early, you get one, for something that you did not need. A quotation is good when all the answers would be the same thing."
+    },
+    {
+      "id": "cousin",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "C"
+      ],
+      "review": true,
+      "ask": "Hugo's brother works for one of the three companies. Hugo says it today, before anybody has opened the proposals. What does Vera do?\n\n**A** Nothing: he has been honest, and he knows more than anybody about this.\n**B** Throw out the company of the brother.\n**C** Write it down. Hugo does not see the proposals and does not give points, and Sara does it instead.\n**D** Hugo gives his points, and Vera looks at them later.\n\nWrite the letter.",
+      "hints": [
+        "To declare it is the first of three things.",
+        "The problem is the decision of Hugo, and not the company.",
+        "Declare, leave, and write down who decides instead."
+      ],
+      "solution": "**C**. Declaring it is not enough: with A and D, his hand is still on the scale, and whoever loses will say so. And B punishes a company that has done nothing, and perhaps it was the best one.\n\nThe interesting thing is that C also protects Hugo. If his brother wins, nobody can say that it was him."
+    },
+    {
+      "id": "limits",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "SRELM"
+      ],
+      "review": true,
+      "ask": "These are sentences of the three proposals. Which limit does each one hide? `S` staffing, `R` resource availability, `E` environment, `L` law, `M` money. Write the five letters together.\n\n1. *Our technician for databases knows your case very well. From 1 to 25 August he is not here.*\n2. *If a disk dies, we order a new one. It normally takes nine days.*\n3. *Our program needs Windows, and you have Linux.*\n4. *Your copies are kept in our centre outside Europe.*\n5. *The calls between 22:00 and 07:00 are invoiced apart.*",
+      "hints": [
+        "In the first one, what is missing is a person. In the second one, a thing.",
+        "The third one is about where it works.",
+        "The fourth one matters because of the GDPR, and the fifth one because of the bill."
+      ],
+      "solution": "`SRELM`.\n\nThe last one is the best hidden. Lantern wants them **for the night**, and the night is not in the price. And the first one is a whole company that is one person. None of them is a lie: they were all written, on page eleven."
+    },
+    {
+      "id": "rosi",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "50",
+        "50 %",
+        "50%"
+      ],
+      "review": true,
+      "ask": "The nights without anybody cost Lantern 24,000 euros a year (ALE). With the new company, it would be 6,000. The company costs 12,000 euros a year. What is the ROSI, in per cent? Write only the number.",
+      "hints": [
+        "First, what you save: the ALE before, without the ALE after.",
+        "From what you save, take away what it costs. Then divide by what it costs.",
+        "(18,000 − 12,000) / 12,000, and multiply by 100."
+      ],
+      "solution": "24,000 − 6,000 = 18,000 saved. (18,000 − 12,000) / 12,000 = 0.5, which is **50 %**. Each euro comes back with half a euro more.\n\nNow put in the sentence of page eleven: with the calls of the night, it costs 20,000. (18,000 − 20,000) / 20,000 = −10 %. The same company, and now you lose money. That is why the limits are read before the sum."
+    },
+    {
+      "id": "papers",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "EBADCF"
+      ],
+      "review": true,
+      "ask": "Which paper is each one? `A` NDA, `B` MOU, `C` MOA, `D` MSA, `E` SOW, `F` BPA. Write the six letters together.\n\n1. *Job number 3: move the copies to another place, between 10 and 21 January, for 4,000 euros.*\n2. *The school and Lantern would like to do something together for the young people of the town.*\n3. *You are going to see our map of the network. You may not show it to anybody.*\n4. *These rules are good for all the jobs of the next three years: how it is paid, who answers for a damage, which court.*\n5. *The school puts the room and a teacher on Thursdays. Lantern puts the lamps and pays the insurance. From February.*\n6. *We open a shop together with a maker of tables. We share the costs and the profits, half and half, and we both sign the big decisions.*",
+      "hints": [
+        "Two of them are about the school. In which one does somebody already have to do something?",
+        "One is about a job, and another one about all the jobs.",
+        "The last one is a business of two. The third one is about being quiet."
+      ],
+      "solution": "`EBADCF`.\n\nThe second and the fifth one are the pair: a wish, and then who does what. The third one is signed before you send the RFP with your map inside. And from the MSA hangs each SOW, so that job number 4 does not begin again from zero.\n\n(Be careful in Europe with the name on top of the page: a judge reads what it says inside. A paper called MOU with dates and money can oblige.)"
+    },
+    {
+      "id": "registry",
+      "points": 15,
+      "side": "detect",
+      "answers": [
+        "BDE"
+      ],
+      "review": true,
+      "ask": "Three lines of the registry break one of the four rules. Write their letters together, in the order of the alphabet.",
+      "hints": [
+        "Take one rule each time, and go down its column.",
+        "In column *Owner here*, is there always a person? In the ones with data of people, is there always a DPA?",
+        "The plants look old, but look at the rhythm of the ones with low risk. And which contract ended in February?"
+      ],
+      "solution": "`BDE`. In **B** the contract ended in February, and in November they are still administrators of the website. In **D** nobody is the owner: *the warehouse* does not answer the telephone. In **E** there are emails of customers and no DPA, which article 28 of the GDPR asks for.\n\nBegin with **B**, today: it is an open door with a name that nobody looks at. And C is right, although it was in 2025: its risk is low, so once every three years. If you look at all of them equally, you look at none of them well."
+    },
+    {
+      "id": "leave",
+      "points": 20,
+      "side": "learn",
+      "ask": "The proposal of the nights that wins: 12,000 euros a year, six technicians, one shared account `support` that is administrator of all the machines, the reports in a program of their own, and a contract of three years that renews itself. Vera asks: *do we sign?* Write what you ask them to change (four or five things), and how Lantern would leave them in two years.",
+      "model": "Vera, yes, if they accept these changes. I like them: they are six people, and not one.\n\n**Before we sign.**\n1. **The key.** No shared account. One for each technician, with a second step, only on the four machines that they look after. If not, on the day that somebody uses it, we will not even know who it was.\n2. **The records.** What they do is written on our side too, and Ada looks at it each Monday.\n3. **If something happens to them**, they tell us in 24 hours, and we may look at how they work (right to audit). In the SLA: at night, somebody answers in 15 minutes.\n4. **The nights are in the price.** It is what we are buying.\n5. **One year**, and it does not renew itself. If they want three, with a way out each year.\n\n**How we leave.** From the first day, the reports are sent to us each month in CSV, and the steps for each machine are in **our** folder. Everything is in the name of Lantern. When we say goodbye, they help the next one for a month, at a price written now. That same day we close the six accounts and change the keys that they have seen. And they tell us in writing that they have deleted what they had.\n\nIn the registry: owner, Ada. Risk, high. Review, each year.\n\n(Did you begin with the shared account? It is the only thing on that page that can bring the company down. And does your way out work also if they are angry, or if they close? Then it is a good one.)"
+    }
+  ]
+}
