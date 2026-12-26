@@ -1,17 +1,30 @@
 // Loads rooms from disk and splits each lesson into text and tasks.
 import fs from "node:fs";
 import path from "node:path";
-import { marked, Marked } from "marked";
+import { Marked } from "marked";
 
 const DIR = path.join(import.meta.dirname, "rooms");
-const md = (s) => s && marked.parse(s);
+export const catalog = () => JSON.parse(fs.readFileSync(path.join(DIR, "catalog.json"), "utf8"));
+
+// The name of another room in bold: a click on it opens a reminder of two lines, for who has not done it or has forgotten it.
+const titles = new Map(catalog().rooms.map((r) => [r.title, r.id]));
+const strong = function ({ text, tokens }) {
+  const inside = this.parser.parseInline(tokens);
+  return titles.has(text) ? `<button type="button" class="recall" data-room="${titles.get(text)}" aria-expanded="false">${inside}</button>` : `<strong>${inside}</strong>`;
+};
+export const recaps = () => JSON.parse(fs.readFileSync(path.join(DIR, "recaps.json"), "utf8"));
+export const mentions = (text) => [...new Set([...text.matchAll(/\*\*([^*\n]+)\*\*/g)].map((m) => titles.get(m[1])).filter(Boolean))];
+
+const plain = new Marked({ renderer: { strong } });
+const md = (s) => s && plain.parse(s);
+export const reminder = (s) => new Marked().parseInline(s);
 
 // In a lesson, the reader can send an example to the terminal: every line of a ```run block, and whatever
 // follows a prompt such as "student@target:~$ " in an example session.
 export const PROMPT = /^(?:[\w-]+@[\w-]+:[^$#]*[$#]|PS [^>]*>) /;
 const escape = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const button = (s) => `<button type="button" class="try" data-cmd="${escape(s)}">${escape(s)}</button>`;
-const lessons = new Marked({ renderer: { link({ href, tokens }) { // another website opens apart: the lesson and its machine stay here
+const lessons = new Marked({ renderer: { strong, link({ href, tokens }) { // another website opens apart: the lesson and its machine stay here
   return `<a href="${escape(href)}"${/^https?:/.test(href) ? ' target="_blank" rel="noreferrer"' : ""}>${this.parser.parseInline(tokens)}</a>`;
 }, code({ text, lang }) {
   const lines = text.split("\n").map((l) => {
@@ -25,18 +38,16 @@ const lessons = new Marked({ renderer: { link({ href, tokens }) { // another web
 export function readLesson(text) {
   const [, ...parts] = text.split(/^## (.+)$/m), steps = [];
   for (let i = 0; i < parts.length; i += 2)
-    steps.push({ title: marked.parseInline(parts[i]), blocks: parts[i + 1].split(/^\[\[([\w-]+)\]\]$/m)
+    steps.push({ title: new Marked().parseInline(parts[i]), blocks: parts[i + 1].split(/^\[\[([\w-]+)\]\]$/m)
       .map((part, j) => (j % 2 ? { task: part } : { html: lessons.parse(part) })).filter((b) => b.task || b.html.trim()) });
   return steps;
 }
 
-export const catalog = () => JSON.parse(fs.readFileSync(path.join(DIR, "catalog.json"), "utf8"));
-
 export function loadRooms() {
   return catalog().rooms.filter((c) => fs.existsSync(path.join(DIR, c.id, "room.json"))).map((c) => {
     const dir = path.join(DIR, c.id);
-    return { ...c, commands: [], ...JSON.parse(fs.readFileSync(path.join(dir, "room.json"), "utf8")), dir,
-      steps: readLesson(fs.readFileSync(path.join(dir, "lesson.md"), "utf8")) };
+    const text = fs.readFileSync(path.join(dir, "lesson.md"), "utf8");
+    return { ...c, commands: [], ...JSON.parse(fs.readFileSync(path.join(dir, "room.json"), "utf8")), dir, text, steps: readLesson(text) };
   });
 }
 

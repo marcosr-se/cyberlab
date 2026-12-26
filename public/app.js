@@ -1,6 +1,6 @@
 "use strict";
 const $main = document.getElementById("main"), $machine = document.getElementById("machine"), $due = document.getElementById("due");
-let test, clock, state, commands, certs, practice, room, term, socket, tab = 0, timer, open, side = "terminal", typed = 0;
+let whole = false, test, clock, state, commands, certs, practice, room, term, socket, tab = 0, timer, open, side = "terminal", typed = 0;
 
 // Small DOM helper: h("p", { class: "x" }, "text", child). Text is always escaped.
 function h(tag, props = {}, ...kids) {
@@ -83,9 +83,12 @@ const roomIcon = (r) => icon(r.mode.includes("G") ? "flag" : TOPICS[r.topic]);
 const find = (id) => state.rooms.find((r) => r.id === id);
 const finished = (r) => r.ready && r.done === r.total;
 const due = () => state.rooms.filter((r) => r.reviewing || (r.due && Date.parse(r.due) <= Date.now()));
-const missing = (r) => r.needs.map(find).filter((n) => n.ready && !finished(n));
-const nextRoom = () => state.rooms.find((r) => r.ready && !finished(r) && r.done > 0 && !missing(r).length)
-  ?? state.rooms.find((r) => r.ready && !finished(r) && !missing(r).length);
+// On the route of a certification, only its rooms count: what the others teach comes on a card or in a reminder.
+const onRoute = (r) => !state.route || state.route.rooms.includes(r.id);
+const missing = (r) => (state.route && onRoute(r) ? before(r).filter(onRoute) : r.needs.map(find)).filter((n) => n.ready && !finished(n));
+const nextRoom = () => state.rooms.find((r) => onRoute(r) && r.ready && !finished(r) && r.done > 0 && !missing(r).length)
+  ?? state.rooms.find((r) => onRoute(r) && r.ready && !finished(r) && !missing(r).length);
+async function follow(id) { await fetch("/api/route", { method: "POST", body: JSON.stringify({ id }) }); whole = false; if (id) location.hash = "#/"; await route(); }
 function before(r, seen = new Set()) { // every room that comes before this one
   for (const n of r.needs.map(find)) if (!seen.has(n)) { before(n, seen); seen.add(n); }
   return [...seen];
@@ -106,21 +109,26 @@ function roomCard(r) {
 }
 
 function mapPage() {
+  const way = state.route, shown = state.rooms.filter((r) => whole || onRoute(r));
   const waiting = due(), next = nextRoom(), all = state.rooms.filter((r) => r.ready), started = all.some((r) => r.done);
   const hero = waiting.length
     ? { icon: icon("target"), title: `${waiting.length} ${waiting.length === 1 ? "review is" : "reviews are"} due today`, text: "Ten or twenty minutes each, on a different machine, to see what you still remember.", href: "#/review", action: "Review" }
     : next ? { icon: roomIcon(next), title: next.title, text: next.about, href: `#/room/${next.id}`, action: next.done ? "Continue" : started ? "Start" : "Start here", room: next }
+    : way ? { icon: icon("check"), title: `You have finished the route of ${way.name}`, text: "Now look at its page: what is left is outside these rooms.", href: `#/certs/${way.id}`, action: way.name }
     : { icon: icon("check"), title: "You have finished every room", text: "New rooms will show up here." };
-  const count = (s) => { const rooms = state.rooms.filter((r) => r.stage === s.n); return [rooms.filter(finished).length, rooms.length]; };
+  const left = way ? way.rooms.map(find).filter((r) => !finished(r)) : [];
+  const strip = way && h("p", { class: "strip" }, h("span", {}, "Your route: ", h("a", { href: `#/certs/${way.id}` }, way.name), `. ${way.rooms.length - left.length} of ${way.rooms.length} rooms, and about ${time(Math.round(left.reduce((a, r) => a + r.hours, 0)))} left.`),
+    h("button", { class: "quiet", onclick: () => { whole = !whole; $main.replaceChildren(mapPage()); } }, whole ? "Show only my route" : "Show every room"));
+  const count = (s) => { const rooms = shown.filter((r) => r.stage === s.n); return [rooms.filter(finished).length, rooms.length]; };
   return h("div", { class: "home" },
-    h("nav", { class: "path", "aria-label": "Stages" }, h("ol", {}, state.stages.map((s) => {
+    h("nav", { class: "path", "aria-label": "Stages" }, h("ol", {}, state.stages.filter((s) => shown.some((r) => r.stage === s.n)).map((s) => {
       const [done, total] = count(s);
       return h("li", {}, h("button", { onclick: () => document.getElementById(`stage-${s.n}`).scrollIntoView({ behavior: "smooth" }) },
         h("span", { class: "ring", style: `--p:${(100 * done) / total}%` }, done === total ? icon("check") : h("b", {}, String(s.n))),
         h("span", {}, s.title, h("small", {}, `${done} of ${total} rooms`))));
     })), h("p", {}, h("b", {}, String(all.reduce((a, r) => a + r.earned, 0))), " points"),
       h("a", { class: "mark", href: "https://github.com/marcosr-se", target: "_blank", rel: "noreferrer", "aria-label": "Made by marcosr-se" }, h("i", {}, ">"), "mr", h("i", {}, "_"))),
-    h("div", { class: "stages" },
+    h("div", { class: "stages" }, strip,
       h("section", { class: "hero" }, hero.icon, h("div", {}, h("h1", {}, hero.title), h("p", {}, hero.text), hero.room && track(hero.room)),
         hero.href && h("a", { class: "button primary", href: hero.href }, hero.action)),
       !started && h("ol", { class: "how" },
@@ -128,8 +136,8 @@ function mapPage() {
         h("li", {}, h("b", {}, "Try it on the machine"), "It opens next to the lesson. You cannot break anything: Reset brings it back."),
         h("li", {}, h("b", {}, "Answer the question"), "Stuck for fifteen minutes? Open a hint. That is what they are for.")),
       state.stages.map((s) => {
-        const rooms = state.rooms.filter((r) => r.stage === s.n), planned = rooms.filter((r) => !r.ready);
-        return h("section", { class: "stage", id: `stage-${s.n}` },
+        const rooms = shown.filter((r) => r.stage === s.n), planned = rooms.filter((r) => !r.ready);
+        return rooms.length > 0 && h("section", { class: "stage", id: `stage-${s.n}` },
           h("h2", {}, s.title, h("small", {}, `Stage ${s.n}`)),
           h("div", { class: "cards" }, rooms.filter((r) => r.ready).map(roomCard)),
           planned.length > 0 && h("details", { class: "planned" }, h("summary", {}, `${planned.length} rooms still to be built`), h("p", {}, planned.map((r) => r.title).join(" · "))));
@@ -152,7 +160,7 @@ function certsPage() {
     h("p", { class: "soft" }, "Cyberlab is an independent project. None of these organizations has made it, reviewed it or approved it, and the names of the exams are theirs."),
     certs.groups.map((g) => h("section", {}, h("h2", {}, g.title), h("ul", { class: "rows" }, g.certs.map((c) => {
       const p = points(c), n = p.filter(learned).length, text = `${n} of ${p.length} points learned`;
-      return h("li", {}, h("div", {}, h("b", {}, h("a", { href: `#/certs/${c.id}` }, c.name)), h("small", {}, `${c.by} · ${c.format}`), bar(n, p.length, text)), h("span", { class: "soft count" }, `${n} of ${p.length}`));
+      return h("li", {}, h("div", {}, h("b", {}, h("a", { href: `#/certs/${c.id}` }, c.name)), h("small", {}, `${c.by} · ${c.format}`), bar(n, p.length, text)), h("span", { class: "soft count" }, `${n} of ${p.length}`, h("br"), time(Math.round(c.route.hours))));
     })))));
 }
 
@@ -162,7 +170,12 @@ function certPage(c) {
     h("p", { class: "soft" }, [c.by, c.code, c.format].filter(Boolean).join(" · "), ". ", h("a", { href: c.url, target: "_blank", rel: "noreferrer" }, "Official page"), c.samples && [" · ", h("a", { href: c.samples, target: "_blank", rel: "noreferrer" }, "Official sample questions")]),
     bar(p.filter(learned).length, p.length, `${p.filter(learned).length} of ${p.length} points learned`),
     h("p", {}, `You have learned ${p.filter(learned).length} of its ${p.length} points.${later ? ` ${later} still wait for a room that is not built yet.` : ""}`),
-    c.id === "secplus" && h("p", { class: "go" }, h("a", { class: "button primary", href: "#/test" }, "Timed test")),
+    h("section", { class: "way" }, h("h2", {}, "The short route"),
+      h("p", {}, `${c.route.rooms.length} rooms, about ${time(Math.round(c.route.hours))}. The map shows only those, in order. When one of them needs a command or an idea from a room that you skip, it explains it there.`),
+      h("p", { class: "go" }, state.route?.id === c.id
+        ? [h("a", { class: "button primary", href: "#/" }, "Go to my route"), h("button", { onclick: () => follow(null) }, "Leave this route")]
+        : h("button", { class: "primary", onclick: () => follow(c.id) }, state.route ? "Change to this route" : "Follow this route"),
+      c.id === "secplus" && h("a", { class: "button", href: "#/test" }, "Timed test"))),
     h("p", {}, h("b", {}, "Besides these rooms. "), c.besides),
     h("ul", { class: "points" }, p.map((x) => h("li", { class: learned(x) ? "done" : "" }, icon(learned(x) ? "check" : "target"),
       h("div", {}, h("b", {}, x.title), h("span", {}, x.rooms.map((r) => (r.ready ? h("a", { class: finished(r) ? "done" : "", href: r.outside ? `#/practice/${r.id}` : `#/room/${r.id}` }, r.outside ? `Practice: ${r.title}` : r.title) : h("i", { title: "This room is not built yet" }, r.title)))),
@@ -350,7 +363,8 @@ function ending() {
 
 function roomPage() {
   let saving;
-  const r = find(room.id), need = missing(r), all = sections();
+  const r = find(room.id), lacks = missing(r), all = sections();
+  const need = lacks.filter((n) => !lacks.some((m) => m !== n && before(m).includes(n))); // only the last ones: each brings its own
   const note = h("textarea", { rows: 7, "aria-label": "Notes", oninput: (e) => {
     clearTimeout(saving); saving = setTimeout(() => post(room.id, "note", { note: e.target.value }), 600); } });
   note.value = room.note;
@@ -358,6 +372,8 @@ function roomPage() {
     h("article", { class: "lesson" },
       h("div", { class: "title" }, roomIcon(r), h("div", {}, h("a", { href: "#/" }, state.stages.find((s) => s.n === room.stage).title), h("h1", {}, room.review ? `Review: ${room.title}` : room.title), h("p", {}, room.about),
         h("div", { id: "track" }, track(r), h("span", { class: "foot" }, kinds(r), h("span", {}, time(r.hours)))))),
+      state.route && !room.review && room.cards.length > 0 && h("section", { class: "notice cards-new" }, h("p", {}, "This room uses something from a room that is not on your route. This is all you need of it:"),
+        h("dl", {}, room.cards.map(([usage, what]) => h("div", {}, h("dt", {}, h("code", {}, usage)), h("dd", {}, what))))),
       need.length > 0 && !room.review && h("p", { class: "notice" }, "This room uses what you learn in ", need.map((n, i) => [i > 0 && " and ", h("a", { href: `#/room/${n.id}` }, n.title)]), `. Do ${need.length > 1 ? "those" : "that"} first.`),
       all.map((s) => stepBox(s, all)), ending(),
       !room.review && h("section", { class: "notes" }, h("h2", {}, "Your notebook"),
@@ -409,6 +425,7 @@ const KEYS = [["Tab", "Finish the word", "\t"], ["↑", "Last command", "\x1b[A"
 function drawFoot() {
   const foot = document.getElementById("foot");
   const learnt = [find(room.id), ...before(find(room.id)).reverse()].filter((r) => commands[r.id]?.length);
+  if (room.cards.length) { commands["on a card"] = room.cards; learnt.unshift({ id: "on a card", title: "From rooms that are not on your route" }); }
   foot.replaceChildren(h("p", { id: "coach", role: "status" }),
     h("div", { class: "keys" }, KEYS.map(([key, name, code]) => h("button", { title: `The same as pressing ${key}`, onclick: () => press(code) }, name, h("kbd", {}, key))),
       h("span", { class: "grow" }),
@@ -453,6 +470,17 @@ function tryIt(cmd, gaps) {
   press((a.typing ? "\x15" : "") + (gap ? cmd.slice(0, -gap.length) : cmd));
   setTimeout(() => { p.className = "tip"; p.textContent = gap ? `Now write the rest: ${gap}` : "It is written. Read it, and press Enter to run it."; }, 250);
 }
+// The name of another room, inside a lesson: a click opens a reminder of two lines, and another one closes it.
+addEventListener("click", (e) => {
+  const b = e.target.closest("button.recall");
+  if (!b || !room) return;
+  const box = b.closest("p, li, td, div"), r = find(b.dataset.room), was = b.getAttribute("aria-expanded") === "true";
+  for (const x of box.querySelectorAll(".recalled")) x.remove();
+  for (const x of box.querySelectorAll(".recall")) x.setAttribute("aria-expanded", "false");
+  if (was || !r) return;
+  b.setAttribute("aria-expanded", "true");
+  box.append(h("span", { class: "recalled" }, h("span", { html: room.recalls[r.id] ?? r.about }), " ", h("a", { href: `#/room/${r.id}` }, finished(r) ? "Open the room again" : onRoute(r) ? "Open the room" : "Open the room (it is not on your route)")));
+});
 addEventListener("click", (e) => { const b = e.target.closest("button.try"); if (b && room) tryIt(b.dataset.cmd, !!b.closest(".commands")); });
 
 const act = (what) => async () => {

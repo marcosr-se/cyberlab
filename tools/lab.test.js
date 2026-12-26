@@ -10,7 +10,8 @@ import { Readable } from "node:stream";
 
 process.env.CYBERLAB_PROGRESS = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "cyberlab-")), "progress.json");
 const { timedTest, handle, machine, terminalAllowed } = await import("../server.js");
-const { loadRooms, catalog, outside, kind, shape, readLesson } = await import("../content.js");
+const { loadRooms, catalog, outside, kind, shape, readLesson, recaps } = await import("../content.js");
+const { shortRoute } = await import("../route.js");
 const prog = await import("../progress.js");
 const lab = await import("../lab.js");
 const { untaught, taskTexts, typed, parse } = await import("./taught.js");
@@ -157,6 +158,24 @@ test("the exercises of other platforms are listed once, each one after a room", 
   for (const i of items) assert.ok(i.by && i.price && i.title, i.url);
   const { blocks: written } = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "../rooms/practice.json"), "utf8"));
   assert.equal(written.length, blocks.filter((b) => b.id.startsWith("out-")).length, "a block comes after a room that does not exist");
+});
+
+test("the short route of a certification leaves nothing without explanation", () => {
+  const rooms = loadRooms(), all = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "../rooms/certs.json"), "utf8")), base = all.base.split(" "), known = recaps();
+  const byId = new Map(rooms.map((r) => [r.id, r]));
+  const before = (r, seen = new Set()) => { for (const n of r.needs) if (byId.has(n) && !seen.has(n)) { before(byId.get(n), seen); seen.add(n); } return seen; };
+  rooms.forEach((r, i) => r.needs.forEach((n) => assert.ok(rooms.findIndex((x) => x.id === n) < i, `${r.id} comes in the map before ${n}, and needs it`)));
+  for (const c of all.groups.flatMap((g) => g.certs)) {
+    const way = shortRoute(rooms, c, base);
+    // The one rule again, as if the other rooms did not exist. The last one is not real: it only says which words are commands.
+    const only = way.rooms.map((id) => { const r = byId.get(id); return { ...r, needs: [...before(r)].filter((n) => way.rooms.includes(n)), commands: [...r.commands, ...(way.cards[id] ?? [])] }; });
+    const names = { id: "names", needs: [], commands: rooms.flatMap((r) => r.commands), tasks: [], text: "" };
+    assert.deepEqual(untaught([...only, names], (r) => [...taskTexts(r), ["lesson", typed(r.text)]]), [], c.name);
+    for (const [id, cards] of Object.entries(way.cards)) assert.ok(cards.length <= 6, `${c.name}: ${id} needs ${cards.length} cards`);
+    if (c.id === "secplus") assert.ok(way.hours <= 140, `Security+ takes ${way.hours} hours`);
+  }
+  assert.deepEqual(Object.keys(known), rooms.map((r) => r.id));
+  for (const [id, text] of Object.entries(known)) { const n = text.split(/\s+/).length; assert.ok(n >= 20 && n <= 60, `${id}: a reminder of ${n} words`); }
 });
 
 test("the timed test: a good bank, no answers in the browser, and a clock that closes it", () => {

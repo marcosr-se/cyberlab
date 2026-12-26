@@ -28,7 +28,7 @@ export function parse(text) {
   });
 }
 
-const code = (md) => [...md.matchAll(/^```(\w*)\n([\s\S]*?)^```/gm)].filter((m) => !SKIP.has(m[1])).map((m) => m[2])
+export const code = (md) => [...md.matchAll(/^```(\w*)\n([\s\S]*?)^```/gm)].filter((m) => !SKIP.has(m[1])).map((m) => m[2])
   .concat([...md.replace(/^```[\s\S]*?^```/gm, "").matchAll(/`([^`\n]+)`/g)].map((m) => m[1].replaceAll("\\|", "|")));
 
 function learn(known, room) {

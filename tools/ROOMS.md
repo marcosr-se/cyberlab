@@ -132,6 +132,7 @@
 - `ask` says exactly what to write as the answer: "only the name", "with its ending". The page also shows the shape of the answer (`***.***`).
 - `commands` is the list that the student opens beside the terminal: `["ls -a", "also shows the hidden files"]`. One entry for each command or option that **this** room teaches for the first time, in the order of the lesson. First, what you type, with capitals for the gaps (`grep WORD FILE`); then what it does, in twelve words at most. For something that is not typed in the shell (Python, YAML, a filter, a rule), add a third value, `"code"`: `["max(ages, key=ages.get)", "the key with the highest value", "code"]`.
 - Three hints for each question. In a Gate, the first one only says which room to look at.
+- Each room has a reminder in `rooms/recaps.json`: 20 to 60 words with what the others assume when they name it. It opens with a click on the name of the room, in bold, in any lesson. The short route of a certification (`route.js`) leaves rooms out, so a sentence such as "you know this from **X**" has to make sense with that reminder and nothing else.
 - `npm test` fails if a hint or a solution uses a command or an option that is not in the `commands` of this room or of an earlier one.
 
 ## Try it

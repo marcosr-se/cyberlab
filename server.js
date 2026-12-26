@@ -5,7 +5,8 @@ import { WebSocketServer } from "ws";
 import * as lab from "./lab.js";
 import * as prog from "./progress.js";
 import * as exam from "./exam.js";
-import { catalog, loadRooms, outside, publicTask, isCorrect, kind } from "./content.js";
+import { catalog, loadRooms, outside, publicTask, isCorrect, kind, recaps, reminder } from "./content.js";
+import { shortRoute } from "./route.js";
 
 const PORT = Number(process.env.PORT || 5180);
 const ORIGINS = [`http://localhost:${PORT}`, `http://127.0.0.1:${PORT}`];
@@ -104,6 +105,16 @@ const taskActions = {
   },
 };
 
+// The certification that you prepare. With it, the map shows only the rooms of its short route.
+const ROUTE = "route"; // no room can have this name
+const certs = () => JSON.parse(fs.readFileSync(path.join(lab.ROOT, "rooms/certs.json"), "utf8"));
+const routes = {}; // they are worked out once, because the rooms do not change while the lab is open
+function routeOf(id) {
+  const all = certs(), cert = all.groups.flatMap((g) => g.certs).find((c) => c.id === id);
+  return cert && (routes[id] ??= { id, name: cert.name, ...shortRoute(loadRooms(), cert, all.base.split(" ")) });
+}
+const following = () => (progress[ROUTE] ? routeOf(progress[ROUTE]) : null) ?? null;
+
 function state() {
   const { stages, rooms: all } = catalog(), built = new Map(loadRooms().map((r) => [r.id, r]));
   const rooms = all.map((c) => {
@@ -116,18 +127,21 @@ function state() {
       level: prog.level(p), due: r && prog.reviewTasks(r).length ? prog.dueAt(p) : null, reviewing: !!p?.review, note: p?.note ?? "" };
   });
   const { answers, ...visible } = machine;
-  return { machine: visible, webPort: lab.WEB_PORT, stages: stages.map((s) => ({ n: s.n, title: s.title })), rooms };
+  const way = following();
+  return { route: way && { id: way.id, name: way.name, rooms: way.rooms, hours: way.hours }, machine: visible, webPort: lab.WEB_PORT, stages: stages.map((s) => ({ n: s.n, title: s.title })), rooms };
 }
 
 function roomView(room, review) {
   const p = of(room);
   if (review && !p.review) return { error: "There is no review in progress." };
   const seen = prog.bucket(p, review), tasks = review ? prog.reviewTasks(room) : room.tasks;
-  return { id: room.id, title: room.title, about: room.about, hours: room.hours, stage: room.stage, review, machine: !!room.machine,
+  const view = { id: room.id, title: room.title, about: room.about, hours: room.hours, stage: room.stage, review, machine: !!room.machine, cards: following()?.cards[room.id] ?? [],
     web: room.machine?.web ?? null, note: p.note, read: p.read ?? [],
     steps: review ? [{ title: "Without help", blocks: tasks.map((t) => ({ task: t.id })) }] : room.steps,
     terminals: (room.terminals ?? []).map((t, i) => ({ i, label: t.label, side: t.side, unlocked: unlocked(room, t) })),
     tasks: Object.fromEntries(tasks.map((t) => [t.id, publicTask(t, seen[t.id], review, isOn(room) ? machine.answers : {})])) };
+  const texts = recaps(), named = new Set([...JSON.stringify(view).matchAll(/data-room=\\"([\w-]+)/g)].map((m) => m[1]));
+  return { ...view, recalls: Object.fromEntries([...named].map((id) => [id, reminder(texts[id] ?? "")])) };
 }
 
 const PRACTICE = "outside practice"; // no room can have this name
@@ -185,12 +199,22 @@ export async function handle(req, res) {
       if (file) return send(200, fs.readFileSync(path.join(lab.ROOT, file[0])), file[1]);
       if (url.pathname === "/api/state") return send(200, state());
       if (url.pathname === "/api/commands") return send(200, Object.fromEntries(loadRooms().map((r) => [r.id, r.commands])));
-      if (url.pathname === "/api/certs") return send(200, JSON.parse(fs.readFileSync(path.join(lab.ROOT, "rooms/certs.json"), "utf8")));
+      if (url.pathname === "/api/certs") {
+        const all = certs();
+        return send(200, { ...all, groups: all.groups.map((g) => ({ ...g, certs: g.certs.map((c) => { const w = routeOf(c.id); return { ...c, route: { rooms: w.rooms, hours: w.hours } }; }) })) });
+      }
       if (url.pathname === "/api/practice") return send(200, practice());
       if (url.pathname === "/api/test") return send(200, timedTest());
       if (url.pathname === "/api/notebook") return send(200, notebook(), "text/markdown");
     } else if (req.method !== "POST" || !ORIGINS.includes(req.headers.origin)) return send(403, { error: "bad origin" });
     if (url.pathname === "/api/test") { const r = timedTest(await readBody(req)); return send(r.error ? 400 : 200, r); }
+    if (url.pathname === "/api/route") { // follow the route of a certification, or none
+      const { id } = await readBody(req);
+      if (id && !routeOf(id)) return send(404, { error: "not found" });
+      if (id) progress[ROUTE] = id; else delete progress[ROUTE];
+      save();
+      return send(200, { ok: true });
+    }
     if (url.pathname === "/api/practice") { // an exercise of another platform: done or not, and your notes
       const { url: which, done, note } = await readBody(req), saved = (progress[PRACTICE] ??= {});
       if (!practice().some((x) => x.items.some((i) => i.url === which))) return send(404, { error: "not found" });
