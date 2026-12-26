@@ -168,6 +168,29 @@
       "ask": "Write two rules for this assistant: one that looks at what comes in, and another one that looks at what it does. Which of the two would you keep, if you could only have one?"
     },
     {
+      "id": "risk",
+      "points": 15,
+      "side": "detect",
+      "review": true,
+      "answers": [
+        "CGEBAD"
+      ],
+      "ask": "Give a name to each day: **A** code execution · **B** lack of explainability · **C** model manipulation · **D** poisoning · **E** privacy · **F** prompt injection · **G** session hijacking. Write six letters together, from the day 1 to the day 6. One is left over.",
+      "hints": [
+        "Ask what was touched: the model, what it learns from, the session, or nothing at all.",
+        "The 1 and the 6 are neighbours. In one the model exists and has been changed. In the other one it has not learnt yet.",
+        "The 2 is about a cookie, the 3 about the data of a person, the 4 about a reason, and the 5 about a program that runs."
+      ],
+      "solution": "`CGEBAD`\n\nThe one left over is *prompt injection*, the one of Omar. There, nobody touched the model: a text was enough.\n\nFor the 1, first go back to the file with the good hash, and then ask who could write in that folder. For the 5, the program had to run in a box where there were no orders."
+    },
+    {
+      "id": "decide",
+      "points": 10,
+      "side": "learn",
+      "ask": "Answer Nina in five lines at most: may the assistant decide who pays in three parts? Say what it may do, what it may not, and who answers for it.",
+      "model": "*Nina: it can help, and it cannot decide.*\n\n*It may prepare the case: how many orders this customer has paid, and how many late. Without the name or the address, because it does not need them.*\n\n*Sara decides, with three rules that we write down and that we can read to the customer. If we say no, we say which rule it was, and who can look at it again.*\n\n*Each month you look at the answers: do we say no more often to one group of people? You are the one who answers for this, not the program.*\n\n(Compare it with yours. Is there a person with a name? Could Zoe understand the reason? Did you send only the data that is needed?)"
+    },
+    {
       "id": "outside",
       "points": 20,
       "side": "attack",

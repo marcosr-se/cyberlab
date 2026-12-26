@@ -144,6 +144,42 @@ A customer asks about one order, or two.
 
 [[alarm]]
 
+## When the trouble is not in the text
+
+Until now the model was healthy, and a text deceived it. Other things can go wrong:
+
+| What happens | Its name | What helps |
+|---|---|---|
+| somebody puts false examples in what it **will learn from** | **poisoning** | knowing where the examples come from |
+| somebody changes **the model itself**: its file, or its settings. It answers well, except when they want | **model manipulation** | a known origin, a fixed version, the hash or the signature of the file, few people who can write there, and the same twenty questions after each change |
+| somebody steals the **session** of Sara: the cookie, as in **How the Web Talks** | **session hijacking** | sessions that end soon, a cookie that the scripts of the page cannot read, and the password again before something serious |
+| the assistant writes a program and **runs it** | **code execution** | a closed box (a *sandbox*): no network, no keys, a time limit, and thrown away at the end |
+
+A stolen session is worse here than in a normal page. The thief gets the **history**, with all that Sara has pasted in it for months, and the **tools**.
+
+In the last one, nobody has to be bad: a program with a mistake deletes a folder just the same. And if the assistant also reads emails, a stranger can ask for that program. So what leaves the box needs a yes from a person.
+
+## May it decide about people?
+
+Nina has an idea: *let the assistant decide who can pay in three parts*. Before you say yes, think of three things:
+
+- **Privacy.** What you paste goes to another company. It may keep it, and perhaps learn from it: read the contract, and send less. For this it does not need the name of Lola, or her address.
+- **Explainability.** It says no to Zoe, and she asks why. *The model said so* is not a reason. If you ask the model, it writes a beautiful one, and it can be invented. You need facts that a person can check. If you cannot have them, use simple rules.
+- **Ethical considerations.** Is it **fair**? If it learnt from old decisions, it repeats their injustices: that is **bias**. Is it **honest**: do people know that they talk to a machine? Who **answers** for a mistake? A person with a name, never the model. And who can **change** its decision?
+
+Six days in the shop:
+
+1. The file of the model has another hash since Tuesday. Since Tuesday, it always recommends the same supplier.
+2. Somebody who has the cookie of Sara reads everything that she asked in a month.
+3. Tom pastes the medical paper of a colleague, *to write it more nicely*.
+4. A customer cannot pay in three parts, and nobody in the shop can tell him why.
+5. To calculate a price, the assistant writes a small program and starts it on the server of the orders. It empties a folder.
+6. A new model is going to learn from the opinions of the customers. Two hundred of them are false.
+
+[[risk]]
+
+[[decide]]
+
 ## The other side
 
 In the **Web Security Academy** there are shops with an assistant, and this time the model is a real one:
