@@ -1,5 +1,5 @@
 {
-  "about": "A user file has been stolen. Find out who is in danger, warn them, and keep the passwords so that the next theft matters less.",
+  "about": "A user file has been stolen. Find out who is in danger, warn them, keep the passwords so that the next theft matters less, and repair the rules for choosing them.",
   "machine": { "web": "target", "targets": [ { "name": "target", "image": "pass-1", "ips": { "front": 10 } } ] },
   "terminals": [
     { "label": "student@target", "container": "target", "user": "student", "side": "attack" },
@@ -15,6 +15,7 @@
     ["bytes.fromhex(salt)", "from hexadecimal text to bytes", "code"],
     ["data.hex()", "from bytes to hexadecimal text", "code"],
     ["break", "leaves the loop, as in Java", "code"],
+    ["95 ** 8", "Python: 95 multiplied by itself, eight times", "code"],
     ["new SecureRandom().nextBytes(data);", "Java: fills an array with bytes that nobody can predict", "code"],
     ["MessageDigest.isEqual(a, b)", "Java: compares two arrays of bytes, always to the end", "code"],
     ["record.startsWith(\"pbkdf2:\")", "Java: true if the text starts like that", "code"],
@@ -44,6 +45,10 @@
       "ask": "Write `slow.py` and run it. What is the password of `tester`? Write it exactly as your program prints it.",
       "hints": ["You have all the pieces: `import hashlib`, the line that reads the record, a `for` over `common.txt` like the one in `weak.py`, and the line of the guess inside it.", "Inside the `for`: first `word = line.strip()`, then `guess = …`, and then an `if` that compares `guess` with `record`.", "The end of the loop is `if guess == record:`, and inside it `print(word)` and `break`, each one on its own line and with 8 spaces."],
       "solution": "```python\nimport hashlib\n\nuser, kind, rounds, salt, record = open(\"slow.txt\").read().strip().split(\":\")\n\nfor line in open(\"common.txt\"):\n    word = line.strip()\n    guess = hashlib.pbkdf2_hmac(\"sha256\", word.encode(), bytes.fromhex(salt), int(rounds)).hex()\n    if guess == record:\n        print(word)\n        break\n```\nCompare: `weak.py` tried 3,000 passwords with everybody in less than a second. This one needed much longer for a few hundred, with a single user." },
+    { "id": "length", "points": 10, "answers": ["3 102"], "review": true, "side": "learn",
+      "ask": "How long does that graphics card need to try them all? Write two whole numbers with a space between them, without rounding up: the **days** for A, and the **years** for B (a year has 365 days).",
+      "hints": ["It is the sum of the example, with another number at the beginning.", "For B, divide by 365 too, because you want years.", "`95 ** 8 / 20_000_000_000 / 86_400` and `26 ** 14 / 20_000_000_000 / 86_400 / 365`. Leave out what comes after the point."],
+      "solution": "`3 102`. A gives 3.8 days, and B gives 102 years, without one capital or one sign. Six characters more are worth much more than 69 kinds more.\n\nThis is with a fast hash. With yours, multiply again by many thousands." },
     { "id": "gaps", "points": 20, "side": "fix", "review": true,
       "check": { "where": "target", "script": "check-class.sh", "user": "root" },
       "ask": "Fill the three gaps of the class `Slow` in `/srv/site/App.java`. Save the file and press the button: the lab tries the class alone, so you do not need `restart-site` yet.",
@@ -61,6 +66,14 @@
       "solution": "```java\nif (record == null || !fits(password, record)) return Web.page(401, \"Wrong user or password\", BACK);\n\nif (!record.startsWith(\"pbkdf2:\")) keep(user, Slow.record(password));\n```\nThe place matters. One line higher, anybody could write a new password for somebody else, only by typing it." },
     { "id": "who", "points": 10,
       "ask": "Today the shop writes to its customers. Who has to change their password: the ones that your program found, or everybody? And what do you have to tell them, apart from *change it in our shop*? Answer in two to five sentences.",
-      "model": "**Everybody**, because the whole file got out. Your list had 3,000 passwords. Somebody else has a much longer one, so the people that you did not find are in less danger, but not out of danger.\n\nThe ones that you found go first, and the employee before all of them. For those, the shop does not wait: it blocks the old password and asks for a new one.\n\nThe most important sentence is about **other** places: *if you use this password anywhere else, change it there too, and start with your email*. The shop has repaired its own door, and only the customer can repair the others.\n\nA good message also says what happened and when, does not blame anybody, and has no link to click: people who steal passwords send messages like this one too." }
+      "model": "**Everybody**, because the whole file got out. Your list had 3,000 passwords. Somebody else has a much longer one, so the people that you did not find are in less danger, but not out of danger.\n\nThe ones that you found go first, and the employee before all of them. For those, the shop does not wait: it blocks the old password and asks for a new one.\n\nThe most important sentence is about **other** places: *if you use this password anywhere else, change it there too, and start with your email*. The shop has repaired its own door, and only the customer can repair the others.\n\nA good message also says what happened and when, does not blame anybody, and has no link to click: people who steal passwords send messages like this one too." },
+    { "id": "policy", "points": 15, "answers": ["346215"], "review": true, "side": "fix",
+      "ask": "Each complaint is the fault of **one** setting of the old policy. Write the six numbers together, in the order of the sentences.\n\na. Tom has had `Lamp-01`, `Lamp-02` and `Lamp-03`. Today a new month begins.\nb. Leo has to change his password. He changes it again and again for two minutes, and has the old one back.\nc. Mia's new password is long, and was stolen last year in another shop. Nobody tells her.\nd. The shop says no to `seven green lamps on the stairs`: it has no number.\ne. `aB3$x9` is accepted. It falls in a minute.\nf. Sara has only two passwords, and uses one each month, by turns.",
+      "hints": ["Two of them are about going back to an old password. In one the person goes too fast, and in the other one the shop has a short memory.", "Tom changes one number each month because somebody makes him change. In *d*, the password is long and good. In *e*, it is strange and short.", "Leo is setting 4 and Sara is setting 5. Only setting 6 knows what was stolen in other places."],
+      "solution": "`346215`. And the repair, one by one:\n\n| Setting | New value |\n|---|---|\n| minimum length | 15 |\n| complexity | none |\n| maximum age | none, or a year if a contract asks for it |\n| minimum age | 1 day |\n| history | 24, the most that a Windows directory can remember |\n| monitoring | on, when it is chosen and at each login |\n\nIf the help desk gives you a password, *change it at the first login* has to win over the minimum age." },
+    { "id": "report", "points": 10, "answers": ["nina tom leo"], "review": true, "side": "detect",
+      "ask": "Write three names with spaces between them, without `staff-`: the one whose password is blocked **now**, the one who has to choose a new one at the next login because of the new rules, and the one for whom the **minimum age** is not working.",
+      "hints": ["One of them has done nothing against the policy, and is still the first.", "Which password was made with the rules of before? And who has changed it more than once in one day?", "A history of 24 needs 25 changes to come back to the old password."],
+      "solution": "`nina tom leo`.\n\n- **Nina** follows all the rules, and her password is in the hands of strangers. Block it, close her sessions, and look at what her account did.\n- **Tom** has a password that may have six characters. He is not in a hurry of minutes, but he does not choose when.\n- **Leo** has made 25 changes to beat the history. The minimum age is one day, so the setting does not reach his account: repair that, and not only Leo.\n\nAda and Sara are well. That a password is not new is not a mistake." }
   ]
 }

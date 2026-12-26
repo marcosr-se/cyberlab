@@ -185,6 +185,26 @@ Now write `slow.py`. Read the record first. Then go through the words, make a gu
 
 The attacker had much more work, and still found it, because the password was on the list. **The salt and the rounds protect the passwords that are not on a list.** That is why a good shop does two things: it keeps the passwords slowly, and it does not accept the common ones.
 
+## Long, or strange?
+
+For years, websites have asked for *a capital, a number and a sign*. That is **complexity**. People answer with `Winter-2027!`, and every list of the thieves has it. Is it better to ask for **length**? Calculate it, for passwords that a machine has chosen at random:
+
+| | How it is | How many there are |
+|---|---|---|
+| **A** | 8 characters, of the 95 of a keyboard | 95 × 95 × … eight times: `95 ** 8` |
+| **B** | 14 small letters, of 26 | `26 ** 14` |
+
+In Python, `10 ** 3` is 10 × 10 × 10. A good graphics card tries 20,000 million fast hashes in a second, and a day has 86,400 seconds. So for a list of a million million passwords, the days are:
+
+```
+>>> 10 ** 12 / 20_000_000_000 / 86_400
+0.0005787037037037037
+```
+
+[[length]]
+
+A person does not choose at random, so count well: `iloveyoumylove` also has 14 letters, and it is on the list. Four or five **words chosen by a dice** are long, and can be remembered. That is a **passphrase**.
+
 ## The shop today
 
 The tab **root@target** is open now. The shop is still working with the old records. It is one Java file, `/srv/site/App.java`, and this is the way of a password through it:
@@ -319,6 +339,56 @@ Trying stolen passwords on other websites is called **credential stuffing**. Nob
 
 [[who]]
 
+## Rules that people can live with
+
+The people who work at the shop have a **password policy**: the settings that decide which passwords are good and how long they live. This is the old one:
+
+| | Setting | Value | What it is for |
+|---|---|---|---|
+| 1 | **minimum length** | 6 | too many to try |
+| 2 | **complexity** | a capital, a number, a sign | the same, but it falls short |
+| 3 | **maximum age** (*expiration*) | 30 days | a stolen password dies one day |
+| 4 | **minimum age** | 0 days | how long you wait before you change it **again** |
+| 5 | **password history** | 1 | how many old ones you cannot use again (*reuse*) |
+| 6 | **compromised credential monitoring** | off | looks for it in the lists of what has been stolen |
+
+Number 4 looks strange. Why stop somebody who wants to change? Because without it, the history does not work: with a history of 5, you change six times in two minutes and you are back at your favourite. With one day, that costs a week, and nobody does it.
+
+[[policy]]
+
+Today the guide of NIST, the American agency of standards, says (SP 800-63B, 2025): **at least 15 characters** if the password is alone, or 8 with a second step; **no complexity**; **no change by calendar**, only when there is a sign that it was stolen; and **always** a look at the list of the known ones. If a contract still asks for expiration, put a long one, such as a year.
+
+The history stops reuse in **your** shop. For reuse in **other** shops there is no setting. Only number 6 sees it.
+
+## Is it on the list of the thieves?
+
+*Have I Been Pwned* keeps hundreds of millions of stolen passwords. But you are not going to send it the password of Nina to ask! You send **five characters** of its hash:
+
+```
+ the shop                                             the list
+ hash of the password: 5BAA6 1E4C9…
+ "what do you have that starts with 5BAA6?"  ──────►
+                                             ◄──────  hundreds of endings, all of them
+ is 1E4C9… there?  the shop looks, at home
+```
+
+The list never knows which one you were looking for: you are hidden among hundreds. This is **k-anonymity**. The best moment to ask is when the password is chosen, and again at each login.
+
+After a yes: block the password, close the open sessions, ask for a new one, and look at what the account did. It is not a punishment, and it does not wait for Monday.
+
+This is the **policy report** of the shop, one month after the new rules (15 characters, minimum age of one day, history of 24, and the list on). It cannot say how long a password is, because the shop only has a hash. It says **under which rules** it was made:
+
+```
+account        last change       made under   on the list   changes today
+staff-ada      25 days ago       new rules    no            0
+staff-tom      200 days ago      old rules    no            0
+staff-nina     12 days ago       new rules    YES           0
+staff-leo      today             new rules    no            25
+staff-sara     3 days ago        new rules    no            0
+```
+
+[[report]]
+
 ## What would you choose tomorrow?
 
 | Name | When |
@@ -333,6 +403,6 @@ With a library it is even easier than what you have done: one call makes the rec
 
 ## What you can do now
 
-You can look at a stolen user file and say how bad it is, and you can write a login that makes the next theft much less serious.
+You can look at a stolen user file and say how bad it is, and you can write a login that makes the next theft much less serious. You can also repair a password policy, and read the report of who does not follow it.
 
 Write your five lines in the notebook, and keep your two programs there too. This room is one of the two roads to **Thinking Before Coding**, where you look for flaws like this one before the program exists. The other road goes through **What Happened Last Night** and **When Errors Talk**.

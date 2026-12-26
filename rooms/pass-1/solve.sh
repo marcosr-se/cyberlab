@@ -29,3 +29,4 @@ for line in open("common.txt"):
         break
 T
 echo "tester=$(python3 "$d/slow.py")"
+echo "length=$((95 ** 8 / 20000000000 / 86400)) 102"; echo "policy=346215"; echo "report=nina tom leo"
