@@ -1,5 +1,5 @@
 cd ~
-echo "whose=c"
+echo "whose=c"; echo "marks=CEBAD"; echo "where=CFAEBD"; echo "posture=ABD"
 echo "folder=$(cloud iam get-user-policy --user-name leo --policy-name leo | grep -A 1 DeleteObject | grep Resource | cut -d'/' -f2)"
 base=$(cloud iam get-user-policy --user-name sara --policy-name sara | grep -o ':::[a-z-]*' | head -1 | tr -d ':')
 echo "star=$(cloud s3 ls | awk '{print $3}' | grep "^$base" | grep -vx "$base")"

@@ -37,6 +37,40 @@ This is called **shared responsibility**, and all the clouds have a page about i
 
 [[whose]]
 
+## Is it really a cloud?
+
+A cousin of Tom also rents computers. You telephone him, he comes on Tuesday, and you pay for the year. That is not a cloud. A cloud has five marks:
+
+| Mark | At Lantern | And not |
+|---|---|---|
+| **on-demand self-service** | Ada creates a machine alone, at night | an email to the provider, and waiting |
+| **broad network access** | she reaches it through the network, from her laptop or her phone | a visit to the building |
+| **resource pooling** | the same real computer has machines of Lantern and of a dentist, kept apart. To share like this is *multi-tenant* | a computer with your name on it |
+| **rapid elasticity** | in the sales there are twenty machines, and on Sunday two again | buying for the worst day |
+| **measured service** | each hour and each gigabyte is counted, and that is the bill | the same price if you use it or not |
+
+Two words that look the same: **scalability** is that a system **can** grow. **Elasticity** is that it grows **and shrinks** quickly, with the visits.
+
+[[marks]]
+
+## Whose building is it?
+
+There are four **deployment models**. What separates them is who shares the machines:
+
+| Model | Who uses it | Good | Bad |
+|---|---|---|---|
+| **public** | anybody who pays: AWS, Azure | nothing to buy, grows in a minute | you have neighbours, and you decide less |
+| **private** | one organisation only, in its building or in that of another company | you decide everything | expensive, and it grows slowly |
+| **community** | a few with the same need, such as five hospitals | they share the cost and the same strict rules | they must agree who governs, pays and answers |
+| **hybrid** | two of these, joined | each thing in its place | the **join**: a stolen account or a tunnel goes from one side to the other |
+
+And two words that are not in the four:
+
+- **On-premises**: your own computers, in your own building. You control everything, you pay before you use it, and both boxes of the drawing are yours, with the door and the electricity. It is only a private cloud if it has the five marks.
+- **Multicloud**: two or more providers, such as AWS **and** Azure. You depend less on one, but there are two kinds of policy to learn and two records to watch. Hybrid joins **kinds** of cloud. Multicloud adds **providers**.
+
+[[where]]
+
 ## Everything is a call
 
 In the cloud you never touch anything. You send a **call**: *do this, with that*. The website of the cloud, a program and this command all send the same calls:
@@ -410,6 +444,44 @@ With `python3 labels/labels.py --month` you test the work of each day and also t
 
 AWS can write a first version of a policy like this one from CloudTrail. It is called **IAM Access Analyzer**. It does not see which files were read or written, so the part that you have just done is still for a person.
 
+## A program without a machine
+
+Lantern has a small piece of code that makes a photo smaller. It works for two seconds, ten times a day. Why rent a machine for that? You give only the code (a *function*). The cloud starts it when a photo arrives, and stops it after. It is called **serverless**. There are servers, of course. You do not see them.
+
+| | A machine that you rent | Serverless |
+|---|---|---|
+| Who updates the Linux | **you** | the cloud |
+| Who updates the libraries of your code | you | **you**, still |
+| What it may do | its role | its role: a small one for each function |
+| Its passwords | not in the code | not in the code: it asks a store of secrets |
+| Its life | months | short: what it does not send to a record outside is lost |
+
+## Somebody who looks every night
+
+You have found an open bucket, an old key and a role with too much, by hand, in one account. Tomorrow somebody will open something again, and it will be a Friday.
+
+A **CSPM** (*cloud security posture management*) is a program that reads the **settings** of all your cloud accounts, all the time, and compares them with a list of good rules. Do not mix it up:
+
+- the record of calls says **what somebody did**. The CSPM says **how things are**;
+- a scanner of flaws looks for old programs **inside** a machine. The CSPM looks at the settings **around** it.
+
+It knows the rules, and it does not know your shop. This is its report of another account of Lantern, the one of the fairs:
+
+```
+   LEVEL   WHAT                                                     OPEN FOR
+A  HIGH    bucket fairs-web: anybody can read public/*              412 nights
+B  HIGH    bucket fairs-visitors: anybody can list and read all     1 night
+C  MEDIUM  user fairs-printer: key of 900 days, last used 700 ago   412 nights
+D  MEDIUM  role fairs-photos: s3:* in all the buckets               30 nights
+E  LOW     bucket fairs-tests: nobody is written as its owner       95 nights
+```
+
+> Ada knows more. `fairs-web` is the website of the fairs. `fairs-visitors` has names and telephones of people. `fairs-photos` makes photos smaller, and works every day. Nobody remembers the printer.
+
+What is right on purpose becomes an **exception**, with a reason and a date to look again. If not, it shouts every night, and in a month nobody reads the report.
+
+[[posture]]
+
 ## The same things, with other names
 
 What you have learnt works in the three clouds. The names change:
@@ -436,7 +508,7 @@ And three things in which Nube is simpler than AWS:
 
 ## What you can do now
 
-You can read a policy and say what it opens. You can close a bucket without closing the website, take a key out of a file, and leave a program with exactly what it uses.
+You can say what makes a cloud a cloud, and which kind a company needs. You can read a policy and say what it opens. You can close a bucket without closing the website, take a key out of a file, leave a program with exactly what it uses, and read the report of a CSPM without running to the wrong line.
 
 The machine belonged to somebody else, but every flaw of this room was in the top box of the drawing. No program was broken. Somebody had written a permission in a hurry.
 
