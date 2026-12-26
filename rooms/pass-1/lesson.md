@@ -194,16 +194,18 @@ For years, websites have asked for *a capital, a number and a sign*. That is **c
 | **A** | 8 characters, of the 95 of a keyboard | 95 × 95 × … eight times: `95 ** 8` |
 | **B** | 14 small letters, of 26 | `26 ** 14` |
 
-In Python, `10 ** 3` is 10 × 10 × 10. A good graphics card tries 20,000 million fast hashes in a second, and a day has 86,400 seconds. So for a list of a million million passwords, the days are:
+In Python, `10 ** 3` is 10 × 10 × 10, and the `_` in a number only helps you to read it. A good graphics card tries 20,000 million fast hashes in a second, and a day has 86,400 seconds. So for a list of a million million passwords, the days are:
 
 ```
+student@target:~/leak$ python3
 >>> 10 ** 12 / 20_000_000_000 / 86_400
 0.0005787037037037037
+>>> exit()
 ```
 
 [[length]]
 
-A person does not choose at random, so count well: `iloveyoumylove` also has 14 letters, and it is on the list. Four or five **words chosen by a dice** are long, and can be remembered. That is a **passphrase**.
+A person does not choose at random, so count well: `iloveyoumylove` also has 14 letters, and a thief thinks of it too. Four or five **words chosen by a dice** are long, and can be remembered. That is a **passphrase**.
 
 ## The shop today
 
