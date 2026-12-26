@@ -369,6 +369,40 @@ This lab does it too: look at `.github/workflows` in its repository.
 
 [[tag]]
 
+## Who presses the button?
+
+The check says yes. And then, when does the customer have the new version? Each company stops at a different place, and each place has its name:
+
+```
+ a change ──► joined with the rest, ──► a package that is ──► the customers
+              built and tested          ready to go out       have it
+ 
+ continuous integration (CI)  ends ─┘                 │              │
+ continuous delivery (CD)           ends ─────────────┘   a PERSON presses the button
+ continuous deployment (CD too!)          ends ──────────────────────┘   nobody presses anything
+```
+
+| Name | Its promise | What you need to sleep well |
+|---|---|---|
+| **continuous integration** | everybody joins their changes often, each day, and a machine builds and tests each one | tests that people believe |
+| **continuous delivery** | what has passed is always **ready** to go out. A person decides when | a package that nobody can change after the tests |
+| **continuous deployment** | what has passed **goes out** by itself, in minutes | very good checks, a small group of customers first, and a quick way back |
+
+The whole road is called the **CI/CD pipeline**, and `check.yml` is its first piece.
+
+A road that arrives at the customers is also a road for a thief, because the pipeline has the keys of the servers. Whoever can change `.github/workflows` has them too. So a second person reads each change of that folder, and each step has only the keys that it needs.
+
+Four teams tell you how they work:
+
+- **A.** *Each change is joined and tested when it arrives. If it passes, ten minutes later the customers are using it.*
+- **B.** *Each of us works alone for two months. The week before the summer we put it all together, and we cry.*
+- **C.** *Each change is joined and tested, and a package is left ready. On Tuesday, Vera says "now", and it goes out.*
+- **D.** *Each change is joined and tested the same day. For the street, Tom prepares something by hand once a year.*
+
+[[button]]
+
+## Asleep and awake
+
 All this looks at the code while it sleeps. It is called **SAST**, *static analysis*. There is a second guard, that starts the website in a test machine and knocks on it from outside: **DAST**, *dynamic analysis*. The best-known free one is [ZAP](https://www.zaproxy.org/). The first one says in which line the mistake is, and shouts too much. The second one only finds what it manages to reach, but what it finds is real. Companies put both, and the second one only against their own test machine.
 
 ## What you can do now

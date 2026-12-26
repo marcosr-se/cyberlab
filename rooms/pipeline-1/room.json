@@ -76,6 +76,10 @@
     { "id": "tag", "points": 5, "side": "detect", "answers": ["lantern-tools/setup-scanners", "lantern-tools/setup-scanners@v2", "setup-scanners", "setup-scanners@v2"],
       "ask": "In `.github/workflows/check.yml`, the shop uses two programs of other people. One of them could change tonight without anybody touching this repository. Which one? Write what is between `uses:` and the `@`.",
       "hints": ["Look at the two lines with `uses:`, and at what comes after the `@`.", "One has the 40 characters of a commit, and the other one has a tag.", "A tag can be moved. It is the line that ends in `@v2`."],
-      "solution": "`grep uses .github/workflows/check.yml`. It is `lantern-tools/setup-scanners`, because `v2` is a tag. The other one has the hash of a commit, with the version beside it in a comment, so that people can read it." }
+      "solution": "`grep uses .github/workflows/check.yml`. It is `lantern-tools/setup-scanners`, because `v2` is a tag. The other one has the hash of a commit, with the version beside it in a comment, so that people can read it." },
+    { "id": "button", "points": 10, "answers": ["3021"], "side": "learn", "review": true,
+      "ask": "How far does each team go? `0` nothing continuous · `1` only continuous integration · `2` continuous delivery · `3` continuous deployment. Write the four numbers together, in the order A, B, C, D.",
+      "hints": ["First look for whoever does not join the changes every day.", "In the others, ask two things: is there always a package ready? And does a person press the button?", "A has no button. C has one, and it is Vera. D has no package ready."],
+      "solution": "**3021.** A deploys by itself. B joins everything once, at the end, which is the opposite of the idea. C has everything ready and waits for a yes: delivery. D joins and tests every day, but the way out is made by hand.\n\nFor the shop of Lantern, C is very reasonable. What nobody should want is B: when everything is joined on the same day, nobody knows which change broke it." }
   ]
 }
