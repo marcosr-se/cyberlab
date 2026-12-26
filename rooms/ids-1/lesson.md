@@ -163,8 +163,35 @@ There is a brother of the IDS that does not only warn: it also cuts.
 
 [[ips]]
 
+## Where does the guard stand?
+
+Until now, the guard was in the network. There is another place, inside each computer:
+
+```
+                            a copy
+                              ┌──────► NIDS          reads the copy, and warns
+                              │
+ internet ──► firewall ──► NIPS ──────► server       in the middle of the road: it can cut
+                          (inline)      └─ HIDS or HIPS: lives inside
+```
+
+The first letter says where it is: **N** of *network*, **H** of *host*, one computer. The third one says what it does: **D** detects, **P** prevents.
+
+| | Where | What it sees | What it does |
+|---|---|---|---|
+| **NIDS** | next to the road. It receives a copy, called a **mirror** | the packets of everybody, but not what is encrypted | warns. If it breaks, the shop goes on selling |
+| **NIPS** | **inline**: everything goes through it | the same | cuts. If it makes a mistake, a customer pays for it |
+| **HIDS** | inside one computer | its files, its logs, its logins: also what came encrypted, because here it is open | warns |
+| **HIPS** | inside one computer | the same, and what each program tries to do | stops it in that instant, with a rule |
+
+Suricata can be the first or the second: it depends on where you put it. The list of hashes of **Locking Down Linux** is a small HIDS: something inside the computer that says *this file has changed*.
+
+A HIPS and an **EDR** (*Endpoint Detection and Response*) are easy to mix up, because both live inside and both can stop a program. The HIPS decides now, with its rules, and forgets. The EDR also **writes down** what all the programs do and sends it to one place. So on Friday you can ask about Tuesday, and cut a computer off from far away. Today most EDRs do the work of the HIPS too.
+
+[[guards]]
+
 ## What you can do now
 
-You can write a firewall that starts closed and opens only what is needed, and a rule for an IDS. And you know what each one does not see.
+You can write a firewall that starts closed and opens only what is needed, and a rule for an IDS. And you know what each one does not see, and where to put it.
 
 Write your five lines in the notebook. Next comes **Hook, Line and Sinker**: the attack that no firewall stops, because somebody opens the door from the inside.

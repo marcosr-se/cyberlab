@@ -43,6 +43,10 @@
     { "id": "ips", "points": 5, "answers": ["ips", "an ips", "the ips"], "review": true,
       "ask": "One of these two can cut the conversation by itself, and the other one only warns: IDS and IPS. Which one can cut?",
       "hints": ["The last letter but one is a D or a P.", "D is for *detection*. What is the P for?", "Prevention."],
-      "solution": "The **IPS**, *prevention*. It seems better, but if it makes a mistake, it cuts off a real customer. That is why people start with detection, adjust the rules, and only then let it cut." }
+      "solution": "The **IPS**, *prevention*. It seems better, but if it makes a mistake, it cuts off a real customer. That is why people start with detection, adjust the rules, and only then let it cut." },
+    { "id": "guards", "points": 15, "answers": ["HPNBE"], "review": true, "side": "learn",
+      "ask": "Ada has five problems. Which guard does she need for each one? `N` NIDS, `P` NIPS, `H` HIDS, `B` HIPS (it **b**locks inside), `E` EDR.\n\n1. The visits come in HTTPS. She wants a warning when somebody asks for `/admin`, from the log of the shop itself. Nothing has to be cut.\n2. The old cash machine of the shop cannot be repaired, and nothing can be installed in it. An attack has to be cut before it arrives.\n3. She wants to look at the traffic of all the computers, and nothing may ever stop or slow down the shop.\n4. If any program tries to change a file of the system in the server, it has to be stopped in that second, by a rule.\n5. On Friday she wants to know what one program did on Tuesday, in all the laptops.\n\nWrite the five letters together.",
+      "hints": ["For each one, ask two things: inside the computer or in the network? Only to warn, or also to cut?", "In number 1, the traffic is closed, and it is only open inside the server. In number 2, inside is impossible.", "Numbers 4 and 5 are both inside. One acts now, with a rule. The other one remembers."],
+      "solution": "**HPNBE.**\n\nLook at 1 and 2 together. What is encrypted is seen better from inside, and what cannot be touched is protected from outside. That is why companies have both.\n\nIn number 3, the word is *copy*: a NIDS on a mirror cannot break anything. For the same reason, it cannot cut." }
   ]
 }
