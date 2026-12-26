@@ -1,5 +1,5 @@
 {
-  "about": "Who works here, who left, and who still has a key. Follow the accounts from the first day to the last one, and put the list right.",
+  "about": "Who works here, who left, and who still has a key. Check who comes in, choose their second step, lend a key for two hours, and put the list right.",
   "machine": {
     "targets": [
       {
@@ -12,12 +12,26 @@
     ]
   },
   "terminals": [
-    {"label":"student@target","container":"target","user":"student","side":"fix"}
+    {
+      "label": "student@target",
+      "container": "target",
+      "user": "student",
+      "side": "fix"
+    }
   ],
   "commands": [
-    ["grep -E \"ONE|OTHER\" FILE","lines that have one word or the other"],
-    ["uniq -d","only the lines that are repeated"],
-    ["column -s, -t FILE","shows a CSV file as a table"]
+    [
+      "grep -E \"ONE|OTHER\" FILE",
+      "lines that have one word or the other"
+    ],
+    [
+      "uniq -d",
+      "only the lines that are repeated"
+    ],
+    [
+      "column -s, -t FILE",
+      "shows a CSV file as a table"
+    ]
   ],
   "tasks": [
     {
@@ -35,20 +49,36 @@
       "solution": "The one whose last login is later than the last day. It may be the person, who came back for a phone number. It may be somebody who found their password. For the company it is the same: that day, a stranger was inside with permission.\n\nNow it is an incident, and not a line to correct. Before you close it, keep the records of that day."
     },
     {
+      "id": "provision",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "jonas ruben copies-robot"
+      ],
+      "review": true,
+      "ask": "What would the script do tonight? Write three names with a space between them: the account that it creates, the one that it is right to close, and the one that it would close **by mistake**.",
+      "hints": [
+        "The first half looks for who is in `hr.csv` and has no account. The second half looks the other way round.",
+        "The second half prints two names. Is each of them a person?",
+        "HR has never heard of a program that makes the copies at night. Its name is the third one."
+      ],
+      "solution": "`jonas ruben copies-robot`. Jonas is new. Ruben has left. And the robot is not a person, so it is in no list of HR: tomorrow there would be no copies.\n\nThe accounts of programs need their own list, with an owner. And a script like this one first prints, somebody reads it, and only then it acts. It has another hole: it does not see that somebody **changes work**, because it only looks at the names."
+    },
+    {
       "id": "models",
       "points": 10,
       "side": "learn",
       "answers": [
-        "CADB"
+        "CADEBF"
       ],
       "review": true,
-      "ask": "`A` DAC, `B` MAC, `C` RBAC, `D` ABAC. Write the four letters together, in the order of the sentences.\n\n1. The nurses of a ward see the patients of that ward, whoever they are.\n2. I share my photo with my sister, because it is mine.\n3. It can be paid only from a computer of the company, before six, and up to 1,000 euros.\n4. A document says *secret*. Not even its author can show it to somebody who does not have that level.",
+      "ask": "`A` DAC, `B` MAC, `C` RBAC, `D` ABAC, `E` rule-based, `F` time-of-day. Write the six letters together, in the order of the sentences.\n\n1. The nurses of a ward see the patients of that ward, whoever they are.\n2. I share my photo with my sister, because it is mine.\n3. A payment is made only by somebody of accounts, from a computer of the company, before six, and up to 1,000 euros.\n4. The door to the internet closes the web pages of games. For the director too.\n5. A document says *secret*. Not even its author can show it to somebody who does not have that level.\n6. The card of the night guard opens from 22:00 to 6:00. At noon, the same card opens nothing.",
       "hints": [
-        "In which one is it the owner who decides?",
-        "In which one are there several facts at the same time?",
-        "The nurses have it because of their work. The document has a label that nobody can change."
+        "In which one is it the owner who decides? And in which one is it only the clock?",
+        "Two sentences mention an hour. In one of them the hour is alone, and in the other it is one of four facts.",
+        "The nurses have it because of their work. The document has a label that nobody can change. The games are closed for everybody, and nobody asks who you are."
       ],
-      "solution": "`CADB`. By your work, by its owner, by several facts, and by a label."
+      "solution": "`CADEBF`. By your work, by its owner, by several facts, by a rule that is the same for all, by a label, and by the clock."
     },
     {
       "id": "creep",
@@ -82,16 +112,32 @@
       "points": 5,
       "side": "learn",
       "answers": [
-        "D"
+        "BEADCF"
       ],
       "review": true,
-      "ask": "Which of these is really two factors, and also does not fall for a false page? **A** A password and a secret question. **B** A password and a code by SMS. **C** A fingerprint and a photo of the face. **D** A security key that asks for a PIN.",
+      "ask": "`A` a hard token that shows a code · `B` a soft token · `C` a code by SMS · `D` a passkey · `E` a backup code · `F` one factor twice. Write the six letters together, in the order of the sentences.\n\n1. The program in Leo's phone shows a new code every half a minute, even in the mountains without a signal.\n2. Tom's phone is at the bottom of the sea. He takes a paper from a drawer, types eight characters, and crosses them out.\n3. In the warehouse phones are not allowed. Each person has a small thing with a screen on their key ring.\n4. Nina opens a perfect copy of the login page. Her laptop has nothing to give to that address.\n5. A thief talks to the telephone company, and from that moment the codes of Mia arrive at his phone.\n6. An old website asks for the password, and then for the name of your first school.",
       "hints": [
-        "In two of them, both things are of the same kind.",
-        "In one there are two kinds, but the code can be typed in a false page.",
-        "Something that you have, and something that you know."
+        "Look for the two objects that make a code: one is a program in the phone, and the other one does nothing else.",
+        "Which one is used only once, and is kept for a bad day? Which one looks at the address by itself?",
+        "Number 6 asks for two things that you know. In number 5 the thief needs only the number of the phone."
       ],
-      "solution": "**D**: the key is something that you have, the PIN something that you know, and the key answers only to the real address. B is two factors, and much better than nothing. But the code goes wherever you type it."
+      "solution": "`BEADCF`. Only the passkey does not fall for the false page. The codes of A, B, C and E go wherever you type them: they are much better than nothing, but a person has to look at the address.\n\nAnd 6 is not a second factor. A secret question is one more password, and your cousins know it."
+    },
+    {
+      "id": "reader",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "2 3 10"
+      ],
+      "review": true,
+      "ask": "Write three numbers with a space between them. **First**, the setting where the CER is. **Second**, the setting for the server room: at most one stranger in 500 may come in, and with that, as few people of ours as possible stay outside. **Third**, with that second setting, our own people try 200 times in a morning. How many times does the door tell them *no*?",
+      "hints": [
+        "The CER is where the two columns have the same number.",
+        "One in 500 is 0.2 %. Which settings have a FAR that is not above that? Of those, choose the one with the lower FRR.",
+        "The third number is the FRR of that setting, applied to 200 tries: 5 % of 200."
+      ],
+      "solution": "`2 3 10`. The two are equal, 2 %, in setting 2. For the server room that is too much: one stranger in 50. Setting 3 lets one in 1,000 come in, and annoys our people 10 times in 200. Setting 4 is safer still, but one try in five fails, and then somebody holds the door open with a box.\n\nIn the canteen, setting 1 is fine. The worst that can happen is a stolen yoghurt."
     },
     {
       "id": "card",
@@ -119,6 +165,22 @@
         "It is the only date that is not in `book.txt`."
       ],
       "solution": "The one that is not in the book. Perhaps somebody was in a hurry and forgot to write it. Perhaps not. An account that can do everything, without a second step, used without anybody knowing it, is the first call of the morning.\n\nAnd it is found with four lines and a sheet of paper. That is why each use has to ring: so that you do not find out in September."
+    },
+    {
+      "id": "lend",
+      "points": 15,
+      "side": "detect",
+      "answers": [
+        "BFGI"
+      ],
+      "review": true,
+      "ask": "Four lines of the record show something that should not be so. Write their letters together, in alphabetical order.",
+      "hints": [
+        "Look for four different things: a big account used for small work, a borrowed name, a machine too many, and a permission that never went away.",
+        "Rollo has one machine. And `ada-admin` exists only to look after servers.",
+        "Ada with her small account is right. Asking, saying yes, coming in with the token and the end at 12:00 are right too. Four lines are left."
+      ],
+      "solution": "`BFGI`.\n\n- **B**: the web is for `ada`. A bad page opened by `ada-admin` receives the servers.\n- **F**: the record says Luis, and it was Eva. She needs her own account, and Luis a conversation.\n- **G**: his account should open only `labels-1`. Nobody had closed the rest.\n- **I**: two hours that last since March. The end has to be put by the program, and not by somebody's memory.\n\nC, D, E and H are just in time as it should be: he asks, somebody else says yes, he comes in, and it ends by itself."
     },
     {
       "id": "review",

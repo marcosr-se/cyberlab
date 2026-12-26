@@ -31,9 +31,38 @@ An open account of somebody who left is a mistake. But one of them is something 
 
 [[back]]
 
+## Before the first key
+
+An email arrives: *"I am Jonas, the new designer. I need my account today."* Before you make it, somebody checks that Jonas is Jonas. That is **identity proofing**: the staff department (*HR*) looks at his document and his contract, in person or in a video call. It comes **before** the account. The password comes after, and only proves that he is still the same person.
+
+The same check is needed when "Jonas" telephones because he has lost his second step. A voice is not a document, and today a computer can copy a voice.
+
+Making the account with its permissions is **provisioning**. Taking them away is **de-provisioning**. So that nobody forgets, a script compares the list of HR with the accounts, every night:
+
+```
+cut -d, -f1 hr.csv | while read p; do
+  grep -q "^$p," accounts.csv || echo "CREATE $p"
+done
+cut -d, -f1 accounts.csv | while read p; do
+  grep -q "^$p," hr.csv || echo "CLOSE $p"
+done
+```
+
+It only prints. Read it with these two lists, which are not on your machine:
+
+| `hr.csv` | `accounts.csv` |
+|---|---|
+| `nina,sales` | `nina,yes` |
+| `tom,warehouse` | `tom,yes` |
+| `jonas,design` | `ruben,yes` |
+| `ines,accounts` | `ines,yes` |
+| | `copies-robot,yes` |
+
+[[provision]]
+
 ## Who decides who may?
 
-There are several ways of deciding, and they have names that come up in every exam:
+There are several ways of deciding, and each one has a name:
 
 | | Who decides | Where you have seen it |
 |---|---|---|
@@ -41,7 +70,10 @@ There are several ways of deciding, and they have names that come up in every ex
 | **MAC** (*mandatory*) | the system, with labels that nobody can change | the army: *secret*, *top secret* |
 | **RBAC** (*role based*) | your work | the groups of the directory |
 | **ABAC** (*attribute based*) | several facts at the same time | *from accounts, from a computer of ours, in working hours* |
-| **rule based** | the same rule for everybody | a firewall |
+| **rule-based** | the same rule for everybody, whoever they are | a firewall: *nobody comes in from outside to port 22* |
+| **time-of-day** | only the clock | *the account of the cleaners works from 6:00 to 8:00* |
+
+RBAC and rule-based look alike in a list, and they are not. **Role**: *who are you here?* **Rule**: nobody asks who you are. And an hour together with other facts is ABAC.
 
 Most companies live with roles, and add some facts for what is important. The role is a list that somebody has thought about once, and not a favour for each person:
 
@@ -84,16 +116,62 @@ And not all the second ones are worth the same:
 
 | Second step | What can go wrong |
 |---|---|
-| a code by SMS | somebody convinces the telephone company to give them your number |
-| a code in an application | you type it in a false page, and it uses it at once |
+| a code by **SMS** | somebody convinces the telephone company to give them your number |
+| a **soft token**: a program in the phone that makes the codes | you type the code in a false page, and it uses it at once |
 | a message: *is it you?* | they ask you at three in the morning until you say yes |
-| **a security key, or a *passkey*** | almost nothing: the key only answers to the real page |
+| a **hard token** (or *hardware token*): an object that does only this | it can be lost. If it shows a code, the false page is still a problem |
+| **a hard token that is a security key, or a *passkey*** | almost nothing: the key only answers to the real page |
 
-The last one is called **phishing resistant**, and it is the only one of the four that does not depend on your looking at the address. For whoever has the big keys of the company, it should be compulsory.
+The last one is called **phishing resistant**. For whoever has the big keys of the company, it should be compulsory.
 
-A passkey can also be **the only step**: there is no password at all. It is still two factors, because you have the device and you open it with your finger or a PIN. That is called **passwordless**.
+And if the phone falls in the sea? On the first day, the website gives you some **backup codes**: ten codes on paper, and each one works **once**. Keep them away from the phone and from the password. A photo of them in your email is a present for a thief. If you lose the paper, ask for new ones, and the old ones die.
 
 [[factor]]
+
+## No password at all
+
+A **passkey** is a pair of keys, like the ones of **Hashes, Keys and Certificates**. Your device makes a new pair for each website:
+
+```
+ the website keeps the PUBLIC key              your device keeps the PRIVATE key
+ "sign this number"  ───────────────────────►  finger or PIN, and it signs
+                     ◄───────────────────────  the signature, only for the address
+                                               where the pair was born
+```
+
+On a false page there is no key for that address, so there is nothing to give. And if the website is robbed, the thief gets public keys, which are good for nothing.
+
+So you can come in without any password: **passwordless**. It is not the same as **MFA** (*multifactor*), which counts how many **kinds** you show:
+
+| | Passwordless | MFA |
+|---|---|---|
+| a password and a code | no | yes |
+| a link in an email | yes | no |
+| a passkey, opened with a finger | yes | yes: you have it, and you are you |
+
+## How sure is a finger?
+
+A password is right or wrong. A **biometric** reader only says *it looks like her, 93 %*, and somebody decides how much is enough:
+
+| Mistake | Its name | Who suffers |
+|---|---|---|
+| a stranger comes in | **FAR**, *false acceptance rate* | the company |
+| Nina stays outside | **FRR**, *false rejection rate* | Nina |
+
+If you make the reader stricter, the first goes down and the second goes up. The point where they are equal is the **CER** (*crossover error rate*). It is good for comparing two readers: the lower, the better. It is **not** always the setting that you want.
+
+A reader can also be shown a photo, a false finger or a recorded voice. A good one has **liveness detection**: it looks for signs of life. And nobody can change a stolen finger. So for a serious door, it goes together with a card or a PIN.
+
+This is the new reader of Lantern:
+
+| Setting | FAR | FRR |
+|---|---|---|
+| 1 | 8 % | 0.5 % |
+| 2 | 2 % | 2 % |
+| 3 | 0.1 % | 5 % |
+| 4 | 0.01 % | 20 % |
+
+[[reader]]
 
 ## One login for everything
 
@@ -126,14 +204,14 @@ base64 -d cards/A.txt
 
 [[card]]
 
-You will also hear these names: **LDAP** is the language for asking a directory, **Kerberos** is the one of the tickets inside the office, and **RADIUS** is the one that the Wi-Fi and the VPN use to ask *does this person come in?*
+**If the identity provider falls, nobody works. If somebody steals it, they are everybody, in every program.** So its administrators use a security key, its signing key lives where nobody can copy it, a new administrator or a new trusted company rings an alarm, and there is one account that does not depend on it.
 
 ## The big keys
 
 The accounts that can do everything need three habits more:
 
-- **Apart.** Ada reads her mail with `ada`, and looks after the servers with another account. If she opens a bad email, it falls on the small one.
-- **For a while.** The permission is asked for, somebody says yes, and it goes away by itself in two hours. It is called **just in time**, and the program that does it, **PAM** (*Privileged Access Management*).
+- **Apart.** Ada reads her mail with `ada`, and looks after the servers with `ada-admin`, and does nothing else with it. If she opens a bad email, it falls on the small one. It is *least privilege*, inside one person.
+- **For a while.** The permission is asked for, somebody else says yes, and it goes away by itself in two hours. It is called **just in time** (JIT), and the program that does it, **PAM** (*Privileged Access Management*, and not the PAM of Linux).
 - **In an envelope.** What if the second step stops working for everybody? There is an account for emergencies, **break glass**: it does not depend on anything, its password is in a safe, and **every use rings an alarm**.
 
 The use of the envelope is written in a book. The computer also writes it down:
@@ -145,9 +223,46 @@ cat book.txt
 
 [[glass]]
 
+## The key of the visitor
+
+Rollo, the company that repairs the label printers, needs to come in. A **third party** gets less than your own people, and never a loose key. Its account has:
+
+- **an owner at Lantern**, who answers for it, and **a last day**, the one of the contract;
+- **one name for each technician**, so that the record says who it was;
+- **a second step**, as everybody;
+- **only its machine**, `labels-1`, and only while there is work: just in time.
+
+This is the record of one Thursday. Everything here worked, and nobody received an error:
+
+```
+A  09:05  ada         reads her mail
+B  09:20  ada-admin   looks for a printer driver on the web, and opens three pages
+C  09:50  rollo-luis  asks for labels-1, from 10:00 to 12:00. Reason: paper jam
+D  09:55  ada         says yes to rollo-luis, until 12:00
+E  10:02  rollo-luis  comes in to labels-1, with his hard token
+F  10:40  rollo-luis  comes in to labels-1 from the phone of his colleague Eva: "he lent me his codes"
+G  11:10  rollo-luis  comes in to files-1
+H  12:00  (system)    takes labels-1 away from rollo-luis
+I  15:00  tom-admin   uses the permission on the servers that he was given "for two hours", in March
+```
+
+[[lend]]
+
 ## The review
 
 Twice a year, somebody sits down with the list and asks for each line: *do you still need it?* It is called an **access review**, and an auditor will ask you for it. It goes wrong when a boss receives four hundred lines and presses *yes to everything*. So give each one only theirs, begin with what is strange, and what nobody answers is taken away.
+
+With twenty people, a sheet is enough. With a thousand, there is a program for each part:
+
+| Name | What it does |
+|---|---|
+| **directory** | keeps the list of accounts. The language for asking it is **LDAP** |
+| **IdP** | checks who you are, and tells the other programs |
+| **SCIM** | takes each new or closed account from the IdP to the other programs. It is our script, as a standard |
+| **IGA** (*identity governance and administration*) | who **should** have what: requests, roles and this review |
+| **PAM** | lends the big keys, and records their use |
+| **RADIUS** | the Wi-Fi and the VPN ask with it: *does this person come in?* |
+| **NIST SP 800-63** | not a program: the guide that says how sure the proofing, the login and the federation have to be |
 
 Now you do it. You have found what is wrong: put the list right. `nano` opens each file, and Control+K deletes a line.
 
@@ -159,6 +274,6 @@ And not all the accounts are of people. A program that makes the copies, a robot
 
 ## What you can do now
 
-You can follow an account from the first day to the last one, name how it is decided who may do what, find the keys that pile up and the two that must not be together, read a SAML card, and say which second step does not fall for a false page.
+You can check who somebody is before the first key, and follow the account to the last day. You can name how it is decided who may do what, and find the keys that pile up. You can choose a second step, set a reader of fingers, read a SAML card, and lend a key to a visitor for two hours.
 
 Write your five lines in the notebook. And tonight, for yourself: put a passkey on your email. Whoever has your email has all the others, because of *I have forgotten my password*. Next, the place where most of these accounts live today: **The Office in the Cloud**. If you still have pending the map of the company through which all these cards travel, it is **The Map of a Company**.
