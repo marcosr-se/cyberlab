@@ -58,7 +58,7 @@
         "In 1, somebody wants to be seen. In 2, somebody wants the opposite. In 3 there is a threat.",
         "In 4 they want to change what people think, in 5 they want your design, and in 6 they want you to repair it."
       ],
-      "solution": "`GBDEFC`\n\nCompare 2 and 5. In both of them somebody reads in silence. In 2 they want to **know** what a ministry does. In 5 they want to **make** what you invented.\n\nAnd 6 can be a good person who did not have permission. Say thank you, repair it, and ask Vera how the shop wants to receive the next warning."
+      "solution": "`GBDEFC`\n\nCompare 2 and 5. In both of them somebody reads in silence. In 2 they want to **know** what a ministry does. In 5 they want to **make** what you invented.\n\nAnd 6 can be a good person who did not have permission. Say thank you, repair it, and write on the website where the next warning can be sent."
     },
     {
       "id": "honest",
@@ -109,13 +109,13 @@
       "answers": [
         "DEACB"
       ],
-      "ask": "Give each case of Tom its answer. Write five letters together, from the case 1 to the case 5.",
+      "ask": "Give each case of Tom its answer:\n\n**A.** A false contractor? He waits outside, and you phone his company. · **B.** A false RCS? Open the app of the bank. · **C.** A visitor: the book, a badge for today, and an escort. · **D.** A contractor who is not one any more: close the badge, and look at what it has opened. · **E.** A deepfake? End the call, and phone the number that you had.\n\nWrite five letters together, from the case 1 to the case 5.",
       "hints": [
         "First ask of each one: is this person real, and should they be here today?",
         "Only one of the five is a normal visit. And only one had a good reason to be here, until Friday.",
         "1 is about a badge that should be closed, 2 is a call with a face, and 3 is a man that nobody is waiting for."
       ],
-      "solution": "`DEACB`\n\nIn four of them, the answer is the same idea: **you** choose the way to check, and not the person who asks.\n\nThe first one is different, because nobody lied. The painters were good, and the badge had no last day. A door like that stays open for years."
+      "solution": "`DEACB`\n\nIn 2, 3 and 5 the answer is the same idea: **you** choose the way to check, and not the person who asks.\n\nThe first one is different, because nobody lied. The painters were good, and the badge had no last day. A door like that stays open for years."
     },
     {
       "id": "families",
