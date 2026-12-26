@@ -137,6 +137,39 @@ The last one is for you. A stranger makes a game, with the same button. You play
 
 [[aud]]
 
+## The same letter, twice
+
+The workshop also writes to the shop, without any person in the middle. When somebody brings back a lamp, it sends a signed letter: *give 40 euros back to the card of Ruth*. The signature is perfect, and the letter travels encrypted.
+
+One night, somebody finds a copy of one of those letters in an old log. They cannot change a comma. They do not need to: they send **the same letter** again, and again. Ruth is very happy.
+
+This is a **replay**: something that was good once is used again. The signature answers *who wrote it?* and *has it been changed?* It does not answer *have I seen it before?*
+
+The stolen card is the same idea. And notice what does **not** help: encryption. A closed envelope can also be sent twice.
+
+You need two more things, and both go **inside** what is signed:
+
+| Inside the letter | The shop | Alone, it is not enough |
+|---|---|---|
+| the **time** when it was written | refuses what is older than 5 minutes | for 5 minutes, it can be repeated |
+| a **nonce**, a *number used once* | keeps each number, and refuses it the second time | it would have to keep all the numbers for ever |
+
+Together they are cheap: the shop only has to remember the numbers of the last 5 minutes. (In a JWT, that number is called `jti`.)
+
+The shop now checks three things, in this order: **1** the signature, **2** the time, **3** the number. These letters arrived last night. `A` and `B` were accepted:
+
+```
+     arrived    written    number  signature  it says
+A    20:00:05   20:00:04   7f31    good       give 40 back, order 9096
+B    20:01:10   20:01:09   a822    good       give 15 back, order 9101
+C    20:02:30   20:00:04   7f31    good       give 40 back, order 9096
+D    20:03:12   20:03:11   c015    bad        give 900 back, order 9096
+E    20:19:40   20:01:09   a822    good       give 15 back, order 9101
+F    20:21:00   20:20:58   1b9e    good       give 15 back, order 9120
+```
+
+[[replay]]
+
 ## Last night
 
 The shop writes down who comes in:
@@ -186,6 +219,7 @@ When you see `eyJ`, you know what to ask:
 3. When does it end?
 4. Who says what this person may do: the card, or the shop?
 5. Was it made for me?
+6. If it asks for something to be done: have I seen it before?
 
 One more thing. There are pages where you paste a card and they open it for you. Do not paste a real one: it is a key. You have seen that `cut` and `base64` are enough.
 

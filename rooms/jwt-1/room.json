@@ -177,6 +177,10 @@
       ],
       "solution": "**b.** `aud` comes from *audience*: for whom it is. The shop has to compare it with its own name.\n\nIt is like a ticket for another cinema: it is not false, and it does not open this door."
     },
+    { "id": "replay", "points": 10, "answers": ["3120"], "side": "learn", "review": true,
+      "ask": "For `C`, `D`, `E` and `F`, which check stops the letter first? `1` the signature, `2` the time, `3` the number, and `0` if the shop accepts it. Write the four numbers together, in that order.",
+      "hints": ["Go through the three checks in order for each letter, and stop at the first *no*.", "For the time, subtract *written* from *arrived*. For the number, look at the letters above.", "C is two minutes old, and its number has been seen. D has a bad signature. E is more than 18 minutes old. And F?"],
+      "solution": "**3120.**\n\n- **C** is the replay: a good signature, only two minutes old, and the number `7f31` has come before.\n- **D** is not a replay. Somebody wrote 900 and could not sign it.\n- **E** is a late replay. The time stops it, so the shop could already forget its number.\n- **F** is a new letter: another order, another number, two seconds old. It happens to have the same amount as B, and that is not a crime.\n\nThe time and the number have to be under the signature. If not, whoever repeats the letter writes new ones." },
     {
       "id": "forger",
       "points": 10,
