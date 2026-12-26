@@ -376,10 +376,9 @@ The check says yes. And then, when does the customer have the new version? Each 
 ```
  a change ──► joined with the rest, ──► a package that is ──► the customers
               built and tested          ready to go out       have it
- 
- continuous integration (CI)  ends ─┘                 │              │
- continuous delivery (CD)           ends ─────────────┘   a PERSON presses the button
- continuous deployment (CD too!)          ends ──────────────────────┘   nobody presses anything
+ ├─ continuous integration (CI) ──┤                       │
+ ├─ continuous delivery (CD) ───────────────────────┤     └─ here a PERSON presses the button
+ ├─ continuous deployment (CD too!) ──────────────────────────────────┤  nobody presses anything
 ```
 
 | Name | Its promise | What you need to sleep well |
