@@ -213,6 +213,20 @@ The operations are `AnonymousLinkCreated` and `AnonymousLinkUsed`, and `OfficeOb
 
 How do you close it? You remove the link, and not only the file from your screen. Then, for the whole company: the links for anybody end by themselves in some days, or are not allowed outside `Press`.
 
+## The voice in the chat
+
+After the email, people believe the chat even more. *It is inside our program, so it is one of us.* Not always. Teams, Slack and the others are **collaboration tools**, and they have three doors to the outside:
+
+| Door | What can happen | What you do |
+|---|---|---|
+| **A chat or a call from another company.** In Teams, if nobody changes it, any other company can write to yours | somebody whose name is *Help Desk* calls, and asks for a code or for control of the screen | allow only a list of companies. And the sentence of before: *we never call you to ask for that* |
+| **A guest**: an account from outside that you have let into a team | they see the files and the old messages of that team. The work ends, and nobody takes them out | an owner for each guest, a last day, and the access review |
+| **A file or a link** in the conversation | it goes round the filter of the mail. And a password that somebody writes in a chat stays there for years | the same rules as in the mail: look at it first, and no secrets |
+
+An external person and a guest are not the same. The first one only talks to you from their own company. The second one is **inside** a team, with its files.
+
+Teams marks who comes from outside with a word next to the name. It is small, and a person in a hurry reads only *Help Desk*. So the defence is the one that you know: hang up, and call the number that you already had.
+
 ## If … then …
 
 All this week somebody has been deciding by hand. The rules that decide alone, at each sign-in, are called **conditional access**. Each one is an *if … then …*:
@@ -280,6 +294,35 @@ Open the file with `nano policies.json`, and change one thing at a time. A list 
 
 The most common hole is a name in `excludeUsers`. Somebody had a problem on a Friday, and was taken out *until Monday*. So each exception has an owner and an end, and is looked at in the access review.
 
+## Is the computer well?
+
+One piece of the policies asked for a `compliantDevice`. Who decides that a computer is healthy? The password can be good and the person can be the right one, and the laptop can still be full of malware.
+
+The company writes a short list, and a program checks it on each device. That program is an **MDM** (*Mobile Device Management*). The one of Microsoft is called **Intune**. If the device passes everything, it is **compliant**. If one thing fails, it is **not compliant**, and the conditional access leaves it outside until it is repaired.
+
+This is the list of Lantern. A device has to pass the **five**:
+
+1. It is registered in the MDM.
+2. Its disk is encrypted.
+3. It has had an update in the last 30 days.
+4. Nobody has taken off its locks (in a phone, *jailbreak* or *root*).
+5. It has talked to the MDM in the last 30 days. If it is silent, nobody knows how it is.
+
+Today is 13 October, and these six want to open the mail:
+
+| | Device | Registered | Encrypted | Last update | Locks | Last talked |
+|---|---|---|---|---|---|---|
+| **A** | laptop of Nina | yes | yes | 8 October | in place | today |
+| **B** | phone of Tom | yes | yes | 3 October | **taken off** | today |
+| **C** | the computer that Vera has at home | no | yes | 12 October | in place | never |
+| **D** | laptop of Leo | yes | **no**: *only for a test* | 10 October | in place | today |
+| **E** | laptop of a colleague on leave | yes | yes | 20 September | in place | 29 August |
+| **F** | laptop of Ada | yes | yes | 23 September | in place | yesterday |
+
+[[health]]
+
+There is a trap in the real program. By default, Intune says *compliant* of a registered device to which nobody has given a list. Before you use this in a policy, change that switch to *not compliant*. If not, whoever was forgotten comes in.
+
 ## Close in the right order
 
 You know enough about last night. Now you get them out of the account of Vera, and the order matters. To change the password first feels right. But think of what the stranger still has:
@@ -323,7 +366,7 @@ It is twenty past eleven. Two people are waiting for a call.
 
 ## What you can do now
 
-You can read a sign-in and tell a stolen account from a VPN. You know the four things that a stranger leaves behind, and where each one is written. You can write *if … then …* without leaving yourself outside, and close an account in an order that you can explain. In an interview, *what would you do with a stolen Microsoft 365 account?* is a very common question, and you have just done it.
+You can read a sign-in and tell a stolen account from a VPN. You know the four things that a stranger leaves behind, and where each one is written. You can write *if … then …* without leaving yourself outside, decide which device is healthy enough to come in, and close an account in an order that you can explain. In an interview, *what would you do with a stolen Microsoft 365 account?* is a very common question, and you have just done it.
 
 For the day when it is real, keep the page of Microsoft with these same steps and the button for each one: [Respond to a compromised email account](https://learn.microsoft.com/en-us/defender-office-365/responding-to-a-compromised-email-account).
 
