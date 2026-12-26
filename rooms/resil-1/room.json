@@ -1,5 +1,5 @@
 {
-  "about": "The server room has burned, and there are seven copies that say OK. Find a good one, bring the shop back, and make the next copy tell the truth.",
+  "about": "The server room has burned, and there are seven copies that say OK. Find a good one, bring the shop back, make the next copy tell the truth, and decide what to buy so that the next breakdown is not noticed.",
   "machine": {
     "targets": [
       {
@@ -111,6 +111,22 @@
       "solution": "The only one whose three copies say `yes`. It has one outside, in Porto, and it is on the same network: for whoever has the password, it is next door.\n\nA fire and a person are different enemies. Distance protects you from the first one, and a lock from the second one."
     },
     {
+      "id": "chain",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "52M"
+      ],
+      "review": true,
+      "ask": "The copies are made every night at 03:00: a full one on Sunday, and a small one on each of the other nights. The server dies on **Thursday** at 10:00. Write the three answers together, such as `37D`.\n\n1. If the small ones are incremental, how many copies do you need to bring everything back?\n2. And if they are differential?\n3. On 20 November, Nina sees that the prices have been wrong since 3 October. In the ladder of Lantern, which copies still have a good one: `D` the ones of each night, `W` the ones of each Sunday, or `M` the ones of each month?",
+      "hints": [
+        "Write the nights in a line, from Sunday to Thursday. Thursday at 03:00 was already made.",
+        "Incremental: the whole line. Differential: only the first one and the last one.",
+        "For the third: five weeks before 20 November is the middle of October. That is already too late."
+      ],
+      "solution": "`52M`.\n\n1. Sunday, Monday, Tuesday, Wednesday and Thursday: **5**.\n2. Sunday and Thursday: **2**.\n3. The one of the first of October: **M**.\n\nA fire is noticed in a minute, and a wrong price in seven weeks. The short copies are for the first one, and the old ones for the second one."
+    },
+    {
       "id": "order",
       "points": 10,
       "side": "learn",
@@ -140,11 +156,43 @@
       "solution": "**C**, and it brings back the customers of last night, not the ones of this morning. The mirror and the second server did their work very well: they deleted the table too."
     },
     {
+      "id": "spare",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "DABGFCE"
+      ],
+      "review": true,
+      "ask": "What would have helped each time? Use each letter once, and write the seven together.\n\n`A` a second power supply · `B` a surge protector · `C` an active-active cluster · `D` autoscaling · `E` multicloud · `F` a different platform · `G` a snapshot\n\n1. On the day of the big offer the shop has ten times more visitors, and on the next day it is empty.\n2. The piece that feeds the server has burned. In the socket on the wall there is power.\n3. Lightning falls near, and for an instant there is far too much voltage.\n4. Ada updates a virtual machine, it goes wrong, and she wants it back as it was five minutes ago.\n5. The two servers of names stop at the same time, because of the same flaw in their system.\n6. A server of the shop dies at noon. The customers must not notice, and nobody has to press anything.\n7. The company that rents the machines to Lantern has a whole day without service.",
+      "hints": [
+        "Ask what died: a piece, a machine, a company, or nothing at all.",
+        "2 and 3 are both about electricity. In one of them a piece is missing, and in the other one there is too much of something.",
+        "5 had two machines already, and they were equal. In 6, the other machine was already working."
+      ],
+      "solution": "`DABGFCE`.\n\nLook at 5 and 6. In both there were two servers. In 6 it was enough, because what died was **one machine**. In 5 it was not, because what failed was **the same in both**.\n\nAnd nobody buys the seven. You buy what costs less than the hours without a shop."
+    },
+    {
       "id": "drill",
       "points": 20,
       "side": "learn",
       "ask": "Prepare an hour around a table for Lantern. Write: the story, in three or four lines; who has to be there; four questions that you would ask, in order; and how you will know if it has gone well.",
       "model": "**The story.** Tuesday, 08:10. The files of the server open with an ending that nobody knows, and there is a text that asks for money. The person who calls you is in the warehouse, and cannot print the labels.\n\n**Who.** Ada (computers), Tom (warehouse), somebody from accounts, and the director. Without the director it is of no use: she decides whether to stop the shop.\n\n**The questions.**\n1. *What do you do in the first ten minutes, and who calls whom? Where do you have that telephone number?*\n2. *The mail does not work. How do you tell sixty people not to switch on their computers?*\n3. *Ada wants to recover the copy of last night. How do you know that they were not already inside last night?*\n4. *It will take two days. What do we tell the customers, and who writes it? How do the parcels leave today?*\n\n**How I will know.** Not if they answer everything. If there are three things written that nobody had thought of, each one with a name and a date. And if the same question has an answer in six months.\n\n(Did you ask something that a technician cannot answer? If the four are technical, the room is missing half of the people.)"
+    },
+    {
+      "id": "mean",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "3-1"
+      ],
+      "review": true,
+      "ask": "With the three breakdowns of the table: what is the MTTR, in hours, and how many of the three were longer than the RTO of the shop, which is four hours? Write the two numbers with a hyphen, such as `5-2`.",
+      "hints": [
+        "For each line, count from the first column to the last one. The one in the middle is of the other average.",
+        "From 22:00 to 04:00 there are six hours. Add the three times, and divide by three.",
+        "1 + 6 + 2 = 9 hours, in three breakdowns. And which of the three is more than four?"
+      ],
+      "solution": "`3-1`. 9 hours between 3 breakdowns are 3, and the one of May was longer than four.\n\nVera hears *three hours on average, and we promised four*, and she is happy. But the night of May took six. An average hides the bad night, and the bad night is the one that the customers remember."
     }
   ]
 }

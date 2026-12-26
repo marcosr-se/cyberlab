@@ -10,3 +10,6 @@ done
 l() { grep ",$1" systems.csv | cut -d, -f1; }
 echo "order=$(l 'the network and')$(l 'the accounts of')$(l 'the database of the orders,the acc')$(l 'the shop')$(l 'the sales charts')"
 echo "mirror=C"
+echo "chain=52M"
+echo "spare=DABGFCE"
+echo "mean=3-1"

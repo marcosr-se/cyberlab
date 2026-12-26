@@ -4,6 +4,8 @@ An air conditioner caught fire. There is no attacker, no alarm in the SIEM, and 
 
 Remember the three words of **Rules of Engagement**: confidentiality, integrity and **availability**. This room is about the third one. It is the one that a company notices first, and the one for which an attacker and a cable that breaks look the same.
 
+It has two sisters. *Available*: it works now. **Resilience**: something breaks, and it **goes on working**. *Recovery*: it fell, and it **comes back**. You pay for resilience before the blow, and for recovery after it. Today you need the second one, because nobody bought the first.
+
 Two questions are answered **before** the fire, with somebody from the business, and never by the technician alone:
 
 ```
@@ -111,6 +113,28 @@ The server room, the cellar and the cupboard of Ada are in the building that has
 
 [[locked]]
 
+## How much, and until when?
+
+Ada does not copy everything every night. It would take until lunch. She chooses the **scope** of each copy, which is what goes into it:
+
+| The copy | What goes in | To bring everything back you need |
+|---|---|---|
+| **full** | everything | that one |
+| **incremental** | what has changed since the **last copy**, of any kind | the last full one, and **every** one after it, in order |
+| **differential** | what has changed since the last **full** one | the last full one, and the **last** differential |
+
+Incremental is quick every night and slow on the day of the fire. If one link of the chain is broken, what comes after it is of no use.
+
+And how long do they live? If you keep only seven days, a mistake of last month is in all of them. If you keep everything, the disk and the law complain. That is the **retention**, and it is usually a ladder:
+
+| Copies of… | Each one lives |
+|---|---|
+| each night | 7 days |
+| each Sunday | 5 weeks |
+| the first of each month | 12 months |
+
+[[chain]]
+
 ## What do you switch on first?
 
 Everybody calls at the same time, and everybody is the most urgent. The answer is on a paper that was made with calm, the **BIA** (*Business Impact Analysis*): what each thing needs, and how long the company can live without it.
@@ -129,10 +153,29 @@ Many things are bought so that a breakdown is not noticed. They are good, and th
 |---|---|---|
 | two disks that say the same (**RAID**) | one disk that dies | a file deleted by mistake: it is deleted on both |
 | a second server that takes over (**high availability**) | a server that dies | the same mistake, copied in one second |
-| a battery (**UPS**) and a generator | a power cut | everything else |
+| a battery (**UPS**) for some minutes, and a generator for days | a power cut | everything else |
 | another place ready to work: **hot** (working already), **warm** (with the machines), **cold** (with a roof) | the fire | what was not copied there |
 
+And **where** is that other place? Look at a map before you look at the price: another river, another power station, and far enough so that one storm does not reach the two. But not so far that nobody can go. Inside, sensors for heat, water and smoke. An air conditioner began all this.
+
 [[mirror]]
+
+## What if this piece dies?
+
+Ada takes a pencil and goes through the room piece by piece. For each one she asks *and if this dies today?*
+
+| What dies | What she can buy | Be careful |
+|---|---|---|
+| the box inside a server that feeds it | a **redundant power supply** (RPS): two in the same server | plug each one into a different line. With the street dark, both are off: that is the work of the UPS |
+| the disks, because of lightning | a **surge protector**: it stops a jump in the voltage | it does not give power when there is none |
+| one whole server | a **cluster**: several machines that work as one. *Active-active*, all of them work; *active-passive*, one waits | the change to the other one is called **failover** |
+| nothing: too many customers come | **autoscaling**, in the cloud: machines are added, and taken away afterwards | put a maximum, or the invoice has none |
+| the cloud provider | **multicloud**: two providers | twice the work, and people who know both |
+| a model of server that is not sold any more | **virtualization**: a virtual machine is a computer made of files, and it starts on any hardware | its **snapshot**, a photo to go back to, lives on the same disk. It is not a copy |
+
+One danger is left: that **the same thing** kills all of them. Ten disks from the same box can fail in the same month. One flaw stops every server with the same system. So you mix: **hardware** from different batches, **platforms** (Linux and Windows, for example), and **vendors**. It costs more, and somebody has to know both.
+
+[[spare]]
 
 ## Four people and a fire
 
@@ -140,16 +183,35 @@ There are two plans, and they are often mixed up. The **DRP** (*Disaster Recover
 
 And a plan is like a copy: until somebody tries it, it is a hope. From cheap to expensive:
 
-1. **Around a table** (*tabletop*): somebody tells a story, and each one says what they would do. One hour.
-2. **A walk**: go through the steps in front of the machines, without touching.
-3. **A real recovery, apart**: like yours today, in another machine.
-4. **Switch off** the real thing. Only when the other three are boring.
+| The test | What you do | What stops |
+|---|---|---|
+| around a table (**tabletop exercise**) | somebody tells a story, and each one **says** what they would do | nothing |
+| **simulation** | each one **does** it, with a false alarm: they call, they look for the copy, they open the plan | nothing real |
+| a recovery apart | like yours today, in another machine | nothing |
+| **parallel processing** | the second place works with the real orders **at the same time** as the first one, and the results are compared | nothing, but you pay for two |
+| **failover** | you switch off the first one. The second one takes over, and afterwards you **go back**, which is another test | perhaps everything |
+
+And the second place has to be enough for the bad day. This is **capacity planning**, and it has three parts. **People**: is there anybody besides Ada who can do it? **Technology**: two servers at 80 % each are not a spare, because one cannot carry 160 %. **Infrastructure**: are there desks, electricity and a line for sixty people?
 
 [[drill]]
 
+## How long does it really take?
+
+The RTO is what you promised. What you **do** is measured in the notebook of breakdowns:
+
+| It broke | Somebody began | It worked again |
+|---|---|---|
+| 3 March, 09:00 | 09:20 | 10:00 |
+| 14 May, 22:00 | 23:00 | 04:00 of the next day |
+| 2 August, 11:00 | 11:10 | 13:00 |
+
+The **MTTR** (*mean time to repair*) is the average, from *it broke* to *it worked again*. Do not mix it up with the mean time to **respond**, which ends when somebody begins: here it is (20 + 60 + 10) / 3 = 30 minutes. The time that passes between one breakdown and the next, on average, is the **MTBF** (*mean time between failures*).
+
+[[mean]]
+
 ## What you can do now
 
-You know the two numbers that have to be asked before the fire. You can tell a good copy from one that says OK, bring it back, and make a program that does not lie to you. And you know where the copies have to live so that neither a fire nor a person takes them all.
+You know the two numbers that have to be asked before the fire. You can tell a good copy from one that says OK, bring it back, and make a program that does not lie to you. You know where the copies have to live so that neither a fire nor a person takes them all, and what to buy so that one dead piece is not noticed.
 
 Do it at home too: one copy of what you would cry for, on a disk that is not always plugged in. And open one file of it, today.
 
