@@ -112,16 +112,16 @@
       "points": 5,
       "side": "learn",
       "answers": [
-        "BEADCF"
+        "BEADCFD"
       ],
       "review": true,
-      "ask": "`A` a hard token that shows a code · `B` a soft token · `C` a code by SMS · `D` a passkey · `E` a backup code · `F` one factor twice. Write the six letters together, in the order of the sentences.\n\n1. The program in Leo's phone shows a new code every half a minute, even in the mountains without a signal.\n2. Tom's phone is at the bottom of the sea. He takes a paper from a drawer, types eight characters, and crosses them out.\n3. In the warehouse phones are not allowed. Each person has a small thing with a screen on their key ring.\n4. Nina opens a perfect copy of the login page. Her laptop has nothing to give to that address.\n5. A thief talks to the telephone company, and from that moment the codes of Mia arrive at his phone.\n6. An old website asks for the password, and then for the name of your first school.",
+      "ask": "`A` a hard token that shows a code · `B` a soft token · `C` a code by SMS · `D` a passkey · `E` a backup code · `F` one factor twice. Write seven letters together, in the order of the sentences.\n\n1. The program in Leo's phone shows a new code every half a minute, even in the mountains without a signal.\n2. Tom's phone is at the bottom of the sea. He takes a paper from a drawer, types eight characters, and crosses them out.\n3. In the warehouse phones are not allowed. Each person has a small thing with a screen on their key ring.\n4. Nina opens a perfect copy of the login page. Her laptop has nothing to give to that address.\n5. A thief talks to the telephone company, and from that moment the codes of Mia arrive at his phone.\n6. An old website asks for the password, and then for the name of your first school.\n7. Vera wants to be **passwordless**, and still show two kinds of thing.",
       "hints": [
         "Look for the two objects that make a code: one is a program in the phone, and the other one does nothing else.",
         "Which one is used only once, and is kept for a bad day? Which one looks at the address by itself?",
-        "Number 6 asks for two things that you know. In number 5 the thief needs only the number of the phone."
+        "Number 6 asks for two things that you know. In number 5 the thief needs only the number of the phone. And for number 7 look at the last table: it is something that you have, opened with something that you are."
       ],
-      "solution": "`BEADCF`. Only the passkey does not fall for the false page. The codes of A, B, C and E go wherever you type them: they are much better than nothing, but a person has to look at the address.\n\nAnd 6 is not a second factor. A secret question is one more password, and your cousins know it."
+      "solution": "`BEADCFD`. Only the passkey does not fall for the false page. The codes of A, B, C and E go wherever you type them: they are much better than nothing, but a person has to look at the address.\n\nAnd 6 is not a second factor. A secret question is one more password, and your cousins know it.\n\nWith a passkey, Vera has the device and shows her finger: two kinds, and no password."
     },
     {
       "id": "reader",

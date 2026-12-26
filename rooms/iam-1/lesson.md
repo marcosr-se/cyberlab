@@ -126,8 +126,6 @@ The last one is called **phishing resistant**. For whoever has the big keys, it 
 
 And if the phone falls in the sea? On the first day, the website gives you some **backup codes**: ten codes on paper, and each one works **once**. Keep them away from the phone and from the password. A photo of them in your email is a present for a thief. If you lose the paper, ask for new ones, and the old ones die.
 
-[[factor]]
-
 ## No password at all
 
 A **passkey** is a pair of keys, like the ones of **Hashes, Keys and Certificates**. Your device makes a new pair for each website:
@@ -148,6 +146,8 @@ So you can come in without any password: **passwordless**. It is not the same as
 | a password and a code | no | yes |
 | a link in an email | yes | no |
 | a passkey, opened with a finger | yes | yes: you have it, and you are you |
+
+[[factor]]
 
 ## How sure is a finger?
 
