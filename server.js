@@ -5,7 +5,8 @@ import { WebSocketServer } from "ws";
 import * as lab from "./lab.js";
 import * as prog from "./progress.js";
 import * as exam from "./exam.js";
-import { catalog, loadRooms, outside, publicTask, isCorrect, kind, recaps, reminder } from "./content.js";
+import * as practical from "./practical.js";
+import { catalog, loadRooms, outside, publicTask, isCorrect, kind, recaps, reminder, md } from "./content.js";
 import { shortRoute } from "./route.js";
 
 const PORT = Number(process.env.PORT || 5180);
@@ -16,7 +17,7 @@ const JS = "text/javascript", CSS = "text/css", FONT = "font/ttf", PNG = "image/
 const FILES = {
   "/": ["public/index.html", "text/html"], "/app.js": ["public/app.js", JS], "/style.css": ["public/style.css", CSS],
   "/xterm.js": ["node_modules/@xterm/xterm/lib/xterm.js", JS], "/xterm.css": ["node_modules/@xterm/xterm/css/xterm.css", CSS],
-  "/fit.js": ["node_modules/@xterm/addon-fit/lib/addon-fit.js", JS], "/coach.js": ["public/coach.js", JS],
+  "/fit.js": ["node_modules/@xterm/addon-fit/lib/addon-fit.js", JS], "/coach.js": ["public/coach.js", JS], "/exams.js": ["public/exams.js", JS],
   "/mono.ttf": ["public/fonts/JetBrainsMono-Regular.ttf", FONT], "/mono-bold.ttf": ["public/fonts/JetBrainsMono-Bold.ttf", FONT],
   "/mono-extra.ttf": ["public/fonts/JetBrainsMono-ExtraBold.ttf", FONT], "/serif.ttf": ["public/fonts/InstrumentSerif-Regular.ttf", FONT],
   "/inter.ttf": ["public/fonts/Inter.ttf", FONT], "/favicon.png": ["public/favicon.png", PNG],
@@ -128,7 +129,7 @@ function state() {
   });
   const { answers, ...visible } = machine;
   const way = following();
-  return { route: way && { id: way.id, name: way.name, rooms: way.rooms, hours: way.hours }, machine: visible, webPort: lab.WEB_PORT, stages: stages.map((s) => ({ n: s.n, title: s.title })), rooms };
+  return { missed: missedNow().length, route: way && { id: way.id, name: way.name, rooms: way.rooms, hours: way.hours }, machine: visible, webPort: lab.WEB_PORT, stages: stages.map((s) => ({ n: s.n, title: s.title })), rooms };
 }
 
 function roomView(room, review) {
@@ -136,6 +137,7 @@ function roomView(room, review) {
   if (review && !p.review) return { error: "There is no review in progress." };
   const seen = prog.bucket(p, review), tasks = review ? prog.reviewTasks(room) : room.tasks;
   const view = { id: room.id, title: room.title, about: room.about, hours: room.hours, stage: room.stage, review, machine: !!room.machine, cards: following()?.cards[room.id] ?? [],
+    exercises: exerciseList().filter((x) => x.room === room.id).map((x) => ({ id: x.id, title: x.title })),
     web: room.machine?.web ?? null, note: p.note, read: p.read ?? [],
     steps: review ? [{ title: "Without help", blocks: tasks.map((t) => ({ task: t.id })) }] : room.steps,
     terminals: (room.terminals ?? []).map((t, i) => ({ i, label: t.label, side: t.side, unlocked: unlocked(room, t) })),
@@ -147,25 +149,68 @@ function roomView(room, review) {
 const PRACTICE = "outside practice"; // no room can have this name
 const practice = () => outside().map((b) => ({ ...b, items: b.items.map((i) => ({ ...i, done: !!progress[PRACTICE]?.[i.url]?.done, note: progress[PRACTICE]?.[i.url]?.note ?? "" })) }));
 
-// The timed test. The clock is here, so that closing the page does not stop it.
+// The timed tests, one for each file of exams. The clock is here, so that closing the page does not stop it.
 const TEST = "timed test"; // no room can have this name
-const bank = () => JSON.parse(fs.readFileSync(path.join(lab.ROOT, "rooms/exam-1/test.json"), "utf8"));
+const TESTS = path.join(lab.ROOT, "exams");
+if (progress[TEST]?.seen) progress[TEST] = { secplus: progress[TEST] }; // until December 2026 there was only one
+const bank = (id) => (/^[a-z0-9]+$/.test(id) && fs.existsSync(path.join(TESTS, `${id}.json`)) ? JSON.parse(fs.readFileSync(path.join(TESTS, `${id}.json`), "utf8")) : null);
+function testsOf(id) {
+  const t = ((progress[TEST] ??= {})[id] ??= {});
+  return Object.assign(t, { seen: t.seen ?? {}, running: t.running ?? null, past: t.past ?? [], last: t.last ?? null, missed: t.missed ?? {} });
+}
 function closeTest(t, b, now) {
   const { wrong, ...result } = exam.mark(b, t.running, now);
   for (const i of t.running.items) t.seen[i.id] = (t.seen[i.id] ?? 0) + 1;
+  for (const w of wrong) exam.miss(t.missed, w.id, now);
   t.past.push(result); t.last = { ...result, wrong }; t.running = null; save();
 }
-export function timedTest(body, now = Date.now()) {
-  const b = bank(), t = (progress[TEST] ??= { seen: {}, running: null, past: [], last: null });
+export function timedTest(id, body, now = Date.now()) {
+  const b = bank(id);
+  if (!b) return { error: "There is no test with that name." };
+  const t = testsOf(id);
   if (t.running && now >= t.running.endsAt) closeTest(t, b, now);
   if (body?.do === "start" && !t.running) { t.running = exam.begin(b, t.seen, now); save(); }
   else if (body?.do === "finish" && t.running) closeTest(t, b, now);
+  else if (body?.do === "outside") { t.outside = body.done === true; save(); }
   else if (body?.do === "answer" && t.running) {
     const i = t.running.items[body.n];
     if (!i || !(body.chosen === null || [0, 1, 2, 3].includes(body.chosen))) return { error: "unknown answer" };
     i.chosen = body.chosen; i.later = body.later === true; save();
   }
-  return { title: b.title, code: b.code, minutes: b.minutes, domains: b.domains, questions: b.questions.length, past: t.past, last: t.last, now, running: t.running && exam.view(b, t.running) };
+  const mine = exercises().filter((x) => x.certs[id]);
+  return { id, title: b.title, code: b.code, by: b.by, minutes: b.minutes, domains: b.domains, questions: b.questions.length, past: t.past, last: t.last, now, running: t.running && exam.view(b, t.running),
+    outside: !!t.outside, ready: { pass: exam.ready(b, t, mine), top: exam.ready(b, t, mine, exam.GOALS.top) } };
+}
+
+// The questions that you missed in any test, when their day comes. Without a clock, one at a time.
+const missedNow = (now = Date.now()) => Object.keys(progress[TEST] ?? {}).filter(bank).flatMap((id) => { const b = bank(id), t = testsOf(id);
+  return Object.entries(t.missed).filter(([q, m]) => m.due <= now && exam.card(b, q)).map(([q]) => [id, q]); });
+export function missedCards(body, now = Date.now()) {
+  if (body?.test !== undefined) {
+    const b = bank(String(body.test)), t = b && testsOf(body.test), r = b && t.missed[body.id] && exam.correct(b, body.id, body.answer);
+    if (!r) return { error: "unknown question" };
+    exam.answered(t.missed, body.id, r.ok, now); save();
+    return { ...r, left: missedNow(now).length };
+  }
+  const list = missedNow(now), [id, q] = list[0] ?? [];
+  return { left: list.length, waiting: Object.values(progress[TEST] ?? {}).reduce((a, t) => a + Object.keys(t.missed ?? {}).length, 0), card: id ? { test: id, title: bank(id).title, ...exam.card(bank(id), q) } : null };
+}
+
+// The practical exercises: how the last try went, and never the right answers before you ask for them.
+const EXERCISES = "exercises"; // no room can have this name
+const exerciseList = () => JSON.parse(fs.readFileSync(path.join(lab.ROOT, "rooms/exercises.json"), "utf8")).exercises;
+const exercises = () => exerciseList().map((x) => ({ ...x, last: progress[EXERCISES]?.[x.id]?.last ?? null }));
+export function exercise(id, body, now = Date.now()) {
+  const x = exerciseList().find((e) => e.id === id);
+  if (!x) return { error: "not found" };
+  const box = (progress[EXERCISES] ??= {}), saved = box[id];
+  if (body?.do === "check") {
+    const r = practical.mark(x, body.answer);
+    box[id] = { tries: (saved?.tries ?? 0) + 1, best: Math.max(saved?.best ?? 0, r.score), last: r.score, at: new Date(now).toISOString() }; save();
+    const s = practical.solution(x); return { ...r, ...(r.score === 100 ? { ...s, why: md(s.why) } : {}) };
+  }
+  if (body?.do === "solution") { const s = practical.solution(x); return saved ? { ...s, why: md(s.why) } : { error: "Try it once first." }; }
+  return { ...practical.view(x), text: md(x.text), certs: x.certs, saved: saved ?? null };
 }
 
 function notebook() {
@@ -201,13 +246,19 @@ export async function handle(req, res) {
       if (url.pathname === "/api/commands") return send(200, Object.fromEntries(loadRooms().map((r) => [r.id, r.commands])));
       if (url.pathname === "/api/certs") {
         const all = certs();
-        return send(200, { ...all, groups: all.groups.map((g) => ({ ...g, certs: g.certs.map((c) => { const w = routeOf(c.id); return { ...c, route: { rooms: w.rooms, hours: w.hours } }; }) })) });
+        return send(200, { ...all, groups: all.groups.map((g) => ({ ...g, certs: g.certs.map((c) => { const w = routeOf(c.id); return { ...c, test: !!bank(c.id), route: { rooms: w.rooms, hours: w.hours } }; }) })) });
       }
       if (url.pathname === "/api/practice") return send(200, practice());
-      if (url.pathname === "/api/test") return send(200, timedTest());
+      if (url.pathname === "/api/missed") return send(200, missedCards());
+      if (url.pathname === "/api/exercises") return send(200, exercises().map(({ id, title, form, room, certs, last }) => ({ id, title, form, room, certs, last })));
       if (url.pathname === "/api/notebook") return send(200, notebook(), "text/markdown");
     } else if (req.method !== "POST" || !ORIGINS.includes(req.headers.origin)) return send(403, { error: "bad origin" });
-    if (url.pathname === "/api/test") { const r = timedTest(await readBody(req)); return send(r.error ? 400 : 200, r); }
+    const one = url.pathname.match(/^\/api\/(test|exercise|missed)(?:\/([\w-]+))?$/); // GET to look, POST to do something
+    if (one) {
+      const body = req.method === "POST" ? await readBody(req) : undefined;
+      const r = one[1] === "test" ? timedTest(one[2] ?? "", body) : one[1] === "exercise" ? exercise(one[2] ?? "", body) : missedCards(body);
+      return send(r.error ? 400 : 200, r);
+    }
     if (url.pathname === "/api/route") { // follow the route of a certification, or none
       const { id } = await readBody(req);
       if (id && !routeOf(id)) return send(404, { error: "not found" });

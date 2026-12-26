@@ -16,7 +16,7 @@ export const recaps = () => JSON.parse(fs.readFileSync(path.join(DIR, "recaps.js
 export const mentions = (text) => [...new Set([...text.matchAll(/\*\*([^*\n]+)\*\*/g)].map((m) => titles.get(m[1])).filter(Boolean))];
 
 const plain = new Marked({ renderer: { strong } });
-const md = (s) => s && plain.parse(s);
+export const md = (s) => s && plain.parse(s);
 export const reminder = (s) => new Marked().parseInline(s);
 
 // In a lesson, the reader can send an example to the terminal: every line of a ```run block, and whatever
