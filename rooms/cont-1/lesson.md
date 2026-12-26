@@ -55,6 +55,19 @@ So a container is **a normal process**. From outside it is one more line of `ps 
 
 [[kernel]]
 
+## The boxes that are not boxes
+
+Look again at the left side of the drawing. The program that shares one computer among several **virtual machines** is the **hypervisor**. With it, the disk, the network card and the switch (the box that joins the cables) stop being things that you can touch. They are **virtualized devices**, and each one is a door:
+
+| Virtual thing | What goes wrong | What you do |
+|---|---|---|
+| the panel of the hypervisor | whoever gets in has **all** the machines at once: switch off, copy, delete | a network only for IT, and a second factor |
+| the **virtual switch** | two machines talk inside the computer, and the firewall outside never sees it | separate networks and rules inside too |
+| a machine that nobody remembers (**VM sprawl**) | it was *for a test*, in 2022. It has no updates and no owner | a list, with a name and a last day |
+| the wall between machines | through a flaw, somebody goes from one of them to the computer that holds them all (**VM escape**) | update the hypervisor first |
+
+The wall of a virtual machine is thicker than the one of a container, because each machine has its own kernel. But it is a program too.
+
 ## What the walls are made of
 
 If it is only a process, what stops it? Three things, and all of them are work of the kernel:
@@ -331,6 +344,21 @@ A program that opens a port above 1024 needs no powers at all.
 It is **least privilege** again, from **Locking Down Linux**. There it was a person, and here it is a program.
 
 [[compose]]
+
+## One shop, or forty small ones
+
+A compose file with two services is easy to look after. Some companies cut the shop into forty: one only knows the prices, another one only sends letters. They are **microservices**, small programs with one job that talk through the network. The opposite, all in one program, is a **monolith**.
+
+| | Monolith | Microservices |
+|---|---|---|
+| A change | the whole shop goes out again | only that piece |
+| Somebody gets in | they have everything | they have one piece, **if** the others do not trust it |
+| Doors | a few | each piece has its own: forty to close, and forty to update |
+| How the pieces talk | inside the memory | through the network, where somebody may listen or pretend |
+
+So *who are you?* is not only a question for people. *Letters* asks *prices* for something: is it really *letters*, and may it ask for that? Each service needs its own **identity**, usually a certificate that each side shows to the other, and their talk is encrypted.
+
+*It comes from inside, so it is ours* is how one weak piece gives away the other thirty-nine.
 
 ## What did they do last night?
 
