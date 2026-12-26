@@ -1,0 +1,179 @@
+{
+  "about": "One change from the first word to the last paper: who has to know, how long it hurts, what breaks, the way back, and a drawing that tells the truth.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "change-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "student@target",
+      "container": "target",
+      "user": "student",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "grep TEXT FOLDER/*",
+      "looks in all the files, and says in which one each line is"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "road",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "DGCBAFE"
+      ],
+      "review": true,
+      "ask": "Put the change 118 in order, and write the seven letters together, from the first to the last.\n\n`A` The office and the warehouse receive the notice, with the hours.\n`B` The board says yes.\n`C` It is tried on a copy, and what came out is kept with the request.\n`D` Leo writes what he wants to change, and why.\n`E` The drawing and the procedures are corrected, and the ticket is closed.\n`F` It is done at its hour, and the five checks are passed.\n`G` Somebody looks at which programs use that machine.",
+      "hints": [
+        "The table is in order, from top to bottom.",
+        "You cannot try well what you have not looked at: first what it touches, then the trial. And the board wants to see the results.",
+        "It begins with `DGC`, and it ends with `FE`."
+      ],
+      "solution": "`DGCBAFE`. Write it, look at what it touches, try it, approve it, tell the people, do it, and close it.\n\nThe two that are skipped in real life are `G` and `E`. Without the first, something breaks on Monday. Without the last, it breaks in a year."
+    },
+    {
+      "id": "forgotten",
+      "points": 10,
+      "side": "detect",
+      "key": "forgotten",
+      "review": true,
+      "ask": "Which program uses `orders-db`, and is not in the line `it touches` of `request.txt`? Write its name.",
+      "hints": [
+        "The programs are in the third column of `connections.csv`.",
+        "`cut -d, -f3 connections.csv | sort | uniq -c` counts each one. Compare the names with the line of Leo.",
+        "It is the one with only one connection in the whole week. (The word `program`, with a 1 too, is the title of the column.)"
+      ],
+      "solution": "`cut -d, -f3 connections.csv | sort | uniq -c`, and the name that is not in the request.\n\nIt works once a week, before anybody arrives. If you look at one day only, or if you ask in the corridor, it does not exist. It would have failed the next week, and nobody would have thought of the change. And there are things that only run at the end of the month: for those, ask the owners too."
+    },
+    {
+      "id": "board",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "SXENX"
+      ],
+      "review": true,
+      "ask": "`S` standard change, `N` normal change, `E` emergency change, `X` not allowed: restricted. Write the five letters together.\n\n1. A new person begins on Monday. Their laptop is prepared with the seven steps of always.\n2. Friday 26 November. Nina wants to change the program that takes the payments, *because today we are going to sell a lot*.\n3. Somebody is using a flaw of the shop right now, and there is a repair. Vera and Ada say yes by telephone, and they write the paper in the afternoon.\n4. Lantern wants another program for the salaries, in February.\n5. In the middle of the change 118, Leo sees another setting that is wrong, and wants to correct it too.",
+      "hints": [
+        "For the second one, look at the dates of the rules. For the last one, read rule 5.",
+        "Only one of them cannot wait because waiting does harm.",
+        "The first one was approved once, for always. The fourth one has nothing special, so it goes to the board."
+      ],
+      "solution": "`SXENX`.\n\nThe second one is the best day of the year to sell, and that is why it is the worst day to change. The last one is a good idea at a bad moment: it is written down, and it is another request.\n\nAnd look at the third one: an emergency skips the queue, and not the paper. A company where everything is an emergency has no process."
+    },
+    {
+      "id": "request",
+      "points": 25,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-request.sh"
+      },
+      "ask": "Complete `request.txt` (`it touches`, `who says yes`, `who is told`, `downtime`, `window`, `test results`) and the three hours and days of `notice.txt`. Then press the button.",
+      "hints": [
+        "The yes is of the owner of `orders-db`. Those who are told are the owners of **all** the programs of `connections.csv`, separated with commas. The test results are the number of a trial.",
+        "Downtime: add the minutes of the lines with `closed`, without the last one, which is the way back. For the window, first cross out the letters that break rules 1, 2 and 3. Two are left.",
+        "Of the two that are left, only one has room for the downtime **and** the way back. The good trial has version 4.7, no `FAILED`, and its way back was tried. In the notice, copy the day and the two hours of your window."
+      ],
+      "solution": "The yes is of `nina`. You tell the owner of each program that appears in `connections.csv`, once each. The downtime is the sum of the five closed steps.\n\nThe short window is the trap. The work fits, so it looks good. But if the last check fails, there is no time to undo it, and the shop is closed when the customers wake up.\n\nAnd the good trial is the one with the **same version**, all the checks, and a way back that somebody walked."
+    },
+    {
+      "id": "allow",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-allow.sh"
+      },
+      "ask": "Write in `allow.txt` the line that is missing, so that all that worked with the old machine works with the new one, and nothing else.",
+      "hints": [
+        "There are seven lines for the old machine. How many are there for the new one?",
+        "In `denied.log`, look at who is trying, and look for that name in `machines.csv`. Cameras and visitors never had permission. Neither did the panel on port 22.",
+        "Find the line of the old machine that has no sister below. Copy it, and change only the old address for the new one."
+      ],
+      "solution": "It is the line of the old machine that has no sister, with the new address in the place of the old one. In `denied.log` it is the pair that tries again and again.\n\nThe quick way out would have been `allow any`, and it works at once. That is how flat networks are born.\n\nIf yours was the one of the copies or the one of the watcher, look at it twice: nobody would have called. You would have found it on the day that you needed a copy."
+    },
+    {
+      "id": "restarts",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "BADC"
+      ],
+      "review": true,
+      "ask": "`A` application restart, `B` service restart, `C` machine restart, `D` reload. Write the four letters together.\n\n1. For twenty seconds the database does not answer. Nobody had it on their screen, but the shop and the labels show errors.\n2. Nina had an order half written in the panel. She is thrown out, and the order is lost. The database did not notice anything.\n3. The website reads its new settings, and not one customer is cut.\n4. There is a repair for the kernel. The panel and the watcher, which live there, are away for four minutes.",
+      "hints": [
+        "Who notices each one: people, other programs, everybody or nobody?",
+        "In the first one, the ones that complain are programs. In the second one, a person.",
+        "The third one stops nothing, and the fourth one stops all that lives on the machine."
+      ],
+      "solution": "`BADC`.\n\nBefore an application restart, tell people to save. Before a service restart, look at who depends on it. And if a program can do a reload, that is the one for eleven in the morning."
+    },
+    {
+      "id": "order",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-order.sh"
+      },
+      "ask": "Write in `order.txt` the order in which you start `orders-db` and everything that hangs from it. One name in each line.",
+      "hints": [
+        "Begin with `orders-db`: it needs nobody. Which ones need **only** that one?",
+        "After each line that you write, look at the table again: which ones have now everything that they need?",
+        "There are seven in all. `door-cards` and `cameras` need nobody, and nobody of this list needs them, so they are not there."
+      ],
+      "solution": "First `orders-db`. Then, each time, one that already has all that it needs. Often there are two that could go next, and any of them is good.\n\nIf you had to do it every month, you would not do it by hand: `systemd`, which starts the services of most Linux systems, has a line `After=` for exactly this."
+    },
+    {
+      "id": "forward",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "FBBF"
+      ],
+      "review": true,
+      "ask": "The window ends at 07:30, and the way back takes 20 minutes. `B` go back, `F` fail forward. Write the four letters together.\n\n1. 06:40. The labels fail. The log of the firewall says which line is missing. To add it takes two minutes.\n2. 06:50. The labels fail. Nobody knows why.\n3. 07:12. The stock is wrong. Leo thinks that he has found it, and asks for ten minutes.\n4. The next day, 11:00. A report comes out wrong. The new machine has 300 sales that the old one does not have, and there is a repair, already tried.",
+      "hints": [
+        "What is the last minute to decide? Take 20 minutes from 07:30.",
+        "The three questions: do we know the cause?, is the repair small?, is there time?",
+        "In the last one, what happens with the 300 sales if you go back?"
+      ],
+      "solution": "`FBBF`. The last minute to decide is 07:10.\n\nThe third one is the difficult one, because Leo may be right. But if he is not, the shop opens late and nobody knows when. That is why the hour was written yesterday, with calm.\n\nIn the last one, going back would lose 300 orders. With the cause known and the repair tried, you go forward."
+    },
+    {
+      "id": "papers",
+      "points": 25,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-papers.sh"
+      },
+      "ask": "Put the papers of the folder `papers` right, with a higher number of version in each one that you change. Then fill in `closing.txt` with what `morning.log` says.",
+      "hints": [
+        "Look for the old address, the one of `request.txt`, in `papers/*`. One of the files that you find is not corrected: it is history.",
+        "The drawing writes only the end of the address, after a point. That is why `grep` does not find it. Change that number, and the version, from 7 to 8.",
+        "In `closing.txt`: `done`, the hour of the line with CLOSED, the hour of the line with OPEN, and the minutes between the two. What was different is check 3, of the labels. What is left is the old machine: when is it switched off, and when do its lines go from `allow.txt`?"
+      ],
+      "solution": "Two papers have the whole address, and the drawing has only its end. The third procedure says `orders-db`, by its name, and it did not need anything. That is a good reason to write names, and not addresses.\n\nThe policy does not change: the orders still live on a machine that gets repairs. In fact, today it is more true than yesterday. And the ticket 097 is not touched.\n\nWhat was left to do: switch off the old machine on its day, take away its seven lines, and erase its disk, which is full of customers."
+    },
+    {
+      "id": "sop",
+      "points": 20,
+      "side": "learn",
+      "ask": "Write the SOP *Restart the program of the labels*, for a night when Ada is not there. You know this: it is from 2009, it is closed from its menu and not by switching off the computer, what is waiting to be printed is lost, it takes two minutes to start, and it needs the orders and the old encryption, which is an exception only for that computer. Ten lines are enough.",
+      "model": "**Restart the program of the labels.** Version 1, 20 October 2027. Owner: Tom.\n\n**When.** The labels do not print, and the paper and the cable are all right. Anybody of the warehouse may do it.\n\n**Before.**\n1. Look at the panel. If it shows no orders, the problem is not the labels. Stop, and call Ada.\n2. Ask in the warehouse if somebody is printing. Write down the numbers of the orders that are waiting: they will be lost.\n\n**Steps.**\n3. In the program, *File*, *Exit*. Do not switch off the computer. The window closes.\n4. Open it again from the desktop. It takes **two minutes** with a white window. That is normal: do not press anything.\n5. Print the label of the test. You should see a lamp and the date of today.\n6. Print again the orders of step 2.\n\n**If it goes wrong.** If step 5 fails twice, stop. Call Ada, 555 0100, or Leo. Write the labels by hand. **Never** switch on the old encryption for other computers, although a page on the internet says so: this one has an exception, written down, until 30 June 2028.\n\n**Tell** Tom that you have done it, with the hour.\n\n(Three things to look for in yours. Does each step say what you should see? Does it say when to stop? And could Nina do it, alone, at seven in the morning? If she has to ask *which menu?*, there is a line missing.)"
+    }
+  ]
+}

@@ -5,7 +5,7 @@ for d in ("tests", "papers"): os.makedirs(f"{out}/{d}", exist_ok=True)
 os.chdir(out)
 R = random.SystemRandom()
 def save(name, lines): open(name, "w").write("\n".join(lines) + "\n")
-a, b = R.sample(range(11, 60), 2); old, new = f"10.13.20.{a}", f"10.13.20.{b}"
+a, b = R.sample(range(22, 60), 2); old, new = f"10.13.20.{a}", f"10.13.20.{b}"
 
 # Who uses the orders. One of them does it once a week, and nobody remembers it
 rare = ["accounts-export", "van-routes", "stock-count"]; R.shuffle(rare); forgotten, known, unused = rare
