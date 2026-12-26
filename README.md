@@ -33,18 +33,22 @@ An AI. Claude, from Anthropic, wrote the lessons, the questions and the code, an
 | Foundations: Linux, networks, the web, Python, cryptography, Windows | 12 of 12 |
 | First attacks: a shop, its passwords, SQL injection, paths, XSS, commands, uploads, sessions, CSRF, forgotten files, a second step, what a company publishes without knowing, the map of a machine, a blind injection read in the records, a whole shop without a guide, which update goes first, and an exam | 17 of 17 |
 | Systems: locking down a Linux server, throwing out somebody who is already inside, the favours that root should not do, running a scanner, WordPress, one network behind another, and an exam | 11 of 11 |
-| Defence: records, SIEM, detection rules, captures, Zeek, phishing, malware, Windows logs, disk and memory forensics, incident response, a queue of forty alerts, and an exam | 24 of 24 |
+| Defence: records, SIEM, detection rules, captures, Zeek, phishing, malware, Windows logs, disk and memory forensics, incident response, the signs of each attack, a queue of forty alerts, and an exam | 25 of 25 |
 | AppSec: errors that talk, a server that goes where it is told, documents that give orders, objects from a stranger, signed tokens, APIs, CORS, GraphQL, JavaScript, a mobile app, assistants that obey an email, reading code, flaws of logic, checks on every commit, libraries, containers, threat models, and an exam | 20 of 20 |
-| Enterprise: permissions in the cloud, infrastructure as code, Windows, Active Directory, Microsoft 365, the map of a network, certificates, who has which key | 12 of 12 |
-| Professional: permission and method, the report, risk, data, ISO 27001, recovery, getting the job, three big final cases and a mock exam | 12 of 12 |
+| Enterprise: permissions in the cloud, infrastructure as code, Windows, Active Directory, Microsoft 365, the map of a network, where each thing should live, doors, cards and radio, certificates, who has which key | 14 of 14 |
+| Professional: permission and method, the report, risk, changes, suppliers, data, ISO 27001, recovery, getting the job, three big final cases and a mock exam | 14 of 14 |
 
-That is about 260 hours of work.
+That is about 280 hours of work.
 
 ## Certifications
 
-The page **Certifications** takes 16 exams, from Security+ and CC to CPTS and OSCP+, and shows for each point of the official programme the room where you learn it. Each one has a **short route**: only the rooms that it needs, in order. For Security+ they are 64 rooms, about 135 hours. What you would miss from the other rooms comes on a small card, and a click on the name of any room opens a reminder of two lines.
+The page **Certifications** takes 16 exams, from Security+ and CC to CPTS and OSCP+, and shows for each point of the official programme the room where you learn it. Each one has a **short route**: only the rooms that it needs, in order. For Security+ they are 69 rooms, about 155 hours. What you would miss from the other rooms comes on a small card, and a click on the name of any room opens a reminder of two lines.
 
-Security+ also has a timed test: 90 questions in 90 minutes, from a bank of 154, with the reason of each answer and the rooms to go back to.
+Security+ also has:
+
+- **26 exercises** like the practical part of an exam: match, put in order, fill a table, find the lines of a record, place things on a drawing. Each piece that is right gives its part of the points, and all of them work with the keyboard alone.
+- **A timed test**: 90 questions in 90 minutes, from a bank of 154, with the reason of each answer and the rooms to go back to. What you miss comes back after 1, 3 and 10 days.
+- **Are you ready?** A list that says what is missing before you pay for the exam. Its margins are careful, and not a promise.
 
 **Read this before the timed test.** An AI wrote its questions. They do not come from the real exam, and CompTIA has not reviewed or approved them. [Its rules](https://www.comptia.org/en-us/resources/test-policies/unauthorized-training-materials/) do not authorize practice questions made with AI, and it can punish people who study with real ones. If you prefer to be safe, use only the [official sample questions](https://www.comptia.org/en-gb/certifications/security/v8/practice-questions/).
 

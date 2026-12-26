@@ -42,7 +42,7 @@
 | auth-1 | a session dies in the server, answers that say who is a customer, a code for one person and one time, `Map.remove(key, value)`, closing the other sessions |
 | csrf-1 | a `GET` never changes anything, hidden fields, a token for each session, `SameSite`, the header `Origin` |
 | enum-1 | what is in the folder and no page uses, `robots.txt`, the list of a folder, `find -type f`, `cut -f2-`, `grep -rq`, `curl -o /dev/null -w`, lists of names against a website |
-| pass-2 | brute force, spraying and stuffing, a lock that hurts the owner, `request.address`, `429`, the code of the telephone (TOTP), no session before the second step |
+| pass-2 | brute force, spraying and stuffing, a lock that hurts the owner, `request.address`, `429`, the code of the telephone (TOTP), no session before the second step, OTP, HOTP and TOTP, the password manager |
 | recon-2 | metadata with `exiftool` (`-GPSPosition`, `-all=`), notes in HTML, the public list of certificates, `grep -e`, what has to be a secret and what does not, looking only at yourself |
 | recon-1 | what a permission says, a wide map and then a slow one, `nmap -oN`, `0.0.0.0` against `127.0.0.1`, `diff`, who makes a map in the records of a firewall |
 | sqli-2 | blind injection: the answer yes or no, and the clock; working out from the records what was taken, `split("|")` |
@@ -53,7 +53,7 @@
 | jwt-1 | JWT: three pieces, who decides how it is checked, a secret from `/dev/urandom`, `exp`, the role of today, OAuth in one drawing (`redirect_uri`, `state`, `aud`), one card in two hands |
 | api-1 | an API and its verbs, `curl -H`, `curl -X`, only what is shown goes out, only what may change comes in, an old version with other rules, who still uses it |
 | review-1 | reading code without running it: the doors, the places that hurt, going backwards, protections that do not protect, what is missing, a note for a colleague |
-| llm-1 | one text for rules and data, tools for each task, a yes from a person, the permission of whoever asks, the answer of a model is the text of a stranger |
+| llm-1 | one text for rules and data, tools for each task, a yes from a person, the permission of whoever asks, the answer of a model is the text of a stranger, poisoning, taking a model or a session, may it decide about people? |
 | gate-3 | nothing new: the exam. Two doors and two ways in, six ways to become root, a night in four records, and two machines without a guide in TryHackMe |
 | gate-5 | nothing new: the exam. Seven mistakes next to protections that seem enough, versions number by number, an audit |
 | shells-1 | the three wires of a shell (`/proc/PID/fd`), a door and a call, `ss -tnp`, `ps axf`, `kill PID`, the firewall for what goes out (`nft`, `ip daddr`), the shape of a call in the records, what a stranger asks first |
@@ -64,32 +64,32 @@
 | cloud-2 | conditions in a policy, who writes each key, what happens when a key does not come (`Not…`, `ForAllValues`), roles for GitHub (`aud`, `sub`), from an action to its command `aws` |
 | errors-1 | stack traces as a stranger reads them, `400` and `500`, defaults, a reference number in the page and in the log, `UUID`, `grep -A` |
 | logic-1 | `&`, `wait`, `uniq -d`, looking first and acting later, operations in one step (`Set.add`, `synchronized`), the two ends of a range, a program that logs its own decisions |
-| pass-1 | `hashlib`, a dictionary attack, salt, PBKDF2 and its rounds, `SecureRandom`, `MessageDigest.isEqual`, renewing old records at the login |
+| pass-1 | `hashlib`, a dictionary attack, salt, PBKDF2 and its rounds, `SecureRandom`, `MessageDigest.isEqual`, renewing old records at the login, length against strange letters, history, age and lists of leaked passwords (k-anonymity) |
 | vuln-1 | CVE, CWE, CVSS, EPSS, KEV, `sort -t -k`, `dpkg -l` and `-i`, `zcat`, backporting, mitigations, `station restart` |
 | harden-1 | a checklist, `0.0.0.0` against `127.0.0.1`, `/etc/passwd` and `nologin`, `/etc/cron.d`, `ssh-keygen`, `ssh-copy-id`, `sshd -t`, `usermod -L -e 1`, `visudo`, least privilege, a list of hashes to compare later |
 | pipeline-1 | `git` (`log -p -S`, `show`, `add`, `commit`), a key in the history, Gitleaks, a Semgrep rule, a pre-commit hook, a workflow, tags against hashes |
 | supply-1 | direct and transitive libraries, `pom.xml`, an SBOM, typosquatting, checksums of the libraries, fixed versions, when to update |
 | cont-1 | image, layer and container, what the walls are made of, a Dockerfile (`FROM` with a digest, `COPY`, `USER`, two stages), `tar tf` and `tar xf`, a compose file, `cap_drop`, `read_only` |
-| cloud-1 | users and roles, buckets, policies in the JSON of AWS (`Effect`, `Action`, `Resource`, `Principal`), a Deny wins, the record of calls, `awk '{print $4, $5}'`, long keys against roles |
+| cloud-1 | users and roles, buckets, policies in the JSON of AWS (`Effect`, `Action`, `Resource`, `Principal`), a Deny wins, the record of calls, `awk '{print $4, $5}'`, long keys against roles, the five marks of a cloud, public, private, community and hybrid, a program without a server, CSPM |
 | ad-1 | domain, domain controller, OU and long name, tickets, `Get-ADUser`, `Get-ADGroupMember -Recursive`, groups inside groups, closing an account, which policy wins, who can become an administrator |
 | method-1 | the questions before a job, one page of permission, names and addresses in and out, the seven phases, notes with one clock, stop and call, cleaning up |
 | report-1 | the seven parts of a finding, a title that says what happens, a vector of CVSS 4.0, steps that somebody else can repeat, a summary for the boss, what must not be copied |
-| grc-1 | risk, control and evidence, the register, personal data and the 72 hours, NIS2, ENS, the Cyber Resilience Act, ISO 27001 and SOC 2 |
-| threats-1 | who attacks and why, the names of the tricks for people and of the families of malware, the Cyber Kill Chain, the Diamond Model, the Pyramid of Pain, TLP, `grep -F -w -f LIST`, `cut -c`, a list of indicators and what it does not have |
+| grc-1 | risk, control and evidence, the register, personal data and the 72 hours, NIS2, ENS, the Cyber Resilience Act, ISO 27001 and SOC 2, the cycle of a risk, KRI against KPI, the four answers to a risk, what breaking a law costs |
+| threats-1 | who attacks and why, the names of the tricks for people and of the families of malware, the Cyber Kill Chain, the Diamond Model, the Pyramid of Pain, TLP, `grep -F -w -f LIST`, `cut -c`, a list of indicators and what it does not have, motives, a false voice or logo, where the news of a threat come from, the life cycle of an attack |
 | siem-2 | the same question in SPL and in KQL: search, keep, count, order; `timechart` and `bin`, `has` against `contains`, counting different people, translating a rule, one address with many people behind it |
-| soar-1 | MTTD and MTTR, what a machine may do alone, a playbook in Python with four limits (ours, for how long, a brake, what happens when it breaks), `elif`, `is None`, who can cause the alert, a model that believes what the attacker wrote |
-| endpoint-1 | an inventory, a disk that is read without a password, LUKS and its slots (`cryptsetup`), getting rid of a disk, antivirus against EDR, isolating, BYOD and MDM, DLP and `[0-9]{4}`, traps (honeytokens) |
-| resil-1 | RPO and RTO, a copy that is tried (`tar tzf`, `xzOf`, `xzf -C`), a program of copies that does not lie, 3-2-1 and a copy that nobody can change, what is switched on first, RAID is not a copy, a drill around a table |
-| grc-2 | policy, standard, procedure and guideline, the two surnames of a control, six questions before a change, suppliers and the initials of a contract, SLE and ALE, audits, SOC 2 of type I and II, the number that matters in a campaign |
-| iam-1 | joiner, mover and leaver, DAC, MAC, RBAC and ABAC, permissions that pile up, separation of duties (`uniq -d`), real second factors and passkeys, SAML in base64, an account for emergencies, an access review |
-| arch-1 | a flat network and the blast radius, OSI, zones and deny by default, DHCP, IPv6 as a second door, ARP and somebody in the middle, Wi-Fi and the evil twin, VPN against zero trust, OT |
+| soar-1 | MTTD and MTTR, what a machine may do alone, a playbook in Python with four limits (ours, for how long, a brake, what happens when it breaks), `elif`, `is None`, who can cause the alert, a model that believes what the attacker wrote, playbook, runbook and SOP, a ticket that opens by itself, is it worth automating? |
+| endpoint-1 | an inventory, a disk that is read without a password, LUKS and its slots (`cryptsetup`), getting rid of a disk, antivirus against EDR, isolating, BYOD and MDM, DLP and `[0-9]{4}`, traps (honeytokens), the life of a laptop in five steps, XDR, orders of an MDM, the family of the traps (honeypot, honeyfile, canary account) |
+| resil-1 | RPO and RTO, a copy that is tried (`tar tzf`, `xzOf`, `xzf -C`), a program of copies that does not lie, 3-2-1 and a copy that nobody can change, what is switched on first, RAID is not a copy, a drill around a table, high availability, clusters, capacity, MTBF and MTTR, the kinds of test of a plan |
+| grc-2 | policy, standard, procedure and guideline, the two surnames of a control, six questions before a change, suppliers and the initials of a contract, SLE and ALE, audits, SOC 2 of type I and II, the number that matters in a campaign, the papers of a company by name, defence in layers, who learns what (awareness and training), a culture where a mistake is told, the four canons of ISC2 |
+| iam-1 | joiner, mover and leaver, DAC, MAC, RBAC and ABAC, permissions that pile up, separation of duties (`uniq -d`), real second factors and passkeys, SAML in base64, an account for emergencies, an access review, identity proofing, provisioning, FAR, FRR and CER, tokens, access for a visitor and just in time |
+| arch-1 | a flat network and the blast radius, OSI, zones and deny by default, DHCP, IPv6 as a second door, ARP and somebody in the middle, Wi-Fi and the evil twin, VPN against zero trust, OT, micro-segmentation, WIPS, which guard stands where |
 | iac-1 | reading Terraform (`resource`, `var`), the state and its secrets, `plan` before `apply` and what `-/+` destroys, a Deployment without root and without the machine, a `Secret` is base64, `cluster-admin`, `tf-check` and `yaml-check` |
 | cms-1 | looking after a CMS: which extension today, switched off is not gone, comparing with the original (`diff -rq`), a program among the photos, an administrator nobody knows, `wp-config.php`, the order of an update |
 | pivot-1 | segmentation and the machine with a foot on each side, `ssh -J`, `scp`, a tunnel with `-L` (and what `-R` and `-D` are), `Match User` with `PermitOpen`, a firewall by address on the machine behind, a crossing at night, DNS tunnelling, the jump host |
 | threat-1 | drawings with their borders of trust, STRIDE, the four answers to a threat, misuse stories, requirements that can be tested |
 | pcap-2 | `tshark -z io,phs` and `conv,tcp`, `tcpdump -x` and `-F`, `$((0x80))`, TTL, flags in hexadecimal, fragments, ICMP, capture filters (`ip[6:2]`), SNI, JA3 and JA4, ECH, QUIC, `docker cp` |
 | zeek-1 | `zeek -r`, `zeek-cut`, `conn_state`, `uid`, where the sensor sits, adding with `awk`, `{30}` in `grep -E`, `sys.stdin`, `and`, jitter, NetFlow and IPFIX |
-| case-1 | severity against priority, event, alert, case and incident, pulling a thread, enrichment and its limits, OPSEC, facts against opinions, competing hypotheses, three ways to close, escalation, handover, `grep -E 'A\|B'`, `tar -czf` |
+| case-1 | severity against priority, event, alert, case and incident, pulling a thread, enrichment and its limits, OPSEC, facts against opinions, competing hypotheses, three ways to close, escalation, handover, `grep -E 'A\|B'`, `tar -czf`, evidence that is not of a computer, asking for it before it is deleted |
 | winlog-2 | Sysmon 1, 3, 7, 11, 13 and 22; 4688 against Sysmon 1; `ProcessGuid`, the tree of Windows, programs used for something else, 4104, 7045, 4698, WMI, Autoruns, `ConvertFrom-Json`, `Get-WinEvent -FilterHashtable`, include and exclude in Sysmon |
 | foren-2 | triage and KAPE, hives and five keys, Prefetch, Amcache against having run, the two dates of the MFT, `$I` and `$R`, LNK, `csv.DictReader`, `text[:19]`, `timedelta`, `sort()`, `a or b`, proved, probable and not known |
 | mem-1 | order of volatility, `vol` and nine plugins, normal parents, hidden processes, `cut -f` at tabs, `strings -e l`, code without a file and its false positives, why a hash fails in memory, clean or build again |
@@ -99,7 +99,7 @@
 | win-2 | share against NTFS, UAC, open services, `Compare-Object`, `Select-Object -Unique`, `Format-List`, baseline and drift, ASR, AppLocker by publisher, path or hash, LAPS, audit, pilot and everybody, an exception with an owner and a last day, `try-monday` |
 | ad-2 | the two tickets, 4768, 4769, 4771, 4776, 4662, 4738 and 4728, RC4 (`0x17`) against AES, gMSA, pre-authentication, delegation, tiers, Protected Users, who copies the directory, templates, krbtgt twice |
 | m365-1 | tenant, consent and roles, `SigninLogs`, `AuditLogs`, `OfficeActivity`, impossible journeys, legacy sign-in, mailbox rules, the false invoice, conditional access (`whatif`), closing an account in order, how long the records last, KQL `make_set` and `min` |
-| arch-2 | access port, trunk and tag, 802.1X and RADIUS, MAB, NetFlow, SPAN and TAP, the phases of IPsec (`tunnel`), proxies and WAF, `%6C`, DDoS, DNSSEC and DoH, `cut -d'?'` |
+| arch-2 | access port, trunk and tag, 802.1X and RADIUS, MAB, NetFlow, SPAN and TAP, the phases of IPsec (`tunnel`), proxies and WAF, `%6C`, DDoS, DNSSEC and DoH, `cut -d'?'`, the state of a computer before it comes in, web filters, layer 4 against layer 7, which way in for each one, one box and the day that it breaks (fail open or closed) |
 | crypto-2 | `genpkey`, a CSR with its names, the chain and the middle one, `s_client`, whose key is this (`cmp -s`), revoking and the CRL, OCSP, TPM, HSM, KMS and escrow, post-quantum |
 | include-1 | ten lines of PHP, a piece that is run and not read, `php -l`, filters that fall short, decoding and then looking at the whole text, `^…$`, a template is never made of what the visitor writes, `===` |
 | nosql-1 | questions that are objects (`$ne`, `$regex`), types at the door (`instanceof String text`), LDAP and XPath with gaps, GraphQL: schema, introspection, permission by field, a limit of fields and levels |
@@ -107,8 +107,20 @@
 | proxy-2 | proxy, cache, CDN and balancer, the key of a cache, `X-Cache`, the name from the settings, the last `X-Forwarded-For`, `Cache-Control`, `Vary`, `Content-Length` against `Transfer-Encoding` |
 | js-1 | JavaScript against Java, minified and obfuscated, `node -p`, `unfold`, never running it, `integrity`, `script-src`, DOM XSS, `textContent`, `new URL().origin`, a table of places, prototypes, `Object.hasOwn` |
 | mobile-1 | `jar tf`, the manifest, `exported`, the network configuration, pinning, secrets in a package, private drawers, WebView bridges, the signing key, MASVS, reading the report of a tool |
-| data-1 | four boxes, owner and custodian, giving the answer and not the table, tokens and masks, pseudonymous against anonymous, how long data is kept, in which country it is |
-| iso-1 | the ISMS and its scope, the Statement of Applicability, sampling, major and minor nonconformities, NIST CSF, CIS Controls, the clock of DORA, the levels of the AI Act, answering a questionnaire |
+| data-1 | four boxes, owner and custodian, giving the answer and not the table, tokens and masks, pseudonymous against anonymous, how long data is kept, in which country it is, kinds of data, their life from birth to the bin, controller and processor, the rights of a person, a legal hold |
+| iso-1 | the ISMS and its scope, the Statement of Applicability, sampling, major and minor nonconformities, NIST CSF, CIS Controls, the clock of DORA, the levels of the AI Act, answering a questionnaire, first, second and third party audits, attestation, tests of four kinds |
+| phish-1 | spear phishing and whaling, DKIM broken by itself, BIMI, messages of the telephone |
+| siem-1 | how a record arrives (syslog, agent, API), severities, a dashboard, joining two halves of a story |
+| soc-1 | from a fear to a rule (use case) |
+| ir-1 | the order of an incident, the first evidence, containing, cleaning and recovering, who has to know, police and ransom, the plan with its roles, training |
+| ids-1 | rules of a firewall (`nft`), rules of Suricata, a rule that is too noisy, NIDS, NIPS, HIDS and HIPS against EDR |
+| foren-1 | an image and its hash, the line of time, deleted files, a write blocker, `dd`, image, snapshot and backup, e-discovery |
+| winlog-1 | 4624, 4625, 4672, 4720, 4732 and their fields, PowerShell with records, 4740, a hole in the record (1102, 1100) |
+| signs-1 | the signs of twelve attacks in records, did it work?, `Origin` and the three marks of a cookie, extensions, ARP, replay, when to copy the memory, `grep -E 'A\|B'`, `cut -d: -f1,2` |
+| place-1 | where a program can live, the four costs, lock-in, what cannot be moved (duty), scaling up and out, power and environment, ease of recovery, open source against proprietary |
+| doors-1 | controls of a building and four sensors, comparing two records with `diff`, tailgating, cloned cards, visitors, key register, skimming, Bluetooth, NFC, RFID, jamming, WEP to WPA3 (SAE), WPS, heat map |
+| change-1 | who depends on a thing, CAB, freeze, downtime and window, allow lists after a move, restarts and their order, fail forward, version of papers, SOP, `grep TEXT FOLDER/*` |
+| vendor-1 | MSP, SaaS and logistics, a stolen token, RFI, EOI, RFP, RFQ, conflict of interest, limits, ROSI, MOA against MOU, vendor registry, exit clause |
 | exam-1 | the official words of Security+ for what the other rooms explain with simple ones |
 | cap-1, cap-2, mock-1, cap-3, career-1 | nothing new: a whole job, a company to defend, a rehearsal with a clock, two real programs, and the first job |
 

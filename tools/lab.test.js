@@ -172,7 +172,7 @@ test("the short route of a certification leaves nothing without explanation", ()
     const names = { id: "names", needs: [], commands: rooms.flatMap((r) => r.commands), tasks: [], text: "" };
     assert.deepEqual(untaught([...only, names], (r) => [...taskTexts(r), ["lesson", typed(r.text)]]), [], c.name);
     for (const [id, cards] of Object.entries(way.cards)) assert.ok(cards.length <= 6, `${c.name}: ${id} needs ${cards.length} cards`);
-    if (c.id === "secplus") assert.ok(way.hours <= 140, `Security+ takes ${way.hours} hours`);
+    if (c.id === "secplus") assert.ok(way.hours <= 160, `Security+ takes ${way.hours} hours`);
   }
   assert.deepEqual(Object.keys(known), rooms.map((r) => r.id));
   for (const [id, text] of Object.entries(known)) { const n = text.split(/\s+/).length; assert.ok(n >= 20 && n <= 60, `${id}: a reminder of ${n} words`); }
