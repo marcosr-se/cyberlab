@@ -229,7 +229,7 @@ Import-Csv requests.csv | Format-List
 | Part | What it is | What goes wrong |
 |---|---|---|
 | **exclusions** | folders that it does not look at | somebody adds one for an afternoon, and it stays for years |
-| **tamper protection** | nobody can switch the guard off, not even an administrator by hand | it is switched off to repair something, and nobody switches it on again |
+| **tamper protection** | programs and commands cannot switch the guard off, not even with the rights of an administrator. If the company manages it from its console, a person in front of the computer cannot either | it is switched off to repair something, and nobody switches it on again |
 | **attack surface reduction**, or ASR | rules against things that honest programs almost never do | nobody has heard of them |
 
 An exclusion is a place where anything can live in peace. It has to be small, with a reason, and never a folder where everybody writes. Look for all of them, and compare with November:

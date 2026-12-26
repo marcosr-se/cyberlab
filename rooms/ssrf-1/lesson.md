@@ -36,7 +36,7 @@ What can be inside:
 |---|---|
 | `127.0.0.1`, `localhost` | the machine itself. You know it from **Mapping a Target**: there are programs that listen only there, because *nobody from outside can come* |
 | `10.…`, `192.168.…`, and from `172.16.…` to `172.31.…` | the network of the house: panels, printers, databases |
-| `169.254.169.254` | in the machines that are rented in the cloud, a service that gives the machine **its own keys**, to anybody who asks from inside |
+| `169.254.169.254` | in the machines that are rented in the cloud, a service that gives the machine **its own keys**, to anybody who asks from inside. In AWS, the new version (**IMDSv2**) first makes you ask for a pass, with a `PUT` and a special header, and most SSRF cannot do that. But many machines still accept the old one |
 
 [[cloud]]
 

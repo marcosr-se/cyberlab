@@ -91,6 +91,8 @@ And not all the second ones are worth the same:
 
 The last one is called **phishing resistant**, and it is the only one of the four that does not depend on your looking at the address. For whoever has the big keys of the company, it should be compulsory.
 
+A passkey can also be **the only step**: there is no password at all. It is still two factors, because you have the device and you open it with your finger or a PIN. That is called **passwordless**.
+
 [[factor]]
 
 ## One login for everything

@@ -28,6 +28,8 @@ When somebody says *we have to put a control*, almost everybody thinks of a prog
 - **Managerial**: it is decided. A policy, an analysis of the risks.
 - **Physical**: you can touch it. A lock, a fence, a camera.
 
+These are the names of Security+. Others cut the cake in another way. CySA+ says *administrative* where Security+ says *managerial*. ISC2, in its CC, has only three: technical, physical and administrative. There the guard is *physical*, and the course is *administrative*.
+
 And then, **when it acts**:
 
 ```
@@ -39,6 +41,8 @@ And then, **when it acts**:
 
    compensating: takes the place of another one that you cannot have
 ```
+
+CySA+ adds one more, **responsive**: it acts when the incident is already here, to stop it. For example, taking a machine off the network.
 
 The last one is the most useful in real life. *This machine of the factory cannot be updated. So it goes alone on a network, and somebody looks at what goes in and out.*
 
@@ -119,7 +123,7 @@ An **audit** compares what you say with what you do. It is not an exam of securi
 |---|---|---|
 | **internal** | somebody of the company who does not do that job | to find it before the others do |
 | **external** | somebody from outside, without anything to gain | so that a customer believes it |
-| **attestation** | the same person signs that it is true | a report such as SOC 2 |
+| **attestation** | somebody signs that it is true. In a SOC 2 report, an independent auditor signs | so that there is a name behind it |
 
 About SOC 2 there is a question in almost every interview. **Type I** says that, on one day, the controls were well designed. **Type II** says that they worked **during months**. A photo, and a film.
 

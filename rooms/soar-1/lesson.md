@@ -10,7 +10,9 @@ The alarm worked. The rule was good. And still they had almost eight hours. Two 
         MTTD, time to detect       MTTR, time to respond
 ```
 
-They are averages (the M is *mean*). Press **Start machine**. In `cases.csv` are the eight cases of last year, and there is a small program that works out the first number:
+They are averages (the M is *mean*). Careful with the R: here it is *respond*, as defence teams use it. In other places, Security+ among them, MTTR is *mean time to **repair***: how long until something that broke works again. When somebody gives you an MTTR, ask which one it is.
+
+ Press **Start machine**. In `cases.csv` are the eight cases of last year, and there is a small program that works out the first number:
 
 ```run
 cd ~/answer

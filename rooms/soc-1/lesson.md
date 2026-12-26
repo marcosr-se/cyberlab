@@ -52,6 +52,8 @@ The country has two letters: `PT` Portugal, `IE` Ireland, `AT` Austria, `NO` Nor
 
 You have closed two alerts with *high* severity in a couple of minutes. You did not close them because they looked like nothing. You closed them because you found **a reason and checked it**. Always write that reason in the alert.
 
+Look at the table of the four cases again: these two do not fit well in it. The rules were right, because it did happen. And there was no attack, because somebody had permission. That is called a **benign true positive**. In a **false positive**, what the alert says did not happen.
+
 ## The same alert, three stories
 
 Now there are three alerts with the same rule. This is a login that failed:
@@ -83,7 +85,7 @@ The rules only find what somebody thought of before. From time to time you have 
 
 ## Fixing the alarm
 
-A rule that warns for nothing every day is worse than no rule, because it teaches the team to ignore it. Teams review their rules each month. They correct the ones that are wrong too often, for example by leaving their own scanner out.
+A rule that warns for nothing every day is worse than no rule, because it teaches the team to ignore it. Teams review their rules each month. They correct the ones that warn for nothing too often, for example by leaving their own scanner out.
 
 To find them, you count equal lines, as you did in **First Shell**.
 

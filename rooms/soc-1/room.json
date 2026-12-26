@@ -9,7 +9,7 @@
     { "id": "scanner", "points": 10, "key": "scanner",
       "ask": "The first alert says `Port scan`, with high severity. Which machine made that scan? Answer only with its name, the first field, and read what it is for.",
       "hints": ["The alert has an address, and one of the other files has the list of machines.", "Copy the address of the alert and look for it in `assets.csv`.", "`grep '10.30.0.…' assets.csv`, with the address of the alert. The first field is the host."],
-      "solution": "`grep 'Port scan' alerts.csv`, and then `grep <address> assets.csv`. It is the scanner of your own security team, at its usual time: a false positive." },
+      "solution": "`grep 'Port scan' alerts.csv`, and then `grep <address> assets.csv`. It is the scanner of your own security team, at its usual time. It did happen, and it had permission: a *benign true positive*." },
     { "id": "city", "points": 10, "key": "city",
       "ask": "`Login from another country` looks bad. Before you wake anybody up, look for a good reason, and check that the country of the login fits. In which city is that person now?",
       "hints": ["The alert says who it is. What do you know about that person?", "`people.csv` has a column with notes.", "`grep <user> people.csv`"],

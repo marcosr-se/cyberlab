@@ -315,7 +315,7 @@ Vera asks if this began on Sunday, or in the summer. You can only answer with wh
 | sign-ins and changes of Entra ID | **7 days** with the free licence, **30 days** with P1 or P2 |
 | the audit log of Microsoft 365 (Purview): mail, documents | **180 days**. One year for the people with the biggest licence, E5 |
 
-To buy the better licence today does not bring back last month. So the first thing in a case like this is to **take a copy out**. And for the next case, those records go every day to a place of yours, such as Sentinel, which keeps them for as long as you decide.
+To buy the better licence today does not bring back last month. So the first thing in a case like this is to **take a copy out**. And for the next case, those records go every day to a place of yours, such as Sentinel. There the first 90 days are free, and you decide the rest and pay for it: up to two years ready to search, and up to twelve in the cheap store.
 
 It is twenty past eleven. Two people are waiting for a call.
 

@@ -160,7 +160,7 @@ A DLP does not stop somebody who wants to do harm, because they take a photo of 
 
 All the alarms have the same problem: among a thousand good things, find the bad one. There is a way to turn it round. Put something where **nobody has a reason to go**. If somebody touches it, you do not have to wonder.
 
-It is called a **honeypot** when it is a machine, and a **honeytoken** when it is a file, a password or an account. Ada put one:
+It is called a **honeypot** when it is a machine, a **honeyfile** when it is a file, and a **honeytoken** when it is a piece of data, such as a password or a key that opens nothing. A false account is a **decoy account**. Outside the exams, many people say *honeytoken* for the last three. Ada put a file, with false passwords inside:
 
 ```run
 cat traps.txt

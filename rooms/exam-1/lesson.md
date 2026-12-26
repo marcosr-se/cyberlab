@@ -238,9 +238,9 @@ And when the box breaks? If everything passes, it is **fail-open**: people go on
 | kept · travelling · open in the memory | **at rest** · **in transit** · **in use** |
 | the recipe, the designs | **trade secret**, **intellectual property** |
 | data of a person · of their health · of their card | **PII** · **PHI** · **cardholder data** (PCI DSS) |
-| it may only be opened inside one country | **geofencing**, **data sovereignty** |
+| the system lets you in only from one place on the map · the law of the country where the data are is the one that counts | **geofencing** · **data sovereignty** |
 | who decides **why** the data are used · who does it for them | **controller** · **processor** |
-| who answers for them · who looks after them each day | **owner** · **custodian**, *steward* |
+| who answers for them · who takes care that they are correct and well used · who looks after the systems where they are kept | **owner** · **steward** · **custodian** |
 
 **Getting up again**, from **The Day After the Fire**:
 
@@ -314,7 +314,7 @@ And when the box breaks? If everything passes, it is **fail-open**: people go on
 | nobody may delete this: there will be a judge | **legal hold** |
 | who had the evidence, from when until when | **chain of custody** |
 | copying the evidence · looking for what the lawyers have asked for | **acquisition** · **e-discovery** |
-| the steps for one kind of alert, for people · for a machine | **playbook** · **runbook** |
+| the plan for one kind of incident: who does what, and when · the exact steps of one task, done by a person or by a machine | **playbook** · **runbook** |
 | the shortcut of today, that somebody will pay for | **technical debt** |
 
 [[song]]

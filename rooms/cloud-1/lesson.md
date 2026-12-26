@@ -220,7 +220,7 @@ So far, the policies belonged to somebody: *Sara can read this*. A bucket can ha
 "Principal": "*"                                                       anybody in the world
 ```
 
-Inside one account, the two policies are put together, and then the drawing of before decides. One `Allow` in either of them is enough.
+Inside one account, the two policies are put together, and then the drawing of before decides. One `Allow` in either of them is enough. In the real AWS there are two important exceptions: a key of KMS, the service that keeps the keys of encryption, and the policy that says who may put on a role. Those two have to say yes themselves.
 
 *Anybody in the world* is really anybody: somebody without a key, without an account, with a browser. `--no-sign-request` sends the call like that, without saying who you are:
 
@@ -430,7 +430,7 @@ And three things in which Nube is simpler than AWS:
 
 - `aws s3api get-bucket-policy` gives the policy wrapped inside another text. With `--query Policy --output text` you get it alone.
 - Between two different accounts, both sides have to say yes.
-- There are more kinds of policies, for whole companies. The drawing is the same: a `Deny` in any of them wins.
+- There are more kinds of policies, for whole companies (**SCP**). A `Deny` in any of them wins, as always. But they also have to **allow** it: if the policy of the company does not mention something, nobody in the account can do it, whatever their own policy says. And alone they give nothing.
 
 [[enough]]
 
