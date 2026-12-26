@@ -1,0 +1,123 @@
+{
+  "about": "Should it live at home, in the cloud, in a container, or inside a machine that cuts glass? Choose with a table of questions, and not with the last person who had lunch with the director.",
+  "tasks": [
+    {
+      "id": "place",
+      "points": 15,
+      "side": "learn",
+      "review": true,
+      "answers": ["DECHFG", "d e c h f g", "d,e,c,h,f,g", "d, e, c, h, f, g"],
+      "ask": "`A` on-premises · `B` a rented machine · `C` containers · `D` serverless · `E` embedded system with an RTOS · `F` SCADA · `G` IoT · `H` hybrid\n\nWhich one is each of these? Write the six letters together, in the order of the sentences. Two are left over.\n\n1. The lines that make a photo smaller. Nobody wants to look after a machine for fifteen seconds a day.\n2. What stops the blade of the glass cutter, in the same hundredth of a second every time.\n3. The program worked on the computer of Leo and not in the test. From now on it travels with its Java and its libraries.\n4. The salaries stay in the office and the shop is rented. The same accounts open both.\n5. The glass factory that sells to Lantern has one room with screens. A person sees there the ovens and the pumps, and can stop them.\n6. A box of 12 euros that says the temperature of the warehouse by Wi-Fi.",
+      "hints": [
+        "For each sentence, look for the one detail that decides: fifteen seconds, every time, travels with, both, a person who watches a factory, 12 euros.",
+        "Sentence 2 is about never being late. Sentence 4 has two houses, joined.",
+        "A function (1), a computer inside a machine (2), a package (3), two houses (4), the screens of a factory (5), a cheap thing with a network (6)."
+      ],
+      "solution": "`DECHFG`.\n\nThe pair that people mix up is 2 and 5. The **embedded system** is inside one machine and moves it. The **SCADA** is above many machines, and there is a person looking at it. And both 2 and 6 are small computers inside a thing. The difference is what happens if they are late: the thermometer tries again, and the blade does not."
+    },
+    {
+      "id": "cost",
+      "points": 10,
+      "side": "learn",
+      "review": true,
+      "answers": ["24", "24 months", "month 24", "two years", "2 years"],
+      "ask": "With the numbers of the table, and without counting what it costs to leave: after how many months have the two ways cost **the same**? Write the number.",
+      "hints": [
+        "Add what each one costs in a month, with the people inside.",
+        "Buying is 200 € a month, and renting 480 €. So each month, buying wins back 280 €.",
+        "At the start, buying costs 7,200 − 480 = 6,720 € more. How many times does 280 fit in it?"
+      ],
+      "solution": "**24.** Buying: 7,200 + 200 × 24 = 12,000 €. Renting: 480 + 480 × 24 = 12,000 €.\n\nSo before two years, renting is cheaper, and after that, buying. But the sum only compares two machines that do the same. If the shop needs nine machines for one hour a year, at home you buy nine. And if yours breaks in month 20, you begin again.\n\nAsk also *do we know what we will need in two years?* When the answer is no, renting is also paying to be able to change your mind."
+    },
+    {
+      "id": "duty",
+      "points": 10,
+      "side": "learn",
+      "review": true,
+      "answers": ["B"],
+      "ask": "The shop and its orders have moved to a rented machine. Which sentence can Vera say without lying? **A** *If somebody steals the orders, it is a problem of the provider.* **B** *We do not change disks any more. We still decide who can read the orders, and we answer for them.* **C** *Now there is less risk, because everything is with a big company.* **D** *The contract pays us if they fail, so we have passed the risk to them.* Write the letter.",
+      "hints": [
+        "Three of them forget what cannot be moved.",
+        "Work and some money can be moved. And the duty?",
+        "In D, some money comes back. Do the customers come back?"
+      ],
+      "solution": "**B.** A is false: who can read the files was always the work of Lantern. C mixes *big* with *safe*: the risk of a broken disk goes down, and the one of a wrong permission is new. In D there is half a truth. The contract moves some **money**. The customers, the law and the newspaper still ring your bell."
+    },
+    {
+      "id": "scale",
+      "points": 10,
+      "side": "learn",
+      "review": true,
+      "answers": ["BACA", "b a c a", "b,a,c,a", "b, a, c, a"],
+      "ask": "`A` scales up · `B` scales out · `C` cannot scale out yet. Write the four letters together, in the order of the sentences.\n\n1. On the day of the offer, the shop goes from two equal machines to nine, and somebody in front shares out the visitors.\n2. The database moves to a machine with twice as much memory. It is off for ten minutes.\n3. The panel of the shop keeps who has logged in in the memory of the machine. With a second machine, half of the clicks ask for the password again.\n4. The computer of the accounts gets a second processor.",
+      "hints": [
+        "Count the machines before and after.",
+        "In 2 and 4 there is one machine before, and one after.",
+        "In 3, can any copy serve any visitor?"
+      ],
+      "solution": "`BACA`. In 1 there are more machines. In 2 and 4 there is the same one, bigger, and look at the ten minutes: growing up almost always has a stop.\n\n3 is the most common surprise. The provider can give you a hundred machines, and your program can only use one. First, the sessions go to a place that all the copies can see."
+    },
+    {
+      "id": "battery",
+      "points": 10,
+      "side": "learn",
+      "answers": ["35", "35 days"],
+      "ask": "The battery of a thermometer is good for 50,400 messages. It sends one every ten minutes, 144 a day, so it lasts 350 days. Leo has an idea: *let it send one every minute, and we will notice sooner if somebody unplugs it.* How many days would the battery last? Write the number.",
+      "hints": [
+        "How many minutes are there in a day?",
+        "24 × 60 = 1,440 messages a day.",
+        "50,400 divided by 1,440."
+      ],
+      "solution": "**35.** Ten times more words, ten times less life. There are thirty boxes on the ceiling, so every month somebody goes up a ladder thirty times. Soon somebody stops going, and the warehouse has thirty dead thermometers.\n\nThe idea of Leo was good, and it does not need the battery. The small box in front can shout when one of them has been silent for half an hour."
+    },
+    {
+      "id": "back",
+      "points": 10,
+      "side": "learn",
+      "review": true,
+      "answers": ["CDAB", "c d a b", "c,d,a,b", "c, d, a, b"],
+      "ask": "Water has come into the building, and all of this is broken or switched off. Put them in order, from the one that comes back **first** to the one that comes back **last**. Write the four letters together.\n\n`A` The server of the salaries, in the cupboard. There is a copy of the data in another building. The shop of computers says *Thursday*.\n`B` The glass cutter. Its maker closed in 2019, and the program was only inside.\n`C` The page with the opening hours: a container without data. Its package is kept with another company, where it can be started too.\n`D` The database of the orders, on a rented machine. A file describes the machine, and the copy of the data takes two hours to go back in.",
+      "hints": [
+        "For each one: is there something to buy? Is there something to copy?",
+        "One of them has no data, and nothing to buy.",
+        "One needs two hours, one needs a van, and for the last one nobody knows who to call."
+      ],
+      "solution": "`CDAB`: minutes, two hours, some days, and nobody knows.\n\nThe order does **not** say what matters most. Perhaps Lantern lives from the glass cutter. When the most important thing is also the last one to come back, you have found where to put the money: a spare board on the shelf, and a copy of the program, before the water."
+    },
+    {
+      "id": "code",
+      "points": 10,
+      "side": "learn",
+      "review": true,
+      "answers": ["OBPBO", "o b p b o", "o,b,p,b,o", "o, b, p, b, o"],
+      "ask": "Write `O` if the sentence is about open source, `P` if it is about proprietary programs, and `B` if it is true of both. Five letters together.\n\n1. Anybody may read the code, and perhaps nobody has done it.\n2. When a flaw is published, somebody of ours has to put in the update.\n3. The maker closes, and nobody else can go on repairing it.\n4. If you pay, there is somebody at the other end of the telephone.\n5. There is no licence to pay, but there are hours to pay.",
+      "hints": [
+        "Look for each sentence in the table. In which columns is it?",
+        "Two of them are true whatever you choose.",
+        "The updates (2) and the paid help (4) exist on both sides."
+      ],
+      "solution": "`OBPBO`.\n\nOpen or closed does not decide if a program is secure. What decides is whether somebody finds the flaws, publishes the repair and puts it in. The real difference appears on the bad day: with one, you can look, repair or change hands. With the other, you wait."
+    },
+    {
+      "id": "words",
+      "points": 15,
+      "side": "learn",
+      "review": true,
+      "answers": ["CDFAEB", "c d f a e b", "c,d,f,a,e,b", "c, d, f, a, e, b"],
+      "ask": "`A` compute · `B` ease of recovery · `C` environmental requirements · `D` ownership · `E` power requirements · `F` usability · `G` scalability\n\nAda has written what worries her. Which question of the table is each one? Six letters together; one is left over.\n\n1. *In August, the cupboard of the server gets to 41 degrees.*\n2. *If we leave, they give us our orders as photos of pages.*\n3. *The new login asks for a code every ten minutes. In the warehouse they have written it on the wall.*\n4. *The barcode readers are so small that they cannot encrypt anything.*\n5. *In the last blackout, the electric locks lasted for ten minutes.*\n6. *I installed the program of the invoices in 2016, and I do not remember how.*",
+      "hints": [
+        "Ask of each one: is it about the place, about people, about strength, about a contract?",
+        "The heat is of the place. The ten minutes are of a battery.",
+        "The way out (2), people who walk round it (3), strength (4), and *how was it made?* (6)."
+      ],
+      "solution": "`CDFAEB`.\n\nThe third one is worth looking at twice. It looks like a problem of discipline, and the usual answer is a poster. It is **usability**: if a whole warehouse breaks a rule, the rule is broken. A card that they touch would have asked for less and given more."
+    },
+    {
+      "id": "decide",
+      "points": 20,
+      "side": "learn",
+      "ask": "Where does each one live: **the shop**, **the salaries**, **the glass cutter** and **the thermometers**? For each one write three lines: the place, the two questions of the table that decided it, and what would make you change your mind. Then one sentence for Vera, about *everything to the cloud*.",
+      "model": "There is more than one good answer. Compare the **reasons**.\n\n**The shop: in the cloud, in containers.** *Scalability*: from 200 to 9,000 in one hour, and back. *Ease of recovery*: another copy in minutes. The baskets and the orders, in a database outside the copies. I would change my mind if the visitors were the same all year: then, buying wins after two years.\n\n**The salaries: at home, or rented as a finished program.** *Risk* and *ownership*. Forty people once a month do not need to grow. At home: nobody outside can reach it, but Ada needs a copy in another building, and not under the bathroom. As a finished program: less work, and then I look at who may enter, a second step, and how we take the data out. I would change my mind if Ada were the only one who knows how it works.\n\n**The glass cutter: where it is.** *Power* and *risk*: people first. An RTOS inside, no internet, a zone of its own with one door, as you drew it in **The Map of a Company**. No blade may wait for an answer from the cloud. *Ease of recovery*: a copy of its program and a spare board, today. I would change my mind the day when there is a new cutter.\n\n**The thermometers: in the warehouse, in their own zone, with a small box in front.** *Compute* and *power*: they cannot encrypt or defend themselves, and every word costs battery. The box encrypts, gets updates, and shouts when one is silent. I would change my mind if a thermometer with updates cost 20 euros and not 12.\n\n**For Vera:** *Some of it, yes. The shop goes because it has to grow in one hour, and the blade stays because it cannot wait. What we keep in both houses is the duty, so I need one day a month to look at who can open what.*\n\n(This is a **hybrid**. Did you say who looks after the join between the two houses?)"
+    }
+  ]
+}
