@@ -120,6 +120,63 @@ cat Codes.java
 
 [[codes]]
 
+## The box that is too small
+
+The shop is in Java, and there is one flaw that you will not find in it. But the machine that prints the labels has a small program in **C**, an older language, and one day somebody will ask you to read that.
+
+In Java, if you write in place 8 of an array of 8, you get an `ArrayIndexOutOfBoundsException`. C does not look. It writes in the next piece of memory, whatever was there:
+
+```
+ char name[8];          the program keeps 8 places for the name
+
+ BEFORE     [ L  e  o  .  .  .  .  . ][ where to go back when I finish ]
+              └────── name ─────────┘  └── the program needs this ────┘
+
+ "Maximiliana Fernandez"
+ AFTER      [ M  a  x  i  m  i  l  i ][ a  n  a     F  e  r  n  a  n … ]
+                                       └── it is not there any more ───┘
+```
+
+This is a **buffer overflow**. A *buffer* is a box of a fixed size, and more has gone in than what fits. With luck, the program falls. Without luck, a stranger has chosen what is written on top, and with it what the program does next.
+
+So, when you read C, ask before each copy: **has somebody looked at the size?** `strcpy(TO, FROM)` copies until the text ends, and it never asks. `strlen` counts the letters, and C needs one more place to mark the end. Three pieces of that program:
+
+```c
+// A
+char city[16];
+if (strlen(sent) < 16) strcpy(city, sent);
+
+// B
+char street[32];
+strcpy(street, sent);
+
+// C
+char code[8];
+strncpy(code, sent, 7);      // 7 at most
+code[7] = 0;                 // the mark of the end
+```
+
+The repair is in the code: look at the size, or use a language that does it alone, such as Java or Rust. But not everything can be written again, so there are guards around it:
+
+| Guard | What it does |
+|---|---|
+| **stack canary** | a secret value after the boxes. If it has changed, something overflowed, and the program is stopped |
+| **DEP** (or NX), *data execution prevention* | what is in the memory for **data** cannot be run as a program |
+| **ASLR**, *address space layout randomization* | at each start, everything is in another place, so a stranger does not know where to point |
+
+None of them repairs the flaw. They turn a theft into a fall. And a fall leaves a line. These are the logs of the label machine:
+
+```
+1  09:14:02  labels: printed 40 labels for order 9096
+2  09:20:47  labels: request of 4096 letters in the field "street"
+3  09:20:47  labels: *** stack smashing detected ***: terminated
+4  09:20:49  labels: started again
+```
+
+A `segmentation fault` (or *segfault*) is the other famous line: the program touched memory that is not its own. One alone may be a simple fault. Many together, after strange and very long texts, are probably somebody trying.
+
+[[overflow]]
+
 ## Mend it
 
 A finding with its repair is worth double. Now you can change the files, with `nano`. The check builds the shop apart, and tries it with good visitors and with others.
@@ -154,6 +211,8 @@ You can read a program that you have never seen, with four questions and in this
 2. Where could it do damage? And from there, backwards.
 3. The protections that there are: do they do what they say?
 4. What do all the others have, and this one does not?
+
+In C there is one more, before each copy: does it fit?
 
 There are tools that do the first two very quickly, and **Security in the Pipeline** is about them. The other two are still yours.
 

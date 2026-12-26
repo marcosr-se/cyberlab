@@ -149,6 +149,10 @@
       ],
       "solution": "It depends on the machine that you have:\n\n- `newCode`: `Random` is for games. It has to be `SecureRandom`.\n- `forgot`: it answers one thing to the customers, and another to the rest.\n- `isGood`: with `codes.get` the code stays there, and it is good as many times as you want.\n\nNone of the three gives an error, and none of the three is seen by using the page."
     },
+    { "id": "overflow", "points": 10, "answers": ["B3"], "side": "detect", "review": true,
+      "ask": "Which of the three pieces of C has the flaw? And in which line of the log do you see a guard that stops the program? Write the letter and the number together, such as `A1`.",
+      "hints": ["For each piece: what happens if `sent` has 4096 letters?", "Two of them have a limit, each one in its own way. For the log, look for the canary: something was *smashed*.", "`strcpy` without any `if` before it. And the line where the program is *terminated*."],
+      "solution": "**B3.** `B` copies whatever arrives into 32 places. `A` looks at the length first, and `C` copies 7 letters at most.\n\nIn line 2 there is the cause, 4096 letters for a street. In line 3 the canary has changed, and the program is stopped before it obeys anybody. The repair is one `if`, like the one of `A`. The guard gave you time, but it did not repair anything." },
     {
       "id": "values",
       "points": 25,
