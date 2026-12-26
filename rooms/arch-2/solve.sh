@@ -7,3 +7,7 @@ i=$(grep '^printer,' devices.csv | cut -d, -f3); a=$(grep " $i " flows.txt | gre
 echo "passed=$(grep '%' waf.log | grep ' 200$' | cut -d' ' -f2 | sort -u)"
 for f in nights/*; do [ "$(grep -c ' 503 ' $f)" -gt 100 ] && { n=${f#nights/}; echo "night=${n%.log}"; echo "page=$(grep ' 503 ' $f | cut -d' ' -f3 | cut -d'?' -f1 | sort -u)"; }; done
 echo "dns=BACC"
+echo "arrive=CADBC"
+echo "filter=DBAFC"
+echo "roads=CBDAFE"
+echo "fail=COOCU"

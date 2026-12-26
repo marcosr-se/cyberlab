@@ -102,6 +102,22 @@ column -s, -t bookings.csv
 
 What do you do with the printers, then? They go in a VLAN of their own, from which they can talk with almost nobody. The day that somebody says *I am the printer*, they receive the life of a printer.
 
+That laptop was a **rogue device**: a thing on your network that nobody has allowed. You find it by comparing: what the switches and the DHCP see, against the list of what is yours. And you cut it at the switch, by closing its port. Then you go and look under the table.
+
+## And how are you?
+
+*Who are you?* is half of the question. Nina is Nina, and her laptop has been in a drawer since spring, without patches. So the network can also ask the device **how it is**. This is the **posture** of the device (*endpoint posture*):
+
+- does it have the patches of this month?
+- is the antivirus on?
+- is the disk encrypted?
+
+If something is missing, it is not thrown out. It goes to a **quarantine** VLAN, from which it reaches only the server of updates. When it is healthy, it moves to its own VLAN. All of this together, asking who and how before giving network, is called **NAC** (*Network Access Control*).
+
+And the visitors have no account. They get the page that you know from hotels: *accept the rules, or write the code of the reception*. It is a **captive portal**: until you answer, every page takes you to that one. It makes people accept the rules, and gives them only the way out. But it does **not** encrypt the Wi-Fi, and it does not prove who they are.
+
+[[arrive]]
+
 ## Who talked with whom
 
 So somebody was in the network for a while as if they were the printer. What did they do? There is no recording of everything that goes through, because it would not fit on any disk. There is something cheaper, which is like the bill of the telephone: **who called whom, when, and how much**. Not what they said.
@@ -182,7 +198,7 @@ Now go to the street. In front of the shop there is a machine that is not the sh
 | **reverse proxy** | the ones who are **visited** | the customers believe that they talk with the shop, and they talk with it |
 | **load balancer** | several equal machines | it shares out the visits, and stops sending them to the one that does not answer |
 
-The reverse proxy opens the HTTPS, so it can read the letter that the firewall could not. If besides it has rules about what it reads, it is a **WAF** (*Web Application Firewall*). OWASP gives away a good set of them, the *Core Rule Set*.
+A firewall of **layer 4** decides with the envelope: addresses and ports. One of **layer 7** reads the letter: which page, which program, which file. The reverse proxy opens the HTTPS, so it works on 7. If besides it has rules about what it reads, it is a **WAF** (*Web Application Firewall*). OWASP gives away a good set of them, the *Core Rule Set*.
 
 The WAF of Lantern has one rule: *nobody from outside may ask for a page that begins with* `/admin`. It is there because the panel does not ask for a password. *The WAF looks after it*, somebody wrote.
 
@@ -202,6 +218,33 @@ These are the pages that got a `403`, and that is it. (If you see `/old`, it is 
 A good WAF turns the letters back before it compares. But the problem is underneath: **there are two programs reading the same text, and they do not read it in the same way**. There is always one more way of writing it.
 
 So what is it good for? For buying **time**. A flaw is published on a Friday, the repair is on Tuesday, and a rule covers the days in between. It is called a *virtual patch*. It is worth a lot, and it has an end.
+
+## What goes out by the web
+
+Now the other proxy, the one for the people who go **out**. All the office visits the web through it, so there is one place where it is written down, and one place for the rules: it is a **centralized proxy**. When it has rules about the pages, it is a **content filter**, or *web filter*. This is a piece of its record:
+
+```
+time   who    sent     address                    category       reputation  result
+10:12  nina   2 MB     drawings.workshop.example  file-sharing   good        allow
+11:40  hugo   410 MB   bigfiles.example           file-sharing   good        allow
+11:43  mia    0 MB     lamp-prize.example         new site       bad         deny
+11:52  hugo   380 MB   sendit.example             file-sharing   good        allow
+12:05  tom    1 MB     news.example               news           good        allow
+```
+
+It can decide by three things:
+
+| A rule by… | For example | It fails when |
+|---|---|---|
+| address (**URL**) | `deny url bigfiles.example` | there is another site tomorrow |
+| **category** | `deny category news` | the maker has put a site in the wrong box |
+| **reputation**: how a site has behaved until now | `deny reputation bad` | the site is honest, and what you do there is not |
+
+The first line that fits decides, as in your firewall. There is a cheaper brother, the **DNS filter**: it does not give the address of the bad names. It sees only the name, and never the page.
+
+And Sara, who is in a hotel today? She does not go through the proxy of the office, and she is not in the record. For her there is an **agent-based** filter: a small program in the laptop that takes the same rules with it everywhere. The price is one more program to look after in each computer, and it does nothing for the phones of the visitors.
+
+[[filter]]
 
 ## Too many at the door
 
@@ -265,6 +308,50 @@ One thing for a company: a browser with DoH switched on by itself no longer asks
 
 [[dns]]
 
+## Which way in for each one?
+
+Today four people have to come in from outside, and *give them the VPN* is not the answer for all. These are the roads:
+
+| The road | What you reach | For |
+|---|---|---|
+| **VPN** | a piece of the network | somebody who needs many things in it |
+| **ZTNA** (*zero trust network access*) | one program, after looking at person and device each time | somebody who needs one or two |
+| **jump server**, from **The Map of a Company** | the servers, through one machine that records it | whoever manages them |
+| **out-of-band management** | the switches and the servers, by **another** network: a separate cable, or a modem with its own SIM card | the day when the normal network is dead, or somebody else is in it |
+
+The last one is the key under the stone. It works when nothing works, so it is locked and watched like the best door.
+
+Those things can also be rented in the cloud, near each person, without boxes of yours:
+
+```
+   SWG    filters the web that people visit (secure web gateway)      ┐
+   CASB   watches what they do in rented programs, such as the mail   ├─ SSE    only the security
+   ZTNA   opens one program at a time                                 ┘
+   SSE  +  SD-WAN, which joins the offices by several lines             = SASE   security and network
+```
+
+**SSE** is *Security Service Edge*, and **SASE** is *Secure Access Service Edge*. Do you also want them to join your offices? Then it is SASE.
+
+Look after the road itself too. Routers, firewalls and VPN boxes stand in the street, and they are computers with **firmware**, the program that lives in the device. With an old one, or with their panel open to the internet, these **infrastructure devices** are the way in. So: updates, a panel that answers only from inside, and no password of the factory.
+
+[[roads]]
+
+## One box, and the day that it breaks
+
+The seller has two boxes, and both of them *do everything*:
+
+- **UTM** (*Unified Threat Management*): firewall, VPN, antivirus, web filter and mail filter in one box, with one screen. For a small office where nobody works only in this. If it is too busy, or breaks, all of it stops together.
+- **NGFW** (*Next-Generation Firewall*): a firewall of layer 7 that knows which **program** and which **person** is behind each conversation, and with an IPS inside. For a bigger network, with somebody who writes its rules. The other pieces are bought apart.
+
+And what happens when a box dies? You decide it on the day that you install it:
+
+| | When it breaks | You choose it when |
+|---|---|---|
+| **fail-open** | everything passes, without a guard | to stop is worse: people in danger, or a sale that is worth more than an hour of looking |
+| **fail-closed** | nothing passes | to let a stranger in is worse |
+
+[[fail]]
+
 ## A box that repairs?
 
 Vera, the director, has been to a talk. She comes back with a catalogue, and with a sentence: *I will buy a WAF, so that we do not have to repair the shop.* It costs a third of what Leo asks for repairing the panel.
@@ -275,10 +362,10 @@ She is not being silly. She has a price on one side and *it will take three week
 
 ## What you can do now
 
-You can read the table of a switch and say who hears whom, explain what a network asks before it opens a port, find out who was behind a false name, and make two sides of a tunnel agree. You know what a WAF sees, how to tell an attack from a good day, and what each medicine of the DNS cures.
+You can read the table of a switch and say who hears whom, explain what a network asks before it opens a port, find out who was behind a false name, and make two sides of a tunnel agree. You know what a WAF sees, which filter follows a laptop, how to tell an attack from a good day, and which road to give to each person who comes from outside.
 
 (For the certifications, all these boxes have a second name: they are together in **The Words of the Exam**.)
 
 At home, go to the page of your router and look at the list of what is connected. Is there something that you cannot name? Write your five lines in the notebook.
 
-Everything that you saw today had a cable and a socket. More and more companies rent all of this, and there the question of who may come in is not answered by a switch, but by a line in a policy: **Someone Else's Computer**.
+Everything that you saw today had a place: a cupboard, a cable, a socket. But does all of it have to be in the building of Lantern? How to choose is in **Where Should It Live?**

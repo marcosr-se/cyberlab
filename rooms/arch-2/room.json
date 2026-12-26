@@ -1,5 +1,5 @@
 {
-  "about": "From the socket on the wall to the street: VLANs, who may plug in, a tunnel that does not go up, what a WAF does not see, and a night with too many visitors.",
+  "about": "From the socket on the wall to the street: VLANs, who may plug in, a tunnel that does not go up, what a WAF does not see, who may visit what, which road for each one from outside, and a night with too many visitors.",
   "machine": {
     "targets": [
       {
@@ -71,6 +71,22 @@
       "solution": "1. The port: `grep meeting ports.csv`\n2. What happened there: `grep 'client sw-2 port PORT ' radius.log | grep OK`\n3. Whose MAC it is: `grep printer devices.csv`\n4. Who had the room, that day and at that time: `cat bookings.csv`\n\nSome minutes before, on the same socket, there are several `Login incorrect` with an unknown MAC. First they tried with their own, and then with the one that they had read on the label of the printer.\n\nMeanwhile, the real printer was still on its own port. One MAC in two places at the same time: that is an alert that costs nothing. And be careful with the name of the company. You know who had the room, and not yet who was under the table."
     },
     {
+      "id": "arrive",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "CADBC"
+      ],
+      "review": true,
+      "ask": "Five devices arrive on Monday. What does the network do with each one? Write the five letters together.\n\n`A` its normal VLAN · `B` the quarantine VLAN · `C` the captive portal, and only the way out · `D` closes the port, and somebody goes to look\n\n1. A customer who waits in the meeting room wants to read her mail on her phone.\n2. The laptop of Mia: account good, patches of this month, disk encrypted.\n3. In the warehouse, a small box that is on no list has appeared behind a shelf, plugged in.\n4. The laptop of Nina: account good, and the last patch is of April.\n5. A technician of another company needs the internet for an hour, to read a manual.",
+      "hints": [
+        "For each one, two questions: do we know who it is, and is it healthy?",
+        "A visitor without an account is not a danger if she can only go out. A box that is hidden is not a visitor.",
+        "Nina is who she says. What fails is the second question, and it has a cure."
+      ],
+      "solution": "`CADBC`.\n\nNina works again in half an hour, and nobody had to look for her. The box behind the shelf is the only one that a person has to go and see, and with gloves: it may be evidence.\n\nIn 1 and 5, the portal does not tell you who they are. That is why it only gives the way out."
+    },
+    {
       "id": "flow",
       "points": 15,
       "side": "detect",
@@ -114,6 +130,22 @@
       "solution": "```\ngrep '%' waf.log | grep ' 200$'\n```\n\nThree times `403`, and then the same page with one letter in disguise: `200`. They have seen the orders.\n\nIf you had counted only the blocked ones, the report of the month would say *the WAF stopped them*. The interesting line is always the one after the last block."
     },
     {
+      "id": "filter",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "DBAFC"
+      ],
+      "review": true,
+      "ask": "Read the record of the proxy, and choose one rule or tool for each wish. Write the five letters together.\n\n`A` `allow url drawings.workshop.example`, in the first line\n`B` `deny guests servers 5432`, in a firewall of layer 4\n`C` `deny reputation bad`\n`D` `deny category file-sharing`\n`E` `deny url bigfiles.example`\n`F` an agent in the laptop\n\n1. What Hugo did must not be possible, and also not with a third site tomorrow.\n2. The phones of the visitors must not reach the database.\n3. The drawings of Nina must go on working after wish 1.\n4. The rules must be the same for Sara in her hotel.\n5. What stopped Mia at 11:43, because it was a trap that nobody had on a list of addresses.",
+      "hints": [
+        "Look at the three lines that are not of Mia or Tom. What do they have in common, and what is different?",
+        "One wish needs only addresses and a port, so nobody has to read a letter. Another one is about a computer that does not go through the proxy.",
+        "`E` stops one site, and Hugo used two. Nina is in the same category as him, so she needs her line before."
+      ],
+      "solution": "`DBAFC`.\n\nThe reputation of the two sites of Hugo was good. They are honest sites. What was strange is that a person sent 790 MB in twelve minutes, and that is a question for a person, before it is a rule.\n\n`B` is the only one of layer 4: from where, to where, which port. The others need to know which page, and that is layer 7. And `A` has to go **before** `D`, or it is never read."
+    },
+    {
       "id": "night",
       "points": 15,
       "side": "detect",
@@ -155,6 +187,38 @@
         "In 4, whoever has that password can also publish names as the owner."
       ],
       "solution": "`BACC`. To hide the question, DoH. To know that the answer is the one of the owner, DNSSEC. For a name that looks like yours, neither: that is a certificate for a thief, and your eyes. And for the last one, a second step on that account. It is one of the most important ones of the company, and almost nobody has it on the list."
+    },
+    {
+      "id": "roads",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "CBDAFE"
+      ],
+      "review": true,
+      "ask": "Which road or service for each one? Use each letter once, and write the six together.\n\n`A` VPN · `B` ZTNA · `C` jump server · `D` out-of-band management · `E` SSE · `F` SASE\n\n1. Ada changes the settings of six servers every week. Vera wants a recording of it.\n2. An accountant from outside needs one program, the salaries, and nothing else.\n3. A bad line in the main switch has left the whole office without network, and Ada with it. She is at home.\n4. Leo has to test his programs at home against twenty machines of the test zone.\n5. Lantern will have five shops. Vera wants to rent, from one company, the lines that join them and their security.\n6. A company of thirty people who work at home, without any office, wants to filter their web, watch their rented programs, and open the inside ones one by one.",
+      "hints": [
+        "Begin with the ones that need one program, a whole piece of the network, or a recording.",
+        "In 3, everything that goes through the normal network is dead, also the VPN and the jump server.",
+        "5 and 6 are rented. Only one of them also has offices to join."
+      ],
+      "solution": "`CBDAFE`.\n\nWith the accountant, a VPN would work too, and it would give her a hundred doors for one program. The question is never *does it work?*, but *what else does it open?*\n\nAnd 3 is the reason for paying every month for a line that nobody uses. Try it twice a year, or you will find out that day that the SIM card has expired."
+    },
+    {
+      "id": "fail",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "COOCU"
+      ],
+      "review": true,
+      "ask": "In the first four, the piece breaks: `O` fail-open, or `C` fail-closed? In the last one, `U` a UTM or `N` an NGFW? Write the five letters together.\n\n1. The firewall between the internet and the servers.\n2. The electric lock of the emergency exit.\n3. A second guard, an IPS in the cable in front of the shop. The firewall behind it still works, and Vera has signed that an hour without selling costs more than an hour without this guard.\n4. The server that answers *who are you?* for the socket of the meeting room.\n5. The workshop: eight people, no technician. They want firewall, VPN, and filters for web and mail, with one screen.",
+      "hints": [
+        "For each one: what is worse, that everything passes, or that nothing does?",
+        "When people have to get out, there is no other question. And in 3, somebody has already decided what is worse.",
+        "In 5, who would write the rules for each program and each person?"
+      ],
+      "solution": "`COOCU`.\n\n3 is the one that people discuss. In another company, with the salaries behind that cable, it would be `C`. That is why it is signed by whoever answers for the business, and not chosen by the maker of the box.\n\nWhatever you choose, the box has to **shout** when it fails. A guard that has been open for three weeks, and nobody knows it, is the worst of the two."
     },
     {
       "id": "director",
