@@ -165,6 +165,37 @@ You have a thread from the beginning to the end. `frame.time_relative` tells you
 
 [[story]]
 
+## Two that agree on an old language
+
+One more trick, from another day. In **Hashes, Keys and Certificates** the two sides of a TLS conversation agree on a key. Before that, they agree on something simpler: **which version do we speak?**
+
+```
+ the client says    I can speak TLS 1.3 and 1.2          (its name is Client Hello)
+ the server says    then, 1.3                            (Server Hello)
+```
+
+Those first packets are not encrypted yet. So you can read them in a capture, and somebody in the middle can throw them away. After two tries without an answer, some old programs think *perhaps the server is very old*, and they offer an old version. The old versions have known holes, and that is what the attacker wanted. It is a **downgrade** attack.
+
+TLS 1.0 and 1.1 have been forbidden by their own standard since March 2021. But many machines still speak them, *just in case*. The *just in case* is the hole.
+
+This is the record of the VPN of the office (the closed tunnel for working from home; this one speaks TLS). `-` means that no answer arrived:
+
+```
+ time      computer   offers      answer
+ 09:02:11  pc-14      1.3 1.2     1.3
+ 09:05:40  pc-22      1.3 1.2     -
+ 09:05:41  pc-22      1.3 1.2     -
+ 09:05:43  pc-22      1.0         1.0
+ 09:11:02  scale-1    1.0         1.0
+ 09:20:37  pc-31      1.2         1.2
+ 09:31:15  pc-08      1.3 1.2     -
+ 09:31:18  pc-08      1.3 1.2     1.3
+```
+
+An old version alone proves nothing: there are old machines. The sign is this: **both could speak a new one, and they ended up with an old one**.
+
+[[older]]
+
 ## What you can do now
 
 You can open a capture that you have never seen, find a thread, and follow it until you know who, how and what they took.

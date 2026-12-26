@@ -10,3 +10,4 @@ p=$(t -Y "tcp.flags.syn==1 && tcp.flags.ack==1 && ip.src==$s" -T fields -e tcp.s
 echo "password=$(t -d "tcp.port==$p,http" -Y "tcp.port==$p && http" -T fields -e http.authbasic -e http.response.code | awk -F'\t' '$1 {w = $1} $2 == 200 {print w}' | cut -d: -f2)"
 d=$(t -Y "dns.flags.response==0 && ip.src==$v" -T fields -e dns.qry.name | awk -F. 'length($1) > 20 {print $(NF-1)"."$NF}' | sort -u); echo "domain=$d"
 echo "secret=$(t -Y "dns.flags.response==0 && dns.qry.name contains \"$d\"" -T fields -e dns.qry.name | cut -d. -f1 | xxd -r -p | grep -oE 'FLAG\{[^}]*\}')"
+echo "older=pc-22"
