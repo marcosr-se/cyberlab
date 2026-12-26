@@ -148,9 +148,9 @@ function roomView(room, review) {
 const PRACTICE = "outside practice"; // no room can have this name
 const practice = () => outside().map((b) => ({ ...b, items: b.items.map((i) => ({ ...i, done: !!progress[PRACTICE]?.[i.url]?.done, note: progress[PRACTICE]?.[i.url]?.note ?? "" })) }));
 
-// The timed tests, one for each file of rooms/tests. The clock is here, so that closing the page does not stop it.
+// The timed tests, one for each file of exams. The clock is here, so that closing the page does not stop it.
 const TEST = "timed test"; // no room can have this name
-const TESTS = path.join(lab.ROOT, "rooms/tests");
+const TESTS = path.join(lab.ROOT, "exams");
 if (progress[TEST]?.seen) progress[TEST] = { secplus: progress[TEST] }; // until December 2026 there was only one
 const bank = (id) => (/^[a-z0-9]+$/.test(id) && fs.existsSync(path.join(TESTS, `${id}.json`)) ? JSON.parse(fs.readFileSync(path.join(TESTS, `${id}.json`), "utf8")) : null);
 function testsOf(id) {

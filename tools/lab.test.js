@@ -9,12 +9,15 @@ import vm from "node:vm";
 import { Readable } from "node:stream";
 
 process.env.CYBERLAB_PROGRESS = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "cyberlab-")), "progress.json");
-const { timedTest, handle, machine, terminalAllowed } = await import("../server.js");
+const { timedTest, missedCards, exercise, handle, machine, terminalAllowed } = await import("../server.js");
+const { ready, GOALS } = await import("../exam.js");
+const practical = await import("../practical.js");
 const { loadRooms, catalog, outside, kind, shape, readLesson, recaps } = await import("../content.js");
 const { shortRoute } = await import("../route.js");
 const prog = await import("../progress.js");
 const lab = await import("../lab.js");
 const { untaught, taskTexts, typed, parse } = await import("./taught.js");
+const certs = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "../rooms/certs.json"), "utf8")).groups.flatMap((g) => g.certs);
 const lesson = (r) => fs.readFileSync(path.join(r.dir, "lesson.md"), "utf8");
 
 async function call(method, url, { body, headers } = {}) {
@@ -140,7 +143,6 @@ test("the catalog and the built rooms agree", () => {
 });
 
 test("every point of a certification leads to rooms that exist", () => {
-  const certs = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "../rooms/certs.json"), "utf8")).groups.flatMap((g) => g.certs);
   const ids = new Set([...catalog().rooms.map((r) => r.id), ...outside().map((b) => b.id)]);
   assert.equal(new Set(certs.map((c) => c.id)).size, certs.length);
   for (const c of certs) {
@@ -178,24 +180,77 @@ test("the short route of a certification leaves nothing without explanation", ()
   for (const [id, text] of Object.entries(known)) { const n = text.split(/\s+/).length; assert.ok(n >= 20 && n <= 60, `${id}: a reminder of ${n} words`); }
 });
 
-test("the timed test: a good bank, no answers in the browser, and a clock that closes it", () => {
-  const bank = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "../rooms/exam-1/test.json"), "utf8")), ids = new Set(catalog().rooms.map((r) => r.id));
-  assert.equal(new Set(bank.questions.map((q) => q[2])).size, bank.questions.length);
-  for (const q of bank.questions) { assert.equal(q.length, 8, q[2]); assert.ok(ids.has(q[1]), q[1]); assert.equal(new Set(q.slice(3, 7)).size, 4, q[2]); }
-  for (const [n, , count] of bank.domains) assert.ok(bank.questions.filter((q) => q[0].startsWith(n)).length > count, n);
-  const right = new Map(bank.questions.map((q) => [q[2], q[3]])), t0 = 1e12;
-  let t = timedTest({ do: "start" }, t0);
-  assert.equal(t.running.items.length, 90);
-  assert.ok(!JSON.stringify(t.running).includes('"why"') && !("order" in t.running.items[0]));
-  const first = t.running.items.map((i) => i.ask);
-  t.running.items.forEach((i, n) => n < 60 && timedTest({ do: "answer", n, chosen: i.options.indexOf(right.get(i.ask)) }, t0 + 1000));
-  assert.ok(timedTest({ do: "answer", n: 200, chosen: 1 }, t0 + 1000).error);
-  t = timedTest({ do: "answer", n: 61, chosen: 0 }, t0 + 91 * 60_000);
-  assert.equal(t.running, null, "the time is over");
-  assert.deepEqual([t.last.right, t.last.total, t.last.minutes, t.last.wrong.length], [60, 90, 90, 30]);
-  t = timedTest({ do: "start" }, t0 + 1e8);
-  assert.ok(t.running.items.filter((i) => !first.includes(i.ask)).length >= 60, "the second one brings the questions that were not seen");
-  timedTest({ do: "finish" }, t0 + 1e8 + 1);
+test("the timed tests: good banks, no answers in the browser, and a clock that closes them", () => {
+  const ids = new Set(catalog().rooms.map((r) => r.id)), dir = path.join(import.meta.dirname, "../exams"), t0 = 1e12;
+  for (const f of fs.readdirSync(dir)) {
+    const bank = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")), id = f.replace(".json", ""), all = bank.domains.reduce((a, d) => a + d[2], 0), do_ = (b, t) => timedTest(id, b, t);
+    assert.ok(certs.some((c) => c.id === id) && bank.by && bank.title, f);
+    assert.equal(new Set(bank.questions.map((q) => q[2])).size, bank.questions.length);
+    for (const q of bank.questions) { assert.equal(q.length, 8, q[2]); assert.ok(ids.has(q[1]), q[1]); assert.equal(new Set(q.slice(3, 7)).size, 4, q[2]); }
+    for (const [n, , count] of bank.domains) assert.ok(bank.questions.filter((q) => q[0].startsWith(`${n}.`)).length > count, `${f} ${n}`);
+    // Whoever always chooses the longest option must not get more than by chance: 25 %, with some margin.
+    const longest = bank.questions.filter((q) => q.slice(4, 7).every((o) => o.length < q[3].length)).length;
+    assert.ok(longest <= bank.questions.length * 0.3, `${f}: the right answer is the longest one in ${longest} of ${bank.questions.length}`);
+    const right = new Map(bank.questions.map((q) => [q[2], q[3]])), good = Math.round(all * 0.7);
+    let t = do_({ do: "start" }, t0);
+    assert.equal(t.running.items.length, all);
+    assert.ok(!JSON.stringify(t.running).includes('"why"') && !("order" in t.running.items[0]));
+    const first = t.running.items.map((i) => i.ask);
+    t.running.items.forEach((i, n) => n < good && do_({ do: "answer", n, chosen: i.options.indexOf(right.get(i.ask)) }, t0 + 1000));
+    assert.ok(do_({ do: "answer", n: 200, chosen: 1 }, t0 + 1000).error);
+    t = do_({ do: "answer", n: all - 1, chosen: 0 }, t0 + (bank.minutes + 1) * 60_000);
+    assert.equal(t.running, null, "the time is over");
+    assert.deepEqual([t.last.right, t.last.total, t.last.minutes, t.last.left, t.last.wrong.length], [good, all, bank.minutes, 0, all - good]);
+    t = do_({ do: "start" }, t0 + 1e8);
+    const again = t.running.items.filter((i) => first.includes(i.ask)).length;
+    assert.ok(again <= Math.max(0, 2 * all - bank.questions.length) + bank.domains.length, "the second one brings the questions that were not seen");
+    do_({ do: "finish" }, t0 + 1e8 + 1);
+  }
+  assert.ok(timedTest("../exercises").error && timedTest("nothing").error);
+});
+
+test("ready or not: two new tests with margin, the exercises, the time and a test of somebody else", () => {
+  const bank = { minutes: 90, domains: [["1", "One", 5], ["2", "Two", 5]] }, r = (a, b, fresh = 10, left = 30) => ({ right: a + b, total: 100, left, fresh: [0, fresh * 10], domains: { 1: [a, 50], 2: [b, 50] } });
+  const all = (past, practicals = [{ last: 90 }], outside = true, goal) => ready(bank, { past, outside }, practicals, goal).map((x) => x.ok);
+  assert.ok(all([r(46, 46), r(45, 47)]).every(Boolean));
+  assert.ok(ready(bank, { past: [] }, []).every((x) => !x.ok), "nothing done, nothing ready");
+  assert.equal(all([r(50, 50), r(50, 30)])[0], false, "both of them, and not the mean");
+  assert.equal(all([r(46, 46), r(46, 46, 3)])[1], false, "repeated questions do not count");
+  assert.deepEqual(all([r(50, 40), r(50, 39)]).slice(0, 3), [false, true, false], "a weak part");
+  assert.equal(all([r(46, 46), r(46, 46)], [{ last: 100 }, { last: null }])[3], false, "all the exercises");
+  assert.equal(all([r(46, 46), r(46, 46, 10, 9)])[4], false, "in a hurry");
+  assert.equal(all([r(46, 46), r(46, 46)], undefined, false)[5], false);
+  assert.ok(!all([r(46, 46), r(46, 46)], undefined, true, GOALS.top).every(Boolean), "a very high mark asks for more");
+});
+
+test("what you missed comes back after 1, 3 and 10 days", () => {
+  const DAY = 86_400_000, t0 = 2e12, bank = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "../exams/secplus.json"), "utf8")), key = new Map(bank.questions.map((q) => [q[2], q[3]]));
+  timedTest("secplus", { do: "start" }, t0); timedTest("secplus", { do: "finish" }, t0 + 1);
+  let m = missedCards(undefined, t0 + 2 * DAY), c = m.card;
+  assert.ok(m.left >= 90 && c.options.length === 4 && !("why" in c));
+  const say = (answer, t) => missedCards({ test: c.test, id: c.id, answer }, t), due = (t) => { let k = 0; for (let x = missedCards(undefined, t); x.card && k < 400; k++) { if (x.card.id === c.id) return true; missedCards({ test: x.card.test, id: x.card.id, answer: key.get(x.card.ask) }, t); x = missedCards(undefined, t); } return false; };
+  assert.deepEqual([say("nonsense", t0 + 2 * DAY).ok, say(key.get(c.ask), t0 + 3 * DAY).ok], [false, true]);
+  assert.equal(due(t0 + 5 * DAY), false, "not before three days"); assert.equal(due(t0 + 6 * DAY + 1), true);
+  say(key.get(c.ask), t0 + 7 * DAY); say(key.get(c.ask), t0 + 18 * DAY);
+  assert.equal(say("x", t0 + 90 * DAY).error, "unknown question", "right three times: it does not come back");
+});
+
+test("the practical exercises: well made, marked by parts, and without the answers in the browser", () => {
+  const list = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "../rooms/exercises.json"), "utf8")).exercises, ids = new Set(catalog().rooms.map((r) => r.id));
+  assert.equal(new Set(list.map((x) => x.id)).size, list.length);
+  for (const x of list) {
+    assert.deepEqual(practical.problems(x), []);
+    assert.ok(ids.has(x.room), `${x.id}: ${x.room}`);
+    for (const [c, point] of Object.entries(x.certs)) assert.ok(certs.some((k) => k.id === c) && point, `${x.id}: ${c}`);
+    const seen = exercise(x.id);
+    assert.ok(!("why" in seen) && !("right" in seen) && exercise(x.id, { do: "solution" }).error, x.id);
+    const half = x.form === "lines" ? x.right.slice(0, 1) : practical.rights(x).map((r, i) => (i ? r : "nothing"));
+    const s = exercise(x.id, { do: "check", answer: half }).score;
+    assert.ok(s > 0 && s < 100 && exercise(x.id, { do: "solution" }).why, `${x.id}: a part that is right gives a part of the points`);
+    if (x.form === "lines") assert.ok(practical.mark(x, x.lines.map((_, i) => i + 1)).score <= 34, `${x.id}: pointing at every line`);
+  }
+  for (const c of ["secplus"]) for (const form of practical.FORMS) assert.ok(list.some((x) => x.certs[c] && x.form === form), `${c}: ${form}`);
+  assert.ok(exercise("nothing").error);
 });
 
 test("other websites cannot use the lab", async () => {

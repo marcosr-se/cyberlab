@@ -255,6 +255,33 @@ button.try:hover::after { background: var(--green); color: #06130c; }
 .numbers .on { background: var(--raised); color: var(--text); }
 .numbers button.later { justify-content: center; display: block; box-shadow: inset 0 -3px var(--detect); }
 .numbers [aria-current] { outline: 2px solid var(--green); }
+.test fieldset label.good, .exercise .good { background: color-mix(in srgb, var(--green) 24%, var(--panel)); }
+.test fieldset label.bad, .exercise .bad { background: color-mix(in srgb, var(--attack) 24%, var(--panel)); }
+.ready { list-style: none; margin: 0; padding: 0; }
+.ready li { display: flex; gap: .9rem; padding: .6rem 0; }
+.ready .icon { width: 1.25rem; height: 1.25rem; margin-top: .15rem; color: var(--dim); }
+.ready .done .icon { color: var(--green); }
+.ready small { display: block; color: var(--dim); font-size: .875rem; }
+.ready label { display: block; font-size: .875rem; }
+
+/* ---- the practical exercises ---- */
+.exercise { margin: 1.5rem 0; overflow-x: auto; }
+.exercise ul, .exercise ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.exercise li { display: flex; align-items: center; gap: .6rem; padding: .7rem 1rem; border-radius: 10px; background: var(--panel); }
+.exercise li > span { flex: 1; min-width: 0; }
+.exercise select { font: inherit; font-size: .9375rem; color: var(--text); background: var(--raised); border: 1px solid var(--line); border-radius: 8px; padding: .4rem .6rem; max-width: 100%; }
+.exercise.match select, .exercise.map select { width: 17rem; }
+.exercise table { width: 100%; border-collapse: collapse; }
+.exercise th { text-align: left; font-size: .875rem; color: var(--dim); font-weight: 600; padding: 0 .75rem .4rem 0; }
+.exercise td { padding: .5rem .75rem .5rem 0; border-top: 1px solid var(--line); }
+.exercise td select { width: 100%; min-width: 8rem; }
+.exercise.lines li { padding: 0; }
+.exercise.lines label { display: flex; gap: .75rem; align-items: baseline; padding: .6rem 1rem; cursor: pointer; width: 100%; }
+.exercise.lines input { accent-color: var(--green); }
+.exercise.lines code { font-size: .8125rem; overflow-wrap: anywhere; }
+.exercise.order button { padding: .3rem .7rem; }
+.exercise pre { background: var(--deep); padding: 1rem; border-radius: 10px; margin: 0 0 1rem; overflow-x: auto; line-height: 1.45; }
+@media (max-width: 40rem) { .exercise.match li, .exercise.map li { flex-direction: column; align-items: stretch; } .exercise.match select, .exercise.map select { width: 100%; } }
 
 /* ---- the machine ---- */
 .divider { cursor: col-resize; background: var(--panel); touch-action: none; }
