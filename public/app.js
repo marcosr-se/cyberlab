@@ -1,6 +1,6 @@
 "use strict";
 const $main = document.getElementById("main"), $machine = document.getElementById("machine"), $due = document.getElementById("due");
-let whole = false, test, clock, state, commands, certs, practice, room, term, socket, tab = 0, timer, open, side = "terminal", typed = 0;
+let whole = false, exercises, state, commands, certs, practice, room, term, socket, tab = 0, timer, open, side = "terminal", typed = 0;
 
 // Small DOM helper: h("p", { class: "x" }, "text", child). Text is always escaped.
 function h(tag, props = {}, ...kids) {
@@ -175,64 +175,14 @@ function certPage(c) {
       h("p", { class: "go" }, state.route?.id === c.id
         ? [h("a", { class: "button primary", href: "#/" }, "Go to my route"), h("button", { onclick: () => follow(null) }, "Leave this route")]
         : h("button", { class: "primary", onclick: () => follow(c.id) }, state.route ? "Change to this route" : "Follow this route"),
-      c.id === "secplus" && h("a", { class: "button", href: "#/test" }, "Timed test"))),
+      c.test && h("a", { class: "button", href: `#/test/${c.id}` }, "Timed test"))),
+    c.test && readyBox(c),
+    exerciseRows(exercises.filter((e) => e.certs[c.id])),
     h("p", {}, h("b", {}, "Besides these rooms. "), c.besides),
     h("ul", { class: "points" }, p.map((x) => h("li", { class: learned(x) ? "done" : "" }, icon(learned(x) ? "check" : "target"),
       h("div", {}, h("b", {}, x.title), h("span", {}, x.rooms.map((r) => (r.ready ? h("a", { class: finished(r) ? "done" : "", href: r.outside ? `#/practice/${r.id}` : `#/room/${r.id}` }, r.outside ? `Practice: ${r.title}` : r.title) : h("i", { title: "This room is not built yet" }, r.title)))),
         x.note && h("small", {}, x.note + "."))))),
     later > 0 && h("p", { class: "soft" }, "The rooms with a broken line are not built yet."));
-}
-
-// ---- the timed test ----
-async function testDo(body) { const r = await fetch("/api/test", { method: "POST", body: JSON.stringify(body) }); if (r.ok) { test = await r.json(); test.skew = Date.now() - test.now; } return r.ok; }
-const percent = (r) => Math.round((100 * r.right) / r.total);
-const redraw = (n) => { $main.replaceChildren(testPage(n)); $main.scrollTop = 0; };
-
-function testPage(n = 0) {
-  clearInterval(clock);
-  if (test.running) return testRunning(n);
-  const last = test.last, start = h("button", { class: "primary", onclick: async () => { if (await testDo({ do: "start" })) redraw(); } }, last ? "Do another one" : "Start the clock");
-  const intro = h("div", { class: "page test" }, h("p", {}, h("a", { href: "#/certs/secplus" }, "Security+")), h("h1", {}, "Timed test"));
-  const add = (...kids) => intro.append(...kids.flat(Infinity).filter(Boolean));
-  if (last) {
-    const rooms = Object.entries(Object.groupBy(last.wrong, (w) => w.room)).sort((a, b) => b[1].length - a[1].length);
-    add(h("p", { class: "score" }, h("b", {}, `${percent(last)} %`), ` ${last.right} of ${last.total} right, in ${last.minutes} ${last.minutes === 1 ? "minute" : "minutes"}`),
-      h("p", { class: "soft" }, "CompTIA does not say how many right answers make a 750. A prudent goal is 80 % here, twice, on different days."),
-      test.domains.map(([d, title]) => { const [ok, total] = last.domains[d] ?? [0, 0]; return total > 0 && h("div", { class: "domain" }, h("span", {}, `${d}. ${title}`), h("span", { class: "soft count" }, `${ok} of ${total}`), bar(ok, total, `${ok} of ${total} right`)); }),
-      rooms.length > 0 && h("section", {}, h("h2", {}, "Go back to these rooms"), h("p", { class: "back" }, rooms.map(([id, w]) => h("a", { href: `#/room/${id}` }, find(id).title, h("small", {}, ` ${w.length}`))))),
-      h("p", { class: "go" }, start),
-      rooms.length > 0 && h("section", {}, h("h2", {}, "What you missed"), h("ol", { class: "missed" }, last.wrong.map((w) => h("li", {}, h("b", {}, w.ask),
-        h("p", {}, w.chosen ? ["You said ", h("s", {}, w.chosen), ". "] : "You left it empty. ", "It was ", h("strong", {}, w.right), "."), h("p", { class: "soft" }, w.why, " ", h("a", { href: `#/room/${w.room}` }, find(w.room).title)))))));
-  } else add(h("p", {}, `${test.domains.reduce((a, d) => a + d[2], 0)} questions in ${test.minutes} minutes, like the ${test.code}, and with the weight that each domain has there. They come from ${test.questions}, so the next one will be different.`),
-    h("ul", {}, h("li", {}, "The clock does not stop, even if you close the page."), h("li", {}, "A mistake does not take points away: leave nothing empty."), h("li", {}, "The real exam also has small simulations. For those you have the machines.")),
-    h("p", {}, "First, the room ", h("a", { href: "#/room/exam-1" }, find("exam-1").title), "."),
-    h("p", {}, h("b", {}, "Before you start. "), "An AI wrote these questions for Cyberlab. They do not come from the real exam, and CompTIA has not reviewed or approved them. ",
-      h("a", { href: "https://www.comptia.org/en-us/resources/test-policies/unauthorized-training-materials/", target: "_blank", rel: "noreferrer" }, "Its rules"), " do not authorize practice questions made with AI, and it can punish people who study with real ones. If you prefer to be safe, use only its ",
-      h("a", { href: certs.groups.flatMap((g) => g.certs).find((c) => c.id === "secplus").samples, target: "_blank", rel: "noreferrer" }, "official sample questions"), "."),
-    h("p", { class: "go" }, start));
-  if (test.past.length > 1) add(h("p", { class: "soft" }, "Your tests: ", test.past.map((r) => `${percent(r)} %`).join(" · ")));
-  return intro;
-}
-
-function testRunning(n) {
-  const items = test.running.items, i = items[n], left = h("b", { role: "timer" });
-  const save = async (change) => { const next = { chosen: i.chosen, later: i.later, ...change }; if (await testDo({ do: "answer", n, ...next })) { const at = document.activeElement?.value; $main.replaceChildren(testPage(n)); if (test.running) $main.querySelector(`.test [value="${at}"]`)?.focus(); } };
-  const finish = async () => { if (await testDo({ do: "finish" })) redraw(); };
-  const empty = items.filter((x) => x.chosen === null).length;
-  const tick = () => {
-    const s = Math.max(0, Math.round((test.running.endsAt - Date.now() + test.skew) / 1000));
-    left.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; left.className = s < 600 ? "error" : "";
-    if (s === 0) { clearInterval(clock); finish(); }
-  };
-  clock = setInterval(tick, 1000); tick();
-  return h("div", { class: "page test" },
-    h("p", { class: "clock" }, left, h("span", { class: "soft" }, empty ? `${empty} empty` : "Nothing is empty"), h("span", { class: "grow" }),
-      h("details", {}, h("summary", { class: "button" }, "Finish"), h("p", {}, empty ? `${empty} are still empty. ` : "", h("button", { class: "primary", onclick: finish }, "Finish and see the result")))),
-    h("fieldset", {}, h("legend", {}, h("small", {}, `Question ${n + 1} of ${items.length}`), i.ask),
-      i.options.map((o, k) => h("label", { class: i.chosen === k ? "on" : "" }, h("input", { type: "radio", name: "option", value: k, checked: i.chosen === k, onchange: () => save({ chosen: k }) }), h("b", {}, "ABCD"[k]), o))),
-    h("p", { class: "go" }, h("button", { disabled: n === 0, onclick: () => redraw(n - 1) }, "Previous"), h("button", { class: "primary", disabled: n === items.length - 1, onclick: () => redraw(n + 1) }, "Next"),
-      h("label", { class: "later" }, h("input", { type: "checkbox", value: "later", checked: i.later, onchange: (e) => save({ later: e.target.checked }) }), "Look at it again later")),
-    h("nav", { class: "numbers", "aria-label": "Questions" }, items.map((x, k) => h("button", { class: `${x.chosen !== null ? "on" : ""} ${x.later ? "later" : ""}`, "aria-current": k === n && "true", "aria-label": `Question ${k + 1}, ${x.chosen === null ? "empty" : "answered"}${x.later ? ", to look at later" : ""}`, onclick: () => redraw(k) }, String(k + 1)))));
 }
 
 // ---- practice: the exercises of other platforms, in the order of the rooms ----
@@ -259,6 +209,7 @@ function practicePage() {
 }
 
 function reviewPage() {
+  const again = state.missed;
   const now = due(), later = state.rooms.filter((r) => r.due && !now.includes(r)).sort((a, b) => a.due.localeCompare(b.due));
   const start = (r) => async () => {
     const res = await post(r.id, "review");
@@ -267,6 +218,7 @@ function reviewPage() {
   const row = (r, right) => h("li", {}, roomIcon(r), h("div", {}, h("b", {}, r.title), h("small", {}, r.about)), right);
   return h("div", { class: "page" }, h("h1", {}, "Review"),
     h("p", { class: "soft" }, "A finished room comes back after 2, 7 and 30 days. No lesson and no hints: only you and a different machine."),
+    again > 0 && h("p", { class: "strip" }, h("span", {}, h("b", {}, `${again} ${again === 1 ? "question" : "questions"}`), " that you missed in a timed test. One minute each."), h("a", { class: "button primary", href: "#/missed" }, "Answer them")),
     now.length ? h("ul", { class: "rows" }, now.map((r) => row(r, h("button", { class: "primary", onclick: start(r) }, r.reviewing ? "Continue" : "Review"))))
       : h("p", {}, "Nothing is due today."),
     later.length > 0 && h("section", {}, h("h2", {}, "Coming up"),
@@ -551,13 +503,13 @@ async function refreshRoom(focus) {
 // ---- navigation ----
 async function route() {
   disconnect();
-  room = null; tab = 0; clearInterval(clock);
+  room = null; tab = 0; stopClock();
   [state, commands] = await Promise.all([get("/api/state"), commands ?? get("/api/commands")]);
   const [, page, id] = location.hash.split("/");
-  for (const a of document.querySelectorAll("header nav a")) a.toggleAttribute("aria-current", a.getAttribute("href") === `#/${page === "room" ? "" : page === "test" ? "certs" : page ?? ""}`);
-  const list = page === "certs" || page === "practice"; // pages whose second part is not a room
-  if (list) [certs, practice] = await Promise.all([get("/api/certs"), get("/api/practice")]);
-  if (page === "test") { test = await get("/api/test"); test.skew = Date.now() - test.now; }
+  for (const a of document.querySelectorAll("header nav a")) a.toggleAttribute("aria-current", a.getAttribute("href") === `#/${{ room: "", test: "certs", exercise: "certs", missed: "review" }[page] ?? page ?? ""}`);
+  const list = page !== "room" && page !== "review"; // pages whose second part is not a room
+  if (["certs", "practice", "test", "exercise"].includes(page)) [certs, practice, exercises] = await Promise.all([get("/api/certs"), get("/api/practice"), get("/api/exercises")]);
+  if (!await openExam(page, id)) { location.hash = "#/certs"; return; }
   if (id && !list) {
     const r = await get(`/api/room/${encodeURIComponent(id)}${page === "review" ? "?review=1" : ""}`);
     if (r.error) { location.hash = "#/"; return; }
@@ -565,7 +517,7 @@ async function route() {
     const all = sections(); open = { step: (all.find((s) => !stepDone(s)) ?? all[0]).i };
   }
   const cert = page === "certs" && certs.groups.flatMap((g) => g.certs).find((c) => c.id === id);
-  $main.replaceChildren(room ? roomPage() : page === "test" ? testPage() : page === "practice" ? practicePage() : page === "certs" ? cert ? certPage(cert) : certsPage() : page === "review" ? reviewPage() : page === "commands" ? commandsPage() : page === "notebook" ? notebookPage() : mapPage());
+  $main.replaceChildren(room ? roomPage() : page === "test" ? testPage() : page === "exercise" ? exercisePage() : page === "missed" ? missedPage() : page === "practice" ? practicePage() : page === "certs" ? cert ? certPage(cert) : certsPage() : page === "review" ? reviewPage() : page === "commands" ? commandsPage() : page === "notebook" ? notebookPage() : mapPage());
   $main.scrollTop = 0;
   if (room && open.step > 0) document.getElementById(`step-${open.step}`).scrollIntoView({ block: "start" });
   if (page === "practice" && id) document.getElementById(`practice-${id}`)?.scrollIntoView({ block: "start" });
@@ -574,7 +526,7 @@ async function route() {
 }
 
 function drawMachine() {
-  const m = state.machine, n = due().length;
+  const m = state.machine, n = due().length + state.missed;
   $due.textContent = n || "";
   $machine.className = m.status;
   $machine.replaceChildren(...(m.status === "on" || m.status === "starting"
