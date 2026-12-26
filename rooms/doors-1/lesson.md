@@ -1,10 +1,10 @@
 ## A laptop with good passwords
 
-On Monday morning a computer is missing from the workshop. Its password was long. The firewall was perfect. Somebody picked it up and carried it to a car.
+On Monday morning a laptop is missing. Its password was long. The firewall was perfect. Somebody picked it up and carried it to a car.
 
 Whoever can **touch** a machine needs no flaw in its programs. They unplug it, open it, put a USB stick in it, or take it home. An attack that begins with the body and not with the network is called a **physical attack**.
 
-Lantern has two buildings: the office, and the workshop on the other side of the city, 25 minutes by car. There are five doors, and each one opens with a card. Press **Start machine**. You have one week of November:
+Lantern has two buildings: the office, and the workshop on the other side of the city, 25 minutes by car. There are five doors, and each one opens with a card. Press **Start machine**. You have the week before that Monday:
 
 ```run
 cd ~/doors
@@ -115,7 +115,7 @@ What does your card say to the reader? In many old ones, only this: *I am 4711*.
 | it is **lent** | a person in the office who is on holiday | one person, one card, and no punishment for forgetting it at home: a card for the day |
 | it is **copied** | the same number in two places at once | cards that **prove** a secret without saying it, and the number switched off |
 
-Modern cards do the third one with encryption: the reader sends a different question each time, and only that chip knows the answer. But read the name well. The most used one of all, *MIFARE Classic*, has had broken encryption since 2008, and it is still in hotels and offices.
+Modern cards do the third one with encryption: the reader sends a different question each time, and only that chip knows the answer. But read the name well. The most used one of all, *MIFARE Classic*, has had broken encryption since 2008, and it is still in hotels and offices. So ask which one, and not only *is it encrypted?*
 
 The two buildings are 25 minutes away. These are the cards that opened the workshop:
 
@@ -170,7 +170,7 @@ Bluetooth devices meet in a ceremony called **pairing**. The two agree on a key.
 
 And there is an attack that works against all of them: **jamming**. Somebody makes so much noise that nobody can hear. No secret is stolen. The alarm of the window shouts, and the shout does not arrive. The answer is a cable for what matters, and an alarm that rings when it hears **nothing**. (To jam is a crime in most countries, also *only to try*.)
 
-The small things of a house or a warehouse speak low and cheap: **Zigbee** and **Bluetooth Low Energy**. They encrypt. Their weak moment is the first one. Many Zigbee networks give the key to a new lamp with the protection of another key that is in the manuals, the same for the whole world. So you open the network only while you add something, and you use the code of the box (*install code*) if there is one.
+The small things of a house or a warehouse speak low and cheap: **Zigbee**, or **Bluetooth Low Energy** (BLE). They encrypt. Their weak moment is the first one. Many Zigbee networks give the key to a new lamp with the protection of another key that is in the manuals, the same for the whole world. So you open the network only while you add something, and you use the code of the box (*install code*) if there is one.
 
 [[radio]]
 
@@ -222,7 +222,7 @@ At about -70 people begin to complain. So this network is excellent in the car p
 
 ## Put the list right
 
-Ada has closed the workshop for one hour. The locksmith has already repaired the door that was forced. Now the lists:
+The locksmith has already repaired the door that was forced. Now the lists:
 
 ```run
 cat desk.txt
