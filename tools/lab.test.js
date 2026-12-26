@@ -135,7 +135,7 @@ test("the tool of the detection rules is the same in the rooms that use it", () 
 
 test("the catalog and the built rooms agree", () => {
   const ids = catalog().rooms.map((r) => r.id);
-  for (const d of fs.readdirSync(path.join(lab.ROOT, "rooms"), { withFileTypes: true })) if (d.isDirectory()) assert.ok(ids.includes(d.name), d.name);
+  for (const d of fs.readdirSync(path.join(lab.ROOT, "rooms"), { withFileTypes: true })) if (d.isDirectory() && !d.name.startsWith(".")) assert.ok(ids.includes(d.name), d.name);
 });
 
 test("every point of a certification leads to rooms that exist", () => {
