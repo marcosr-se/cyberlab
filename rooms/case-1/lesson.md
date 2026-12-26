@@ -201,7 +201,7 @@ The video shows somebody whom nobody knows, with a white card. The cards of Lant
 
 ## Two papers that nobody had read
 
-How do you get a white card that opens? Perhaps it was already written somewhere. Two programs of Lantern write papers alone. The first one is the **vulnerability scan** of 1 September:
+How do you get a white card that opens? Perhaps it was already written somewhere. Two programs of Lantern write papers alone. The first one looks at every machine for holes that are already known: a **vulnerability scan**. This is the one of 1 September:
 
 | | Machine | Finding | Severity | Plan |
 |---|---|---|---|---|
