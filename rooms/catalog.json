@@ -818,6 +818,21 @@
    ]
   },
   {
+   "id": "signs-1",
+   "stage": 4,
+   "title": "What Was That?",
+   "hours": 2.0,
+   "mode": "LD",
+   "kind": "data",
+   "needs": [
+    "threats-1",
+    "phish-1"
+   ],
+   "topics": [
+    "logs"
+   ]
+  },
+  {
    "id": "siem-2",
    "stage": 4,
    "title": "Same Question, Other Words",
@@ -1428,6 +1443,36 @@
    ]
   },
   {
+   "id": "place-1",
+   "stage": 6,
+   "title": "Where Should It Live?",
+   "hours": 1.5,
+   "mode": "L",
+   "kind": "none",
+   "needs": [
+    "arch-1",
+    "cloud-1"
+   ],
+   "topics": [
+    "architecture"
+   ]
+  },
+  {
+   "id": "doors-1",
+   "stage": 6,
+   "title": "Doors, Cards and Radio",
+   "hours": 2.0,
+   "mode": "LFD",
+   "kind": "data",
+   "needs": [
+    "arch-1",
+    "iam-1"
+   ],
+   "topics": [
+    "physical"
+   ]
+  },
+  {
    "id": "crypto-2",
    "stage": 6,
    "title": "The Life of a Key",
@@ -1515,6 +1560,36 @@
    ]
   },
   {
+   "id": "change-1",
+   "stage": 7,
+   "title": "Before You Touch It",
+   "hours": 2.0,
+   "mode": "LFD",
+   "kind": "data",
+   "needs": [
+    "grc-2",
+    "arch-1"
+   ],
+   "topics": [
+    "process"
+   ]
+  },
+  {
+   "id": "vendor-1",
+   "stage": 7,
+   "title": "Somebody Else's Keys",
+   "hours": 1.5,
+   "mode": "L",
+   "kind": "none",
+   "needs": [
+    "grc-2",
+    "supply-1"
+   ],
+   "topics": [
+    "thirdparty"
+   ]
+  },
+  {
    "id": "data-1",
    "stage": 7,
    "title": "What Is This Data Worth?",
@@ -1574,7 +1649,12 @@
     "resil-1",
     "endpoint-1",
     "vuln-1",
-    "llm-1"
+    "llm-1",
+    "signs-1",
+    "place-1",
+    "doors-1",
+    "change-1",
+    "vendor-1"
    ],
    "topics": [
     "certification"

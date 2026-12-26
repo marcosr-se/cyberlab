@@ -71,7 +71,7 @@ const ICONS = {
   check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
   play: '<path d="M7 5v14l11-7z"/>',
 };
-const TOPICS = { law: "scale", linux: "shell", hardening: "lock", scripting: "code", networking: "nodes", traffic: "wave", http: "globe", proxy: "between",
+const TOPICS = { law: "scale", physical: "ticket", linux: "shell", hardening: "lock", scripting: "code", networking: "nodes", traffic: "wave", http: "globe", proxy: "between",
   crypto: "key", windows: "window", access: "ticket", soc: "bell", logs: "lines", siem: "layers", sigma: "target", ids: "wire", phishing: "mail",
   winlogs: "window", hunting: "glass", malware: "bug", forensics: "disk", ir: "siren",
   vulnscan: "sort", passwords: "secret", errors: "speech", logic: "clock", threatmodel: "pencil", devsecops: "pipe", supplychain: "box",
