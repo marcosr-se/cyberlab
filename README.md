@@ -42,7 +42,9 @@ That is about 260 hours of work.
 
 ## Certifications
 
-The page **Certifications** takes 16 exams, from Security+ and CC to CPTS and OSCP+, and shows for each point of the official programme the room where you learn it. Security+ also has a timed test: 90 questions in 90 minutes, from a bank of 154, with the reason of each answer and the rooms to go back to.
+The page **Certifications** takes 16 exams, from Security+ and CC to CPTS and OSCP+, and shows for each point of the official programme the room where you learn it. Each one has a **short route**: only the rooms that it needs, in order. For Security+ they are 64 rooms, about 135 hours. What you would miss from the other rooms comes on a small card, and a click on the name of any room opens a reminder of two lines.
+
+Security+ also has a timed test: 90 questions in 90 minutes, from a bank of 154, with the reason of each answer and the rooms to go back to.
 
 **Read this before the timed test.** An AI wrote its questions. They do not come from the real exam, and CompTIA has not reviewed or approved them. [Its rules](https://www.comptia.org/en-us/resources/test-policies/unauthorized-training-materials/) do not authorize practice questions made with AI, and it can punish people who study with real ones. If you prefer to be safe, use only the [official sample questions](https://www.comptia.org/en-gb/certifications/security/v8/practice-questions/).
 
