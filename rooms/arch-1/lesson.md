@@ -23,15 +23,17 @@ blast camera-1 | head -5
 
 Before you cut the network, a list that you will hear all your life: the **OSI model**. It says that a conversation has seven floors, and each one only talks with the one below. You already know almost all of them:
 
-| Floor | | What you have seen of it |
-|---|---|---|
-| 7 | Application | HTTP, DNS, what the programs say |
-| 6 | Presentation | how it is written: UTF-8, JPEG, encrypted or not |
-| 5 | Session | keeping a conversation open |
-| 4 | Transport | TCP, UDP and the **ports** |
-| 3 | Network | the **IP** addresses, and the routers |
-| 2 | Data link | the **MAC**, the number of the network card, and the switches |
-| 1 | Physical | the cable, the radio |
+| Floor | | What you have seen of it | In TCP/IP |
+|---|---|---|---|
+| 7 | Application | HTTP, DNS, what the programs say | application |
+| 6 | Presentation | how it is written: UTF-8, JPEG, encrypted or not | application |
+| 5 | Session | keeping a conversation open | application |
+| 4 | Transport | TCP, UDP and the **ports** | transport |
+| 3 | Network | the **IP** addresses, and the routers | internet |
+| 2 | Data link | the **MAC**, the number of the network card, and the switches | link |
+| 1 | Physical | the cable, the radio | link |
+
+The last column is the shorter list, the one with which the internet was really built: the **TCP/IP model**, with four layers. It puts 5, 6 and 7 together, and also 1 and 2. When somebody says *layer 7*, they are counting with OSI.
 
 It is of use for one thing: to say *where*. *The firewall works on 3 and 4. The one that reads the pages works on 7. This problem is on 1: it is unplugged.*
 
@@ -40,6 +42,14 @@ It is of use for one thing: to say *where*. *The firewall works on 3 and 4. The 
 ## Cut it in pieces
 
 A big house with no doors burns down in one night. So the network is cut into **zones**, with a firewall between them. In the same building and with the same cables it is done with **VLANs**: the switch puts a number on each conversation, and the ones with different numbers do not see each other.
+
+There is a stronger way, **physical segmentation**: other cables and other switches, and nothing in common.
+
+| | With VLANs | With separate machines |
+|---|---|---|
+| to change it | a line in the switch | a person with a ladder |
+| what can go wrong | one mistake in one switch joins two zones | somebody has to plug in a cable |
+| for | almost everything in an office | what can hurt people, or must never meet the rest |
 
 ```
    internet ──► [ firewall ] ──► dmz       the shop, which everybody can visit
@@ -79,6 +89,24 @@ blast camera-1
 
 The other cameras are still there. Inside a zone, the conversations do not go through the firewall. That is why a zone is only as strong as its weakest machine.
 
+The next step is a wall around **each machine**, or each program, with its own short list of who may talk to it: **micro-segmentation**. A VLAN separates groups. This separates neighbours, and the second camera no longer hears the first one.
+
+## Fewer doors, less behind them
+
+The website of Lantern had five open doors in January: the shop (443), an old copy of it (8080), the machine itself (22), a panel (9000) and an FTP that nobody remembered (21). Now the street sees one, 443. You did this in **Talking to Machines**: all the points where somebody can try to come in are the **attack surface**.
+
+There are three ideas here, and they answer three questions:
+
+| | The question | You improve it when… |
+|---|---|---|
+| **attack surface** | in how many places can they try? | you close or take away something |
+| **blast radius** | if one falls, what else falls? | you put a wall behind it |
+| **diversity** | does one flaw open everything? | the pieces come from different makers |
+
+About the third one: Lantern has two firewalls, one behind the other, of the same maker and model. The day that a flaw is published, whoever passes the first one passes the second one too. Two equal machines help you when one **breaks**. Two different ones help you when one **has a flaw**. The price: Ada has to learn two.
+
+[[change]]
+
 ## An address that nobody was looking at
 
 You have not typed an address into your phone in your life. When it arrives on a network, it shouts *does anybody have an address for me?*, and a server answers. It is **DHCP**. Look at the danger: the computer believes the first one that answers, and that answer also says which is the way out and who knows the names. The good switches only let the real server answer.
@@ -115,7 +143,21 @@ The way out has two different cards. That cannot be.
 
 [[liar]]
 
-This is one more reason for HTTPS everywhere: if they are in the middle, they only see noise. And the switches have a guard for this, *dynamic ARP inspection*, which is almost always switched off.
+The switches have a guard for this, *dynamic ARP inspection*, which is almost always switched off.
+
+And what do they do there? Often they only listen, which is called **sniffing**: reading the messages that go by. In an open Wi-Fi they do not even have to be in the middle, because the radio reaches everybody. What they get depends on the protocol:
+
+| They read everything | Its brother, encrypted |
+|---|---|
+| **HTTP**, 80 | HTTPS, 443 |
+| **Telnet**, 23, a terminal from far away · **FTP**, 21, files | SSH and SFTP, 22 |
+| mail: **SMTP**, 25 · **POP3**, 110 · **IMAP**, 143 | the same with TLS: 465 · 995 · 993 |
+| **LDAP**, 389, the directory of the people of a company | LDAPS, 636 |
+| **SNMP** versions 1 and 2c, 161, how a machine is doing | SNMP version 3 |
+
+With the second column they still see who talks with whom, and how much.
+
+[[sniff]]
 
 ## The network that goes through the walls
 
@@ -140,6 +182,10 @@ cat our-wifi.txt
 
 [[twin]]
 
+The evil twin copies your name. A **rogue access point** is any one that nobody allowed, such as the cheap one that somebody of the office plugs in *because the signal is bad*. It is a door to your network, without a lock.
+
+You found it with a list. At three in the morning a **WIPS** does it (*Wireless Intrusion Prevention System*): its sensors listen to the radio, compare with the list of our aerials, and **cut**. They throw the phones off the false network, or close the socket where it is plugged in. If it only warns, it is a *WIDS*, with a D for *detection*. And the Wi-Fi of the café is strange, but it is not yours: cutting that one is against the law in many countries.
+
 ## Where is the inside now?
 
 This drawing has walls, and an idea underneath: *inside there are good people*. Then came the cloud, the laptops, and working from the kitchen.
@@ -149,6 +195,32 @@ A **VPN** makes a tunnel from your kitchen to the office. What goes inside is en
 **Zero trust** changes the question. It does not ask *where are you?* For each thing that you open, it asks *who are you?*, *is this computer healthy?* and *do you need this one?* It is not a product, although it is sold as if it were. It is three habits: check always, give little, and think that somebody is already inside.
 
 [[trust]]
+
+## Which guard stands where?
+
+Ada has money for some guards, and an empty drawing. A guard only sees what passes in front of it, so the place matters as much as the box:
+
+| The piece | Its work | Its place |
+|---|---|---|
+| **firewall** | who may cross | on every border between zones |
+| **WAF**, a firewall for websites | it opens the HTTPS of the shop, and reads what each visitor asks | just in front of the website, behind the firewall |
+| **IDS**, from **Tripwires** | it reads a copy, and warns | beside the wire that goes to what matters. In the street it would shout all day |
+| **jump server** | the only machine from which the servers are managed. It records everything | alone in a zone |
+| **VPN gateway** | the end of the tunnel | where the street can reach it, and never among the servers |
+| sensors of the **WIPS** | the radio | where the people and their phones are |
+
+This is the drawing, with letters in place of the names:
+
+```
+  internet ──[ A ]──┬──[ B ]──► dmz: the shop
+                    ├─────────► office           C, on its ceilings
+                    ├─────────► D, a zone with one machine, for managing
+                    ├─────────► E, where the people at home arrive
+                    └────┬────► servers
+                         └ F, looks at a copy of this wire
+```
+
+[[place]]
 
 ## Things that move
 
@@ -167,7 +239,7 @@ So it goes apart, with one door only, and looked at by somebody who knows the fa
 
 ## What you can do now
 
-You can say how far a fall reaches, and make it shorter with nine lines. You know the seven floors, the second address that nobody was looking at, how somebody puts themselves in the middle, and how to recognise a network that has the name of yours. And you know what is sold as *zero trust*, and what it is.
+You can say how far a fall reaches, and make it shorter with nine lines. You know the seven floors, the second address that nobody was looking at, what somebody in the middle can read, and how to recognise a network that has the name of yours. You can put each guard in its place, and you know what *zero trust* really is.
 
 Write your five lines in the notebook. If tonight you want to use it at home: put your television, your lights and your cameras on the network of the guests. Your router can already do it.
 

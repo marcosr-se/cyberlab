@@ -1,5 +1,5 @@
 {
-  "about": "Draw the network of a company so that a cheap camera cannot reach the salaries. Zones, addresses, the Wi-Fi, and somebody in the middle.",
+  "about": "Draw the network of a company so that a cheap camera cannot reach the salaries. Zones, addresses, the Wi-Fi, somebody in the middle, and where each guard stands.",
   "machine": {
     "targets": [
       {
@@ -69,6 +69,22 @@
       "solution": "```\nallow internet dmz 443\nallow dmz servers 5432\nallow office servers 443\nallow office servers 53\nallow pc-ada servers 22\nallow servers cameras 554\nallow office internet 443\nallow servers internet 443\nallow guests internet 443\ndeny any any any\n```\n\nThe last one is not necessary, because what is not mentioned is not allowed. It is written so that whoever reads it does not have to know it.\n\nLook at the direction in the one of the cameras. The recorder asks them. They never begin a conversation, so for them there is no line."
     },
     {
+      "id": "change",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "SBDSDB"
+      ],
+      "review": true,
+      "ask": "Six changes of this year. What does each one improve? `S` a smaller attack surface, `B` a smaller blast radius, `D` diversity. Write the six letters together.\n\n1. The old FTP of the website is switched off.\n2. The cameras leave the network of the office, and get a zone of their own.\n3. The second firewall is changed for one of another maker.\n4. Port 22 of the website no longer answers to the street.\n5. There are two servers of names with the same program. One of them moves to a different program.\n6. Each server gets its own short list of who may talk to it, also among neighbours.",
+      "hints": [
+        "Ask of each one: is there one place less to try, a wall behind, or two things that no longer share a flaw?",
+        "In 1 and 4, something stops answering. In 3 and 5, nothing is closed: something becomes different.",
+        "2 and 6 do not stop anybody from coming in. They stop them from going on."
+      ],
+      "solution": "`SBDSDB`. The three help each other, and none of them replaces the others. With one door only, and everything behind it in one room, the first mistake is enough.\n\nLook at 5: two servers of names were already there, for the day that one breaks. Now they are there also for the day that one has a flaw."
+    },
+    {
       "id": "six",
       "points": 10,
       "side": "detect",
@@ -94,6 +110,22 @@
         "`grep '10.13.10.1 ' arp.log | cut -d' ' -f5 | sort -u` gives the two. Then, `grep` with each one."
       ],
       "solution": "One of the two MAC belongs to a computer of the office, and it is in `devices.csv`. The real one is not there, because it belongs to the router.\n\nLook at the times too: it says it every two seconds, without anybody asking. The real one says it now and then. And before you speak to its owner: it is probable that somebody else is using that computer."
+    },
+    {
+      "id": "sniff",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "ACEG"
+      ],
+      "review": true,
+      "ask": "Somebody listens in the office for an hour. This went by. Of which ones can they read the **content**? Write the letters together, in the order of the alphabet.\n\n**A** Tom opens the page of the printer, port 80, and writes its password.\n**B** Nina opens the panel of the orders, port 443.\n**C** Leo comes into an old switch, port 23.\n**D** Ada comes into a server, port 22.\n**E** The computer of the warehouse collects its mail, port 143, without TLS.\n**F** A program looks for a person in the directory, port 636.\n**G** Another program asks the switch how it is doing, with SNMP version 2c.",
+      "hints": [
+        "Look for each port in the table. In which column is it?",
+        "80, 23 and 143 are in the column on the left.",
+        "SNMP is the one that you have to look at by its version, and not by its port."
+      ],
+      "solution": "`ACEG`. Two passwords are gone already, the one of the printer and the one of the switch, and the one of the mail too.\n\nThe repair is the other column. For the old switch that only speaks Telnet, there is no other column: it goes to a zone where only Ada can reach it, until it is changed."
     },
     {
       "id": "twin",
@@ -123,6 +155,22 @@
         "In C they also need the computer of Tom."
       ],
       "solution": "**C**. They need the computer too, and even so there are two programs, and not a network. B is much better than A. Between A and C there are years of work, and it is done piece by piece, beginning with what is most valuable."
+    },
+    {
+      "id": "place",
+      "points": 15,
+      "side": "learn",
+      "answers": [
+        "BCAFDE"
+      ],
+      "review": true,
+      "ask": "Which place of the drawing does each job? Write the six letters together.\n\n1. Somebody writes an attack in the search box of the shop. It goes by port 443, which is open for everybody.\n2. In the meeting room, a telephone puts up a network called `Lantern`.\n3. An address of the street knocks at the port of the database.\n4. A computer of the office tries known tricks on the servers, by a port that is allowed. Ada wants to know it, without slowing anything down.\n5. Everything that Ada does on the servers has to pass through one machine, and be recorded.\n6. Sara works in her kitchen, and needs an encrypted tunnel to the office.",
+      "hints": [
+        "First name the piece that does the job, with the table. Then look for where that piece stands.",
+        "In 1 the letter has to be read, not only the envelope. In 4 it is enough to read a copy. Two of them are not on any wire that you can follow from the street.",
+        "WAF, WIPS, firewall, IDS, jump server, VPN gateway. Now, the letter of each one."
+      ],
+      "solution": "`BCAFDE`.\n\n| | The piece | Why there |\n|---|---|---|\n| 1 | WAF | the firewall lets 443 through, and does not read it |\n| 2 | WIPS | this never touches a cable of ours |\n| 3 | firewall | nobody in the street needs that port, so it dies at the border |\n| 4 | IDS | it is inside, where the first firewall sees nothing |\n| 5 | jump server | one road for managing is easy to watch, and twenty are not |\n| 6 | VPN gateway | if it falls, it does not fall among the servers |"
     },
     {
       "id": "map",
