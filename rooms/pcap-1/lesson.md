@@ -1,6 +1,6 @@
 ## Everything is in here
 
-In **Watching the Wire** you listened to live traffic. Real investigations usually work with a **capture**: a file with every packet of a while, which you can look at as many times as you want.
+You can listen to live traffic. But real investigations usually work with a **capture**: a file with every packet of a while, which you can look at as many times as you want.
 
 This one has fifty minutes from an office, on the morning of 23 December. The network looks like this:
 
@@ -178,7 +178,7 @@ Those first packets are not encrypted yet. So you can read them in a capture, an
 
 TLS 1.0 and 1.1 have been forbidden by their own standard since March 2021. But many machines still speak them, *just in case*. The *just in case* is the hole.
 
-This is the record of the VPN of the office (the closed tunnel for working from home; this one speaks TLS). `-` means that no answer arrived:
+This is the record of the VPN of the office (the closed tunnel for whoever works from home, and for the scale of the warehouse; this one speaks TLS). `-` means that no answer arrived:
 
 ```
  time      computer   offers      answer
