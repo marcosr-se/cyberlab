@@ -122,6 +122,54 @@
    "solution": "**1**. A right password fits with the three. It feels important, because it is where you began, and it decides nothing.\n\nThe second one ends with *travelling*. The third one makes it very strange too. And the fourth one fits with *stolen* much better than with the others. *On purpose* is still alive, so you do not write *it was stolen*. You write that it is the story with fewest things against it, and you ask the person, by telephone."
   },
   {
+   "id": "door",
+   "points": 10,
+   "side": "detect",
+   "answers": [
+    "carla"
+   ],
+   "review": true,
+   "ask": "Whose **card** was inside the office at 18:44? Write only the name, as it is in the log.",
+   "hints": [
+    "Marta is the name of the login. Is her card inside at that time?",
+    "For each card, look for its last line before 18:44. Is it `in` or `out`?",
+    "Three of the four cards went out between 17:36 and 18:20."
+   ],
+   "solution": "**carla**. The other three have a line `out` before 18:44. The login says *marta* and the door says *carla*, and they cannot both be right. Perhaps neither of them is.\n\nSo write *the card of Carla came in at 18:39*, and not *Carla came in*. It is the same care that you had with the account of Tom."
+  },
+  {
+   "id": "camera",
+   "points": 10,
+   "side": "detect",
+   "answers": [
+    "18:46"
+   ],
+   "review": true,
+   "ask": "The card opened the door at 18:39, and the clock of the door is right. Which time do you look for on the **screen** of the camera? Write it like `00:00`.",
+   "hints": [
+    "Is the clock of the camera fast or slow?",
+    "When it is really 10:00, the screen says 10:07. The screen is always ahead.",
+    "Add seven minutes to 18:39."
+   ],
+   "solution": "**18:46**. If you ask for *18:39* on the screen, you see what happened at 18:32: an empty corridor. And somebody writes in the case that nobody came in.\n\nWrite the difference in your notes, with the way you measured it. In six months, somebody will ask why the two times are not the same."
+  },
+  {
+   "id": "before",
+   "points": 15,
+   "side": "detect",
+   "answers": [
+    "B4"
+   ],
+   "review": true,
+   "ask": "Which finding explains a white card that opens, and which is the first report where something does not fit? Write the letter and the number together, like `D9`.",
+   "hints": [
+    "For the letter: who can make a new card?",
+    "For the number, compare the last two columns, and not one Monday with the next. A new colleague also brings a new card.",
+    "On which Monday are there more cards than people?"
+   ],
+   "solution": "**B4**. Between 30 August and 6 September somebody made one card too many, and the machine that makes them opened with the password of the factory. In report 3 there is also one more card, but there is one more person.\n\nIt is still *what I think*, and not *what I saw*. Now you know where to look: the records of `door-1`, that one week. And *what is missing* has another line: how did they know the password of Marta?"
+  },
+  {
    "id": "close",
    "points": 20,
    "side": "detect",

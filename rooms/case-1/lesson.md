@@ -156,6 +156,72 @@ Read it by rows. The first one is the reason why you came, and it helps you with
 
 [[rows]]
 
+## What the computers did not see
+
+Leave the queue for a moment, and look at a case of last month. On Thursday 9 September, at 18:44, the computer `pc-14` changed the bank account of a supplier of glass. It was done with the account of Marta, and Marta was at home. No rule warned.
+
+Some witnesses are not in the SIEM. You have to go and ask them:
+
+| Witness | What it can say | Careful |
+|---|---|---|
+| the log of the doors (*physical access log*) | which **card** opened, and when | a card is not a person, and somebody can walk in behind |
+| the camera (*surveillance footage*) | who it was | its clock can be wrong, and it is deleted after some weeks |
+| the **accounts** department | if the invoice is real, if it has been paid, and if somebody called the supplier, at the usual number, to ask about the change | they know the money, and not the logins |
+| **Human Resources** (HR) | who works here, who is on holiday, who is leaving and on which day | call them as soon as a colleague is part of the story, and **before** you talk to that colleague |
+
+With HR and a lawyer, somebody decides what is asked and what is looked at. You bring facts, and you tell only who needs to know. If it was a colleague, nobody has warned them. If it was not, you have not accused an innocent person in the corridor.
+
+Here are the doors and the computer, side by side. `keyboard` means that somebody was sitting there:
+
+```
+  THE DOOR OF THE OFFICE       pc-14
+  08:31  in   marta            08:33  login-ok        marta  keyboard
+  08:40  in   joao             17:31  locked          marta
+  09:02  in   ines             18:41  login-ok        marta  keyboard
+  17:36  out  marta            18:44  new bank account for the supplier
+  18:10  out  joao             18:55  logout          marta
+  18:20  out  ines
+  18:39  in   carla
+  18:58  out  carla
+```
+
+[[door]]
+
+## Before they are deleted
+
+HR looks up the name of that card. The person has been on holiday since Monday, on another continent, and the card is in the hotel with them. So whose hand was it? Only the camera knows.
+
+Most cameras write over the old days. In Spain, a video of this kind is kept for one month at most, unless it proves an attack on people or things. So ask for it on the **first** day, in writing: the camera, from when to when, a copy, and its hash.
+
+And ask what time the camera thinks that it is. Ada stood in front of it at 10:00, with a good clock in her hand. On the screen it said 10:07.
+
+[[camera]]
+
+The video shows somebody whom nobody knows, with a white card. The cards of Lantern are blue. The accounts department has more: the invoice is real, nobody called the supplier, and the money goes out on the 20th. There is still time to stop it.
+
+## Two papers that nobody had read
+
+How do you get a white card that opens? Perhaps it was already written somewhere. Two programs of Lantern write papers alone. The first one is the **vulnerability scan** of 1 September:
+
+| | Machine | Finding | Severity | Plan |
+|---|---|---|---|---|
+| **A** | `printer-2` | its certificate is out of date | low | none |
+| **B** | `door-1`, which makes the cards | the password of the factory still works | critical | October |
+| **C** | `pc-14` | one update is missing | medium | this week |
+
+The second one is an **automated report**, which arrives every Monday:
+
+| | Monday | People who work here | Cards that open |
+|---|---|---|---|
+| **1** | 16 August | 31 | 31 |
+| **2** | 23 August | 31 | 31 |
+| **3** | 30 August | 32 | 32 |
+| **4** | 6 September | 32 | 33 |
+
+An old scan says which door was open **that day**. It does not say that somebody used it. A report does not ring, but two of them together give a **date**: it happened after this one, and before that one.
+
+[[before]]
+
 ## How a case ends
 
 Every alert ends with one of these three words, and a sentence that says why:
@@ -248,6 +314,6 @@ And say it aloud too, with the note in front of you. In hospitals they learned t
 
 ## What you can do now
 
-You can take a queue of forty and find the five or six lines that are one story. You ask about a stranger without the stranger finding out, you write facts apart from opinions, you close with the right word, and you repair the rule that makes the noise.
+You can take a queue of forty and find the five or six lines that are one story. You ask about a stranger without the stranger finding out, you call the witnesses that are not computers, you write facts apart from opinions, you close with the right word, and you repair the rule that makes the noise.
 
 Write your five lines in the notebook. In this case there is one thing that you have not seen: what happened inside the computers. On Windows, somebody can take notes of every single program: **Every Program Leaves a Trail**.
