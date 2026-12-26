@@ -210,7 +210,7 @@ WEB-2   denied { read } comm="nginx" name="offers.html"   scontext=…:httpd_t:s
 WEB-3   denied { read } comm="nginx" name="salaries.csv"  scontext=…:httpd_t:s0 tcontext=…:user_home_t:s0 permissive=1
 ```
 
-`offers.html` is in the folder of the website. `salaries.csv` is in the home of Vera.
+`offers.html` is in the folder of the website. `salaries.csv` is in the home of Vera, and she left it with permissions that let everybody read it.
 
 [[labels]]
 
