@@ -49,8 +49,8 @@
     },
     { "id": "unknown", "points": 15, "answers": ["30 57"], "side": "detect", "review": true,
       "ask": "Two machines answered last night, and nobody answers for them. Write the last number of each address, the smaller one first and with a space, such as `10 21`.",
-      "hints": ["Take each address of the scan, and look for its line in the IPAM.", "A laptop with a lent address has an explanation. An address that is **free** should be silent.", "One had an owner until June. The other one has no line of its own, so it is in *all the others*."],
-      "solution": "**30 57.** The `.57` was never given to anybody. The `.30` is more interesting: the till went away in June, and today something answers there. Perhaps the till never went away, or perhaps somebody took a free address.\n\n`.112` is in the part that DHCP lends, so the DHCP says which machine it was. And `.34` is the opposite case: it is on the list and it did not answer. It is not a stranger, but **it has not been scanned**. That one goes in the report too." },
+      "hints": ["Take each address of the scan, and look for its line in the IPAM.", "A laptop with a lent address has an explanation. An address that is **free** should be silent.", "One had an owner until March. The other one has no line of its own, so it is in *all the others*."],
+      "solution": "**30 57.** The `.57` was never given to anybody. The `.30` is more interesting: the till went away in March, and today something answers there. Perhaps the till never went away, or perhaps somebody took a free address.\n\n`.112` is in the part that DHCP lends, so the DHCP says which machine it was. And `.34` is the opposite case: it is on the list and it did not answer. It is not a stranger, but **it has not been scanned**. That one goes in the report too." },
     {
       "id": "settings",
       "points": 20,

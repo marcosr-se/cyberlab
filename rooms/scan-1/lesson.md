@@ -167,8 +167,8 @@ IPAM is what should be. The scanner is what is there. When you put one next to t
 |---|---|---|---|
 | `10.20.0.10` | taken | website | Ada |
 | `10.20.0.21` | taken | printer | Nina |
-| `10.20.0.30` | **free** since June | *(it was the old till)* | |
-| `10.20.0.34` | taken | label machine, only used in summer | Tom |
+| `10.20.0.30` | **free** since March | *(it was the old till)* | |
+| `10.20.0.34` | taken | label machine, only used in December | Tom |
 | `10.20.0.100` to `.149` | lent by DHCP | laptops and telephones | whoever has it that day |
 | all the others | free | | |
 
@@ -211,7 +211,7 @@ Its name comes from **SCAP**, the *Security Content Automation Protocol*, of NIS
 | **CVE** | the number of a flaw | `CVE-2024-6387` |
 | **CVSS** | how severe a flaw is | 8.1 |
 | **CPE** | the name of a product, always written in the same way | `cpe:2.3:a:openbsd:openssh:9.2:…` |
-| **XCCDF** | the guide: the list of rules, with their why | *5.1: no windows through SSH* |
+| **XCCDF** | the guide: the list of rules, with their why | *5.1: only root reads the settings of SSH* |
 | **OVAL** | how a machine **checks** a rule: what to look at, and what it should find | *in this file, this line, with this value* |
 
 So XCCDF is the exam paper, and OVAL is how it is corrected.
