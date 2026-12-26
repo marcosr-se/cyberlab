@@ -139,6 +139,42 @@ Why so long before and after? Because nobody pays for *we got in*. They pay for 
 
 [[order]]
 
+## Red, blue and purple
+
+What Vera has asked for is a **penetration test**: *which flaws are there?* Another company may ask Kettle something else: *if a real enemy came, would we notice?* That is a **red team**:
+
+| | Penetration test | Red team |
+|---|---|---|
+| looks for | as many flaws as it can, place by place | **one** aim, such as reaching the invoices |
+| works like | a patient inspector | a real enemy, with the habits of a group that exists |
+| who knows it | the people who look after the shop | the director and one or two more |
+| ends with | a list of flaws | also: what did the defenders see, and when? |
+
+Both need a page with two signatures. And the ones on the other side have a name too:
+
+- **Red** is the **offensive** side. It attacks, with permission.
+- **Blue** is the **defensive** side: it builds, watches and answers. Carla is blue every day. In an exercise she does her normal work: reads the alerts, cuts off a computer, and writes down the hours.
+- **Purple** is not a third group. It is red and blue at the same table: one does a step and says it aloud, the other one looks if an alert has rung, and they repair the rule and repeat it. When a test joins the two sides, the exam calls it **integrated**.
+
+[[teams]]
+
+## A test through the door
+
+A server can also be reached on foot. A **physical** penetration test asks if a stranger could stand in front of it. Our page does not allow it, so it would need another one.
+
+| What the tester tries | What it really tests |
+|---|---|
+| to walk in behind somebody who has a card (**tailgating**) | does anybody ask? |
+| to say *I come to repair the printer* (a false technician) | does the reception call to check it? |
+| the door of the warehouse, a card that a visitor did not give back | the locks, and the list of cards |
+| to look for a network socket in an empty meeting room | could a stranger plug in? |
+
+Nothing is broken, and nobody is pushed. To prove it, a photo or a sticker on the door of the servers is enough.
+
+What makes the difference between a tester and a thief is a paper in the pocket, the **letter of authorization**: who you are, which buildings, which nights, what you may try, the signature, and **two** people who will answer the telephone at that hour. If the building belongs to somebody else, they have to say yes too.
+
+[[guard]]
+
 ## Names that you will hear
 
 Nobody invents this list alone. There are public guides, and a contract often says which one you follow:
@@ -233,7 +269,7 @@ The second look is the best day of all. You repeat your own steps, and they do n
 
 ## What you can do now
 
-You can say what has to be on the page before anybody types a command, and who can sign it. You know the shape of a real job, and what to do when it goes wrong.
+You can say what has to be on the page before anybody types a command, and who can sign it. You know the shape of a real job, and what to do when it goes wrong. You can also tell a penetration test from a red team, and what a tester carries in the pocket.
 
 Keep the page of this room in your notebook, with your five lines. Any small job, even the website of a friend, starts with one like it.
 
