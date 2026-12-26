@@ -92,7 +92,7 @@ Not everything that is dangerous is a program. *It is only a document* is what p
 How do you look at one of these safely?
 
 1. `file` first. An RTF often comes with the name `.doc`, and `file` says *Rich Text Format*.
-2. `strings`, and look for the words of above. If they are not there, it is not a proof: a PDF can have pieces that are compressed, and `strings` does not see inside.
+2. `strings`, and look for the words of the table. If they are not there, it is not a proof: a PDF can have pieces that are compressed, and `strings` does not see inside.
 3. If you have to read it, open it in a separate machine with no way out.
 
 For everybody else: the office programs up to date, and the **Protected View** of Word, which opens what comes from outside only for reading. Do not press *Enable Editing* to see it better. And if nobody in the company uses RTF, the mail can stop it at the door.

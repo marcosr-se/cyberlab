@@ -29,7 +29,7 @@
       "hints": ["Take the texts out of the binary, as in the lesson.", "`strings viewer.bin | less`. The interesting part is at the end.", "`strings viewer.bin | grep Global`"],
       "solution": "`strings viewer.bin | grep Global`. Look at its neighbours too: the name of the program, its server, and a folder from the computer of the person who wrote it." },
     { "id": "paper", "points": 10, "answers": ["BC"], "review": true, "side": "detect",
-      "ask": "Which of those five could do something **only by being opened**, without anybody pressing anything inside? Write their letters together, in alphabetical order.",
+      "ask": "With only what the table shows, which of those five could do something **only by being opened**, without anybody pressing anything inside? Write their letters together, in alphabetical order.",
       "hints": ["A link and an attached file wait for a person.", "In the first table, one word says that something is done when the document opens. Which file has it?", "The other one is not a PDF. Its name says `.doc`, and it carries an object."],
       "solution": "**BC.** They are the first two for the separate machine.\n\nThat does not make the others good. In A you read the address of the link, as you did in **Hook, Line and Sinker**. In E you take out the file that is inside, and begin again with it. And D is only *I have seen nothing*, which is not the same as *there is nothing*.\n\nNor does it make B and C bad: a form that calculates the total also has `/JavaScript`. It says where to look first." },
     { "id": "yara", "points": 30, "review": true, "side": "detect", "check": { "where": "target", "script": "check-yara.sh", "user": "root" },
