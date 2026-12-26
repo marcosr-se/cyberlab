@@ -33,18 +33,21 @@ stories = {
 order = list(stories); R.shuffle(order)
 for i, k in enumerate(order, 1): save(f"messages/{i}.txt", [stories[k]])
 
-# The help desk: what eight programs do, without saying what they are
+# The help desk: what eleven programs do, without saying what they are
 desk = {
  "worm": "On Monday it was on one computer. On Tuesday, on thirty-one. Nobody opened anything: it goes from one to the next by itself.",
  "trojan": "They downloaded a free program that turns photos into PDF. It does it very well. It also lets somebody in from outside, and its page did not say so.",
  "ransomware": "The documents do not open, and a note asks for money. A company of the same street paid, and the key that they received worked.",
  "wiper": "The documents do not open, and a note asks for money. But the program filled them with random bytes and kept no key. Nobody can give them back, not even its author.",
- "spyware": "Nothing is broken. Every key that they press, and a picture of the screen every minute, leave for an address outside.",
+ "virus": "It came inside a game that a friend gave them. Now every program that they open is a little bigger, with the same piece inside. The computers that did not get a file from them are clean.",
+ "spyware": "Nothing is broken. A picture of the screen every minute, the list of contacts and the places where the laptop has been leave for an address outside.",
+ "keylogger": "Nothing is broken. There is a small hidden file that grows when they type, and only then. In it are their passwords, letter by letter.",
+ "adware": "Since they added a free toolbar, windows with offers open on every page, and the browser starts on a shop that they do not know. No data goes out.",
  "rootkit": "The computer says that it has no strange program and no open port. From another computer, the port is there. It answers with lies about itself.",
  "bot": "It is a little slow, and nothing else. Together with ten thousand more, it is sending visits to a website until it falls down.",
  "bomb": "Three months after a colleague left, on the first day of the month, the program of the salaries deleted its own data. The lines had been in the code for a year.",
 }
-letters = list("ABCDEFGH"); R.shuffle(letters); of = dict(zip(desk, letters))
+letters = list("ABCDEFGHIJK"); R.shuffle(letters); of = dict(zip(desk, letters))
 save("desk.txt", [f"{l}. {t}\n" for l, t in sorted((of[k], t) for k, t in desk.items())])
 
 # The seven phases of the attack on the company Glow, out of order
@@ -83,5 +86,7 @@ ask(victim, f"invoice-{hit}.example", R.randint(12, 20)); ask(other, f"invoice-{
 save("dns.log", [f"{t:%Y-%m-%dT%H:%M:%SZ} {pc} {n}" for t, pc, n in sorted(log)])
 
 print(f"door={door}\nhonest={order.index('honest') + 1}\nmoney={order.index('money') + 1}")
-print("families=" + "".join(of[k] for k in ("worm", "trojan", "rootkit", "wiper")))
+print("families=" + "".join(of[k] for k in ("virus", "worm", "trojan", "rootkit", "wiper")))
+print("quiet=" + "".join(of[k] for k in ("spyware", "keylogger", "adware", "bomb")))
+print("tricks=" + "".join(str(order.index(k) + 1) for k in ("sms", "call", "qr", "tired", "usb")))
 print("chain=" + "".join(letters)); print(f"victim={victim}\nfresh=invoice-{fresh}.example")

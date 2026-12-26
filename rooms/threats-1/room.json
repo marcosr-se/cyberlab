@@ -12,11 +12,22 @@
     ]
   },
   "terminals": [
-    {"label":"student@target","container":"target","user":"student","side":"detect"}
+    {
+      "label": "student@target",
+      "container": "target",
+      "user": "student",
+      "side": "detect"
+    }
   ],
   "commands": [
-    ["cut -c1-110 FILE","keeps only the first 110 characters of each line"],
-    ["grep -F -w -f LIST FILE","looks for all the words of a list, as they are, and whole"]
+    [
+      "cut -c1-110 FILE",
+      "keeps only the first 110 characters of each line"
+    ],
+    [
+      "grep -F -w -f LIST FILE",
+      "looks for all the words of a list, as they are, and whole"
+    ]
   ],
   "tasks": [
     {
@@ -32,6 +43,22 @@
         "`grep ',small,' sector.csv | cut -d, -f4 | sort | uniq -c | sort -nr`. The first line."
       ],
       "solution": "`grep ',small,' sector.csv | cut -d, -f4 | sort | uniq -c | sort -nr`\n\nFor everybody together it is `phishing`, because the large companies fill the list. For yours it is another one. If you had read only the total, you would have spent the money of the year on the wrong door."
+    },
+    {
+      "id": "motive",
+      "points": 15,
+      "side": "learn",
+      "review": true,
+      "answers": [
+        "GBDEFC"
+      ],
+      "ask": "What does each one want? The motives are: **A** curiosity · **B** espionage · **C** ethical · **D** extortion · **E** influence · **F** intellectual property · **G** notoriety · **H** revenge. Write six letters together, from the case 1 to the case 6. Two are left over.",
+      "hints": [
+        "Do not ask how they came in. Ask what they did after it.",
+        "In 1, somebody wants to be seen. In 2, somebody wants the opposite. In 3 there is a threat.",
+        "In 4 they want to change what people think, in 5 they want your design, and in 6 they want you to repair it."
+      ],
+      "solution": "`GBDEFC`\n\nCompare 2 and 5. In both of them somebody reads in silence. In 2 they want to **know** what a ministry does. In 5 they want to **make** what you invented.\n\nAnd 6 can be a good person who did not have permission. Say thank you, repair it, and ask Vera how the shop wants to receive the next warning."
     },
     {
       "id": "honest",
@@ -61,18 +88,62 @@
       "solution": "The one of the supplier of glass, a **business email compromise**. Somebody is inside the real mailbox of Vera. They have read the conversation, and have waited for the day of the invoice.\n\nThere is nothing technical to find in it. What stops it is a rule of the office: *a new account is always confirmed by telephone, with the number that we already had*. Look at the last line of the email: it asks Omar not to do exactly that."
     },
     {
+      "id": "tricks",
+      "points": 15,
+      "key": "tricks",
+      "side": "detect",
+      "review": true,
+      "ask": "Put the names to the other ones. Write five numbers together, in this order: **smishing**, **vishing**, **quishing**, **MFA fatigue**, **baiting**.",
+      "hints": [
+        "The name comes from the way in which it arrives. Take the table, and read the first line of each message.",
+        "Smishing comes by text message, vishing by voice, and quishing with a square. In one of the eight, somebody has to say yes again and again.",
+        "The parcel, the bank that telephones, the parking meter, the phone on Sunday, and the USB stick."
+      ],
+      "solution": "The parcel is *smishing*, the call of the bank is *vishing*, the sticker is *quishing*, the fourteen questions are *MFA fatigue*, and the USB stick is *baiting*. The person with two coffees is *tailgating*, and the invoice is *BEC*.\n\nThe bank, the help desk, the person at the door: in all of them there is *impersonation*. One case can have two names."
+    },
+    {
+      "id": "voice",
+      "points": 15,
+      "side": "learn",
+      "review": true,
+      "answers": [
+        "DEACB"
+      ],
+      "ask": "Give each case of Tom its answer. Write five letters together, from the case 1 to the case 5.",
+      "hints": [
+        "First ask of each one: is this person real, and should they be here today?",
+        "Only one of the five is a normal visit. And only one had a good reason to be here, until Friday.",
+        "1 is about a badge that should be closed, 2 is a call with a face, and 3 is a man that nobody is waiting for."
+      ],
+      "solution": "`DEACB`\n\nIn four of them, the answer is the same idea: **you** choose the way to check, and not the person who asks.\n\nThe first one is different, because nobody lied. The painters were good, and the badge had no last day. A door like that stays open for years."
+    },
+    {
       "id": "families",
       "points": 15,
       "key": "families",
       "side": "detect",
       "review": true,
-      "ask": "Write four letters together, in this order: the **worm**, the **trojan**, the **rootkit** and the **wiper**.",
+      "ask": "Write five letters together, in this order: the **virus**, the **worm**, the **trojan**, the **rootkit** and the **wiper**.",
       "hints": [
         "Do not look for the names, because they are not there. Look for what each one does.",
-        "The worm travels alone. The trojan does something useful too. The rootkit makes the computer lie.",
+        "The virus needs a file that somebody passes on, and the worm travels alone. The trojan does something useful too. The rootkit makes the computer lie.",
         "Two cases ask for money. In one of them the key worked. The wiper is the other one."
       ],
-      "solution": "The one that goes from one computer to the next by itself, the one that turns photos into PDF, the one that lies about itself, and the one that kept no key.\n\nBetween the ransomware and the wiper there is one question, and it is worth a lot of money: *does the key exist?* For whoever pays, the note is the same."
+      "solution": "The one that came inside a game and sticks to every program, the one that goes from one computer to the next by itself, the one that turns photos into PDF, the one that lies about itself, and the one that kept no key.\n\nVirus or worm? Ask *does it need a person?* With a worm you pull out the cable first. With a virus you look for who else has received the file.\n\nBetween the ransomware and the wiper there is one question, and it is worth a lot of money: *does the key exist?* For whoever pays, the note is the same."
+    },
+    {
+      "id": "quiet",
+      "points": 15,
+      "key": "quiet",
+      "side": "detect",
+      "review": true,
+      "ask": "Now the ones that do not break anything at first. Write four letters together, in this order: the **spyware**, the **keylogger**, the **adware** and the **logic bomb**.",
+      "hints": [
+        "Look at the third column of the table: what does somebody notice?",
+        "Two of them watch. One takes many things, and the other one only takes what is typed.",
+        "The adware shows offers. The logic bomb waited until a colleague had left."
+      ],
+      "solution": "The one that takes pictures of the screen, the one with the file that grows when they type, the one of the toolbar, and the one of the salaries.\n\nA keylogger is a kind of spyware. If the case says *keys*, use the exact name, because it tells you what to do: **every password typed on that computer has to be changed**, and from another computer.\n\nThe logic bomb was in the code for a year. An antivirus does not see it. A colleague who reads the code before it is used does."
     },
     {
       "id": "chain",

@@ -4,7 +4,11 @@ of() { grep -l "$1" messages/*.txt | sed 's/.*\///; s/\.txt//'; }
 echo "honest=$(of 'You do not have to do anything')"
 echo "money=$(of 'We$')"
 note() { grep "$1" desk.txt | cut -d. -f1; }
-echo "families=$(note 'by itself')$(note 'free program')$(note 'lies about')$(note 'random bytes')"
+echo "families=$(note 'every program')$(note 'by itself')$(note 'free program')$(note 'lies about')$(note 'random bytes')"
+echo "quiet=$(note 'list of contacts')$(note 'letter by letter')$(note toolbar)$(note 'colleague left')"
+echo "tricks=$(of '^A text message')$(of '^A telephone call')$(of '^A sticker')$(of 'Fourteen times')$(of 'USB stick')"
+echo "motive=GBDEFC"
+echo "voice=DEACB"
 step() { grep "$1" glow.txt | cut -d. -f1; }
 echo "chain=$(step 'who pays')$(step 'prepare')$(step 'arrives')$(step 'says yes')$(step 'copies itself')$(step 'Every five')$(step 'takes a copy')"
 echo "break=6"
