@@ -74,6 +74,41 @@ There is noise too: bytes that look like letters by chance. With `-n 14`, `strin
 
 [[mutex]]
 
+## Papers that do things
+
+Not everything that is dangerous is a program. *It is only a document* is what people say just before.
+
+**A PDF** can carry more than pages. Inside, each thing has a word that starts with `/`:
+
+| Word | What it is |
+|---|---|
+| `/URI` | a link. Something happens only if you press it |
+| `/EmbeddedFile` | another file, inside this one |
+| `/JavaScript` | a small program |
+| `/OpenAction` | something that is done **when the document opens** |
+
+**RTF** (*Rich Text Format*) is an old kind of document that Word opens. It cannot have **macros**, the small programs of Word that ask you before they run, and so people trust it. But it can carry an **object**: a piece of another program, that Word loads to show the page. If that piece has a flaw, opening the document is enough, and nobody asks you anything. In the text of the file you see it as `\object` and `\objdata`.
+
+How do you look at one of these safely?
+
+1. `file` first. An RTF often comes with the name `.doc`, and `file` says *Rich Text Format*.
+2. `strings`, and look for the words of above. If they are not there, it is not a proof: a PDF can have pieces that are compressed, and `strings` does not see inside.
+3. If you have to read it, open it in a separate machine with no way out.
+
+For everybody else: the office programs up to date, and the **Protected View** of Word, which opens what comes from outside only for reading. Do not press *Enable Editing* to see it better. And if nobody in the company uses RTF, the mail can stop it at the door.
+
+This is what `strings` has found in five documents of this morning:
+
+| | File | Words inside |
+|---|---|---|
+| **A** | `catalogue.pdf` | `/URI` |
+| **B** | `offer.pdf` | `/OpenAction` `/JavaScript` |
+| **C** | `order.doc`, and `file` says *Rich Text Format* | `\object` `\objdata` |
+| **D** | `minutes.pdf` | none of them |
+| **E** | `contract.pdf` | `/EmbeddedFile` |
+
+[[paper]]
+
 ## A mark for the family
 
 Authors change small things in each copy, so the hash is different every time. But they do not write everything again. What stays the same is what identifies the **family**.
@@ -109,7 +144,7 @@ Sometimes you have to see the program moving. Think about the table at the begin
 
 ## What you can do now
 
-You can take a suspicious file, find out who it talks to, undo simple tricks, and write a rule that finds its brothers on all the computers.
+You can take a suspicious file, find out who it talks to, undo simple tricks, look inside a document without opening it, and write a rule that finds its brothers on all the computers.
 
 Reading compiled programs in depth, with tools such as **Ghidra**, is a profession in itself. This room is its first step.
 
