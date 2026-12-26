@@ -175,6 +175,21 @@
    "points": 10,
    "ask": "Vera closes the report, and asks: *so, when Bruno repairs these three, are we safe?* What do you answer? Three or four sentences, without technical words.",
    "model": "For example:\n\n> *You will be much better than last week: the three things that we know will be closed, and we will come back to check them. But I cannot tell you that there is nothing else. We looked at the shop for five nights, with two accounts, and we did not look at the mail or at the payments. What I can tell you is what we tried, and it is written there. The next good moment to look again is when you change something important.*\n\nA good answer says what is **better**, what you **did not look at**, and **when to look again**.\n\n*Yes* is false, and one day somebody will remember it. And *nobody is ever safe* is true, but it does not help anybody: Vera has asked you because she has to decide something."
+  },
+  {
+   "id": "triage",
+   "points": 15,
+   "review": true,
+   "answers": [
+    "N2P13"
+   ],
+   "ask": "Decide what is done with each finding of that table, from **A** to **E**: `1` today · `2` this month · `3` with the next version · `P` pass it to its owner · `N` nothing to repair, and write down why.\n\nWrite the five signs together, in the order of the table.",
+   "hints": [
+    "Do not begin with the word of the report. Begin with the second column: is it real here, and is it ours?",
+    "One of the two *High* is not ours. The *Critical* one is already repaired, although the number of its version looks old.",
+    "Three are left. One can be done by anybody without an account, and gives data of people. Another one costs money little by little. The last one does no harm alone."
+   ],
+   "solution": "**N2P13.**\n\n- **D** is first, although it is not the highest word of the report. If it cannot be repaired this afternoon, that page is switched off meanwhile. And somebody has to look in the logs if it was used: then it is not only a finding, it is an incident.\n- **B** goes this month: it needs an account, and it only costs a little money each time.\n- **C** is not yours to repair, but it is yours to **tell**. Write to MailBoat, and note the date and the answer.\n- **E** goes with the next version.\n- **A** is a **false positive**. Write the reason, because the scanner will say it again next month.\n\nWhoever sorts the report by its words begins with A, and loses the morning in which the addresses of the customers are open."
   }
  ]
 }

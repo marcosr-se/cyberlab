@@ -284,9 +284,38 @@ There is a question that directors always ask at the end. There is no perfect an
 
 [[safe]]
 
+## When you receive one
+
+Next year another company tests the shop, and this time you work at Lantern. The report arrives on a Monday. It has five findings, and Bruno has two free days. A **review** of a report is not to read it. It is to decide.
+
+First, look at the report itself. What was in the page, and what did nobody look at? Which findings are proven, and which ones only come from a scanner? Can you repeat the steps?
+
+Then, for each finding, four questions:
+
+| Ask | It goes up if… |
+|---|---|
+| Is it real **here**? | you have repeated it |
+| Who can do it? | anybody, from home, without an account |
+| What is lost? | it is what the shop lives on, or data of people |
+| Whose is it? | it is ours. If not, we tell the owner |
+
+You have done it already with one flaw, in **From CVE to Decision**. The number of the report only says where to begin looking. This is what you have found out this morning:
+
+| | The report says | You have checked |
+|---|---|---|
+| **A** | *Critical*: a library of the shop is old | only its version was read. Debian has already put the repair in ours |
+| **B** | *Medium*: a voucher can be used twice | true, with an account. 20 euros each time, and it is one line of code |
+| **C** | *High*: the program of the mail is old | the mail belongs to MailBoat |
+| **D** | *High*: a page gives the addresses of the customers | true, from home and without an account |
+| **E** | *Low*: an error shows the names of the classes | true, and nothing can be done with it alone |
+
+[[triage]]
+
+At the end, each line has a **person**, a **date** and a **second look**. If somebody decides not to repair one, that is written too, with a signature: it is a risk that the company accepts, and not something that was forgotten.
+
 ## What you can do now
 
-You can turn a messy folder of notes into a report that two very different people can use. You can defend a severity with a sentence, and you know what must stay out.
+You can turn a messy folder of notes into a report that two very different people can use. You can defend a severity with a sentence, and you know what must stay out. And when you receive one, you can decide what is done first.
 
 Keep this report. Without the names, it is one of the best pages that you can show when you look for a job: many people can attack, and few can explain it.
 
