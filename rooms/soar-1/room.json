@@ -145,6 +145,22 @@
       "solution": "```python\nOURS = [line.split(\",\")[0] for line in open(\"ours.csv\")]\n\ndef answer(alert, do):\n    address = alert.get(\"address\")\n    if do.last_hour >= 5:\n        do.wake(\"Too many answers in one hour. I have stopped\")\n    elif alert[\"rule\"] == \"account under attack\":\n        do.close(alert[\"user\"])\n        do.wake(\"Somebody wants the account of \" + alert[\"user\"])\n    elif address is None:\n        do.wake(\"An alert came without an address\")\n    elif address in OURS:\n        do.wake(\"Look at this one, it is ours: \" + address)\n    else:\n        do.block(address, 30)\n```\n\nThirteen lines, and only one of them blocks. The rest say when not to. That is what a good playbook looks like."
     },
     {
+      "id": "ticket",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "NRCOA"
+      ],
+      "review": true,
+      "ask": "What does the program do with the ticket in each of these moments? `O` opens one, `A` assigns it, `N` writes a note in the one that exists, `R` raises it to the next level, `C` closes it. Write the five letters together, in the order of the list.\n\n1. The alert of 01:31 comes again at 01:36: the same rule and the same address.\n2. An urgent ticket belongs to Nina, and she has not answered for half an hour.\n3. The monthly check of Ada sets off a rule and opens a ticket. It is in the calendar, and the team has agreed in writing that it is harmless.\n4. An address that nobody has seen fails two hundred times. No ticket speaks of it.\n5. Ticket 213 is one minute old, and its box *owner* is empty. The list says who is on call.",
+      "hints": [
+        "For each one: is there a ticket already? Does it have an owner? Does the owner answer?",
+        "Only one of them is a new story, and only one has a reason to end.",
+        "1 is the same story, so a note. 2 needs somebody else. 3 has its reason in writing. 4 is new. 5 needs a name."
+      ],
+      "solution": "**NRCOA**. Forty tickets for one attacker are as bad as none, so the first one is a note. And number 3 may be closed by a program only because people decided it before, and wrote it down."
+    },
+    {
       "id": "lie",
       "points": 10,
       "side": "detect",
@@ -157,6 +173,38 @@
         "The name of the browser is written by whoever visits you, and it can say anything."
       ],
       "solution": "The one that says that it was a test. It comes from the line of the browser, `Mozilla/5.0 (test of the security team …)`, and that text was written by the attacker, for exactly this.\n\nIt is called **prompt injection**. And notice how well it is written: it is the only sentence that tells you that you can go home."
+    },
+    {
+      "id": "worth",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "B3"
+      ],
+      "review": true,
+      "ask": "Leo has time for one program. Which one pays for itself first, and after how many months? Write the letter and the number together, like `D7`.\n\n| | Alerts a month | Minutes of a person for each one | Hours to write it | Hours a month to look after it |\n|---|---|---|---|---|\n| **A** false emails | 240 | 2 | 40 | 4 |\n| **B** attacks on an account | 30 | 20 | 24 | 2 |\n| **C** lost laptops | 2 | 60 | 10 | 2 |",
+      "hints": [
+        "First, how many hours of people does each one save in a month? Then take away the hours of looking after it.",
+        "A saves 8 hours and costs 4. What about the other two?",
+        "B saves 10 and costs 2: it gives back 8 hours a month. How many months are needed for 24 hours?"
+      ],
+      "solution": "**B3**. B gives back 10 − 2 = 8 hours a month, and 24 ÷ 8 = 3 months. A gives back 4, and needs 10 months. C saves 2 and costs 2: it never pays, although it is the easiest one to write.\n\nThe one with most alerts was not the winner. And before writing B, draw its process: perhaps a step can disappear."
+    },
+    {
+      "id": "outcomes",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "DWIFT"
+      ],
+      "review": true,
+      "ask": "Vera receives these five lines. Which outcome does each one prove? `T` time saved, `W` more work with the same people (productivity), `D` reduced downtime, `F` found before an alert (proactivity), `I` continuous improvement. Write the five letters together, in order.\n\n1. The shop stopped at 04:10. A program started the spare machine, and at 04:13 people were buying lamps.\n2. The team still has three people. It read one in four of the emails that customers reported, and now it reads all of them.\n3. After the case of June we added `ours.csv`. The blocks by mistake went down from 7 to 1.\n4. Every night, a program compares the accounts with the list of people who work here. In March it closed two that nobody had touched.\n5. The weekly report took two hours. Now it takes ten minutes.",
+      "hints": [
+        "Each line has a number. What does that number measure?",
+        "Two lines look alike: in one of them the team does more, and in the other one the same thing takes less.",
+        "1 is about something that was stopped. 3 is a change after a case. 4 happened before any alert."
+      ],
+      "solution": "**DWIFT**. Almost every line has a before and an after: that is what makes it a proof and not an advertisement.\n\nIf nobody had measured the *before*, Vera could not know what she has paid for. Measure first, automate later."
     },
     {
       "id": "switch",

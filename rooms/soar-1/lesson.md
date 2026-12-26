@@ -28,7 +28,15 @@ Be careful with averages. One case of four days in the middle of twenty of ten m
 
 ## What may a machine do alone?
 
-A person takes hours because they sleep, not because it is difficult. The first steps are always the same ones. A list of steps for a kind of alert is called a **playbook**, and a program that follows it is called **SOAR** (*Security Orchestration, Automation and Response*). It can be a big product, or thirty lines of Python.
+A person takes hours because they sleep, not because it is difficult. The first steps are always the same ones, so somebody writes them down. There are three kinds of paper, and people mix them up:
+
+| | What it says | At Lantern |
+|---|---|---|
+| **playbook** | the plan for one kind of incident: who does what, in which order, and when to call | *Somebody attacks an account* |
+| **runbook** | the exact technical steps of **one** task of that plan, for a person or for a program | *Close the sessions of a user*: three commands |
+| **SOP** (*standard operating procedure*) | how a normal job is always done, with or without an incident | *Prepare a new laptop* |
+
+A program that follows the playbook alone is called **SOAR** (*Security Orchestration, Automation and Response*). It can be a big product, or thirty lines of Python.
 
 ```
   alert ──► look things up ──► decide ──► act ──► write it down
@@ -166,9 +174,41 @@ replay -s
 
 (In a real house there is also something outside that watches the program: every morning it sends *I am alive*. If one day it does not arrive, somebody looks.)
 
+## The ticket opens by itself
+
+Your program blocks and calls. On Monday, who remembers what it did on Saturday? Each story needs a **ticket**: a page with a number, an owner, a state, and what was done. To look after that page until the end is called **ticket management**, and a program never forgets it:
+
+```
+  OPEN ─────► ASSIGN ─────► RAISE ─────────► CLOSE
+  a new       an owner,     nobody answers,  with a reason that
+  story       with a name   or it is worse   a person has agreed
+     └─► the same story again? a NOTE in the same ticket, and not a new one
+```
+
+For that, your program has to talk to the firewall, to the tickets and to the telephone. Each of those wires is an **integration**, and there are three kinds:
+
+| | Who speaks first | Example |
+|---|---|---|
+| **API** | your program asks, and the other one answers | *Open a ticket.* *It is number 212* |
+| **webhook** | the other program calls you when something happens | the bank: *this order is paid* |
+| **connector** | it does not matter: somebody has already written the piece that joins two products | you only fill in an address and a key |
+
+A wire can break without a noise. The firewall gets a new version, and it writes `src_ip` where it wrote `address`. Your program finds `None`, and stops blocking. So keep a list of the wires of each playbook, and send a false alert through them after each change.
+
+[[ticket]]
+
 ## And with artificial intelligence?
 
 Many teams use a model that reads the alert and writes a summary. It is good at what tires people: reading a hundred lines, putting them in order, writing a first version. A machine that reads fast is not a machine that is right.
+
+It can also look at the past, in two ways:
+
+| | It asks | Example |
+|---|---|---|
+| **Predictive analysis** | what will probably happen? | *The disk of the shop fills 2 % more each week. In five weeks it is full* |
+| **AI-augmented baseline** | what is normal here, and has it changed? | It learns how much each computer sends, and proposes: *warn me above 40 MB* |
+
+A **baseline** is the picture of a normal day. A prediction is not a proof: it tells you where to look first, and nobody is blocked for it. And if a thief was inside during the month of learning, the thief is now *normal*. So the machine proposes the new limit, and a person approves it.
 
 There is one danger that belongs only to these programs. Part of what is in a record **was written by the attacker**: the name of their browser, the subject of an email, the name of a file. For a person it is a piece of data. For a model it is one more sentence, and it can believe it, or obey it.
 
@@ -183,6 +223,45 @@ cat summary.txt
 
 So the same limits hold. It may read, summarise and propose. For each sentence, it says from which line it comes. And what cannot be undone still needs the yes of a person who has looked at the records, and not only at the summary.
 
+## Is it worth it?
+
+Leo now wants a program for everything. First, a sheet of paper: draw the work as it is done today, and take away what nobody needs. That is **process engineering**:
+
+```
+  today    alert ► email to Nina ► she copies it ► Ada says yes (always) ► block
+  better   alert ► is it ours? ► block for 30 minutes ► note
+```
+
+If you automate a bad process, you have a bad process that is faster. Then, look at the price:
+
+| Ask about | Because |
+|---|---|
+| **cost** | a product has a licence each year, and somebody has to learn it. Your own one costs the hours of Leo. Both need maintenance |
+| **complexity** | ten programs and twelve wires: who understands them at four in the morning? |
+| **technical debt** | the shortcut of today, such as an address written inside the program, is work for somebody tomorrow |
+| **single point of failure** | if everything goes through it and it stops, everything stops. You have seen that Friday |
+| **who maintains it** | one day, Leo will work somewhere else |
+
+And do the sum. Ninety alerts a month, four minutes each: 6 hours. Looking after the program takes 1, so it gives back 5 each month. If it takes 20 hours to write, it has paid for itself after **4 months**. With two alerts a month it never would: there, a runbook on paper is enough.
+
+[[worth]]
+
+## What did we get?
+
+In a year, Vera will ask. *It is faster* is not an answer. Decide the **intended outcomes** before you begin, and write the number of today next to each one:
+
+| Outcome | It means | Before → after |
+|---|---|---|
+| **time saved** | the same job, in less time | the first answer: 4 hours → 1 minute |
+| **productivity** | **more** work, with the same people | 40 cases a week → 60 |
+| **reduced downtime** | what falls gets up sooner: a program starts it again, or starts the spare one | the shop is closed: 45 minutes → 3 |
+| **proactivity** | you find it before anybody uses it, and before any alert | accounts without a second step, found at night: 0 → 4 |
+| **continuous improvement** | after each case, you change the playbook and measure again | customers blocked by mistake: 7 a month → 2 |
+
+The first two are not the same. If Nina finishes at four and nothing else gets done, you have saved time, and that is all.
+
+[[outcomes]]
+
 ## Would you switch it on?
 
 You have two programs, and one week that has already passed. Nobody switches on a thing like this on a Monday and goes home. The usual road has three steps:
@@ -195,6 +274,6 @@ You have two programs, and one week that has already passed. Nobody switches on 
 
 ## What you can do now
 
-You can measure how long an answer takes, decide what a machine may do alone, and write a playbook that does not become a weapon. Each limit came from a real mistake: ours, for ever, on purpose, too many, and silence.
+You can measure how long an answer takes, decide what a machine may do alone, write a playbook that does not become a weapon, and say if it is worth its price. Each limit came from a real mistake: ours, for ever, on purpose, too many, and silence.
 
 Write your five lines in the notebook. Until now, all the machines were in their place, inside the company. The next one has been left on the back seat of a taxi: **The Laptop in the Taxi**.
