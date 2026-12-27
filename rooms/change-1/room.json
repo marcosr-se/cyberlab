@@ -160,7 +160,7 @@
         "where": "target",
         "script": "check-papers.sh"
       },
-      "ask": "Put the papers of the folder `papers` right, with a higher number of version in each one that you change. Then fill in `closing.txt` with what `morning.log` says.",
+      "ask": "Put the papers of the folder `papers` right, with a higher version number in each one that you change. Then fill in `closing.txt` with what `morning.log` says.",
       "hints": [
         "Look for the old address, the one of `request.txt`, in `papers/*`. One of the files that you find is not corrected: it is history.",
         "The drawing writes only the end of the address, after a point. That is why `grep` does not find it. Change that number, and the version, from 7 to 8.",

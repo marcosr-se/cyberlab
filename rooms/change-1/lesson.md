@@ -1,6 +1,6 @@
 ## Three hours without lamps
 
-Last March Leo moved the machine of the orders one Friday at six. It was five minutes. The website came back, so he went home. On Monday the labels did not print for three hours, and the van left empty.
+Last March Leo put a new version of the orders program, one Friday at six. It was five minutes. The website came back, so he went home. On Monday the labels did not print for three hours, and the van left empty.
 
 There was no attacker. Leo had done his part well. What was missing was everything **around** it. In **The Paper That Works** you met the six questions. Here you go with one change, the number 118, from the first word to the last paper.
 
@@ -110,7 +110,7 @@ And the notice, `notice.txt`. It says when, until when, what stops, and whom to 
 
 Tell the ones who are touched, all of them, and only them. Whoever receives forty notices a month does not read the one that matters.
 
-Open the files with `nano request.txt` and `nano notice.txt`. Write names and hours after the two points (`:`), as they are in the tables. Do not forget to add to `it touches` the one that you have found.
+Open the files with `nano request.txt` and `nano notice.txt`. Write names and hours after the colon (`:`), as they are in the tables. Do not forget to add to `it touches` the one that you have found.
 
 [[request]]
 
@@ -140,7 +140,7 @@ In the last trial, the firewall wrote what it did not let through:
 cat denied.log
 ```
 
-Be careful. In that log there is something that you need, and there are also things that are **well** denied. The question for each line is: *did this already work with the old machine?*
+Be careful. That log has something that you need, and also things that were **right** to deny. The question for each line is: *did this already work with the old machine?*
 
 [[allow]]
 
@@ -178,7 +178,7 @@ Write `order.txt` with `nano`, one name in each line.
 
 ## The program from 2009
 
-The program of the labels is a **legacy application**: it is still needed, and nobody repairs it any more. Its company closed in 2016. It only speaks an old encryption, TLS 1.0, and the new machine refuses it, and does well.
+The program of the labels is a **legacy application**: it is still needed, and nobody repairs it any more. Its company closed in 2016. It only speaks an old encryption, TLS 1.0, and the new machine refuses it, and it is right.
 
 There are two bad ways out. One is to switch the old encryption on for everybody. The other one is to leave the disk to die, because *we do not touch that*. The good one has four words:
 
@@ -212,7 +212,7 @@ At that minute nobody argues. *I almost have it* is what everybody says at that 
 
 ## The drawing lies since this morning
 
-It went well, with a fright:
+It went well, but not without a scare:
 
 ```run
 cat morning.log
@@ -241,7 +241,7 @@ ls papers
 cat papers/drawing.txt
 ```
 
-Each paper has a number of version, and this is **version control**: when you change a paper, its number goes up. If not, there are two different drawings with a 7, and each person trusts theirs.
+Each paper has a version number, and this is **version control**: when you change a paper, its number goes up. If not, there are two different drawings with a 7, and each person trusts theirs.
 
 At last, the ticket is closed. `closing.txt` says how it ended (`done`, or `went back`), the **real** times, what was different from the plan, and what is left. The next person will plan with your real numbers. Correct the papers, and then fill in the closing.
 
