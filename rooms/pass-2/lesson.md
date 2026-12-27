@@ -87,11 +87,11 @@ A code that works only once is an **OTP** (*one-time password*). There are two f
 | **TOTP** (*time-based*) | the hour | after some seconds | one of the two clocks is wrong |
 | **HOTP** (*counter*) | how many times the button has been pressed | when it is used, or when a later one is used | somebody plays with the button, and the two counts are not equal any more |
 
-The phone of Mia is TOTP. HOTP lives in some small objects with a button. The code that an SMS brings is an OTP too, but there is no sum: the shop invents a number and sends it.
+The app of a telephone is almost always TOTP. HOTP lives in some small objects with a button. The code that an SMS brings is an OTP too, but there is no sum: the shop invents a number and sends it.
 
 [[otp]]
 
-Mia has it. In this lab, her telephone is a command:
+In this shop, Mia has a second step, with TOTP. In this lab, her telephone is a command:
 
 ```run
 phone mia
