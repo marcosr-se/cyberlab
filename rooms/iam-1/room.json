@@ -72,7 +72,7 @@
         "CADEBF"
       ],
       "review": true,
-      "ask": "`A` DAC, `B` MAC, `C` RBAC, `D` ABAC, `E` rule-based, `F` time-of-day. Write the six letters together, in the order of the sentences.\n\n1. The nurses of a ward see the patients of that ward, whoever they are.\n2. I share my photo with my sister, because it is mine.\n3. A payment is made only by somebody of accounts, from a computer of the company, before six, and up to 1,000 euros.\n4. The door to the internet closes the web pages of games. For the director too.\n5. A document says *secret*. Not even its author can show it to somebody who does not have that level.\n6. The card of the night guard opens from 22:00 to 6:00. At noon, the same card opens nothing.",
+      "ask": "`A` DAC, `B` MAC, `C` RBAC, `D` ABAC, `E` rule-based, `F` time-of-day. Write the six letters together, in the order of the sentences.\n\n1. The nurses of a ward see the patients of that ward. A new nurse sees them from the first day.\n2. I share my photo with my sister, because it is mine.\n3. A payment is made only by somebody of accounts, from a computer of the company, before six, and up to 1,000 euros.\n4. The door to the internet closes the web pages of games. For the director too.\n5. A document says *secret*. Not even its author can show it to somebody who does not have that level.\n6. The card of the night guard opens from 22:00 to 6:00. At noon, the same card opens nothing.",
       "hints": [
         "In which one is it the owner who decides? And in which one is it only the clock?",
         "Two sentences mention an hour. In one of them the hour is alone, and in the other it is one of four facts.",
