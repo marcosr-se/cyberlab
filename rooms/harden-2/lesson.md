@@ -174,7 +174,7 @@ profile-try
 
 [[profile]]
 
-## The other fence: labels
+## The other fence: SELinux
 
 The website of Lantern lives on a Red Hat, with **SELinux** (*Security-Enhanced Linux*). Tom wrote a page in his home and moved it with `mv` to the folder of the website. The permissions are `rw-r--r--`: everybody can read it. And the website says *forbidden*.
 
@@ -200,8 +200,8 @@ Read it as a sentence: *a web server wanted to **read** a **file of a home**, an
 | What people do | What happens |
 |---|---|
 | `chmod 777 prices.html` | nothing. The permissions were never the problem |
-| `setenforce 0` | the page works, because the **whole machine** is now in permissive mode. It stays like that for five years: the fence only takes notes |
-| `restorecon -v prices.html` | it gives the file the label of the folder where it is now. **This is the repair** |
+| `setenforce 0` | the page works, because the **whole machine** is now in permissive mode: the fence only takes notes. A restart ends it, unless somebody also writes it in `/etc/selinux/config`. Then it stays like that for years |
+| `restorecon -v prices.html` | it gives the file the label that belongs to the place where it is now. **This is the repair** |
 
 Two lines more, from two other machines of Lantern:
 
