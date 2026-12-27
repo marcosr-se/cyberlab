@@ -44,7 +44,7 @@ tk = list(T); R.shuffle(tk)
 for n, k in enumerate(tk, 1): save(f"tests/{n}.txt", [f"TRIAL {n} OF THE CHANGE 118"] + T[k])
 
 save("request.txt", ["CHANGE 118", "", "what:          move orders-db to a new machine", f"address:       from {old} to {new}", "version:       orders 4.7", "why:           the disk of the old machine gives errors, and its Linux gets no more repairs", "who asks:      leo", "who does it:   ada",
- f"way back:      the old machine stays switched on, and nobody touches it. {back} minutes", f"it touches:    shop, labels, panel, {known}", "", "# still empty. Write after the two points", "who says yes:", "who is told:", "downtime:", "window:", "test results:"])
+ f"way back:      the old machine stays switched on, and nobody touches it. {back} minutes", f"it touches:    shop, labels, panel, {known}", "", "# still empty. Write after the colon", "who says yes:", "who is told:", "downtime:", "window:", "test results:"])
 save("notice.txt", ["The shop of Lantern will be closed for some minutes: we change the machine of the orders.", "Orders that are already paid are safe. If something fails, call Ada: 555 0100.", "", "day:", "closed from:", "open again, at the latest:"])
 
 # The firewall. The list for the night has one line less than it needs

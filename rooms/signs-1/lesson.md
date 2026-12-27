@@ -83,7 +83,7 @@ Lantern has two websites that send forms: `www.lantern.example` and `pay.lantern
 
 ## The door that everybody has open
 
-There is one program that opens the files of strangers all day: the browser. The exam calls these ways in **browser-based**. There are five:
+There is one program that opens the files of strangers all day: the browser. And there is a trick that needs no hole at all, the **false CAPTCHA**. A real *I am not a robot* asks for a click or some pictures. The false one asks you to **paste** something in a window of your computer: you would run the program yourself. No website needs that. The exam calls these ways in **browser-based**. There are five:
 
 | Way | What happens | What closes it |
 |---|---|---|
@@ -251,7 +251,9 @@ You need five more shapes. You know the first one, and the third one:
 | our DNS gives an address, and the owner of the name gives another one | **DNS poisoning**: somebody has put a false answer in the memory of our DNS | signed answers (**DNSSEC**). And the false shop has no good certificate |
 | a program falls after a very long text | **buffer overflow** | check the length, and update |
 
-The last one looks strange to a Java programmer. In Java, an array that is full complains. In C, nobody complains: the text goes on, and it writes on top of what was next to it. The record says `segfault`: the program touched memory that was not its own. And if the address is `41414141`, look again: in hexadecimal, `41` is the letter `A`. That is not an address. It is somebody's text.
+To say that you are another one is **spoofing**. You have met it with an IP address, with a MAC (ARP), with a name (DNS) and in the `From` of an email. The cure is always a proof, never the word of whoever speaks.
+
+The last row looks strange to a Java programmer. In Java, an array that is full complains. In C, nobody complains: the text goes on, and it writes on top of what was next to it. The record says `segfault`: the program touched memory that was not its own. And if the address is `41414141`, look again: in hexadecimal, `41` is the letter `A`. That is not an address. It is somebody's text.
 
 Now the last thing in the folder: `desk`. Eight pieces, from other machines and other days:
 

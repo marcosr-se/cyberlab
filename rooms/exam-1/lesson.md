@@ -176,8 +176,8 @@ Three letters that go together: **AAA**. *Authentication*: who are you? *Authori
 
 | What happens | The exam calls it |
 |---|---|
-| a text that the assistant **reads** gives it orders | **prompt injection** |
-| the person who is writing convinces it to forget its limits | **jailbreaking** |
+| a text, from the visitor or in something that it reads, gives orders to the assistant | **prompt injection** |
+| the person who is writing convinces the model to forget the limits of its maker | **jailbreaking** |
 | false examples get into what it **learns from** | **data poisoning** |
 | the model is healthy, and the thing that it looks at has been changed a little, to deceive it | **evasion** |
 | it invents something and says it with total security | **hallucination** |

@@ -346,6 +346,8 @@ To write twenty different ones in a notebook is not the answer. The answer is **
 
 Ada needs the one of `DESIGN-2`? She asks the directory for it, and there it is. Afterwards, the computer makes a new one. The setting says where to keep them: `Active Directory`.
 
+Programs have the same problem. The copies of three servers run with one account, and its password has been the same since 2019, because to change it you must visit the three. For them there is the **group managed service account** (**gMSA**): the directory invents a long password, changes it alone, and gives it only to the servers of a list. No person ever knows it.
+
 ## Old languages
 
 Computers never forget a language, in case somebody comes who only speaks that one. And whoever attacks always asks to speak the oldest:

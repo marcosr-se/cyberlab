@@ -78,6 +78,8 @@ Take `../` in your hand, and walk with it through each method. What is left of i
 
 [[papers]]
 
+A list of what is allowed, such as *only letters and numbers*, is **input validation**. It is done in the server, because whoever attacks does not use your form. It makes the door narrower, but O'Brien also needs his apostrophe. So the lock is still the other one: the question and the values apart.
+
 ## Pages and programs
 
 In the pages, follow each `%s` to its value. One by one, also the ones that seem the same:
@@ -119,6 +121,8 @@ cat Codes.java
 ```
 
 [[codes]]
+
+One more quiet one: a `try` around the permission, and a `catch` that only writes a line and goes on. If the check breaks, everybody comes in. It is **unsafe exception handling**. When something breaks, the answer must be *no*, and the visitor must not see the details.
 
 ## The box that is too small
 

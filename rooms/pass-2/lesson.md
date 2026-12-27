@@ -57,7 +57,7 @@ For the third one, the program has a method that nobody uses yet, `everyQuarter`
 
 [[lock]]
 
-> **Is it perfect?** No. A whole office goes out to the street with the same address, and somebody with money can use thousands of addresses. The big shops count in several ways at the same time, and add up. But this one stops almost everybody, and it does not hurt Leo.
+> **Is it perfect?** No. A whole office goes out to the street with the same address, and somebody with money can use thousands of addresses. The big shops count in several ways at the same time, and add up. But this one stops almost everybody, and it does not hurt Leo. To allow only so many requests in a time is called **rate limiting**.
 
 ## Something that you have
 

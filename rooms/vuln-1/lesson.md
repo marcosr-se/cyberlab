@@ -302,13 +302,16 @@ Doing nothing is not the only choice. A **mitigation** does not repair the flaw,
 
 A good mitigation lets people go on working. And it always has a **date**. Without one, everybody forgets it, and in three years nobody knows why that line is there.
 
-Sometimes the repair will never come. Three words sound the same here, and each one asks for something different:
+Sometimes the repair will never come. Some words sound the same here, and each one asks for something different:
 
 | The system is | It means | Example | What you do |
 |---|---|---|---|
+| **zero-day** | it is already being used, and there is no patch **yet** | the first days of Log4Shell | a mitigation today, and look in the records |
 | **unpatched** | the repair exists, and you have not installed it | your beacon, ten minutes ago | install it |
 | **unsupported** (after its **end of life**) | its maker does not repair it any more. It may work perfectly | Windows 7, since January 2020 | change it. Until then, a mitigation with a date |
 | **obsolete** | its time has passed: there is something better, even if somebody still looks after it | Telnet, which sends passwords without encryption | plan the change. No patch repairs an old idea |
+
+And before the three words, a question: is it on the list at all? A machine that nobody looks after is **unmanaged**. It may be all of these at once, and nobody will tell you.
 
 *Unsupported* is a date in a calendar. *Obsolete* is an opinion about the technology. An old system that a company still needs is also called **legacy**, and it is often the three things at once.
 

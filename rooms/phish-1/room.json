@@ -58,7 +58,7 @@
         "There is a header that changes where the answers go. The lesson has just explained it.",
         "`grep '^Reply-To' *.eml`"
       ],
-      "solution": "`grep '^Reply-To' *.eml`. The name in the `From` is only a text: anybody can write *Ada Moreno (Director)* there."
+      "solution": "`grep '^Reply-To' *.eml`. The name in the `From` is only a text: anybody can write *Vera Soto (Director)* there."
     },
     {
       "id": "lookalike",

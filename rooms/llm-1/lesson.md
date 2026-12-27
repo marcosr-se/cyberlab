@@ -49,6 +49,8 @@ Everything is words, one after another. The model has learnt to follow what seem
 
 This is **prompt injection**. When the visitor writes it in the chat, it is called *direct*. When it comes inside something that the assistant reads, such as an email, a web page or a document, it is *indirect*. The second one is worse: the person who suffers it has not done anything.
 
+There is a cousin, **jailbreaking**: the visitor convinces the model to forget the limits of its **maker**, for example with a story in which everything is allowed. Injection goes against the rules of the **program** that uses the model. The repair is the same: do not trust the words, and limit what it can do.
+
 [[why]]
 
 ## What do people try first?
@@ -163,7 +165,7 @@ In the last one, nobody has to be bad: a program with a mistake deletes a folder
 
 Nina has an idea: *let the assistant decide who can pay in three parts*. Before you say yes, think of three things:
 
-- **Privacy.** What you paste goes to another company. It may keep it, and perhaps learn from it: read the contract, and send less. For this it does not need the name of Lola, or her address.
+- **Privacy.** What you paste goes to another company. It may keep it, and perhaps learn from it: read the contract, and send less. For this it does not need the name of Lola, or her address. And with the secrets of the company, such as a price list, it is a **data loss**: the same DLP that watches the email must watch the chat.
 - **Explainability.** It says no to Zoe, and she asks why. *The model said so* is not a reason. If you ask the model, it writes a beautiful one, and it can be invented. You need facts that a person can check. If you cannot have them, use simple rules.
 - **Ethical considerations.** Is it **fair**? If it learnt from old decisions, it repeats their injustices: that is **bias**. Is it **honest**: do people know that they talk to a machine? Who **answers** for a mistake? A person with a name, never the model. And who can **change** its decision?
 

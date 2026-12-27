@@ -76,7 +76,7 @@ Look at `500121` again. It is a failure, and it is bad news: somebody has the pa
 
 ## A journey that nobody made
 
-Vera cannot be in Lisbon at eight and in Brazil at nine. It is called an **impossible journey** (*impossible travel*), and it is a famous alert. Ask for it yourself: accounts that came in from more than one country. `make_set( … )` writes the different values in one cell.
+Vera cannot be in Lisbon at eight and in Brazil at nine. It is called an **impossible journey** (*impossible travel*), and it is a famous alert. It has a sister, **concurrent sessions**: two sessions of one account, open at the same moment in two places. One person with a laptop and a phone also does that, so look at where and with what. Ask for it yourself: accounts that came in from more than one country. `make_set( … )` writes the different values in one cell.
 
 ```run
 kql 'SigninLogs | where ResultType == "0" | summarize Countries = dcount(Location), Where = make_set(Location) by UserPrincipalName | where Countries > 1'

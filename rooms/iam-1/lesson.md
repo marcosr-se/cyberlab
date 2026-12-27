@@ -60,6 +60,8 @@ It only prints. Read it with these two lists, which are not on your machine:
 
 [[provision]]
 
+Three words go together, **AAA**, and each one answers a question. **Authentication**: are you who you say? **Authorisation**: may you do this? **Accounting**: what did you do, and when? The third one is only a record with names. That is why a shared account breaks it: the record says `admin`, and `admin` is six people.
+
 ## Who decides who may?
 
 There are several ways of deciding, and each one has a name:

@@ -103,7 +103,7 @@ You will do one from beginning to end in **Before You Touch It**.
 
 ## The company of somebody else
 
-Lantern has fourteen people and forty suppliers: the bank, the cloud, the program of the salaries, the one that waters the plants. Some have your data or your keys. You look at them **before you sign**, **in the contract** (what is not there does not exist), and **once a year**.
+Lantern has forty people and as many suppliers: the bank, the cloud, the program of the salaries, the one that waters the plants. Some have your data or your keys. You look at them **before you sign**, **in the contract** (what is not there does not exist), and **once a year**.
 
 Three papers of a contract, to begin:
 

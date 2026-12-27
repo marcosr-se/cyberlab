@@ -95,6 +95,7 @@ These are the ways of giving less. From the one that hides the most to the one t
 | | What you do | It is good for |
 |---|---|---|
 | **Aggregate** | *Lugo: 214 lamps*. Only sums | statistics, decisions |
+| **Filter** | only the rows and columns that the job needs. The rest does not leave | almost every request |
 | **Invent** (synthetic data) | people who do not exist, with the same shape | testing programs, courses |
 | **Tokenise** | `Elena` becomes `c_81f3`. The table that joins them is in another place, locked | following the same customer without knowing who it is |
 | **Mask** | `ES** **** **** **** 4417` | that a person recognises something without seeing all of it |

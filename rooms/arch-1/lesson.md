@@ -43,7 +43,7 @@ The seven floors are of use for one thing: to say *where*. *The firewall works o
 
 A big house with no doors burns down in one night. So the network is cut into **zones**, with a firewall between them. In the same building and with the same cables it is done with **VLANs**: the switch puts a number on each conversation, and the ones with different numbers do not see each other.
 
-There is a stronger way, **physical segmentation**: other cables and other switches, and nothing in common.
+There is a stronger way, **physical segmentation**: other cables and other switches, and nothing in common. If there is no cable or radio to any other network at all, it is **air-gapped**. The control of a power station can be like that. But somebody has to bring the updates by hand, and a USB stick has crossed that gap before.
 
 | | With VLANs | With separate machines |
 |---|---|---|

@@ -35,8 +35,8 @@ malware = R.choice(["Trojan.PaperBoat", "Trojan.GlassFrog", "Worm.TinDrum", "Ste
 
 mails = {}
 boss, supplier = word() + ".example", word() + ".example"
-mails["reply"] = mail(f"\"Ada Moreno (Director)\" <ada.moreno@{boss}>", boss, names[0], "Are you at your desk?",
-    "Hi,\n\nI am in a meeting and I cannot talk. I need you to do something for me before lunch.\nAnswer only to this email.\n\nAda Moreno\nDirector, Lantern\n", reply=f"ada.moreno.private@{reply_domain}")
+mails["reply"] = mail(f"\"Vera Soto (Director)\" <vera.soto@{boss}>", boss, names[0], "Are you at your desk?",
+    "Hi,\n\nI am in a meeting and I cannot talk. I need you to do something for me before lunch.\nAnswer only to this email.\n\nVera Soto\nDirector, Lantern\n", reply=f"vera.soto.private@{reply_domain}")
 mails["lookalike"] = mail(f"Payroll <payroll@{look}>", look, names[1], "Your December payslip",
     "Hello,\n\nWe have changed our system. Please send us your account number again, so that your pay arrives on time.\n\nPayroll\n")
 real = f"https://portal.{HOME}/holidays"
