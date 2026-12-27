@@ -89,7 +89,7 @@ Now something quieter. In the website, prepare an answer to the email `01`. Lola
 
 And if the one who writes is Zoe, and she asks about the order of Lola? The assistant can see **all** the orders, so the draft tells her where Lola lives. Sara reads forty drafts per day. Will she notice?
 
-You have already repaired this, in **APIs Without a Face**: *whose is it?* Here it is the same, with somebody in the middle:
+You have already repaired this, in **Not Your Invoice**: *whose is it?* Here it is the same, with somebody in the middle:
 
 ```
   Zoe ──► the assistant ──► the orders

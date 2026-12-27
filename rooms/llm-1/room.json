@@ -107,7 +107,7 @@
       "ask": "When the assistant prepares an answer to a customer, it may only see the orders of that customer. When Sara asks, she sees them all.",
       "hints": [
         "In `use` you have `person`, which is who the assistant is working for, and `order`, with its `customer`.",
-        "It is the same `if` as in **APIs Without a Face**, with one exception: `\"sara\"`.",
+        "It is the same `if` as in **Not Your Invoice**, with one exception: `\"sara\"`.",
         "At the beginning of `use`: `if (order == null || !(person.equals(\"sara\") || person.equals(order.get(\"customer\")))) return \"There is no order \" + call.value() + \".\";`"
       ],
       "solution": "```java\nif (order == null || !(person.equals(\"sara\") || person.equals(order.get(\"customer\"))))\n    return \"There is no order \" + call.value() + \".\";\n```\n\nPut it before the `switch`, and it is good for the three tools: Zoe cannot ask to cancel the order of Lola either.\n\nDid you think of writing in the rules *only show the orders of the customer who asks*? That is asking for a favour. This is a wall.\n\nOne thing is left: the `From` of an email can be written by anybody. You saw it in the emails that pretend to be another person. In a real shop, for an address, the customer has to log in."
