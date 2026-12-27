@@ -162,13 +162,13 @@
         "B-D"
       ],
       "review": true,
-      "ask": "The list of salaries of January, 2027. In which **two** lines does somebody break the rule of Lantern? Write their letters together, in order.\n\n```\nA  04 Jan  creation      made by accounts. Label at the foot: confidential\nB  05 Jan  placement     saved in the folder that all the company can open\nC  08 Jan  distribution  to the bank, by its website: names, accounts, amounts\nD  12 Jan  management    list of who can open it: Vera, accounts, Hugo (in sales since October)\nE  20 Jan  disposal      old laptop of accounts. Disk always encrypted; key destroyed; note signed by Ada\n```",
+      "ask": "The list of salaries of January, 2027. In which **two** lines does somebody break the rule of Lantern? Write their letters together, in order.\n\n```\nA  04 Jan  creation      made by accounts. Label at the foot: confidential\nB  05 Jan  placement     saved in the folder that all the company can open\nC  08 Jan  distribution  to the bank, by its website: names, accounts, amounts\nD  12 Jan  management    list of who can open it: Vera, accounts, Raúl (in sales since October)\nE  20 Jan  disposal      old laptop of accounts. Disk always encrypted; key destroyed; note signed by Ada\n```",
       "hints": [
         "Take the lines one by one to the drawing, and then to the table of the boxes.",
         "Where may a *confidential* thing live? And does everybody in the list of line D still need it?",
         "The bank needs those three things to pay. And a disk without its key is only noise."
       ],
-      "solution": "`BD`. In B the label is right and the place is wrong: a label does not close any door. In D nobody did anything: Hugo changed job, and his permission stayed behind. That is why *management* says that somebody looks **again**.\n\nE is well done, and it has its note. In an audit, a disposal without a note did not happen."
+      "solution": "`BD`. In B the label is right and the place is wrong: a label does not close any door. In D nobody did anything: Raúl changed job, and his permission stayed behind. That is why *management* says that somebody looks **again**.\n\nE is well done, and it has its note. In an audit, a disposal without a note did not happen."
     },
     {
       "id": "keep",

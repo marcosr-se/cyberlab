@@ -205,7 +205,7 @@ And the detail that is worth an exam: **looking is also moving**. If the disk is
 
 ## When the person writes to you
 
-The data is about somebody, and she can ask for things. The company checks that it is her, and has **one month** to answer (two more, if it is difficult and it says so).
+The person whom the data is about is the **data subject**, and she can ask for things. The company checks that it is her, and has **one month** to answer (two more, if it is difficult and it says so).
 
 | They say | Its name | You |
 |---|---|---|
