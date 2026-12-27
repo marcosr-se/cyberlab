@@ -126,7 +126,7 @@ An **audit** is when a person who has not done the work compares three things: w
 ```
  the paper     "whoever leaves loses their account on the same day"
                     │
- the question       └─► "show me Marta, Pablo and Hugo, who left this year"
+ the question       └─► "show me Marta, Pablo and Lola, who left this year"
                              │
  what happens                └─► Pablo left in March, and he logged in on Tuesday
 ```
