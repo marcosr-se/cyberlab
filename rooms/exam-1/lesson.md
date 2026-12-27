@@ -42,7 +42,7 @@ Three rules: read the last sentence before the story; throw out the two impossib
 | What it is | The exam calls it |
 |---|---|
 | short posts, so that a car cannot be driven into the entrance | **bollards** |
-| two doors, and the second one opens when the first one has closed | **access control vestibule**, or *mantrap* |
+| two doors, and the second one opens when the first one has closed | **access vestibule**, *access control vestibule*, or *mantrap* |
 | a card that opens doors | **access badge** |
 | they notice heat, weight, or movement with waves | sensors: **infrared**, **pressure**, **microwave**, **ultrasonic** |
 
@@ -56,7 +56,7 @@ Three rules: read the last sentence before the story; throw out the two impossib
 | a false key or a false record, that shouts when somebody uses it | **honeytoken** |
 | an account that nobody uses, and that must never log in | **canary account** |
 
-**Zero trust.** You drew it in **The Map of a Company**. The exam cuts it into two planes:
+**Zero trust.** You met it in **The Map of a Company**. The exam cuts it into two planes:
 
 ```
   CONTROL PLANE    policy engine  ──►  policy administrator
@@ -68,7 +68,7 @@ Three rules: read the last sentence before the story; throw out the two impossib
 
 [[plane]]
 
-**Changes**, from **The Paper That Works**:
+**Changes**, from **Before You Touch It**:
 
 | What you know | The exam calls it |
 |---|---|
@@ -105,8 +105,8 @@ Three letters that go together: **AAA**. *Authentication*: who are you? *Authori
 
 | Who | The exam calls them | What they usually want |
 |---|---|---|
-| a country, with time and money | **nation-state**. Its long attacks: *advanced persistent threat*, APT | secrets, influence, war |
-| a gang that works like a company | **organized crime** | money |
+| a country, with time and money | **state-sponsored**, or *nation-state*. Its long attacks: *advanced persistent threat*, APT | secrets, influence, war |
+| a gang that works like a company | **organized crime**, *crime syndicate* | money |
 | people with a cause | **hacktivist** | to be heard |
 | somebody with a programme of others and no idea | **unskilled attacker** (*script kiddie*) | to show off, chaos |
 | somebody from inside, angry **or only careless** | **insider threat** | revenge, money, or nothing at all |
@@ -164,7 +164,7 @@ Three letters that go together: **AAA**. *Authentication*: who are you? *Authori
 | Madrid at nine, Tokyo at ten | **impossible travel** |
 | the same person in two places at once | **concurrent session usage** |
 | many people who suddenly cannot log in | **account lockout** |
-| the machine is hot, and nobody is using it | **resource consumption** |
+| the machine is hot, and nobody is using it | **excessive resource consumption** |
 | two hours that are not in the log | **missing logs** |
 | a log that arrives at an hour when it never does | **out-of-cycle logging** |
 | a program that does not touch the disk: it lives in the memory | **fileless malware** |
@@ -172,7 +172,7 @@ Three letters that go together: **AAA**. *Authentication*: who are you? *Authori
 
 [[signs]]
 
-**Artificial intelligence**, new in this version of the exam. You saw the first one in **Talking to the Machine**:
+**Artificial intelligence**, new in this version of the exam. You met most of it in **Talking to the Machine**:
 
 | What happens | The exam calls it |
 |---|---|
@@ -270,7 +270,7 @@ And when the box breaks? If everything passes, it is **fail-open**: people go on
 | it warns when an important file changes | **file integrity monitoring**, FIM |
 | it learns what is normal for each person, and shouts at what is strange | **user behavior analytics**, UBA or UEBA |
 | an EDR that also looks at the email, the network and the cloud | **XDR** |
-| a language so that all the scanners write their results in the same way | **SCAP** |
+| a family of languages, so that a guide written by one company works in the scanner of another | **SCAP** |
 | a scanner with an account · without one · without installing anything | **credentialed** · **non-credentialed** · **agentless** |
 | making a rule shout less, without going blind | **alert tuning** |
 | cleaning a disk so that it can be used again · breaking it · erasing it with a magnet | **sanitization** · **destruction** · **degaussing** (it does nothing to an SSD) |
