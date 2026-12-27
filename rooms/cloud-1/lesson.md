@@ -446,7 +446,7 @@ AWS can write a first version of a policy like this one from CloudTrail. It is c
 
 ## A program without a machine
 
-Lantern has a small piece of code that makes a photo smaller. It works for two seconds, ten times a day. Why rent a machine for that? You give only the code (a *function*). The cloud starts it when a photo arrives, and stops it after. It is called **serverless**. There are servers, of course. You do not see them.
+Lantern has a small piece of code that makes a photo smaller. It works for three seconds, five times a day. Why rent a machine for that? You give only the code (a *function*). The cloud starts it when a photo arrives, and stops it after. It is called **serverless**. There are servers, of course. You do not see them.
 
 | | A machine that you rent | Serverless |
 |---|---|---|
