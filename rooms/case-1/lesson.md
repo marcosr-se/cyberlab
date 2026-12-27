@@ -197,7 +197,7 @@ And ask what time the camera thinks that it is. Ada stood in front of it at 10:0
 
 [[camera]]
 
-The video shows somebody whom nobody knows, with a white card. The cards of Lantern are blue. The accounts department has more: the invoice is real, nobody called the supplier, and the money goes out on the 20th. There is still time to stop it.
+The video shows somebody whom nobody knows, with a white card. The cards of Lantern are blue. The accounts department has more: the invoice is real, nobody called the supplier, and the money was going out on the 20th. They stopped it in time.
 
 ## Two papers that nobody had read
 
@@ -213,10 +213,10 @@ The second one is an **automated report**, which arrives every Monday:
 
 | | Monday | People who work here | Cards that open |
 |---|---|---|---|
-| **1** | 16 August | 31 | 31 |
-| **2** | 23 August | 31 | 31 |
-| **3** | 30 August | 32 | 32 |
-| **4** | 6 September | 32 | 33 |
+| **1** | 16 August | 39 | 39 |
+| **2** | 23 August | 39 | 39 |
+| **3** | 30 August | 40 | 40 |
+| **4** | 6 September | 40 | 41 |
 
 An old scan says which door was open **that day**. It does not say that somebody used it. A report does not ring, but two of them together give a **date**: it happened after this one, and before that one.
 
