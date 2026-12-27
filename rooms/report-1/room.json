@@ -183,7 +183,7 @@
    "answers": [
     "N2P13"
    ],
-   "ask": "Decide what is done with each finding of that table, from **A** to **E**: `1` today · `2` this month · `3` with the next version · `P` pass it to its owner · `N` nothing to repair, and write down why.\n\nWrite the five signs together, in the order of the table.",
+   "ask": "Decide what is done with each finding of that table, from **A** to **E**: `1` today (only one: the most urgent) · `2` this month · `3` with the next version · `P` pass it to its owner · `N` nothing to repair, and write down why.\n\nWrite the five signs together, in the order of the table.",
    "hints": [
     "Do not begin with the word of the report. Begin with the second column: is it real here, and is it ours?",
     "One of the two *High* is not ours. The *Critical* one is already repaired, although the number of its version looks old.",
