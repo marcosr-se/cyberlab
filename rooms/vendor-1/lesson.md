@@ -27,7 +27,7 @@ Why would an attacker choose your MSP, and not you? Count:
   attack its MSP    ──►  the MSP ──► the shop, the dentist, the school, the town hall…
 ```
 
-In July 2021, criminals used a flaw of Kaseya VSA, a program with which many MSPs manage computers. Kaseya counted fewer than 60 customers of its own that were hit. Many of them were MSPs, and behind them there were almost 1,500 companies. Those had never heard the name of Kaseya.
+In July 2021, criminals used a flaw of Kaseya VSA, a program with which many MSPs manage computers. Kaseya counted fewer than 60 customers of its own that were hit. Many of them were MSPs, and behind them there were up to 1,500 companies. Many of those had never heard the name of Kaseya.
 
 You cannot repair your MSP. You can make its key smaller:
 
