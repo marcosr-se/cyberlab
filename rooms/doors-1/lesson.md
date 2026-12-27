@@ -115,7 +115,7 @@ What does your card say to the reader? In many old ones, only this: *I am 4711*.
 | it is **lent** | a person in the office who is on holiday | one person, one card, and no punishment for forgetting it at home: a card for the day |
 | it is **copied** | the same number in two places at once | cards that **prove** a secret without saying it, and the number switched off |
 
-Modern cards do the third one with encryption: the reader sends a different question each time, and only that chip knows the answer. But read the name well. The most used one of all, *MIFARE Classic*, has had broken encryption since 2008, and it is still in hotels and offices. So ask which one, and not only *is it encrypted?*
+Modern cards do the third one with encryption: the reader sends a different question each time, and only that chip knows the answer. But read the name well. One of the most used, *MIFARE Classic*, has had broken encryption since 2008, and it is still in hotels and offices. So ask which one, and not only *is it encrypted?*
 
 The two buildings are 25 minutes away. These are the cards that opened the workshop:
 
@@ -189,10 +189,7 @@ WPA3 repairs a second thing. In the old networks anybody could shout *disconnect
 
 And there is a little button that ruins all of it. **WPS** lets a printer in with a PIN of eight digits, and not with your password. The access point checks it in two halves, so there are 11,000 possibilities, and not a hundred million. Switch it off.
 
-Two false friends, and the exam wants to hear the difference:
-
-- **Rogue access point**: it is plugged into **your** network, and nobody gave permission. Often it was a colleague who wanted better Wi-Fi in the kitchen. It opens a door in your wall.
-- **Evil twin**: it is **not** in your network. It has the name of yours, and waits for your phones.
+And remember the two false friends of **The Map of a Company**. A **rogue access point** is plugged into **your** network, and nobody allowed it. An **evil twin** is **not** in your network: it only has your name, and waits for your phones.
 
 How do you know how far you can be heard? You walk around with a laptop and write down the strength. It is a **site survey**, and its drawing is a **heat map**. This is the one of Lantern (nearer to zero is stronger):
 
