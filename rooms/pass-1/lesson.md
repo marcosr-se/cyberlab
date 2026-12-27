@@ -348,10 +348,10 @@ The people who work at the shop have a **password policy**: the settings that de
 | | Setting | Value | What it is for |
 |---|---|---|---|
 | 1 | **minimum length** | 6 | too many to try |
-| 2 | **complexity** | a capital, a number, a sign | the same, but it falls short |
+| 2 | **complexity** | a capital, a number, a sign | the same, but it helps much less |
 | 3 | **maximum age** (*expiration*) | 30 days | a stolen password dies one day |
 | 4 | **minimum age** | 0 days | how long you wait before you change it **again** |
-| 5 | **password history** | 1 | how many old ones you cannot use again (*reuse*) |
+| 5 | **password history** | 1 | how many of the last ones you cannot use again, with today's one in the count (*reuse*) |
 | 6 | **compromised credential monitoring** | off | looks for it in the lists of what has been stolen |
 
 Number 4 looks strange. Why stop somebody who wants to change? Because without it, the history does not work: with a history of 5, you change six times in two minutes and you are back at your favourite. With one day, that costs a week, and nobody does it.
