@@ -182,7 +182,7 @@ And these answered the scan of last night:
 10.20.0.112   (no open doors)
 ```
 
-A machine that nobody knows is not always an attacker. Often it is a small box that somebody plugged in *only for a week*. But nobody updates it, so you look for it the same day: in the DHCP, in the switch where its cable ends, and in the memory of your colleagues.
+A machine that nobody knows is not always an attacker. Often it is a small box that somebody plugged in *only for a week*. But nobody updates it, so you look for it the same day: in the DHCP, in the switch (the box that joins the cables), and in the memory of your colleagues.
 
 [[unknown]]
 
