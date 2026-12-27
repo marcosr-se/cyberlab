@@ -121,7 +121,7 @@ The first line shows the answers of the two pages. In the second one, look at wh
 
 **What closes it:** one single answer, *if that name exists, we have sent a code*, and in the same time. The page that makes new accounts needs it too. And a limit for each address.
 
-## Ninety files in a minute
+## A hundred files in a minute
 
 The next piece is the record of a shared folder. The pieces of each line are separated by `|`, and `renameat` is *change the name of a file*:
 
@@ -172,7 +172,7 @@ Every program is started by another one, its **parent**. You know it from **Wind
 head -8 programs.csv
 ```
 
-A program normally has the account of its parent. When a small account ends up with the permissions of a big one, it is a **privilege escalation**. There are two directions:
+A program normally has the account of its parent. When an account ends up with permissions that nobody gave it, it is a **privilege escalation**. There are two directions:
 
 | | Example |
 |---|---|
@@ -241,7 +241,7 @@ cut -d, -f2,3 machines.csv | sort | uniq -c | sort -nr | head -4
 
 ## Eight pieces without a name
 
-You need five shapes more. You know the first one, and the third one:
+You need five more shapes. You know the first one, and the third one:
 
 | In the record | What it was | What closes it |
 |---|---|---|
