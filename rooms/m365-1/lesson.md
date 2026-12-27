@@ -306,7 +306,7 @@ This is the list of Lantern. A device has to pass the **five**:
 2. Its disk is encrypted.
 3. It has had an update in the last 30 days.
 4. Nobody has taken off its locks (in a phone, *jailbreak* or *root*).
-5. It has talked to the MDM in the last 30 days. If it is silent, nobody knows how it is.
+5. It has talked to the MDM in the last 14 days. If it is silent, nobody knows how it is.
 
 Today is 4 October, and these six want to open the mail:
 
@@ -316,7 +316,7 @@ Today is 4 October, and these six want to open the mail:
 | **B** | phone of Tom | yes | yes | 24 September | **taken off** | today |
 | **C** | the computer that Vera has at home | no | yes | 3 October | in place | never |
 | **D** | laptop of Leo | yes | **no**: *only for a test* | 1 October | in place | today |
-| **E** | laptop of a colleague on leave | yes | yes | 11 September | in place | 20 August |
+| **E** | laptop of a colleague on leave | yes | yes | 11 September | in place | 12 September |
 | **F** | laptop of Ada | yes | yes | 14 September | in place | yesterday |
 
 [[health]]
