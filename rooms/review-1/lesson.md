@@ -45,7 +45,7 @@ Second question: *where could it do damage?* You know those places. For each one
 
 | If you see | Ask |
 |---|---|
-| `Shop.ask(` | Is the text always the same, and does the value go apart, with a `?` |
+| `Shop.ask(` | Is the text always the same, with a `?` for the value, which travels apart? |
 | a path, `Files.` | Does it stay inside its folder? |
 | a piece of HTML | Has each value gone through `Shop.escape`? |
 | `Shop.run(` | Is there a shell? |
@@ -137,7 +137,7 @@ In Java, if you write in place 8 of an array of 8, you get an `ArrayIndexOutOfBo
                                        └── it is not there any more ───┘
 ```
 
-This is a **buffer overflow**. A *buffer* is a box of a fixed size, and more has gone in than what fits. With luck, the program falls. Without luck, a stranger has chosen what is written on top, and with it what the program does next.
+This is a **buffer overflow**. A *buffer* is a box of a fixed size, and more has gone in than what fits. With luck, the program **crashes**: it stops at once. Without luck, a stranger has chosen what is written on top, and with it what the program does next.
 
 So, when you read C, ask before each copy: **has somebody looked at the size?** `strcpy(TO, FROM)` copies until the text ends, and it never asks. `strlen` counts the letters, and C needs one more place to mark the end. Three pieces of that program:
 
@@ -164,7 +164,7 @@ The repair is in the code: look at the size, or use a language that does it alon
 | **DEP** (or NX), *data execution prevention* | what is in the memory for **data** cannot be run as a program |
 | **ASLR**, *address space layout randomization* | at each start, everything is in another place, so a stranger does not know where to point |
 
-None of them repairs the flaw. They turn a theft into a fall. And a fall leaves a line. These are the logs of the label machine:
+None of them repairs the flaw. They turn a theft into a crash. And a crash leaves a line. These are the logs of the label machine:
 
 ```
 1  09:14:02  labels: printed 40 labels for order 9096
