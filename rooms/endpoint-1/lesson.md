@@ -73,7 +73,7 @@ There are three. One is the one of Omar. Another one is the **rescue key**, whic
 cat new-laptop.txt
 ```
 
-The list ends with six steps done and one missing. To try whether a password opens a disk, without opening it, you type this, and then the password. It shows nothing while you write. If it opens, it says nothing. If it does not, it says *No key available*.
+The list has four steps, and the last one is missing: nobody wrote it. To try whether a password opens a disk, without opening it, you type this, and then the password. It shows nothing while you write. If it opens, it says nothing. If it does not, it says *No key available*.
 
 ```
 cryptsetup open --test-passphrase omar.img
