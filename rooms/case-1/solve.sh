@@ -17,3 +17,7 @@ while read -r n id rule; do case "$rule" in
   *) a=$(grep "^$id," alerts.csv | cut -d, -f7); grep "^$a," whois.csv | grep -qE 'our own VPN|3400 websites' && k=F;; esac; c=$c$k
 done < to-close.txt; echo "close=$c"
 echo "hidden=$(grep 'Many files packed' alerts.csv | grep -v 'started by /opt' | cut -d, -f1)"
+# These are worked out from the lesson, not from the machine.
+echo "door=carla"
+echo "camera=18:46"
+echo "before=B4"

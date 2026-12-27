@@ -11,3 +11,6 @@ n=$(fls usb.img | grep "$f" | grep -oE '[0-9]+:' | head -1 | tr -d :)
 echo "when=$(istat usb.img "$n" | grep Written | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}')"
 echo "memory=$(strings memory.raw | grep -a POST | cut -d' ' -f2)"
 fls usb.img >&2
+# These are worked out from the lesson, not from the machine.
+echo "acquire=DBCEA"
+echo "copies=SIBE"

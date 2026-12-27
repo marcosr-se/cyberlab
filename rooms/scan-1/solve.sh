@@ -16,3 +16,5 @@ for line in list(open("open.csv"))[1:]:
     if state == "open" and (today - d.date.fromisoformat(found)).days > days[severity] and until < "2027-06-30": print("late=" + finding)
 P
 grep '" 404 ' website-week.log | cut -d' ' -f1,7 | sort -u | cut -d' ' -f1 | uniq -c | sort -n | tail -2 | awk '{print $2}' | grep -v '10.13.37.40$' | sed 's/^/visitor=/'
+# These are worked out from the lesson, not from the machine.
+echo "unknown=30 57"

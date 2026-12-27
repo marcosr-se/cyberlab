@@ -10,3 +10,5 @@ echo "jobs=$(where Jobs.java '"-c", .*" [+]')"
 echo "orders=$(where Orders.java 'if [(]order == null[)] return')"
 c=$(where Codes.java 'new Random[(]'); [ -n "$c" ] || c=$(where Codes.java 'We do not know you'); echo "codes=${c:-isGood}"
 echo "tool=c"
+# These are worked out from the lesson, not from the machine.
+echo "overflow=B3"

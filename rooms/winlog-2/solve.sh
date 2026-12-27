@@ -9,3 +9,5 @@ echo "decoded=$(p "$find; \$c = \$e | Where-Object EventID -eq 1 | Where-Object 
 echo "autostart=$(p "(\$e | Where-Object EventID -eq 13 | Where-Object TargetObject -like '*\CurrentVersion\Run\*' | Where-Object Details -like '*\Roaming\*').TargetObject" | sed 's/.*\\//')"
 echo "talk=$(p "(\$e | Where-Object EventID -eq 3 | Where-Object Image -like '*\Roaming\*' | Select-Object DestinationIp -Unique).DestinationIp")"
 echo "other=$(p "$find; \$d = (\$e | Where-Object EventID -eq 11 | Where-Object TargetFilename -like '*.docm'); (\$d | Where-Object Computer -ne \$w.Computer).Computer")"
+# These are worked out from the lesson, not from the machine.
+echo "fileless=B 4104"

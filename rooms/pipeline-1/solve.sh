@@ -12,3 +12,5 @@ d=$(mktemp -d); cp rules/error-in-page.yml "$d/r.yml"
 sed -i 's|pattern: Web.page(..., e.getMessage())|pattern: Web.page(..., <... $E.getMessage() ...>, ...)|' "$d/r.yml"
 echo "place=$(semgrep scan --quiet --config "$d/r.yml" src | grep -oE '[A-Z][a-z]+\.java')"
 echo "tag=lantern-tools/setup-scanners"
+# These are worked out from the lesson, not from the machine.
+echo "button=3021"

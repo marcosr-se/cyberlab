@@ -20,3 +20,5 @@ rm rows.csv choose.py
 grep ',target,' findings.csv | cut -d',' -f1,3 | tr ',' ' ' | while read -r flaw package; do
   zcat "/usr/share/doc/$package/changelog.Debian.gz" | grep -q "$flaw" && echo "false=$flaw"
 done
+# These are worked out from the lesson, not from the machine.
+echo "words=CADB"

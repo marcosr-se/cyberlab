@@ -8,3 +8,5 @@ done
 db=$(grep ',critical$' assets.csv | cut -d, -f2); echo "first=$(grep ",$db," alerts.csv | cut -d, -f1)"
 h=$(grep holiday people.csv | cut -d, -f1); grep -q "login-ok user=$h " logins.log && echo "missed=$h"
 echo "noisy=$(grep ',false' last-month.csv | sort | uniq -c | sort -nr | head -1 | sed 's/^ *[0-9]* //; s/,false//')"
+# These are worked out from the lesson, not from the machine.
+echo "usecase=D"

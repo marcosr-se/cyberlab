@@ -8,3 +8,5 @@ echo "folder=$(kql --csv "OfficeActivity | where Operation == \"New-InboxRule\" 
 cut -d, -f2 suppliers.csv > ~/good.txt; echo "invoice=$(grep -v -F -f ~/good.txt invoices.csv | grep '^[0-9]' | cut -d, -f1)"
 echo "file=$(kql --csv 'OfficeActivity | where Operation == "AnonymousLinkUsed" and not(OfficeObjectId has "Press") | summarize Addresses = dcount(ClientIP) by OfficeObjectId | sort by Addresses desc | take 1' | one 1)"
 echo "order=BCDA"
+# These are worked out from the lesson, not from the machine.
+echo "health=AF"

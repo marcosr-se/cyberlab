@@ -9,3 +9,6 @@ for c in $(cut -d, -f1 .new | sort -u); do grep ",$c," requests.csv | grep -qE '
 rm -f .new
 echo "rule=ACB"
 echo "old=$(grep ",$(tail -1 smb1-audit.csv | cut -d, -f4)," devices.csv | cut -d, -f1)"
+# These are worked out from the lesson, not from the machine.
+echo "state=2132"
+echo "lists=BC1"

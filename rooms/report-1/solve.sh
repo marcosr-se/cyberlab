@@ -5,3 +5,5 @@ echo "readers=VBVB"
 echo "proved=ACD"
 echo "title=b"
 echo "vector=NLPLN"
+# These are worked out from the lesson, not from the machine.
+echo "triage=N2P13"

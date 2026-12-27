@@ -162,6 +162,13 @@ test("the exercises of other platforms are listed once, each one after a room", 
   assert.equal(written.length, blocks.filter((b) => b.id.startsWith("out-")).length, "a block comes after a room that does not exist");
 });
 
+test("the script that solves a room answers all its questions", () => {
+  for (const r of loadRooms()) {
+    const read = (f) => (fs.existsSync(path.join(r.dir, f)) ? fs.readFileSync(path.join(r.dir, f), "utf8") : ""), all = read("solve.sh") + read("solve-target.sh");
+    if (all) for (const t of r.tasks) if (t.answers || t.key) assert.ok(all.includes(`${t.id}=`), `${r.id}: solve.sh says nothing about ${t.id}`);
+  }
+});
+
 test("the short route of a certification leaves nothing without explanation", () => {
   const rooms = loadRooms(), all = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "../rooms/certs.json"), "utf8")), base = all.base.split(" "), known = recaps();
   const byId = new Map(rooms.map((r) => [r.id, r]));

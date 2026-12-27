@@ -8,3 +8,6 @@ echo "service=$(p "(\$e | Where-Object Id -eq 7045 | Where-Object Detail -like '
 echo "clear=$(p "(\$e | Where-Object Id -eq 1102).Time" | cut -d' ' -f2)"
 echo "office=$(p "(\$e | Where-Object Id -eq 4688 | Where-Object Parent -like '*WINWORD*').Computer")"
 echo "word=$(p "\$t = (\$e | Where-Object Detail -like '*-EncodedCommand*').Detail.Split(' ')[-1]; [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String(\$t))" | cut -d"'" -f2)"
+# These are worked out from the lesson, not from the machine.
+echo "hole=BC"
+echo "lockout=CBDA"

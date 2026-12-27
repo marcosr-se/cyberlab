@@ -9,3 +9,5 @@ echo "execute=$(./unlock.sh)"
 sudo -n -l | grep -q shift-report || echo "sudo -l does not show the rule" >&2
 echo "sudo=$(sudo -n /usr/bin/cat /root/shift-report.txt | grep FLAG)"
 echo "process=$(ps aux | grep beacon | grep -o 'FLAG{[0-9a-f]*}' | head -1)"
+# These are worked out from the lesson, not from the machine.
+echo "heavy=871 shop"

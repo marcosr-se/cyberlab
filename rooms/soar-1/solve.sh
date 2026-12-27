@@ -5,3 +5,7 @@ echo "harm=$(grep bank ours.csv | cut -d, -f1 | while read -r a; do replay leo.p
 echo "weapon=$(grep administrator people.csv | cut -d, -f1 | while read -r u; do replay leo.py | grep "locked: $u" | sed 's/.*locked: //'; done)"
 echo "silent=$(replay -s leo.py | grep 'without an answer' | grep -oE '[0-9]+')"
 echo "lie=$(grep 'test of the security team' summary.txt | cut -d. -f1)"
+# These are worked out from the lesson, not from the machine.
+echo "ticket=NRCOA"
+echo "worth=B3"
+echo "outcomes=DWIFT"
