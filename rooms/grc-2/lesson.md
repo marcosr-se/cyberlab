@@ -81,7 +81,7 @@ Every control fails one day. So you put several, of different kinds, one behind 
           │        │  │ course  │  │        │  │ can do  │  │ night  │
           │        │  │         │  │        │  │ little  │  │        │
           └────────┘  └─────────┘  └────────┘  └─────────┘  └────────┘
-          technical   administr.   technical   technical    technical
+          technical   operational  technical   technical    technical
 ```
 
 Each wall has a hole, and the harm arrives only when all the holes are in a line. But two locks that open with the same key are **one** layer.

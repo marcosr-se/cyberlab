@@ -96,7 +96,7 @@
         "6 000"
       ],
       "review": true,
-      "ask": "If the shop stops for a day, Lantern loses 60 % of what it sells that day, which is 40,000 euros. It has happened twice in the last eight years. How much is the **ALE**, in euros? Write only the number.",
+      "ask": "On a normal day Lantern sells 40,000 euros. If the shop stops for a day, it loses 60 % of that. It has happened twice in the last eight years. How much is the **ALE**, in euros? Write only the number.",
       "hints": [
         "First what it costs once: 40,000 × 0.6.",
         "Then, how many times a year: twice in eight years.",
