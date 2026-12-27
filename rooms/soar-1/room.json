@@ -61,7 +61,7 @@
       "points": 10,
       "side": "detect",
       "key": "harm",
-      "ask": "Since Wednesday, the shop has been receiving orders and does not know if they are paid. Which address did the program block?",
+      "ask": "Since the middle of the week, the shop has been receiving orders and does not know if they are paid. Which address did the program block?",
       "hints": [
         "Who tells the shop about the payments? It is in `ours.csv`.",
         "The summary also says which of ours it has shut out.",
