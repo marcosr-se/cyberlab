@@ -51,6 +51,19 @@ L is the likelihood and D the damage, from 1 to 3. There are four answers: **avo
 
 [[register]]
 
+To be sure that no kind of risk is missing, sort them into **categories**. The names change from one company to another, and these are common:
+
+| Category | The question | At Lantern |
+|---|---|---|
+| **strategic** | are we going in the wrong direction? | everybody buys lamps in one big website, and not in ours |
+| **operational** | what can stop the work of every day? | the computer that sells burns |
+| **financial** | what can cost us money directly? | a customer does not pay for 4,000 lamps |
+| **legal**, or of *compliance* | which rule can we break? | we keep data that we should have deleted |
+| **technical** | what can fail in the machines and the programs? | a library with a flaw |
+| **reputational** | who will stop trusting us? | a bad story in the newspaper |
+
+One risk can be in two of them. The table is for finding the empty row: a register with twelve technical risks and nothing else was written by a technician, alone.
+
 ## The wheel does not stop
 
 A register that is written once is a photo of last year. The work is a circle, the **risk management lifecycle**:
@@ -70,6 +83,17 @@ The last line is the **review**. And everybody whom the risk touches is a **stak
 | **is asked** | whoever does the work, and knows what really happens | Carla, who makes the copies |
 | **decides** | the owner of the risk, with a budget | Vera |
 | **is told** | whoever has to live with it | the people who answer the telephone |
+
+When you assess, count also what **already works**: these are the **current mitigations**. Score each risk twice:
+
+```
+  the computer that sells burns
+  with nothing                    L 2 x D 3 = 6   the inherent risk
+  today: the machine is new       L 1 x D 3 = 3   the current mitigation already helps
+  with a copy in another building L 1 x D 1 = 1   what you buy with the new control
+```
+
+Without the line in the middle, you pay for a control that you already have, or you believe in one that nobody has tested. So next to each one, write when it was last tried.
 
 What is left after the controls is the **residual risk**, and it is never zero. Ada cannot accept it alone: Vera signs. That is **management oversight**: the directors do not repair anything, but they look at the numbers, ask, and answer for what they accepted.
 
