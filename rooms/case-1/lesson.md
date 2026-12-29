@@ -169,6 +169,14 @@ Some witnesses are not in the SIEM. You have to go and ask them:
 | the **accounts** department | if the invoice is real, if it has been paid, and if somebody called the supplier, at the usual number, to ask about the change | they know the money, and not the logins |
 | **Human Resources** (HR) | who works here, who is on holiday, who is leaving and on which day | call them as soon as a colleague is part of the story, and **before** you talk to that colleague |
 
+The small boxes also remember, and almost nobody asks them. They keep their notes for a few days only, so ask soon:
+
+| Box | What it writes |
+|---|---|
+| **printer** | which document, how many pages, from which computer and at what time |
+| **switch** | in which plug of the wall something was connected, and when |
+| **firewall** | who talked with whom outside, and how much went out |
+
 With HR and a lawyer, somebody decides what is asked and what is looked at. You bring facts, and you tell only who needs to know. If it was a colleague, nobody has warned them. If it was not, you have not accused an innocent person in the corridor.
 
 Here are the doors and the computer, side by side. `keyboard` means that somebody was sitting there:
