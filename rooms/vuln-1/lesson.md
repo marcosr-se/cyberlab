@@ -344,7 +344,7 @@ And one day a stranger will write to you: *I have found a hole in your shop*. Wi
 - **where to write**: an address that somebody reads. Many put it in a small file of their website, `/.well-known/security.txt`
 - **what may be tested**, and what may not: no data of customers, nothing that stops the shop
 - **a promise**: whoever follows these rules in good faith will not be taken to court. It is called **safe harbor**
-- **the times**: an answer in a few days, and how long until it is made public. **90 days** is common
+- **the times**: an answer in a few days, and how long until it is made public. For years the usual was **90 days**, and some teams now give less
 
 The one who finds it waits, and the company does not sleep. If there is no policy, there is **no permission**: a flaw that you see is not an invitation to go on testing.
 

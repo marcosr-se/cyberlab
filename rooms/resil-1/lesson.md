@@ -153,7 +153,7 @@ Many things are bought so that a breakdown is not noticed. They are good, and th
 |---|---|---|
 | two disks that say the same (**RAID**) | one disk that dies | a file deleted by mistake: it is deleted on both |
 | a second server that takes over (**high availability**) | a server that dies | the same mistake, copied in one second |
-| a battery (**UPS**) for some minutes, and a generator for days | a power cut | everything else |
+| a battery (**UPS**) for some minutes, and a generator for hours, or for as long as somebody brings diesel | a power cut | everything else |
 | another place ready to work: **hot** (working already), **warm** (with the machines), **cold** (with a roof) | the fire | what was not copied there |
 
 And **where** is that other place? Look at a map before you look at the price: another river, another power station, and far enough so that one storm does not reach the two. But not so far that nobody can go. Inside, sensors for heat, water and smoke. An air conditioner began all this.
@@ -205,7 +205,7 @@ The RTO is what you promised. What you **do** is measured in the notebook of bre
 | 14 May, 22:00 | 23:00 | 04:00 of the next day |
 | 2 August, 11:00 | 11:10 | 13:00 |
 
-The **MTTR** (*mean time to repair*) is the average, from *it broke* to *it worked again*. Do not mix it up with the mean time to **respond**, which ends when somebody begins: here it is (20 + 60 + 10) / 3 = 30 minutes. The time that passes between one breakdown and the next, on average, is the **MTBF** (*mean time between failures*).
+The **MTTR** (*mean time to repair*) is the average, from *it broke* to *it worked again*. The column in the middle gives another average, the **MTTA** (*mean time to acknowledge*), which ends when somebody begins: here it is (20 + 60 + 10) / 3 = 30 minutes. And in a defence team the same letters, MTTR, often mean *mean time to **respond***: from the alarm until the attack is stopped. The time that passes between one breakdown and the next, on average, is the **MTBF** (*mean time between failures*).
 
 [[mean]]
 

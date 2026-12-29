@@ -1,6 +1,6 @@
 ## A machine that you rent
 
-Until now, each server of this lab had a place: a room, a cable, somebody with a key to the door. Lantern has sold its last one. Now it **rents**:
+Until now, each server of this lab had a place: a room, a cable, somebody with a key to the door. Lantern still has some of those. For the new ones, it does not buy a box any more. It **rents**:
 
 ```
  before    buy a server ─► wait two weeks ─► a room, a cable, a key to the door

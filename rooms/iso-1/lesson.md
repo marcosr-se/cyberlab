@@ -69,7 +69,7 @@ You do not have to do all of them. You have to **answer** for all of them. For e
 | **B** | 7.4 Watching the building | yes | risk 9: theft in the warehouse | yes | the contract of the cameras, and the log of the alarm |
 | **C** | 8.13 Copies | yes | risk 2: the computer that sells burns | yes | *we make them every night* |
 | **D** | 8.28 Writing safe code | no | – | – | – |
-| **E** | 8.30 Development done by others | no | all the code is written in the house, by Leo | – | – |
+| **E** | 8.30 Development done by others | no | all the code of the app is written in the house, by Leo | – | – |
 | **F** | 8.32 Changes | yes | risk 6: a change stops the shop | in June | the plan, with a name and a date |
 
 Look at **F**: it says that it is not done yet, and it is a good line. An auditor does not run from a problem that you know about, with an owner and a date. Irene runs from the ones that you did not know.

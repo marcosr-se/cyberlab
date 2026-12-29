@@ -68,7 +68,7 @@ Three rules: read the last sentence before the story; throw out the two impossib
 
 [[plane]]
 
-**Changes**, from **Before You Touch It**:
+**Changes**, from **Before You Touch It**, and **keys for a short time**, from **Who Still Has a Key?**:
 
 | What you know | The exam calls it |
 |---|---|
@@ -300,7 +300,7 @@ And when the box breaks? If everything passes, it is **fail-open**: people go on
 
 [[identity]]
 
-**The incident.** These seven words come in this order. Learn them like a song:
+**The incident.** In **The Worst Morning** you had six steps. The exam has seven, because it cuts *identify* into two: **detection** (something is happening) and **analysis** (what is it, and how far has it gone?). Learn them like a song:
 
 ```
  preparation → detection → analysis → containment → eradication → recovery → lessons learned
