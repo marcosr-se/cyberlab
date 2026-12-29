@@ -169,6 +169,17 @@ And by which channel? If they are inside, they may be reading the email. Use ano
 
 [[advisory]]
 
+The people outside get another text, the **external advisory**: customers, partners and, if they ask, the press. It is longer in some things and shorter in others:
+
+| It says | It never says |
+|---|---|
+| what happened and when, in simple words | *we take your security very seriously*, and nothing more |
+| **which data of theirs** were touched, and which were not | a number that you have not checked |
+| what they have to do now: change a password, look at their bank | technical details that help another thief |
+| what you have done, and where they can ask | whose fault it was |
+
+The lawyer reads it before it goes out, and only one person sends it. And your own people hear it first: nobody should learn it from the newspaper.
+
 ## The police, and the people who ask for money
 
 An intrusion is a crime, so there is one more call: to **law enforcement**, the police. In Spain, that is the Policía Nacional or the Guardia Civil. In the United States, the FBI.
@@ -191,6 +202,28 @@ Now imagine a worse morning: ransomware has locked the files, and a note asks fo
 - **First,** look at your backups, and at `nomoreransom.org`, a project with Europol that gives some keys away.
 
 [[ransom]]
+
+## The meeting of the next week
+
+A week later, everybody who was there sits down for an hour. What comes out of it is the **post-incident report** (**PIR**, also *post-incident review*). Your report of the first day said what was known. This one has five parts:
+
+1. **the timeline**: each hour, from the first sign to the last repair
+2. **the damage**: data, hours, money
+3. **the root cause**
+4. **what went well, and what went badly**, without looking for somebody to blame
+5. **what changes**: each thing with a name and a date
+
+The third one needs work. A **symptom** is what you saw. The **root cause** is what, if you repair it, stops it from happening again. **Root cause analysis** has an old trick, the **five whys**. This is an outage of last spring:
+
+```
+ the shop stopped              why?  the disk was full
+ the disk was full             why?  the logs had grown for a year
+ the logs had grown            why?  nobody deletes the old ones
+ nobody deletes them           why?  this server was made by hand, without the usual settings
+ it was made by hand           why?  there is no list of what a new server needs   ◄── repair this
+```
+
+If you only empty the disk, you have repaired the symptom, and you will be back in a year. It does not have to be five. Stop when the answer is something that the company can change. If your answer is *because Tom made a mistake*, ask once more: why could one mistake do that?
 
 ## Prepare: before the next morning
 
