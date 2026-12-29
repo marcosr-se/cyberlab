@@ -12,7 +12,7 @@ process.env.CYBERLAB_PROGRESS = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 
 const { timedTest, missedCards, exercise, handle, machine, terminalAllowed } = await import("../server.js");
 const { ready, GOALS } = await import("../exam.js");
 const practical = await import("../practical.js");
-const { loadRooms, catalog, outside, kind, shape, readLesson, recaps } = await import("../content.js");
+const { isCorrect, loadRooms, catalog, outside, kind, shape, readLesson, recaps } = await import("../content.js");
 const { shortRoute } = await import("../route.js");
 const prog = await import("../progress.js");
 const lab = await import("../lab.js");
@@ -63,6 +63,16 @@ test("the verifier tells a record that speaks of an error from a command that fa
   assert.ok(failure("head desk/9.txt", "$ x\nhead: cannot open 'desk/9.txt' for reading: No such file or directory"));
   assert.ok(failure("grep -Q a b", "$ x\ngrep: invalid option -- 'Q'") && failure("head a", "$ x\n-bash: head: command not found"));
   assert.equal(failure("ls x", "$ x\nls: cannot access 'x'", "ls: cannot access 'x'"), undefined, "the lesson shows it on purpose");
+});
+
+test("a fixed answer written in solve.sh is the one of the room", () => {
+  for (const r of loadRooms().filter((x) => x.machine)) {
+    const text = fs.readFileSync(path.join(r.dir, "solve.sh"), "utf8");
+    for (const [, id, said] of text.matchAll(/\becho "([\w-]+)=([^"$`]*)"/g)) {
+      const t = r.tasks.find((x) => x.id === id);
+      if (t?.answers) assert.ok(isCorrect(t, said, {}), `${r.id}/${id}: solve.sh says ${said}`);
+    }
+  }
 });
 
 test("each room goes in short steps and leads to the next one", () => {
