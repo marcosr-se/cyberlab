@@ -311,7 +311,7 @@ Sometimes the repair will never come. Some words sound the same here, and each o
 | **unsupported** (after its **end of life**) | its maker does not repair it any more. It may work perfectly | Windows 7, since January 2020 | change it. Until then, a mitigation with a date |
 | **obsolete** | its time has passed: there is something better, even if somebody still looks after it | Telnet, which sends passwords without encryption | plan the change. No patch repairs an old idea |
 
-And before the three words, a question: is it on the list at all? A machine that nobody looks after is **unmanaged**. It may be all of these at once, and nobody will tell you.
+And before the four words, a question: is it on the list at all? A machine that nobody looks after is **unmanaged**. It may be all of these at once, and nobody will tell you.
 
 *Unsupported* is a date in a calendar. *Obsolete* is an opinion about the technology. An old system that a company still needs is also called **legacy**, and it is often the three things at once.
 
@@ -328,6 +328,25 @@ LAB-2026-0000 | what you have done | look at it again on 2027-01-31
 The person who pays for your time does not know what CVSS is, and does not need to. They need to know what you do, when, and what you leave as it is.
 
 [[boss]]
+
+## And the people outside?
+
+Sometimes the list of who has to know does not end with your boss:
+
+| Who | When | What you tell them |
+|---|---|---|
+| **customers** who have your program | when the repair is ready | which versions, how bad, how to update. It is the advisory that you read today, seen from the other side |
+| **the maker** of a program that you use | when it is you who found the flaw | how to see it, in private |
+| **an authority**, or a partner | when a law or a contract says so | what they ask for, before their clock ends |
+
+And one day a stranger will write to you: *I have found a hole in your shop*. Without a prepared answer, that email is lost, or a lawyer answers it with a threat. So a company publishes a **responsible disclosure policy** (or *vulnerability disclosure policy*):
+
+- **where to write**: an address that somebody reads. Many put it in a small file of their website, `/.well-known/security.txt`
+- **what may be tested**, and what may not: no data of customers, nothing that stops the shop
+- **a promise**: whoever follows these rules in good faith will not be taken to court. It is called **safe harbor**
+- **the times**: an answer in a few days, and how long until it is made public. **90 days** is common
+
+The one who finds it waits, and the company does not sleep. If there is no policy, there is **no permission**: a flaw that you see is not an invitation to go on testing.
 
 ## What you can do now
 
