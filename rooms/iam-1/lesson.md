@@ -77,6 +77,13 @@ There are several ways of deciding, and each one has a name:
 
 RBAC and rule-based look alike in a list, and they are not. **Role**: *who are you here?* **Rule**: nobody asks who you are. And an hour together with other facts is ABAC.
 
+The rules for who may come in also live in two places, and you need both:
+
+- The **administrative** policy (or *business* policy) is a paper: *only accounts sees the salaries, and Hugo says yes to each new person*. It decides, and stops nobody.
+- The **logical** policy (or *technical* policy) is the same sentence inside a system: the folder opens only for the group `accounts`. It stops people, and does not know why.
+
+When they say different things, the system wins that day, and the auditor finds it later.
+
 Most companies live with roles, and add some facts for what is important. The role is a list that somebody has thought about once, and not a favour for each person:
 
 ```run
@@ -177,7 +184,14 @@ This is the new reader of Lantern:
 
 ## One login for everything
 
-Lantern uses the program of another company for the holidays. Does everybody have one more password? No: the program asks **your** company who you are. It is called **federation**, and the word that people use is **SSO** (*single sign-on*).
+Two words travel together here, and they are not the same:
+
+| | What it gives you | At Lantern |
+|---|---|---|
+| **SSO** (*single sign-on*) | you log in **once**, and all your programs open | Nina logs in at nine. The mail, the files and the tickets do not ask again |
+| **Federation** | a program of **another company** believes the login of yours | the program for the holidays belongs to somebody else, and asks Lantern who Nina is |
+
+SSO is about how many times you type. Federation is about **trust between two companies**. You can have SSO with nobody from outside: the mail and the files of one office. And when the federation works, the program of the other company is one more door that opens with your single login.
 
 In **Tokens and Trust** you saw it with OpenID Connect. In big companies there is an older one, **SAML**, and it does the same with XML:
 
@@ -224,6 +238,20 @@ cat book.txt
 ```
 
 [[glass]]
+
+## Where does an account live?
+
+An account is not only *big* or *small*. Ask also **where it works**, and **who uses it**:
+
+| Account | Where it works | How it is looked after |
+|---|---|---|
+| **Global administrator** | everywhere: the whole directory or the whole cloud | two or three people, a security key, just in time |
+| **Local administrator** | on **one** machine, and it is kept in that machine | a different password on each one. If they are all the same, one stolen laptop opens the others |
+| **Service account** | where its program runs. **No person** uses it | nobody can log in with it at a keyboard, it may do only what its program needs, and it has an owner |
+
+The local one stays outside the directory. So when you close the account of Tom in the directory, a local account of his still opens that laptop.
+
+And the third one is the favourite of a thief: it is always awake, and nobody notices that it works at night. If `copies-robot` logs in to a laptop with a keyboard, it is not the robot.
 
 ## The key of the visitor
 
