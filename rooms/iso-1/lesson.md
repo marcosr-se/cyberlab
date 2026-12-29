@@ -139,6 +139,12 @@ ISO is not the only one. They all say more or less the same thing, for different
 | **CIS Controls** | 18 things to do, **in order**. The first group has 56 small tasks, for whoever begins | you are small and do not know where to start |
 | **NIST CSF** | a map with six words, to see which part you are missing | you want to explain it to the directors |
 
+Ask who is behind each one, because it changes who can oblige you:
+
+- **A law**: the ENS. The state obliges you.
+- **An industry**: PCI DSS. The brands of the cards made a council, and the council writes the rules. It is an **industry-based standard**. No parliament has voted it, and still you cannot say no: it is in your contract with the bank, and without it you do not take cards.
+- **You choose it**: ISO 27001, SOC 2, CIS, NIST CSF. Until a customer writes it in a contract.
+
 The six words of the **NIST CSF 2.0** are worth learning, because half of the job advertisements use them:
 
 ```
@@ -156,6 +162,19 @@ A framework is also good for comparing yourself. That is **benchmarking**: you p
 And the **ENS** has its own statement of applicability too, signed by the person responsible for security. If you cannot do one of its measures, you may change it for another one that protects the same or better, and you write why. You know that kind of control: it is a *compensating* one.
 
 [[which]]
+
+## What is missing?
+
+You have chosen a framework. Now, how far away are you? A **gap analysis** puts two columns side by side, what is asked and what there is, and looks at the space between them. This is a piece of the one that Ada made in February:
+
+| What is asked | What there is | The gap | Who, until |
+|---|---|---|---|
+| accounts closed in 24 hours | it is done, and once it took 38 days | nobody does it in August | Ada, April |
+| copies that have been **tried** | a copy each night | nobody has ever recovered one | Carla, March |
+| a list of suppliers | nothing | all of it | Hugo, June |
+| a second step for everybody | everybody has it | none | – |
+
+It is not an audit: nobody passes or fails, and it is done **before**. It is not a risk analysis either, which asks *what can happen to us?* Here the question is *what is missing to reach this line?* Its last column is a plan of work, and next year you make the table again to see how much is left.
 
 ## When the customer is a bank: DORA
 
