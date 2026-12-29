@@ -188,7 +188,7 @@ A machine that nobody knows is not always an attacker. Often it is a small box t
 
 ## A guide, and a program with opinions
 
-Not everything is a version. A program without any flaw can be badly configured, as you saw in **Locking Down Linux**. For that there are guides, and the best known are the **CIS Benchmarks**. All their rules have the same shape. Ours copies that shape:
+Not everything is a version. A program without any flaw can be badly configured (a **misconfiguration**), as you saw in **Locking Down Linux**. For that there are guides, and the best known are the **CIS Benchmarks**. All their rules have the same shape. Ours copies that shape:
 
 ```
 root@target:~/scan# head -12 guide.txt

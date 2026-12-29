@@ -336,7 +336,7 @@ And when the box breaks? If everything passes, it is **fail-open**: people go on
 
 | | |
 |---|---|
-| **SLA** · **SLO** | the agreement about the service · the number inside it, 99.9 % |
+| **SLA** · **SLO** | the promise in the contract, with a penalty · the stricter goal of the team, without a penalty |
 | **MOU** · **MOA** | we want to work together · the same, with who does what |
 | **MSA** · **SOW**, **WO** | the big contract, once · each job: what, when and how much |
 | **NDA** · **BPA** | silence · how two partners share the work and the money |

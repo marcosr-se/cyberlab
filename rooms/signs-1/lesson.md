@@ -83,7 +83,7 @@ Lantern has two websites that send forms: `www.lantern.example` and `pay.lantern
 
 ## The door that everybody has open
 
-There is one program that opens the files of strangers all day: the browser. And there is a trick that needs no hole at all, the **false CAPTCHA**. A real *I am not a robot* asks for a click or some pictures. The false one asks you to **paste** something in a window of your computer: you would run the program yourself. No website needs that. The exam calls these ways in **browser-based**. There are five:
+There is one program that opens the files of strangers all day: the browser. And there is a trick that needs no hole at all, the **false CAPTCHA**. A real **CAPTCHA** (*Completely Automated Public Turing test to tell Computers and Humans Apart*) is the *I am not a robot* of a form. It is there to stop programs that make a thousand accounts or try a thousand passwords, and it asks for a click or some pictures. The false one asks you to **paste** something in a window of your computer: you would run the program yourself. No website needs that. The exam calls these ways in **browser-based**. There are five:
 
 | Way | What happens | What closes it |
 |---|---|---|

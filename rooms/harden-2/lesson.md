@@ -261,7 +261,7 @@ That is why it always has an end, and it is not used for ever (`unlock_time = 0`
 
 ## Installed is not running
 
-In the last room you repaired a website, and the old one was still in the memory. Now think of what has **never** stopped: the kernel. Three programs of Linux have had flaws that made any user root, and all three were used by real attackers:
+In the last room you repaired a website, and the old one was still in the memory. Now think of what has **never** stopped: the kernel. A flaw here is of the system itself, and not of one program that you installed: the exam calls it an **OS-based** vulnerability. Three programs of Linux have had flaws that made any user root, and all three were used by real attackers:
 
 | What | Flaw | After the update |
 |---|---|---|

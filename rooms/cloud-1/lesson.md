@@ -62,7 +62,7 @@ There are four **deployment models**. What separates them is who shares the mach
 | **public** | anybody who pays: AWS, Azure | nothing to buy, grows in a minute | you have neighbours, and you decide less |
 | **private** | one organisation only, in its building or in that of another company | you decide everything | expensive, and it grows slowly |
 | **community** | a few with the same need, such as five hospitals | they share the cost and the same strict rules | they must agree who governs, pays and answers |
-| **hybrid** | two of these, joined | each thing in its place | the **join**: a stolen account or a tunnel goes from one side to the other |
+| **hybrid** | two of these, joined. In many companies, and in the exam, also your own building and a cloud | each thing in its place | the **join**: a stolen account or a tunnel goes from one side to the other |
 
 And two words that are not in the four:
 

@@ -39,7 +39,7 @@ Irene is not the only one who looks. These visits look alike, and what changes i
 | From inside | Who looks | What is left |
 |---|---|---|
 | **Self-assessment** | you, at your own work, with a list | what to repair. It is cheap, and nobody else has to believe it. Some customers accept it for something small |
-| **Internal audit** | somebody of the house who does **not** do that job | findings, for the directors |
+| **Internal audit** (*internal compliance audit*, when it compares you with a rule) | somebody of the house who does **not** do that job | findings, for the directors |
 
 | From outside | Who sends them | What is left |
 |---|---|---|
