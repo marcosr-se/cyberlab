@@ -391,6 +391,14 @@ staff-sara     3 days ago        new rules    no            0
 
 [[report]]
 
+A report like this is one part of **account auditing**: you look at the **accounts themselves**, and ask if each one is alive and normal. Besides the password, look at:
+
+- the **last login**. An account that nobody has used for 90 days is **dormant**: close it, and wait to see who asks. A thief likes it, because its owner will not notice.
+- **where and when** it is used, and if that has changed.
+- **new accounts**, and accounts that have become administrators. Who asked for them?
+
+It is not the same as an *access review*, where a boss answers *does this person still need this?* The audit looks at what the account **does**. The review looks at what it **may** do.
+
 ## What would you choose tomorrow?
 
 | Name | When |
