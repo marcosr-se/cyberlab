@@ -31,6 +31,14 @@ The mother of all is the **information security policy**: what Lantern protects,
 | **Privacy policy** | Mia, the customer: *what do you do with my address?* It looks **outside**: which data, what for, how long |
 | **Encryption standard** | Leo: *which one do I use?* It says AES with 256 bits for disks, TLS 1.2 or later, and never MD5 or SHA-1 for signatures |
 
+Three more, for doors, permissions and strangers:
+
+| Paper | What it says |
+|---|---|
+| **Physical security standard** | how much, for the building: the server room has a lock with a card, visitors sign and go with somebody, the videos are kept for 30 days |
+| **Access control policy** | who may give a permission, that each one gets only what their job needs, that it is looked at twice a year, and that it ends on the last day. The system then does what this paper says |
+| **Vulnerability disclosure policy** | for a stranger who finds a hole: where to write, what they may test, and how soon we answer. You know it from **From CVE to Decision** |
+
 Other papers come from outside:
 
 | | What it gives you | Example |
@@ -155,6 +163,15 @@ The evidence is a ticket, a record, a list with a date. If you have to make it f
 
 [[audit]]
 
+An audit comes once a year, and there are 364 days more. To look between two audits is **compliance monitoring**:
+
+| How | How often | At Lantern |
+|---|---|---|
+| **automatic**: a program compares the machines with the rule | every night | *these two laptops have no encryption* |
+| **by hand**: somebody takes five cases and looks | each month or each quarter | five people who left: were their accounts closed? |
+
+What is found gets an owner and a date, as in an audit. The difference is that nobody has to be afraid of it: you find it first.
+
 ## A present, a bag of cash and a signature
 
 An auditor also asks about rules that have nothing to do with computers:
@@ -193,7 +210,14 @@ And never use a false email about a bonus, or about a dismissal. You win a click
 
 ## Who learns what, and how
 
-**When?** On the first day (**onboarding**), *before* the account works: the AUP, the second step, and whom to call. And after a mistake, a **corrective** lesson: five minutes, that day, and nobody is punished.
+**When?** There are four moments:
+
+| Training | When | Example |
+|---|---|---|
+| **Initial** (*onboarding*) | on the first day, *before* the account works | the AUP, the second step, and whom to call |
+| **Ongoing** (*recurring*) | again and again, all the years | ten minutes each quarter, and a new false email |
+| **Targeted** (*role-based*) | when a job has its own danger | accounts: the false invoice. Leo: writing safe code |
+| **Corrective** | after a mistake, the same day | five minutes, and nobody is punished |
 
 **How?** Each way is good for something:
 
@@ -205,6 +229,8 @@ And never use a false email about a bonus, or about a dismissal. You win a click
 | **Self-service portal** | short answers, when each person needs them | who does not know that they need them |
 
 Some companies give each person a **risk score**: it goes up with false emails opened, courses not done and a powerful account, and down when they tell. Use it to decide **whom to help first**. It is personal data: few people see it, and everybody knows that it exists.
+
+And the directors get a **managerial report** each quarter: one page, about departments and not about people. *How many have finished, how many told us about the last false email, is it better than in spring, and what we need you to decide.*
 
 [[course]]
 
