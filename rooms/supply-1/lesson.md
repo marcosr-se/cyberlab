@@ -257,6 +257,22 @@ static { System.out.println("Hello from a jar that nobody has looked at."); }
 
 A `static` block runs by itself, the first time that your program uses the class. This one only says hello. But it runs **inside your program**, so it can do all that your program can: read its files, its variables and its keys. Java does not ask who wrote each line.
 
+A hash has a weak point: who gives you the list? If somebody can change the jar on that website, they can change the list too. So many programs come **signed**. It is the signature of **Hashes, Keys and Certificates**, and here it is called **code signing**:
+
+```
+ the author:   hash of the program ──► signed with their PRIVATE key ──► travels with the program
+ your machine: opens it with the PUBLIC key of the author ──► is it the same hash? whose certificate is it?
+```
+
+| The signature tells you | It does not tell you |
+|---|---|
+| **who** signed it | that they are good people. A bad author can buy a certificate |
+| that nobody has changed it **since then** | that it was clean **before** they signed it |
+
+The second line happened. In 2020 somebody got into the place where SolarWinds builds its program, and put a door in it. Then the company signed the update, as always, and thousands of customers installed it. The signature was perfect.
+
+So you refuse what has no signature, and what is signed by somebody you do not expect. The author keeps that key in a place where nobody can copy it. If it is stolen, the certificate is **revoked**: it is on a list of the ones that are not good any more.
+
 ## Take them out
 
 You have two visitors that nobody invited. Each one leaves in its own way:

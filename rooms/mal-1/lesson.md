@@ -142,6 +142,21 @@ Sometimes you have to see the program moving. Think about the table at the begin
 
 [[run]]
 
+That closed machine is a **sandbox**. It is a box where a program can do what it wants, and nothing outside notices. You use one in two ways:
+
+| | Example | What it gives you |
+|---|---|---|
+| **to study** a stranger | a virtual machine only for this. The email filter also has one: it opens each attachment there before you receive it | a list of what it did: files, programs, addresses |
+| **to live with** a program every day | each tab of the browser, each app of a phone | if that program is attacked, the rest is still closed |
+
+A box to study in has rules:
+
+1. It has nothing of value, and no road to the office. If the program needs to *see* an internet, you give it a false one.
+2. You take a **snapshot** (a photo of the whole machine) before, and you go back to it after.
+3. A public website that runs files for you may show them to everybody. An invoice with names does not go there. Look for its **hash** first: that tells nobody anything.
+
+And a quiet box is not a proof. Some programs notice that nobody moves the mouse, or wait for an hour, and do nothing. Then you go back to reading.
+
 ## What you can do now
 
 You can take a suspicious file, find out who it talks to, undo simple tricks, look inside a document without opening it, and write a rule that finds its brothers on all the computers.
