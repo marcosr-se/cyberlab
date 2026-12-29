@@ -113,6 +113,17 @@ Before you sign, there is also the **due diligence**: you check that what they s
 
 [[cousin]]
 
+*We are very safe* costs nothing to say. What lets you believe it are the **assurance mechanisms**. From the weakest to the strongest:
+
+| | Who says it | Look at |
+|---|---|---|
+| a **questionnaire** | the supplier, about itself | the answers that say only *yes* |
+| an **attestation** or a certificate: SOC 2, ISO 27001 | an auditor from outside | the dates, and if it covers **your** service |
+| a **penetration test** | somebody who has attacked it, with permission | the four questions below |
+| your own **audit** | you, or somebody whom you send | you need the right to do it in the contract |
+
+They will not give you the whole report of the pentest, because it says where the holes are. Ask for the **summary**, and for four things: **when** it was (this year?), **who** did it (somebody from outside?), **what** it covered (the program that you will use, or only their website?), and if what they found **is repaired**, with a second test. And never test a supplier yourself without their permission in writing.
+
 ## What they cannot do
 
 No supplier can do everything, and a good one tells you. The bad moment to discover a limit is a Sunday. These are the **limitations**, or **constraints**, to look for:
@@ -165,6 +176,20 @@ MOU and MOA are the pair that people mix up. *We would like to share a warehouse
 And one sentence that has to be there: the **right-to-audit clause**, *we may come and look, or send somebody*. Without it, your question *can I see it?* has an easy answer.
 
 [[papers]]
+
+## The promise, and the number that you want
+
+The SLA is a promise to somebody else. Before it breaks, somebody has to notice. So there are three names for one number:
+
+| | What it is | For our supplier of the night |
+|---|---|---|
+| **SLI**, *indicator* | what is **measured** | the shop answered 99.7 % of the time this month |
+| **SLO**, *objective* | what the team **wants** to reach. It is stricter, and nobody pays if it fails | 99.9 %: about 43 minutes stopped in 30 days |
+| **SLA**, *agreement* | what the **contract promises**. If it fails, there is a penalty | 99.5 %: 3 hours and 36 minutes |
+
+This month they have missed their objective, and kept their promise. It is a warning, and it arrived in time: that is what the space between the two is for.
+
+**Service-level monitoring** is measuring it, all the time. Three rules: measure **from outside**, as a customer sees it; do not use only the numbers of the supplier, who marks their own exam; and write in the contract what happens after a failure, such as money back, a meeting, or the right to leave.
 
 ## A list with a date
 
