@@ -38,6 +38,8 @@ A person takes hours because they sleep, not because it is difficult. The first 
 
 A program that follows the playbook alone is called **SOAR** (*Security Orchestration, Automation and Response*). It can be a big product, or thirty lines of Python.
 
+It also joins two teams. *Security* wants to close, and *operations* wants everything to go on working. When they share the same alerts, the same tickets and the same programs, it is called **SecOps**: Nina sees the attack, Ada knows the server, and the playbook was written by both.
+
 ```
   alert ──► look things up ──► decide ──► act ──► write it down
             whose address?       │                     │
@@ -109,7 +111,7 @@ This is the most important idea of the room. **Whoever can cause the alert can m
 
 ## First limit: ours, and for how long
 
-A program that acts alone needs four limits. The first two are about the blocks:
+A program that acts alone needs four limits. In English they are called **guardrails**, like the rail at the side of a mountain road: it does not drive, it stops you from falling. The first two are about the blocks:
 
 1. **Whom it never touches.** The addresses of `ours.csv` are not blocked. It does not mean that they are always good: it means that a person looks at it.
 2. **For how long.** An address belongs to somebody else next week. Thirty minutes are enough to spoil the evening of whoever is trying passwords. If they come back, the alarm comes back.
@@ -209,6 +211,25 @@ It can also look at the past, in two ways:
 | **AI-augmented baseline** | what is normal here, and has it changed? | It learns how much each computer sends, and proposes: *warn me above 40 MB* |
 
 A **baseline** is the picture of a normal day. A prediction is not a proof: it tells you where to look first, and nobody is blocked for it. And if a thief was inside during the month of learning, the thief is now *normal*. So the machine proposes the new limit, and a person approves it.
+
+Comparing today with the baseline is **anomaly detection**. No rule says *this is an attack*. It says *this is not like the other days*:
+
+```
+ normal      pc-08 sends 10 to 30 MB a day
+ threshold   100 MB: more than three times its biggest normal day
+ today       pc-08 has sent 900 MB  ──►  a person looks: a thief, or a video for a customer?
+```
+
+The threshold is a choice. Too low, and it rings every day. Too high, and the thief passes under it. It can find an attack that nobody has seen before, and it is wrong more often than a rule.
+
+These programs also have two shapes, and the second one needs more care:
+
+| | What it does | At Lantern |
+|---|---|---|
+| **Chatbot** | you ask, and it **answers**. Then it waits | *What does this alert mean?* *Which playbook is for this?* |
+| **Agentic** AI (an *agent*) | you give it a **goal**. It makes a plan, uses tools, looks at the result and goes on alone | *Find out if this email is bad*: it opens the ticket, asks the SIEM and writes the note |
+
+A chatbot that is wrong gives you a bad sentence. An agent that is wrong **does** something. So an agent has guardrails too: a list of the tools that it may use, an account with few permissions, a person who says yes before what cannot be undone, and a record of each step.
 
 There is one danger that belongs only to these programs. Part of what is in a record **was written by the attacker**: the name of their browser, the subject of an email, the name of a file. For a person it is a piece of data. For a model it is one more sentence, and it can believe it, or obey it.
 
