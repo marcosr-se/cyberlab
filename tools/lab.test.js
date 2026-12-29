@@ -1,5 +1,5 @@
 // Tests that need no Docker and no open port: they call the server's own handler.
-import { program, script, solution } from "./examples.js";
+import { failure, program, script, solution } from "./examples.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -54,6 +54,15 @@ test("every room is complete and never asks for something it does not have", () 
 test("nothing is used before it is taught", () => {
   assert.deepEqual(parse("grep -vc x 'a -z.txt' | sort -nr").map((c) => c[0] + c[1].join("")), ["grep-v-c", "sort-n-r"]);
   assert.deepEqual(untaught(loadRooms(), (r) => [...taskTexts(r), ["lesson", typed(lesson(r))]]), []);
+});
+
+test("the verifier tells a record that speaks of an error from a command that fails", () => {
+  const shown = "student@target:~$ x\ndatabase   syntax error: a text starts at ' and has no end";
+  assert.equal(failure("head desk/*.txt", shown), undefined);
+  assert.ok(failure("python3 mine.py", shown) && failure("cat a | sh", shown));
+  assert.ok(failure("head desk/9.txt", "$ x\nhead: cannot open 'desk/9.txt' for reading: No such file or directory"));
+  assert.ok(failure("grep -Q a b", "$ x\ngrep: invalid option -- 'Q'") && failure("head a", "$ x\n-bash: head: command not found"));
+  assert.equal(failure("ls x", "$ x\nls: cannot access 'x'", "ls: cannot access 'x'"), undefined, "the lesson shows it on purpose");
 });
 
 test("each room goes in short steps and leads to the next one", () => {

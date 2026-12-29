@@ -8,6 +8,12 @@ import { parse } from "./taught.js";
 const ANSI = /\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b\[[0-9;?<>=]*[ -/]*[@-~]|\x1b[()][A-Z0-9]|\x1b[=>78M]|[\x07\x0f]/g;
 const READY = /(?:^|\n)(?:[^\n]*[\w-]+@[\w-]+:[^\n]*[$#]|PS [^\n]*>|>>>) $/;
 const ERROR = /command not found|no such file|(?:^|: )cannot (?:access|open|stat|find)|(?<!\()permission denied|(?<!no )syntax error|invalid option|unrecognized|not recognized|^usage:|could not resolve|broken pipe|traceback|not permitted|quitting!/i;
+// A command that only shows files can show a record that speaks of an error. There, only what the tool or the shell says about itself counts.
+const SHOWS = /^(?:cat|head|tail|column|grep) [^|;&<>`$]*$/;
+export function failure(command, shown, lesson = "") {
+  const own = SHOWS.test(command) && new RegExp(`^(?:-?bash|${command.split(" ")[0]}): `);
+  return shown.split("\n").slice(1).find((l) => ERROR.test(l) && (!own || own.test(l)) && !lesson.includes(l.trim()));
+}
 // Programs that wait for somebody, and the key that leaves them.
 const LEAVE = [[/^cryptsetup (?:open|luksRemoveKey|erase) /, "\x03"], [/^(?:less|man) |\| *less$/, "q"], [/^nano /, "\x18"], [/^(?:cat|nc .*)$/, "\x03"], [/^ssh /, "\x03"]];
 
@@ -91,7 +97,7 @@ export async function follow(room, live, names, open, options) {
     const { shown, ended } = await tabs[where.label].type(command);
     typed++;
     log += `\n--- ${what} [${where.label}]\n${shown.slice(0, 6000)}\n`;
-    const error = shown.split("\n").slice(1).find((l) => ERROR.test(l) && !lesson.includes(l.trim()));
+    const error = failure(command, shown, lesson);
     return { shown, problem: !ended ? `did not end: ${command}` : error ? `${command} → ${error.trim()}` : "" };
   };
   for (const { task: id, prompt, command, file, text } of script(lesson)) {
