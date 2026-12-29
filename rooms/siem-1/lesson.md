@@ -179,6 +179,16 @@ The records of a machine tell everything that an attacker did there. So one of t
 
 [[keep]]
 
+And they cannot all stay in the SIEM for ever, because each day there costs money. So the old ones go to an **archive**:
+
+| | In the SIEM | In the archive |
+|---|---|---|
+| For what | searching **now**, and alarms | a case of last year, or a law that says *keep them* |
+| Price | expensive | cheap |
+| To read them | seconds | minutes or hours: first you have to bring them back |
+
+It is not the same as a **backup**. A backup is a second copy of something that you still use, for the day when you lose it. An archive is the **only** place of something that you do not use any more. So it needs to be closed (nobody changes it), it needs a date for deleting it, and once a year you try to read something from it.
+
 ## What you can do now
 
 You can put the records of many machines together, ask them questions, draw them, go from a drawing to its lines, join two halves of a story, and write an alarm that people will not want to turn off.
