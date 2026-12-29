@@ -77,7 +77,7 @@ tf-check main.tf
 
 ## Before you press the button
 
-Terraform has two commands. `terraform plan` tells you what it **would** do. `terraform apply` does it. Between one and the other is the most important minute of the day.
+Terraform has two commands. `terraform plan` tells you what it **would** do. `terraform apply` does it: it makes the machines, the disks and the networks of the file. That is called **resource provisioning**. Between one and the other is the most important minute of the day.
 
 Leo has asked for the plan of your repair:
 
