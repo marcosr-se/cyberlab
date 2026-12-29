@@ -88,6 +88,8 @@ const onRoute = (r) => !state.route || state.route.rooms.includes(r.id);
 const missing = (r) => (state.route && onRoute(r) ? before(r).filter(onRoute) : r.needs.map(find)).filter((n) => n.ready && !finished(n));
 const nextRoom = () => state.rooms.find((r) => onRoute(r) && r.ready && !finished(r) && r.done > 0 && !missing(r).length)
   ?? state.rooms.find((r) => onRoute(r) && r.ready && !finished(r) && !missing(r).length);
+// The end of a lesson speaks to whoever does every room. On a route, this is the one that really comes next.
+const afterThis = () => state.route && onRoute(find(room.id)) && state.rooms.find((r) => r.id !== room.id && onRoute(r) && r.ready && !finished(r) && missing(r).every((n) => n.id === room.id));
 async function follow(id) { await fetch("/api/route", { method: "POST", body: JSON.stringify({ id }) }); whole = false; if (id) location.hash = "#/"; await route(); }
 function before(r, seen = new Set()) { // every room that comes before this one
   for (const n of r.needs.map(find)) if (!seen.has(n)) { before(n, seen); seen.add(n); }
@@ -294,7 +296,8 @@ function stepBox(s, all) {
       s.tasks.length > 0 && h("small", {}, done ? "Done" : left === 1 ? "1 question" : `${left} questions`)),
     h("div", { class: "body" }, s.blocks.map((b) => (b.task ? taskBox(room.tasks[b.task]) : h("div", { html: b.html }))),
       next && h("p", { class: "go" }, h("button", { class: !left ? "primary" : "", onclick: go }, "Next: ", h("span", { html: next.title })),
-        left > 0 && h("small", {}, "You can come back to the question later."))));
+        left > 0 && h("small", {}, "You can come back to the question later.")),
+      !next && !room.review && !finished(find(room.id)) && afterThis() && h("p", { class: "notice" }, `On your route to ${state.route.name}, the next room is `, h("a", { href: `#/room/${afterThis().id}` }, afterThis().title), ".")));
   box.addEventListener("toggle", () => { if (box.open) open.step = s.i; });
   return box;
 }
