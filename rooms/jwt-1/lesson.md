@@ -117,6 +117,15 @@ You have to write it in `make`, and to look at it in `read`. And what do you do 
 
 You know the buttons that say *Continue with…*, and the name of a big company. The big company looks at your password, and then gives the shop a card, signed by them. The shop never sees your password. This is what **OAuth** and **OpenID Connect** are for.
 
+People say the two names as if they were one. They answer different questions:
+
+| | The question | What the program receives |
+|---|---|---|
+| **OAuth 2.0** (*open authorization*) | **what may this program do** for you? | an *access token*: a key for some things. *It may read your calendar* |
+| **OpenID Connect** (OIDC) | **who are you?** | an *ID token*: a card with your name, signed, for this program |
+
+OIDC is built on top of OAuth: the same road, and one card more. A program that prints your photos needs OAuth, and does not care who you are. A button *Continue with…* needs OIDC. To use an access token as if it said who you are is a mistake that has opened many accounts.
+
 ```
  you ── "I want to come in" ──►  the shop
  you ◄── "go and ask them" ────  the shop
