@@ -65,7 +65,7 @@ The **communication plan** is a table. With it, nobody has to think *do I have t
 |---|---|---|---|
 | **our people** | communication | in the first hour, and then each three hours | a paper on the door, the telephone |
 | **the lawyer** | the lead | as soon as it is declared, **before** anything is written to people outside | the telephone |
-| **the authority** (data of people) | legal | 72 hours at most, from when we know it | the form of its website |
+| **the authority** (data of people) | legal | 72 hours at most, from when we know it, unless there is probably no risk for those people. Then the reason is written down | the form of its website |
 | **customers** | communication, with the text that legal has read | when we know what was touched | email, and the website |
 | **newspapers** | PR, and **only** PR | when they ask, or before, if everybody will know | one text, approved |
 | **the police** | who the plan names | soon, before the cleaning | in person, or by telephone |
@@ -124,7 +124,7 @@ In **The Worst Morning** you asked *why?* five times. When you write it, three w
 | | What it is | In a fire |
 |---|---|---|
 | **symptom** | what somebody saw | the smoke |
-| **contributing factor** | it made it easier, or worse. Without it, there would have been a fire too | the door was open, and there was wind |
+| **contributing factor** | it made it easier, or worse, or harder to understand later. Without it, there would have been a fire too | the door was open, and there was wind |
 | **root cause** | if you repair this, it does not happen again | an old cable that nobody looks at |
 
 [[root]]

@@ -77,6 +77,26 @@ Requests to websites are a good place to start, because people can read them. Pr
 
 [[victim]]
 
+On a server there is often no Wireshark. There is `tcpdump`, and it reads the same files:
+
+| Option | What it does |
+|---|---|
+| `-i eth0` | listens to that network card |
+| `-r FILE` | reads a capture that already exists |
+| `-w FILE` | keeps the packets in a file, for Wireshark |
+| `-n` | does not change the numbers into names: quicker, and it asks nobody |
+| `-c 20` | stops after 20 packets |
+
+At the end goes the filter, with words of its own: `host 10.0.0.5 and port 80`. A line reads like this:
+
+```
+03:12:41.10 IP 10.0.0.9.51514 > 10.0.0.5.22: Flags [S], length 0       S: hello, may I come in?
+03:12:41.10 IP 10.0.0.5.22 > 10.0.0.9.51514: Flags [S.], length 0      S.: yes (the full stop is ACK)
+03:12:41.11 IP 10.0.0.5.23 > 10.0.0.9.51515: Flags [R.], length 0      R: no, closed
+```
+
+The last piece of each address is the port: `10.0.0.5.22` is the port 22 of `10.0.0.5`.
+
 ## Take the file out
 
 The website did not use HTTPS, so the file itself is in the capture, cut into pieces. `tshark` can put the pieces together, and save every file of the web traffic in a folder. Here the folder is called `out`:

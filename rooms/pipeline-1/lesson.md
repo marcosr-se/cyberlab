@@ -402,7 +402,7 @@ Four teams tell you how they work:
 
 ## Asleep and awake
 
-All this looks at the code while it sleeps. It is called **SAST**, *static analysis*. There is a second guard, that starts the website in a test machine and knocks on it from outside: **DAST**, *dynamic analysis*. The best-known free one is [ZAP](https://www.zaproxy.org/). The first one says in which line the mistake is, and shouts too much. The second one only finds what it manages to reach, but what it finds is real. Companies put both, and the second one only against their own test machine.
+All this looks at the code while it sleeps. It is called **SAST**, *static analysis*. There is a second guard, that starts the website in a test machine and knocks on it from outside: **DAST**, *dynamic analysis*. The best-known free one is [ZAP](https://www.zaproxy.org/). The first one says in which line the mistake is, and shouts too much. The second one only finds what it manages to reach. It has seen the website answer, so it is usually more sure, and it can be wrong too: check it by hand. Companies put both, and the second one only against their own test machine.
 
 And how good is a company at all this? **SAMM** (*Software Assurance Maturity Model*), of OWASP, is a list of questions about the whole work: how you decide, design, build, test and look after a program. Each practice has a level from 0 to 3. Nobody needs a 3 in everything. You mark where you are, where you want to be in a year, and the first step.
 

@@ -318,6 +318,8 @@ root@target:~/scan# column -s, -t open.csv
 
 [[late]]
 
+Three words live near this table, and people mix them. The **SLA** is what you **promised**, and somebody can complain. The **SLO** (*service level objective*) is the mark that you put for yourselves, normally a little harder: *95 of each 100 criticals in 5 days*. And the **policy** is the paper that says that there are dates, and who signs when one is not kept.
+
 ## What the machine has seen
 
 A scan makes a lot of noise. Look at your own one, from before, in the record of the website:

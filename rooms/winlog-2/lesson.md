@@ -238,7 +238,7 @@ Get-WinEvent -FilterHashtable @{
 | `System` | 7045 |
 | `Microsoft-Windows-PowerShell/Operational` | 4104 |
 
-With `Path = 'C:\case\sysmon.evtx'` in the place of `LogName`, you ask a file that somebody has brought you.
+With `Path = 'C:\case\sysmon.evtx'` in the place of `LogName`, you ask a file that somebody has brought you. An **EVTX** file is not text: inside, it is XML that was packed to use less space. So `grep` finds almost nothing in it. You open it with the Event Viewer or `Get-WinEvent`, or a free program such as **EvtxECmd** changes it into CSV or JSON, and then all your tools work. They live in `C:\Windows\System32\winevt\Logs`. Copy them early: when the file is full, new events are written over the old ones.
 
 Two details. It shows the times in **your** hour, although inside they are in UTC. And the fields come inside a text, `Message`, so many teams send everything to a SIEM, which separates them. That is what somebody has done for you here.
 

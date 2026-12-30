@@ -28,6 +28,11 @@ You know two of these from **Someone Else's Computer** and **The Map of a Compan
 
 *Serverless* is a bad name: there are servers. You just never see them.
 
+Two words are under this whole table:
+
+- **virtualization**: one real machine does the work of many. A program, the **hypervisor**, shares out the processor and the memory. **Type 1** goes directly on the machine, as in a data center. **Type 2** is one more program in your computer, such as VirtualBox. Each virtual machine has a system of its own, and that is the difference with a container. The two dangers: somebody gets out of one machine into the hypervisor (**VM escape**), or there are so many that nobody knows whose they are (**sprawl**).
+- **cloud native**: a program that was *born* for the cloud, and not moved there. It is cut into small pieces (**microservices**) that live in containers. Nobody repairs a piece: it is thrown away, and a new one is started. So a record that lives only inside the piece dies with it: send the records out.
+
 And some computers do not look like computers:
 
 | | What it is | The price |

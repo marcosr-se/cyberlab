@@ -132,13 +132,13 @@
         "SCRC"
       ],
       "review": true,
-      "ask": "The shop published the invoices of 300 customers. `S` symptom, `C` contributing factor, `R` root cause. Write four letters together, in order.\n\n1. *A customer calls: I can see the invoice of my neighbour.*\n2. *It was the week of the big sale, and Leo was alone.*\n3. *No change of the shop needs a test that asks for the invoice of somebody else.*\n4. *The records were kept for only seven days, so we do not know who else looked.*",
+      "ask": "The shop published the invoices of 300 customers. Of these four sentences, one is a symptom (`S`), one is the root cause (`R`) and two are contributing factors (`C`). Write four letters together, in order.\n\n1. *A customer calls: I can see the invoice of my neighbour.*\n2. *It was the week of the big sale, and Leo was alone.*\n3. *No change of the shop needs a test that asks for the invoice of somebody else.*\n4. *The records were kept for only seven days, so we do not know who else looked.*",
       "hints": [
         "The symptom is what somebody saw.",
         "For each of the other three: if I repair only this, can it happen again next month?",
         "With two people it can happen too. With records of a year, it can happen too, and you would know more. With the test, it cannot reach the shop."
       ],
-      "solution": "`SCRC`. The week and the records made it easier, or worse. They are worth repairing too. But only the test stops the next one.\n\nLook at who is not in the list: *Leo made a mistake*. He did. Somebody will make another one, and the test will be there."
+      "solution": "`SCRC`. The week made it easier, and the short records made it harder to understand. They are worth repairing too. But only the test stops the next one.\n\nLook at who is not in the list: *Leo made a mistake*. He did. Somebody will make another one, and the test will be there."
     },
     {
       "id": "after",

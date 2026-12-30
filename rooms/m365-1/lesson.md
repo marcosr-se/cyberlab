@@ -103,6 +103,17 @@ What you have just done by hand has a name. **UEBA** (*user and entity behavior 
 
 It does not say *attack*. It says *this is strange for Vera*. The day when she changes her job, everything is strange. And if the thief was already inside while it was learning, the thief is part of the normal day.
 
+This is what a program of this kind gives you. Read the reasons, and not only the points:
+
+```
+ENTITY       POINTS   WHY
+tom             12    a new telephone
+srv-copies      71    sends 40 GB at 03:00. Its normal day: 38 GB at 03:00, to another address
+hugo            35    first time in this country. He asked for holidays
+```
+
+The highest is a server, and the strange thing is not how much. It is **to whom**.
+
 ## Is it you? Is it you? Is it you?
 
 The second step of Vera was switched on. And they came in. How?

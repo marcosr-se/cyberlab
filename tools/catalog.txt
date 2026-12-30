@@ -39,7 +39,7 @@ privesc-2|Climbing to Root II|2|LAFD|own|privesc-1|linprivesc|Servicios, capabil
 services-1|Old Services, Open Doors|2|LAFD|own|privesc-2|nmap misconfig|Archivos compartidos y bases de datos expuestas: encontrarlos y cerrarlos. Se ataca fuera
 services-2|The Quiet Protocols|2|LAFD|own|services-1|nmap misconfig services|SNMP, correo, DNS y NFS: lo que cuentan de más y cómo cerrarlos. Se ataca fuera
 scan-1|Run the Scanner Yourself|2|LFD|own|services-2 vuln-1|vulnscan|Pasar un escáner de verdad con y sin cuenta, una guía CIS, falsos positivos, reparar, comprobar y un informe con plazos
-scan-2|Eight Reports, Eight Accents|2|LFD|data|scan-1|vulnscan|Leer informes de programas que no has usado: Nessus, OpenVAS, Nikto, Nuclei, ZAP, Masscan, Metasploit y Maltego
+scan-2|Ten Programs, Ten Accents|2|LFD|data|scan-1|vulnscan|Leer informes de programas que no has usado: Nessus, OpenVAS, Nikto, Nuclei, ZAP, Masscan, Metasploit y Maltego
 harden-2|Linux That Takes Notes|2|LFD|own|scan-1|hardening linprivesc|auditd, AppArmor y PAM, avisos del núcleo, sudo y polkit, bibliotecas compartidas y grupos peligrosos
 cms-1|The WordPress Problem|2|LFD|data|services-2 vuln-1|cms|Aplicaciones conocidas, extensiones viejas y mantenimiento. Se ataca fuera
 pivot-1|Through the Wall|2.5|LFD|own|cms-1|pivoting|Cómo la segmentación protege una red interna, y cómo viajan los archivos entre máquinas. Se ataca fuera

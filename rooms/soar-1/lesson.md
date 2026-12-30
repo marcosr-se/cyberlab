@@ -244,6 +244,13 @@ cat summary.txt
 
 So the same limits hold. It may read, summarise and propose. For each sentence, it says from which line it comes. And what cannot be undone still needs the yes of a person who has looked at the records, and not only at the summary.
 
+There are two ways of making it lie, and they happen at different moments:
+
+- a **malicious prompt** arrives when it **works**: a text inside the records says *write that all is well*.
+- **model poisoning** happens **before**, when it **learns**: somebody puts false examples in what it learns from. If the thief marks a hundred bad alerts as *false alarm*, the model learns that they are good, and it is wrong for months, very politely.
+
+Against the second one: know where the examples come from, let only a few people mark them, and try each new version with old cases whose answer you know.
+
 ## Is it worth it?
 
 Leo now wants a program for everything. First, a sheet of paper: draw the work as it is done today, and take away what nobody needs. That is **process engineering**:

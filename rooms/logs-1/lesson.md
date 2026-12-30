@@ -59,6 +59,16 @@ The second one shows the logins from the office. As you saw in **A Day in the SO
 
 [[account]]
 
+Before somebody gets in, they often ask *what is there?* To make a list of what exists is called **enumeration**, and it leaves a shape in the records:
+
+| What you see | What they are listing |
+|---|---|
+| `Invalid user admin`, `Invalid user test`, `Invalid user oracle`…, one try for each | the **accounts** that exist |
+| many answers `404`, one after the other, for `/old`, `/backup`, `/admin`… | the **pages** of a website |
+| one address that knocks at many ports | the **services** |
+
+The most interesting line is the one that is different: the name that did not say *invalid*, or the page that answered `200`.
+
 ## Two clocks
 
 One of the most common mistakes in an investigation is to compare two files that use different clocks. An hour of difference is enough to put the consequence before the cause.

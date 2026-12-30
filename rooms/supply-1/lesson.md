@@ -179,6 +179,8 @@ One of the three flaws is on the known-exploited list, and its library is not in
 
 [[parent]]
 
+What you have just done, to look at which pieces a program is made of and compare them with the list of known flaws, is called **software composition analysis** (**SCA**). It is not SAST: that one reads the code that **you** wrote. SCA looks at the code that you did **not** write.
+
 ## Is the broken part used?
 
 A library has many methods, and your program uses a few. If nobody calls the method with the flaw, nobody can reach it through your program:

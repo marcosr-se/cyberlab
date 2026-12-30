@@ -1,6 +1,6 @@
 ## A folder with eight reports
 
-Lantern has bought **Wick**, four people who make candles. The person who looked after their computers has left, and there is a folder. Inside there are eight reports, made by eight programs, and no explanation.
+Lantern has bought **Wick**, four people who make candles. The person who looked after their computers has left, and there is a folder. Inside there are the reports of ten programs, and no explanation.
 
 In **Run the Scanner Yourself** you knew your scanner. That is a luxury. In a real job, the report comes from a supplier, from a customer, or from whoever sat in your chair before you. You do not need to have used the program. You need four questions:
 
@@ -58,7 +58,7 @@ A door that is in one map and not in the other is not a mistake of one of them. 
 column -s, -t nessus.csv | less -S
 ```
 
-(`less -S` does not cut the long lines: move with the arrows, and close it with `q`.)
+(`less -S` keeps each line in one row of the screen, and what does not fit is hidden at the right: move with the arrows, and close it with `q`.)
 
 There is one line that everybody jumps over, because its risk is `None`. It is the plugin **19506**, *Nessus Scan Information*. It says how that machine was looked at. If it says `Credentialed checks : no`, the scanner stayed in the street.
 
@@ -93,6 +93,8 @@ column -s, -t openvas.csv
 | **Nuclei** | small files, the **templates**. Each one asks for one thing and says what the answer must have | a template is as good as whoever wrote it |
 | **ZAP** (*Zed Attack Proxy*) | it goes through the pages as a visitor, and tries things in the forms | the same alert, once for each page |
 | **Burp Suite** | the one that you know from **Between Browser and Server**. The version that you pay for also scans | it needs somebody who knows how to use it |
+
+Begin with Nikto: `less web/nikto.txt`. The first lines are facts, such as the version and a header that is missing. The long list of *might be interesting* only says that the website did not answer *no*. Remember it for a minute.
 
 A line of Nuclei has always the same pieces: `[template] [protocol] [severity] address`. And this is a template. Read the last lines:
 
@@ -138,7 +140,7 @@ column -s, -t web/zap.csv
 
 | Kind | What it does |
 |---|---|
-| `auxiliary` | it looks: it asks a question to a service, or tries a list |
+| `auxiliary` | everything that does not leave a payload. Most of them look: they scan, or try a list. But some send rubbish to a service, or make it fall: read what it does **before** |
 | `exploit` | it **uses** a flaw to get in |
 | `payload` | what stays working inside after an exploit |
 | `post` | what is done later, from inside |
@@ -158,7 +160,7 @@ D   [*] 10.20.5.44:443 - The service is running, but could not be validated.
 
 ## Two programs that look at people and names
 
-The last two do not touch the machines of anybody. They put together what is already public:
+The last two mostly put together what is already public, in the lists of others. (Not always: some of their modules do ask the machine itself. Those need permission, as any scan.)
 
 - **Recon-ng** works like a notebook with tables: `hosts`, `contacts`, `domains`. Each module fills a table with what it finds in one place. A **workspace** is one case.
 - **Maltego** draws. Each thing is an **entity** (a name, an address, an email, a certificate), and a **transform** is the question that goes from one to the next: *from this domain, to its email*.
@@ -179,18 +181,18 @@ column -s, -t people/graph.csv
 
 Two false shops in the same cheap hosting say little: thousands of people are there. An email or a certificate that is the same says much more. And still it is *probably*, and not *proved*.
 
-Now look at these two programs from the other side. The list of names of Recon-ng is what a stranger sees of **your** company: the shop, the mail, and an old shop that somebody forgot. To make that list yourself, again and again, and to close what is left over, is called **attack surface management**. And to know what a machine is by the way in which it answers, as Nmap does with `-sV`, is called **fingerprinting**.
+Now look at these two programs from the other side. The list of names of Recon-ng is what a stranger sees of **your** company: the shop, the mail, and an old shop that somebody forgot. To make that list yourself, again and again, and to close what is left over, is called **attack surface management**. And to know what a machine is by the way in which it answers, is called **fingerprinting**. Nmap does it with the programs (`-sV`) and with the whole system (`-O`): each system builds its packets a little in its own way. With `9100` and `631` open you already say *printer*. It is a good guess, and not a proof.
 
 ## The right program for the question
 
 [[tools]]
 
-You have eight reports, and Ada has ten minutes. She does not want eight summaries. Join them: the same machine appears in several, and what counts is what they say **together**.
+You have a folder of reports, and Ada has ten minutes. She does not want one summary for each program. Join them: the same machine appears in several, and what counts is what they say **together**.
 
 [[page]]
 
 ## What you can do now
 
-You can open the report of a program that you have never used, and ask it how it knows, from where, when, and how sure it is. You can find the machine that nobody knows, the scan without a key, the page that says yes to everything, and forty alerts that are five repairs.
+You can open the report of a program that you have never used, and ask it how it knows, from where, when, and how sure it is. You can find the machine that nobody knows, the scan without a key, the page that says yes to everything, and a long list of alerts that is only a few repairs.
 
 Write your five lines in the notebook. The reports of the cloud are read with the same four questions: they are in **Someone Else's Computer**.

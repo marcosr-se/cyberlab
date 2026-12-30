@@ -153,6 +153,14 @@ Do not start from zero. Copy the example, and change the copy with `nano`. Your 
 
 [[admin]]
 
+This is what **Snort** writes when a rule jumps, in one line:
+
+```
+10/05-03:12:41.10 [**] [1:1000004:2] SSH from outside [**] [Priority: 2] {TCP} 203.0.113.9:51514 -> 10.0.0.5:22
+```
+
+The three numbers are who made it, **which rule** it is (the `sid`), and its version. From 1,000,000 on, the rule is written by you, and not downloaded. Then, the message, how urgent it is, and who talked with whom.
+
 ## What the guard cannot see
 
 The rule reads the letter. So, what happens when the letter is closed?

@@ -315,6 +315,18 @@ To say *it was Grey Heron* is called **attribution**, and it is the most difficu
 
 You will also read **APT** (*advanced persistent threat*): a group with money and time, often behind it a government, that comes in and stays for months without a noise. It is a kind of adversary, and not a kind of virus. For your work, the question is almost never *who*. It is *what will they do next?*, and the habits answer that.
 
+### Which program keeps it?
+
+You have the case. Now it needs a house:
+
+| | What it is | You use it when |
+|---|---|---|
+| **OTX** | a public website. Each case is a *pulse*, and you can follow the people who write good ones | you begin, and you want to **receive** |
+| **MISP** | a program in your own server. A case is an **event**, each piece of data is an **attribute**, and each event says how far it may go | you want to **share** lists with other companies, from machine to machine |
+| **OpenCTI** | also yours. It keeps **who is joined with what**: this group uses this program, against this sector | you want to **understand**: *what else does Grey Heron use?* |
+
+They work together: MISP brings the indicators, and OpenCTI draws the story.
+
 ## Who may know it
 
 Glow has told you something that hurts. If tomorrow it is in the newspaper, nobody will tell you anything again. So each document has a label that says how far it can go, the **Traffic Light Protocol** (TLP):

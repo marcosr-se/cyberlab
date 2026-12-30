@@ -1,5 +1,5 @@
 {
-  "about": "Eight reports from eight programs that you have never used, and no explanation. Ask each one how it knows, and how sure it is.",
+  "about": "A folder of reports from programs that you have never used, and no explanation. Ask each one how it knows, and how sure it is.",
   "machine": {
     "targets": [
       {
@@ -30,7 +30,7 @@
     ],
     [
       "less -S FILE",
-      "reads without cutting the long lines: move with the arrows"
+      "each line in one row: move with the arrows to see the rest"
     ],
     [
       "grep -l TEXT FILES",
@@ -96,7 +96,7 @@
         "Two are left, and both are sure. But the report is of August. Are both machines still there?",
         "Look for each of the two addresses in `maps/angry-october.csv`. Only one is there."
       ],
-      "solution": "`grep 9.8 openvas.csv`, and then the map of October.\n\nThe one with 30 % is not thrown away: you go and look, with an account. (It is the same machine that Nessus could not get into.) And the third one is `old-shop`, which was turned off after August. Its flaw is true, and there is nothing to repair.\n\nA number alone put the three together. The other columns, and another report, separated them."
+      "solution": "`grep ',9.8,' openvas.csv`, and then the map of October.\n\nThe one with 30 % is not thrown away: you go and look, with an account. (It is the same machine that Nessus could not get into.) And the third one is `old-shop`, which was turned off after August. Its flaw is true, and there is nothing to repair.\n\nA number alone put the three together. The other columns, and another report, separated them."
     },
     {
       "id": "real",
