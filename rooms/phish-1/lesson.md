@@ -88,6 +88,8 @@ And in a web page or an email, what you see and where it goes are two different 
 
 [[link]]
 
+And sometimes you cannot read where it goes, because the address is a **shortened** one, such as `https://sho.rt/x7Qp`. It only says *ask me, and I will send you to another place*. That is useful on a poster, and very useful for a thief. Do not open it to find out. Many of these services show the destination if you add a sign at the end, such as `+`. If not, somebody opens it in a virtual machine that is only for that, and that is deleted afterwards.
+
 ## Three checks that the servers do
 
 | Check | The question it answers |
@@ -114,6 +116,8 @@ Authentication-Results: mx.lantern.example;
 [[seal]]
 
 Be careful with the opposite mistake: `pass` does **not** mean that the email is good. It means that it really comes from that domain. If the domain belongs to the attacker, everything passes.
+
+You do not have to read these records one by one. **MXToolbox** is a website that asks the DNS for you: which servers receive the mail of a domain (its `MX`), what its SPF and its DMARC say, and if its address is on a black list. It can also put the headers of an email in order, with how long each step took. What you paste there leaves your company, so take the names out first.
 
 ## Now protect your own name
 

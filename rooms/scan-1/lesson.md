@@ -97,6 +97,21 @@ root@target:~/scan# cat /home/scan/.ssh/authorized_keys
 
 [[seen]]
 
+Not all scanners knock in the same way. When you ask for one, or fill in its form, these are the choices:
+
+| The choice | One side | The other side |
+|---|---|---|
+| **active** or **passive** | it asks each machine, as today | it only listens to what goes along the network. It bothers nobody, and it does not see who is quiet |
+| **agent** or **agentless** | a small program lives in each machine and tells what it sees, also in a laptop at home | nothing to install: it comes in by the network, with an account |
+| **internal** or **external** | from inside the company | from the internet, as a stranger |
+
+And four things that you look at before you press the button:
+
+- **performance**: how many questions in each second. Too many, and the machine or the network becomes slow.
+- **sensitivity**: how sure it must be before it shouts. Very sensitive: more false alarms. Not very sensitive: it is silent about real things.
+- **segmentation**: the firewall between two parts of the network stops the scanner too. Put one scanner in each part, or open a way only for its address.
+- **the rules from outside**: some say how often, and who. If you keep cards of customers (**PCI DSS**), there is a scan from inside and another one from outside at least every three months, and the one from outside is made by a company that is approved for it (an **ASV**, *approved scanning vendor*).
+
 ## When it says yes and it is no
 
 You know the idea of **backporting**: Debian puts only the repair in the version that you already had, and the first number does not change. Here is a real case, on this machine. In July 2024 a serious flaw in OpenSSH appeared, `CVE-2024-6387`. The authors repaired it in version **9.8**. What do we have?

@@ -193,7 +193,7 @@ For that, your program talks to the firewall, the tickets and the telephone. Eac
 |---|---|---|
 | **API** | your program asks, and the other one answers | *Open a ticket.* *It is number 212* |
 | **webhook** | the other program calls you when something happens | the bank: *this order is paid* |
-| **connector** | either: it is a piece, already written, that joins two products | you only fill in an address and a key |
+| **connector**, or **plug-in** | either: it is a piece, already written, that joins two products | you only fill in an address and a key |
 
 A wire can break without a noise. The firewall gets a new version, and it writes `src_ip` where it wrote `address`. Your program finds `None`, and stops blocking. So keep a list of the wires of each playbook, and send a false alert through them after each change.
 
@@ -282,6 +282,13 @@ Vera will ask, and *it is faster* is not an answer. Decide the **intended outcom
 The first two are not the same. If Nina finishes at four and nothing else gets done, you have saved time, and that is all.
 
 [[outcomes]]
+
+Two more numbers come out of the tickets themselves:
+
+- **mean time to close**: from the first alert to the ticket that is closed. It is longer than the time to respond: the fire is out, and somebody still has to write.
+- **true-positive rate** of a rule: of each hundred alerts that it gave, how many were real. With 3 of 100, the rule needs repairing, and not more people reading it.
+
+Put them side by side. If the time to close goes down and the true-positive rate too, perhaps nobody is faster. Perhaps they are closing without looking.
 
 ## Would you switch it on?
 

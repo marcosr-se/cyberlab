@@ -482,6 +482,17 @@ What is right on purpose becomes an **exception**, with a reason and a date to l
 
 [[posture]]
 
+You do not need to buy anything to begin. These two are free, they need an account that can only **read**, and they change nothing:
+
+| Program | What it gives you |
+|---|---|
+| **Prowler** | hundreds of checks for AWS, Azure, Google Cloud and more. Each line is `PASS` or `FAIL`, with how severe it is, the resource and the region. It can follow a guide such as CIS |
+| **ScoutSuite** | it takes a photo of the whole account, and makes a web page that you can read without internet, with what is dangerous in each service |
+
+Read them as any other report: a `FAIL` on the bucket of the public website is an exception, and a `PASS` only talks about what it checked. If the account of the scan cannot read one region, that region is not in the list at all.
+
+And why would anybody want your cloud, if there is no data in it? For the machines. With a stolen key, a thief starts forty big computers in a region that you never look at, and digs for digital coins with them. It is a **resource compromise**, and the first alarm is often the bill. So put an alert on the money, too.
+
 ## The same things, with other names
 
 What you have learnt works in the three clouds. The names change:

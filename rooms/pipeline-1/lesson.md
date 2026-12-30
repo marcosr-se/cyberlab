@@ -404,6 +404,8 @@ Four teams tell you how they work:
 
 All this looks at the code while it sleeps. It is called **SAST**, *static analysis*. There is a second guard, that starts the website in a test machine and knocks on it from outside: **DAST**, *dynamic analysis*. The best-known free one is [ZAP](https://www.zaproxy.org/). The first one says in which line the mistake is, and shouts too much. The second one only finds what it manages to reach, but what it finds is real. Companies put both, and the second one only against their own test machine.
 
+And how good is a company at all this? **SAMM** (*Software Assurance Maturity Model*), of OWASP, is a list of questions about the whole work: how you decide, design, build, test and look after a program. Each practice has a level from 0 to 3. Nobody needs a 3 in everything. You mark where you are, where you want to be in a year, and the first step.
+
 ## What you can do now
 
 You can read the history of a repository, and close a key that has escaped in the right order. You can write a rule that understands Java. And you can put both at the door, so that nobody has to remember.

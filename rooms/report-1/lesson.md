@@ -313,6 +313,19 @@ You have done it already with one flaw, in **From CVE to Decision**. The number 
 
 At the end, each line has a **person**, a **date** and a **second look**. If somebody decides not to repair one, that is written too, with a signature: it is a risk that the company accepts, and not something that was forgotten.
 
+## The same thing, every month
+
+One report is a photo. The directors also want the film: *are we better than in spring?* Four things go on that page:
+
+| On the page | What it says |
+|---|---|
+| **scorecard** | one line for each team or system, with a mark and an arrow: better, the same, worse |
+| **top risks** | the five or ten that matter most, and not the ones with the highest number |
+| **mean time to remediate** | from the day when a flaw is found to the day when it is repaired. It is one more **MTTR**, so write the whole name |
+| **outside the date** | how many are later than was promised |
+
+Be careful with the average. If you repair a hundred easy ones in one day, it looks wonderful, and the difficult one is still there since March. So the oldest one that is open goes next to it. And only count again what a second scan has seen repaired.
+
 ## What you can do now
 
 You can turn a messy folder of notes into a report that two very different people can use. You can defend a severity with a sentence, and you know what must stay out. And when you receive one, you can decide what is done first.

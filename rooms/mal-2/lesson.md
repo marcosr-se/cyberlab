@@ -139,6 +139,8 @@ One text is left, in Base64. You know how to do it: `base64 -d`. Write down what
 
 > olevba can undo many of these by itself, with `--decode`. Today you did it by hand to know what it does, and for the day when it cannot.
 
+There is also a way with a window: **CyberChef**, a free page that you can use without internet. You put pieces in a line, such as *Reverse* and then *From Base64*, and it shows the result at each change. That line is called a **recipe**, and you can keep it in your notes, so that anybody can repeat it. Use a copy in your computer: what you paste in the website of somebody else may have names of customers.
+
 ## The mark that came from outside
 
 If macros are so dangerous, why does Word not stop them? Since 2022, it does.
@@ -197,7 +199,7 @@ You have read what it **wants** to do. To see what it **does**, somebody has to 
 
 | | Name |
 |---|---|
-| In your house | **CAPE**, free, at `github.com/kevoreilly/CAPEv2` |
+| In your house | **CAPE**, free, at `github.com/kevoreilly/CAPEv2`. It was born from **Cuckoo**, the most famous free one, and you will read that name in many old guides |
 | On the internet | ANY.RUN, Joe Sandbox, Hybrid Analysis |
 
 The free account of a public one has a price, and you know it from **A Queue of Forty Alerts**: others can see and download what you upload. The document may have the names of your customers. And whoever sent it finds out that you are looking.

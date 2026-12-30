@@ -205,6 +205,18 @@ Glow told its case, and that is luck. Each source is good for one thing:
 
 A list that renews itself, and that a program reads, is a **threat feed**. Any of these sources can have one. Before you connect it, ask: how **old** is what it brings, how many **false alarms** does it give, and does it talk about **companies like mine**?
 
+When something arrives, ask it three things. They are the three marks of good intelligence:
+
+| | The question | A bad one |
+|---|---|---|
+| **timeliness** | is it in time? | an address that was changed in March |
+| **relevance** | is it about us? | a flaw in a program that we do not have |
+| **accuracy** | is it true, and exact? | *somebody says that a bank was attacked* |
+
+A source that anybody can read is **open**. One that you pay for, or that needs an invitation, is **closed**. Closed does not mean better: ask it the same three things.
+
+With five sources, nobody can read all of it. A **TIP** (*threat intelligence platform*) puts them together, takes out what is repeated, and gives the list to the SIEM and to the firewall. A free place to begin is **OTX** (*Open Threat Exchange*), where people publish their cases as *pulses*, with the indicators inside.
+
 ## What they leave behind
 
 The group that attacked Glow has a name in the reports, **Grey Heron**. The names of the groups are invented by whoever studies them, and the same one can have four.
@@ -273,6 +285,12 @@ What will the next one be called? You learned to describe a shape with `grep -E`
 
 [[fresh]]
 
+These three heights of the pyramid have names, and you will read them in reports:
+
+- an **atomic** indicator cannot be cut into smaller pieces: an address, a domain, an email.
+- a **computed** one comes out of a sum: a hash.
+- a **behavioral** one describes what they do: *a document opens a program, and the program calls a new domain*. It is the one that lasts.
+
 Now you have two cases. Analysts put each case in a drawing with four corners, the **Diamond Model**:
 
 ```
@@ -290,6 +308,12 @@ Now you have two cases. Analysts put each case in a drawing with four corners, t
 When you know one corner, you walk along a line to the next one: *who else has asked for this name? Where else is this program?* To go from one corner to another is called **pivoting** on it.
 
 [[corner]]
+
+### Who was it?
+
+To say *it was Grey Heron* is called **attribution**, and it is the most difficult sentence of the profession. Anybody can rent the same server, copy the program, or write in another language on purpose, so that you look at the wrong country (a **false flag**). So analysts write *probably*, and with what they know: *medium confidence: two servers are the same, and the program is not*.
+
+You will also read **APT** (*advanced persistent threat*): a group with money and time, often behind it a government, that comes in and stays for months without a noise. It is a kind of adversary, and not a kind of virus. For your work, the question is almost never *who*. It is *what will they do next?*, and the habits answer that.
 
 ## Who may know it
 

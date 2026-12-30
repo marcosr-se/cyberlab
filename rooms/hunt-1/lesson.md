@@ -67,6 +67,8 @@ The tactic *Stealth* was part of *Defense Evasion* until 2026. You will still se
 
 [[autostart]]
 
+Put your cases on the big table of ATT&CK, with one colour for each square: many cases, dark; none, white. It is a **heat map**, and ATT&CK has a free program for painting it, the **Navigator**. Do it twice: once with what the attackers of your sector do, and once with what your rules can see. Where the first one is dark and the second one is white, there is your next hunt. To put a threat on that table is called **threat mapping**.
+
 ## The heartbeat
 
 A program that waits for instructions has to ask from time to time: *is there anything for me?* As it is behind your firewall, nobody can call it from outside: it has to make the call itself. This is called **beaconing**, and it looks like a heartbeat:
@@ -146,6 +148,17 @@ In your program, change the last line: print the pair only if it is regular. Wit
 You have tested one idea. `attack.csv` has many more.
 
 [[hypothesis]]
+
+## Does the alarm work?
+
+You hunted and found nothing. Is the house clean, or is the alarm broken? There is a way to know: somebody does, on purpose and with permission, a small and harmless piece of a technique, and you look if the alert rings. It is called **breach and attack simulation** (**BAS**):
+
+| Program | How it works |
+|---|---|
+| **Atomic Red Team** | a free library of very small tests. Each one is for one technique of ATT&CK, and it says how to clean up afterwards |
+| **Caldera** | free, of MITRE. It joins several steps and does them alone, as an adversary would |
+
+The result is a list: *technique, did we see it, in how many minutes*. The white squares of your heat map become red or green. As always: on a machine for tests, with permission, and after telling the ones who watch.
 
 ## What you can do now
 

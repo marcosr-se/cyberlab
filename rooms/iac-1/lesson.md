@@ -164,7 +164,7 @@ And one more thing that surprises everybody. If nobody says the opposite, **all 
 
 ## Let a machine read it first
 
-You have found eight mistakes with your eyes. In a company there are four thousand lines, and they change every day. There are programs that read these files and look for what you have looked for: **Trivy**, **Checkov**, **KICS**. They are put in the pipeline, and a bad change does not go in.
+You have found eight mistakes with your eyes. In a company there are four thousand lines, and they change every day. There are programs that read these files and look for what you have looked for: **Trivy**, **Checkov**, **KICS**. Checkov and KICS read only these files. Trivy also opens the image of a container, and compares the packages inside with the list of known flaws. They are put in the pipeline, and a bad change does not go in.
 
 They find the open port very well. They do not know that this database is the one of the orders, nor that `apply` is going to delete it. That is still your job.
 

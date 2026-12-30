@@ -179,6 +179,8 @@ column -s, -t people/graph.csv
 
 Two false shops in the same cheap hosting say little: thousands of people are there. An email or a certificate that is the same says much more. And still it is *probably*, and not *proved*.
 
+Now look at these two programs from the other side. The list of names of Recon-ng is what a stranger sees of **your** company: the shop, the mail, and an old shop that somebody forgot. To make that list yourself, again and again, and to close what is left over, is called **attack surface management**. And to know what a machine is by the way in which it answers, as Nmap does with `-sV`, is called **fingerprinting**.
+
 ## The right program for the question
 
 [[tools]]

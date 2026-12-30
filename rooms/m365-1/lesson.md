@@ -99,6 +99,10 @@ kql 'SigninLogs | where Location == "ES" | summarize First = min(TimeGenerated),
 
 [[door]]
 
+What you have just done by hand has a name. **UEBA** (*user and entity behavior analytics*) learns the normal day of each person and each machine: from where, at what time, how much. Then it gives points to what is different. *Entity* is anything that is not a person: a server, a printer, an account of a program. Sentinel has one inside, and **OpenUBA** is a free project with the same idea.
+
+It does not say *attack*. It says *this is strange for Vera*. The day when she changes her job, everything is strange. And if the thief was already inside while it was learning, the thief is part of the normal day.
+
 ## Is it you? Is it you? Is it you?
 
 The second step of Vera was switched on. And they came in. How?

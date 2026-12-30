@@ -100,6 +100,8 @@ Now compare the two in `reputation.csv`. They say the same: *0 of 90, nothing kn
 
 The best table of the three is almost always yours, `seen.csv`. A domain that 25 computers have visited for a month is a habit. One that arrived this morning is a question.
 
+One more piece that a SIEM often puts there alone: **GeoIP**, the country of an address. It is a guess, made from a list. A VPN, or a list that is old, puts anybody in any country. It is good for *this is strange for this person*, and bad for *this comes from the thief's country*.
+
 ## Do not ring the bell
 
 There is somebody on the other side, and they are looking too. Some of your questions reach them. To take care of what you give away is called **OPSEC** (*Operational Security*):
@@ -272,6 +274,8 @@ You know from **Let the Machine Answer** that it can believe what the attacker w
 To check it, do not read what it says. Read what it has **not** looked at. In a group of twenty-one, take away the ones that are explained, and see if something is left. The option `-v` of `grep` is exactly this.
 
 [[hidden]]
+
+It is also good at comparing two things that a person cannot hold in the head: *these are the settings of the router in March, and these are the ones of today: what is different?* Or two notes, two versions of a program, two lists of processes. Ask it for the **lines**, with their number, and look for them in the two files yourself. The same when it joins alerts into one story (**correlation**): it may say that two things happened together. That one **caused** the other is something that you prove.
 
 ## Who makes so much noise?
 

@@ -323,6 +323,22 @@ LAB-2026-0000 | what you have done | look at it again on 2027-01-31
 
 [[mitigate]]
 
+### Why does nobody install it?
+
+The repair exists, everybody knows it, and three months later it is still not there. It is almost never laziness. There is an **inhibitor**, something that stops the repair:
+
+| Inhibitor | What they tell you | What you can do |
+|---|---|---|
+| **the business stops** | *not in December, we sell half of the year* | a date in January, signed, and a mitigation until then |
+| **something works worse** | *with the update, the shop is slow* | try it on a copy, and measure |
+| **dependencies** | *if I update this, two other programs break* | update the three together |
+| **legacy** | *nobody makes that program any more* | put it apart in the network, and plan the change |
+| **proprietary system** | *only the maker may touch that machine* | ask the maker in writing, with a date |
+| **a contract**: an **SLA** promises numbers, and an **MOU** says what two sides have agreed | *we promised that it would never be off* | read it: there is usually an hour for repairs |
+| **governance**: how the company decides | *it needs three signatures, and one is on holiday* | a short road for the urgent ones, agreed before |
+
+What you do in the meantime, instead of the repair that you should do, is a **compensating control**. To put the machine where almost nobody reaches it is the most usual one. An **isolated** machine is a smaller problem, and it is still a problem: somebody will plug in a USB stick.
+
 ## Three lines for the boss
 
 The person who pays for your time does not know what CVSS is, and does not need to. They need to know what you do, when, and what you leave as it is.

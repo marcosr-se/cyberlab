@@ -100,7 +100,7 @@ Read the line *Not shown*. Before, the other ports were *closed*: the machine sa
 
 Port 80 is open for everybody, and that includes the attackers. Somebody has to look at what goes in through there.
 
-**Suricata** is one of the most used IDS. This is one of its rules, in a single line:
+**Suricata** and **Snort** are the two best-known free IDS. Snort is older, and the rules of both are written almost in the same way. This is one for Suricata, in a single line:
 
 ```
 alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"…"; http.user_agent; content:"nikto"; nocase; sid:1000001; rev:1;)
