@@ -293,7 +293,7 @@ The first two are not the same. If Nina finishes at four and nothing else gets d
 Two more numbers come out of the tickets themselves:
 
 - **mean time to close**: from the first alert to the ticket that is closed. It is longer than the time to respond: the fire is out, and somebody still has to write.
-- **true-positive rate** of a rule: of each hundred alerts that it gave, how many were real. With 3 of 100, the rule needs repairing, and not more people reading it.
+- **true-positive rate** of a rule: of each hundred alerts that it gave, how many were real. With 3 of 100, the rule needs repairing, and not more people reading it. (In a book of statistics this number is called *precision*.)
 
 Put them side by side. If the time to close goes down and the true-positive rate too, perhaps nobody is faster. Perhaps they are closing without looking.
 

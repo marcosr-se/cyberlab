@@ -99,7 +99,7 @@ kql 'SigninLogs | where Location == "ES" | summarize First = min(TimeGenerated),
 
 [[door]]
 
-What you have just done by hand has a name. **UEBA** (*user and entity behavior analytics*) learns the normal day of each person and each machine: from where, at what time, how much. Then it gives points to what is different. *Entity* is anything that is not a person: a server, a printer, an account of a program. Sentinel has one inside, and **OpenUBA** is a free project with the same idea.
+What you have just done by hand has a name. **UEBA** (*user and entity behavior analytics*) learns the normal day of each person and each machine: from where, at what time, how much. Then it gives points to what is different. *Entity* is a word for everything that the program watches. It is there so that nobody forgets what is not a person: a server, a printer, an account of a program. Sentinel has one inside, and **OpenUBA** is a free project with the same idea.
 
 It does not say *attack*. It says *this is strange for Vera*. The day when she changes her job, everything is strange. And if the thief was already inside while it was learning, the thief is part of the normal day.
 
@@ -132,7 +132,7 @@ One request at eight in the morning is a person who left the telephone in the ki
 
 Some programs are older than the second step. They send a name and a password, and they have no place to ask for anything else. It is called **legacy authentication**. For an attacker they are a gift: a stolen password is enough.
 
-Microsoft has closed this for IMAP, POP and ActiveSync, the old ways of reading mail. One was left for longer, because of the printers that send what they scan: **SMTP** with a password. During 2027 Microsoft is switching that one off too. In our story, Lantern still has it open. In the table it is called `Authenticated SMTP`:
+Microsoft has closed this for IMAP, POP and ActiveSync, the old ways of reading mail. One was left for longer, because of the printers that send what they scan: **SMTP** with a password. Microsoft has announced that it will switch that one off too, and the date has already changed: look for the latest one. In our story, Lantern still has it open. In the table it is called `Authenticated SMTP`:
 
 ```run
 kql 'SigninLogs | where ClientAppUsed == "Authenticated SMTP" | summarize People = dcount(UserPrincipalName), Times = count() by IPAddress, Location, ResultType'
