@@ -138,13 +138,13 @@
         "where": "target",
         "script": "check-headers.sh"
       },
-      "ask": "Give all the pages a Content-Security-Policy with the three rules, and `nosniff`.",
+      "ask": "Give all the pages a Content-Security-Policy with the four rules, and `nosniff`.",
       "hints": [
         "In `safely` there is one line that all the good answers cross: `return page.handle(request);`",
         "`page.handle(request)` is a reply, so you can write `.header(\"Name\", \"value\")` behind it. And another one behind that.",
         "The names are `Content-Security-Policy` and `X-Content-Type-Options`. The value of the second one is `nosniff`."
       ],
-      "solution": "In `safely`:\n\n```java\nreturn page.handle(request)\n    .header(\"Content-Security-Policy\", \"default-src 'self'; frame-ancestors 'none'; form-action 'self'\")\n    .header(\"X-Content-Type-Options\", \"nosniff\");\n```\n\nThen `restart-site`. A page that somebody writes next month will carry them too, without knowing it."
+      "solution": "In `safely`:\n\n```java\nreturn page.handle(request)\n    .header(\"Content-Security-Policy\", \"default-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'\")\n    .header(\"X-Content-Type-Options\", \"nosniff\");\n```\n\nThen `restart-site`. A page that somebody writes next month will carry them too, without knowing it."
     },
     {
       "id": "gate",

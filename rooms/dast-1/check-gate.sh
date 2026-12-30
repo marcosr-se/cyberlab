@@ -7,6 +7,9 @@ def no(why): print(why); sys.exit(1)
 try: plan = yaml.safe_load(open("plan.yaml")); jobs = [j for j in plan["jobs"] if j.get("enabled", True)]; places = [str(u) for c in plan["env"]["contexts"] for u in c["urls"]]
 except Exception as e: no(f"I cannot read plan.yaml. Look at the spaces at the beginning of the lines.\n{str(e)[:300]}")
 kinds = [j.get("type") for j in jobs]
+off = [r.get("id") for j in jobs for r in (j.get("policyDefinition") or {}).get("rules") or [] if str(r.get("threshold")).lower() in ("off", "false") and str(r.get("id")) != "10106"]
+if off or any(str((j.get("policyDefinition") or {}).get("defaultThreshold", "")).lower() in ("off", "false") for j in jobs) or "passiveScan-config" in kinds:
+    no("The plan switches off more rules than the one of HTTPS. Only one false alarm needs silence, and it has its own job.")
 for k in ("spider", "activeScan", "report"):
     if k not in kinds: no(f"The plan has lost its job {k}.")
 places += [str((j.get("parameters") or {}).get("url", "")) for j in jobs] + [str(r.get("url")) for j in jobs if j["type"] == "requestor" for r in j.get("requests") or []]

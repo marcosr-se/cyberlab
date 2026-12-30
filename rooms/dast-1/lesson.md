@@ -33,6 +33,8 @@ cat plan.yaml
 | `activeScan` | tries attacks in each box that the spider found | **yes** |
 | `report` | writes what it has found | no |
 
+One rule is switched off, `10106`, and the reason is written beside it: this copy has no HTTPS, and the real shop does. Remember how that note looks. You will write another one.
+
 The jobs go in order, from top to bottom. `guard` is a small program of ours that starts ZAP with a plan. It needs about a minute, because ZAP is big:
 
 ```run
@@ -131,20 +133,21 @@ restart-site
 
 [[page]]
 
-The other alerts of `Medium` are about headers. You know them from **Who May Read the Answer?**, where one rule of the CSP was missing because `default-src` does not fill it. There is another one of those:
+The other alerts of `Medium` are about headers. You know them from **Who May Read the Answer?**, where one rule of the CSP was missing because `default-src` does not fill it. There are two more of those:
 
 | The rule | It says | Does `default-src` fill it? |
 |---|---|---|
 | `script-src`, `style-src`, `img-src`… | where the pieces of the page come from | yes |
 | `frame-ancestors` | who can put me in a frame | **no** |
 | `form-action` | where my forms can be sent | **no** |
+| `base-uri` | if a tag, `<base>`, can change where the short addresses of my page begin | **no** |
 
-Without `form-action`, somebody who manages to write in your page can put a form there that sends the password to their house.
+Without `form-action`, somebody who manages to write in your page can put a form there that sends the password to their house. Without `base-uri`, one tag is enough to make `/style.css` come from their website.
 
 The rules go one after the other, with a `;` between them:
 
 ```
-default-src 'self'; frame-ancestors 'none'; form-action 'self'
+default-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'
 ```
 
 All the pages go through one place in `App.java`, `safely`. A reply accepts more than one `.header("Name", "value")`, one behind the other.

@@ -1,3 +1,5 @@
+# These visits are not of the guard: the record of the website stays as it was
+L=/var/log/site/access.log; cp $L /run/lab/visits 2>/dev/null; trap 'cat /run/lab/visits > $L' EXIT
 IFS=';' read -r box page < /run/lab/case; U=http://localhost
 get() { curl -s -m 5 -G --data-urlencode "$2=$3" "$U/$1"; }
 for t in 'red' '<b>x</b>' '"><i>'; do

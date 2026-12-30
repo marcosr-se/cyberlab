@@ -19,6 +19,11 @@ jobs:
   - type: activeScan
     parameters:
       maxScanDurationInMins: 2
+    policyDefinition:
+      rules:
+        # "This website has no HTTPS." True, and only here: the real shop has its certificate. Vera, 3 May
+        - id: 10106
+          threshold: "Off"
 
   - type: report
     parameters:

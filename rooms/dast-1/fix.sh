@@ -1,7 +1,7 @@
 set -e
 IFS=';' read -r box page < /run/lab/case
 sed -i -e "s/: \" + $box + \"/: \" + Web.escape($box) + \"/" -e 's/lamp is for " + name + "/lamp is for " + Web.escape(name) + "/' \
-  -e "s/return page.handle(request);/return page.handle(request).header(\"Content-Security-Policy\", \"default-src 'self'; frame-ancestors 'none'; form-action 'self'\").header(\"X-Content-Type-Options\", \"nosniff\");/" /srv/site/App.java
+  -e "s/return page.handle(request);/return page.handle(request).header(\"Content-Security-Policy\", \"default-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'\").header(\"X-Content-Type-Options\", \"nosniff\");/" /srv/site/App.java
 restart-site
 cd /srv/guard
 python3 - "$page" <<'P'
