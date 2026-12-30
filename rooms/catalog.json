@@ -1623,6 +1623,22 @@
    ]
   },
   {
+   "id": "portal-1",
+   "stage": 6,
+   "title": "Which Page, Which Button?",
+   "hours": 2.0,
+   "mode": "LFD",
+   "kind": "data",
+   "needs": [
+    "hunt-2"
+   ],
+   "topics": [
+    "siem",
+    "windows",
+    "certification"
+   ]
+  },
+  {
    "id": "arch-2",
    "stage": 6,
    "title": "Who May Plug In?",

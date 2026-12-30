@@ -233,9 +233,9 @@
   { "id": "sc200", "name": "SC-200", "by": "Microsoft", "url": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-200", "format": "questions about Microsoft Defender and Sentinel", "besides": "It is about the products of one company. Cyberlab gives you the ideas and the language of the queries (KQL). The products, in the free lessons of Microsoft Learn.", "points": [
     ["Automation", "soar-1 sentinel-2"],
     ["Setting up the SIEM", "siem-1 siem-2 siem-3 sentinel-1"],
-    ["Bringing the logs in", "siem-1 winlog-1 sentinel-1"],
+    ["Bringing the logs in", "siem-1 winlog-1 sentinel-1 portal-1"],
     ["Detections", "sigma-1 siem-2 kql-2 sentinel-2"],
-    ["Alerts and incidents", "soc-1 ir-1 gate-4 case-1 cap-2 xdr-1"],
+    ["Alerts and incidents", "soc-1 ir-1 gate-4 case-1 cap-2 xdr-1 portal-1"],
     ["Investigating a computer", "foren-1 endpoint-1 winlog-2 foren-2 mde-1"],
     ["Investigating mail and documents", "phish-1 iam-1 m365-1 xdr-1"],
     ["Hunting with KQL", "hunt-1 siem-2 kql-2 hunt-2"] ] } ] },

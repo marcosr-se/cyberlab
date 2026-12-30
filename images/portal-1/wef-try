@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""wef-try FILE: sends one hour of events through a subscription of Windows Event Forwarding. This program is of this lab."""
+import collections, json, os, re, sys, xml.etree.ElementTree as X
+class Bad(Exception): pass
+NS = "{http://schemas.microsoft.com/2006/03/windows/events/subscription}"
+def through(path):
+    """Returns (the events that arrive, the log where they are saved)."""
+    try: r = X.parse(path).getroot()
+    except OSError: raise Bad(f"I cannot read the file {path}.")
+    except X.ParseError as e: raise Bad(f"{path} is not good XML. Look near the line {e.position[0]}.")
+    get = lambda n: (r.findtext(NS + n) or "").strip()
+    if get("SubscriptionType") not in ("SourceInitiated", "CollectorInitiated"): raise Bad("SubscriptionType is SourceInitiated or CollectorInitiated.")
+    if get("Enabled").lower() != "true": raise Bad("The subscription is not enabled.")
+    if get("SubscriptionType") == "CollectorInitiated" and not r.findall(f".//{NS}EventSource"): raise Bad("With CollectorInitiated, the collector goes to each computer, and here there is no list of computers. Nothing arrives.")
+    try: q = X.fromstring(get("Query"))
+    except X.ParseError: raise Bad("What is inside of Query is not good XML.")
+    events = [json.loads(l) for l in open(os.environ.get("WEF_EVENTS") or "/srv/events.jsonl")]; out = {}
+    for s in q.iter("Select"):
+        log, t = s.get("Path"), (s.text or "").strip(); ids = None
+        if t != "*":
+            if not re.fullmatch(r"\*\[System\[\(?\s*EventID=\d+(\s+or\s+EventID=\d+)*\s*\)?\]\]", t): raise Bad(f"I do not understand «{t}». The shape is *[System[(EventID=4624 or EventID=4625)]]")
+            ids = {int(n) for n in re.findall(r"EventID=(\d+)", t)}
+        for k, e in enumerate(events):
+            if e["Channel"] == log and (ids is None or e["EventID"] in ids): out[k] = e
+    return list(out.values()), get("LogFile")
+if __name__ == "__main__":
+    if len(sys.argv) != 2: sys.exit("wef-try subscription.xml")
+    try: got, log = through(sys.argv[1])
+    except Bad as e: sys.exit(f"wef-try: {e}")
+    print(f"In one hour, {len(got)} events of {len({e['Computer'] for e in got})} computers would arrive at the log {log or '(none)'}:")
+    for (c, i), n in collections.Counter((e["Channel"], e["EventID"]) for e in got).most_common(): print(f"  {n:6}  {c} {i}")

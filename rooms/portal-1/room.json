@@ -1,0 +1,162 @@
+{
+  "about": "The pages and the buttons of the security portal of Microsoft: where to go for each problem, what to press, how laptops send their events, and which techniques nobody watches.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "portal-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "student@target",
+      "container": "target",
+      "user": "student",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "wef-try FILE",
+      "sends one hour of events through a subscription"
+    ],
+    [
+      "wecutil qc",
+      "Windows: prepares the collector of events",
+      "code"
+    ],
+    [
+      "wecutil cs subscription.xml",
+      "Windows: creates a subscription from a file",
+      "code"
+    ],
+    [
+      "join kind=leftanti (…) on Technique",
+      "KQL: the techniques without a rule",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "wef",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-wef.sh"
+      },
+      "ask": "Repair `~/subscription.xml` so that it does what `NOTES.txt` says.",
+      "hints": [
+        "Three lines change: the type, the `Select`, and the `LogFile`.",
+        "New laptops begin alone: each one calls the collector.",
+        "`<Select Path=\"Security\">*[System[(EventID=4624 or EventID=4625 or EventID=4688)]]</Select>`, and the log is `ForwardedEvents`."
+      ],
+      "solution": "```\n<SubscriptionType>SourceInitiated</SubscriptionType>\n…\n<Select Path=\"Security\">*[System[(EventID=4624 or EventID=4625 or EventID=4688)]]</Select>\n…\n<LogFile>ForwardedEvents</LogFile>\n```\n\nIn the collector, `wecutil gr Lantern-Laptops` tells you which laptops are alive. Look at it: a laptop that stops sending does not warn you."
+    },
+    {
+      "id": "group",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "Event Log Readers"
+      ],
+      "ask": "In which local group of each laptop do you put *NETWORK SERVICE*? Three words.",
+      "hints": [
+        "It lets you read, and nothing else.",
+        "It has the words *Event* and *Log*.",
+        "Event Log … (the ones who read)"
+      ],
+      "solution": "**Event Log Readers**.\n\nTo make it an administrator also works, and it is a service that speaks with the network. No."
+    },
+    {
+      "id": "blind",
+      "points": 15,
+      "side": "detect",
+      "key": "blind",
+      "review": true,
+      "ask": "Which technique of the report has no rule at all, not even a template? Write its number, such as T1000.",
+      "hints": [
+        "The question of the lesson gives you three. Now look for each one in `Rules`, without the condition of the status.",
+        "A `leftanti` against the whole table.",
+        "`kql 'ThreatReport | join kind=leftanti Rules on Technique'`"
+      ],
+      "solution": "`kql 'ThreatReport | join kind=leftanti Rules on Technique'`\n\nThis one goes to the list of work of Nina, with the number of times that it was seen next to it. The other two are ready this afternoon."
+    },
+    {
+      "id": "pages",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-pages.sh"
+      },
+      "ask": "Write in `~/pages.csv` the page for each situation.",
+      "hints": [
+        "Each page is used once.",
+        "Ask yourself what the problem is about: an email, a document, a person, a login, a resource, an app, a piece of news, or a graph.",
+        "Lines 2 and 3 are both of Purview. One is about a message, and the other one about a person."
+      ],
+      "solution": "1 Threat Explorer · 2 Data loss prevention · 3 Insider risk management · 4 Risky users · 5 Defender for Cloud · 6 App governance · 7 Threat analytics · 8 Workbooks\n\nIn the exam, the wrong answers are also real pages. What the problem is *about* tells you which one."
+    },
+    {
+      "id": "behavior",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "BehaviorInfo"
+      ],
+      "ask": "Where do the signals of *Data loss prevention* go now? Write the name of the first table.",
+      "hints": [
+        "They are not alerts, so it is not `AlertInfo`.",
+        "It is the same name, with another word in front.",
+        "`Behavior` + `Info`"
+      ],
+      "solution": "`BehaviorInfo`, with its `BehaviorEntities`, as `AlertInfo` and `AlertEvidence`.\n\nWhoever does not know it thinks that nothing goes out of the company any more."
+    },
+    {
+      "id": "buttons",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-buttons.sh"
+      },
+      "ask": "Write in `~/buttons.csv` the action for each situation.",
+      "hints": [
+        "One of the seven is not used: the one that you cannot undo.",
+        "Line 1 and line 2 are opposite.",
+        "Line 6: they come in, with a limit. That is not to block them."
+      ],
+      "solution": "1 Dismiss risk · 2 Confirm compromised · 3 Soft delete · 4 Suppression rule · 5 Email notification rule · 6 Session policy\n\nAfter *Confirm compromised* you still have to change the password and close the sessions, if no policy does it for you."
+    },
+    {
+      "id": "scu",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "Security Compute Units",
+        "Security Compute Unit",
+        "SCU",
+        "SCUs"
+      ],
+      "ask": "A company without the licence E5 wants Security Copilot. What does it buy, by the hour? Write the whole name, or its three letters.",
+      "hints": [
+        "It is in the table of words.",
+        "It is a unit, and it is for computing.",
+        "S… C… U…"
+      ],
+      "solution": "**Security Compute Units** (SCU).\n\nThey cost money also when nobody asks anything, so somebody has to look at the page of use."
+    },
+    {
+      "id": "note",
+      "points": 10,
+      "side": "learn",
+      "ask": "The director wants a workbook with **four** graphs, to look at on Mondays. Which four, and what would you do if each one goes up?",
+      "model": "For example:\n\n*1. Incidents of high severity, by week. If it goes up: is it more attacks, or a noisy rule? I look at how many were true.*\n\n*2. Time from the alert until somebody opens it. If it goes up, we need another person in the night, or fewer alerts.*\n\n*3. Computers and tables that have been quiet for a day. If it is not zero, we are blind there: today.*\n\n*4. Gigabytes that come in, by table, with what we pay. If one jumps, a rule of collection has changed.*\n\nI have not put *number of attacks blocked*. It is always big, it always looks good, and nobody does anything different when they see it."
+    }
+  ]
+}

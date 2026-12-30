@@ -164,6 +164,4 @@ And if your question can find it again, make a rule of it, as in **Seven Tables,
 
 You choose the table before the question, you do not trust an old indicator, you ask for a whole year without paying for it twice, you see a leak that no hour shows, and you find the one step that closes all the ways.
 
-With this room you have finished the road of Microsoft. The guide of the SC-200 has a list of what they ask: read it with a pencil, and mark what you could explain to a friend.
-
-Write your five lines in the notebook. Next comes **Who May Plug In?**.
+Write your five lines in the notebook. Next comes **Which Page, Which Button?**.
