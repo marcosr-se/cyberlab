@@ -65,6 +65,8 @@ That page also has hundreds of questions ready. With *Run all queries* you ask a
 | *Results* | how many lines came out in the last 24 hours. *N/A* is that you do not have that log |
 | *Results delta* | how many more, or fewer, than in the 24 hours before |
 
+To add one of your own, go to *Queries*, *New query*: a name, the KQL, the entities, and the technique of ATT&CK, as in a rule. You cannot change the ones that came with a solution, but you can *clone* one and change the copy.
+
 A question that gives 200 lines every day is the noise of the house. One that goes from 0 to 6 is the first that you open. In old books there is also the *livestream*, a question that stays awake. It does not exist any more: now you use a rule, or a job.
 
 [[bookmark]]

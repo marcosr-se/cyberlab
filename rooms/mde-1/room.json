@@ -55,13 +55,13 @@
         "EDR in block mode",
         "Enable EDR in block mode"
       ],
-      "ask": "Lantern pays for the antivirus of another company. Which switch lets Defender stop an attack all the same?",
+      "ask": "A client of Lantern pays for the antivirus of another company. Which switch lets Defender for Endpoint stop an attack there all the same?",
       "hints": [
         "With another antivirus, the one of Defender only watches.",
         "It is in the table, and it has the word *block*.",
         "EDR in …"
       ],
-      "solution": "**EDR in block mode**.\n\nWithout it, the EDR sees the attack, makes an alert, and waits for you."
+      "solution": "**EDR in block mode**.\n\nWithout it, the EDR sees the attack, makes an alert, and waits for you.\n\nIt is not the same as having everything: to block a file with an indicator, the antivirus of Defender has to be the main one, as at Lantern."
     },
     {
       "id": "groups",

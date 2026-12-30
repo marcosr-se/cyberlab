@@ -182,11 +182,11 @@ Defender for Endpoint needs a licence. Microsoft has a trial, and it asks for an
 - **Automatic attack disruption**, which comes now.
 - **Custom data collection**, which comes after it.
 
-**Automatic attack disruption.** When Defender is very sure of an attack that is happening now, it isolates a computer or closes an account alone, without waiting for you. You see it with a label in the incident, and you can undo it. It needs three things to work:
+**Automatic attack disruption.** When Defender is very sure of an attack that is happening now, it isolates a computer or closes an account alone, without waiting for you. You see it with a label in the incident, and you can undo it. To do all that it can, it needs this:
 
 1. Device groups in `full`, or at least in one of the *semi*. A group with *No automated response* stays out.
 2. *Device discovery* in *Standard*, so that it can contain a computer that has no Defender.
-3. The other products connected: the sensors of Defender for Identity in the controllers, and Office 365 in Defender for Cloud Apps.
+3. The other products connected, each one for its part: with the sensors of Defender for Identity it can close an account of the domain, and with Office 365 in Defender for Cloud Apps it sees what happens in the mail.
 
 If there is an account that must never be closed, you leave it out in *Settings*, *Microsoft Defender XDR*, *Automated response*, *Identities*. For computers, you do it with their group. Each exclusion is a place where the attack goes on, so Microsoft does not recommend them.
 
