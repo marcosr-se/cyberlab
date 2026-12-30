@@ -15,7 +15,7 @@ export function failure(command, shown, lesson = "") {
   return shown.split("\n").slice(1).find((l) => ERROR.test(l) && (!own || own.test(l)) && !lesson.includes(l.trim()));
 }
 // Programs that wait for somebody, and the key that leaves them.
-const LEAVE = [[/^cryptsetup (?:open|luksRemoveKey|erase) /, "\x03"], [/^(?:less|man) |\| *less$/, "q"], [/^nano /, "\x18"], [/^(?:cat|nc .*)$/, "\x03"], [/^ssh /, "\x03"]];
+const LEAVE = [[/^cryptsetup (?:open|luksRemoveKey|erase) /, "\x03"], [/^(?:less|man) |\| *less(?: -\w+)*$/, "q"], [/^nano /, "\x18"], [/^(?:cat|nc .*)$/, "\x03"], [/^ssh /, "\x03"]];
 
 export const clean = (s) => s.replace(ANSI, "").replace(/\r+\n/g, "\n").replace(/[^\n]*\r(?!\n)/g, "");
 
