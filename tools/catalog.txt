@@ -39,6 +39,7 @@ privesc-2|Climbing to Root II|2|LAFD|own|privesc-1|linprivesc|Servicios, capabil
 services-1|Old Services, Open Doors|2|LAFD|own|privesc-2|nmap misconfig|Archivos compartidos y bases de datos expuestas: encontrarlos y cerrarlos. Se ataca fuera
 services-2|The Quiet Protocols|2|LAFD|own|services-1|nmap misconfig services|SNMP, correo, DNS y NFS: lo que cuentan de más y cómo cerrarlos. Se ataca fuera
 scan-1|Run the Scanner Yourself|2|LFD|own|services-2 vuln-1|vulnscan|Pasar un escáner de verdad con y sin cuenta, una guía CIS, falsos positivos, reparar, comprobar y un informe con plazos
+scan-2|Eight Reports, Eight Accents|2|LFD|data|scan-1|vulnscan|Leer informes de programas que no has usado: Nessus, OpenVAS, Nikto, Nuclei, ZAP, Masscan, Metasploit y Maltego
 harden-2|Linux That Takes Notes|2|LFD|own|scan-1|hardening linprivesc|auditd, AppArmor y PAM, avisos del núcleo, sudo y polkit, bibliotecas compartidas y grupos peligrosos
 cms-1|The WordPress Problem|2|LFD|data|services-2 vuln-1|cms|Aplicaciones conocidas, extensiones viejas y mantenimiento. Se ataca fuera
 pivot-1|Through the Wall|2.5|LFD|own|cms-1|pivoting|Cómo la segmentación protege una red interna, y cómo viajan los archivos entre máquinas. Se ataca fuera
@@ -62,6 +63,7 @@ siem-2|Same Question, Other Words|2.5|LD|data|threats-1|siem logs|Las mismas bú
 soar-1|Let the Machine Answer|2.5|LFD|data|siem-2|automation|Automatizar la respuesta a una alerta con límites, y medir cuánto se tarda
 endpoint-1|The Laptop in the Taxi|2.5|LFD|own|soar-1|endpoint|Portátiles y móviles: cifrado del disco, antivirus y EDR, fuga de datos y trampas
 case-1|A Queue of Forty Alerts|3|LD|data|endpoint-1|soc cases|Una cola de alertas de verdad: qué se mira primero, enriquecer sin avisar al atacante, notas del caso, sesgos y relevo de turno
+plan-1|The Plan for the Bad Day|2|LFD|data|case-1|ir increport|El plan de incidentes antes del incidente: cuándo se declara, quién responde, quién habla con quién, ensayos y vuelta a la normalidad
 winlog-2|Every Program Leaves a Trail|2.5|LD|own|case-1|winlogs windows|Sysmon, árboles de procesos, PowerShell y lo que arranca solo, en registros reales de Windows
 foren-2|What Windows Forgets to Hide|2.5|LD|data|winlog-2|forensics windows|Registro, Prefetch, accesos directos, MFT y una línea de tiempo de todo el caso
 mem-1|What Was in the Memory|2|LD|data|foren-2|forensics malware|Leer una captura de memoria con las palabras de Volatility: procesos, conexiones y código que no debería estar

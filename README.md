@@ -32,13 +32,13 @@ An AI. Claude, from Anthropic, wrote the lessons, the questions and the code, an
 | Ground rules: what is legal and what is not | 1 of 1 |
 | Foundations: Linux, networks, the web, Python, cryptography, Windows | 12 of 12 |
 | First attacks: a shop, its passwords, SQL injection, paths, XSS, commands, uploads, sessions, CSRF, forgotten files, a second step, what a company publishes without knowing, the map of a machine, a blind injection read in the records, a whole shop without a guide, which update goes first, and an exam | 17 of 17 |
-| Systems: locking down a Linux server, throwing out somebody who is already inside, the favours that root should not do, running a scanner, WordPress, one network behind another, and an exam | 11 of 11 |
-| Defence: records, SIEM, detection rules, captures, Zeek, phishing, malware, Windows logs, disk and memory forensics, incident response, the signs of each attack, a queue of forty alerts, and an exam | 25 of 25 |
+| Systems: locking down a Linux server, throwing out somebody who is already inside, the favours that root should not do, running a scanner, reading the ones of others, WordPress, one network behind another, and an exam | 12 of 12 |
+| Defence: records, SIEM, detection rules, captures, Zeek, phishing, malware, Windows logs, disk and memory forensics, incident response, the signs of each attack, a queue of forty alerts, the plan for the bad day, and an exam | 26 of 26 |
 | AppSec: errors that talk, a server that goes where it is told, documents that give orders, objects from a stranger, signed tokens, APIs, CORS, GraphQL, JavaScript, a mobile app, assistants that obey an email, reading code, flaws of logic, checks on every commit, libraries, containers, threat models, and an exam | 20 of 20 |
 | Enterprise: permissions in the cloud, infrastructure as code, Windows, Active Directory, Microsoft 365, the map of a network, where each thing should live, doors, cards and radio, certificates, who has which key | 14 of 14 |
 | Professional: permission and method, the report, risk, changes, suppliers, data, ISO 27001, recovery, getting the job, three big final cases and a mock exam | 14 of 14 |
 
-That is about 280 hours of work.
+That is about 285 hours of work.
 
 ## Certifications
 

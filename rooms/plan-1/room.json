@@ -1,0 +1,166 @@
+{
+  "about": "The plan for the worst day, written on a quiet one. Repair the list of who answers, decide what is an incident, and say it without making it worse.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "plan-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "student@target",
+      "container": "target",
+      "user": "student",
+      "side": "fix"
+    }
+  ],
+  "commands": [],
+  "tasks": [
+    {
+      "id": "declare",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "NTNS"
+      ],
+      "review": true,
+      "ask": "Which level is each one? `N` not declared, `S` serious, `T` total. Write four letters together, in order.\n\n1. The antivirus deleted a file from the laptop of Mia before anybody opened it.\n2. The list of customers, with their addresses, is for sale on a website.\n3. Four thousand wrong passwords against the shop this night, and nobody came in.\n4. Somebody used the account of Tom from another country, and made a rule that hides his emails.",
+      "hints": [
+        "For each one: did somebody really get something?",
+        "Two of them look bad and nothing was lost: they were stopped.",
+        "In one there are data of customers outside. In the other one, one account is in other hands."
+      ],
+      "solution": "`NTNS`. The first and the third one were stopped: a ticket is enough. In the fourth, one account belongs to somebody else: whoever is on duty declares it, now, without asking.\n\nThe number four thousand frightens more than one hidden rule. That is why the criteria are written before, and with a cold head."
+    },
+    {
+      "id": "ghost",
+      "points": 10,
+      "side": "detect",
+      "key": "ghost",
+      "ask": "One person of `contacts.csv` does not work at Lantern any more. Write the name.",
+      "hints": [
+        "Look at the column `works here` of `people.csv`.",
+        "There is only one `no`.",
+        "`grep ',no,' people.csv`"
+      ],
+      "solution": "`grep ',no,' people.csv`\n\nThe telephone of somebody who has left rings in the pocket of a stranger. The list of contacts belongs to the list of the last day, with the keys and the laptop."
+    },
+    {
+      "id": "contacts",
+      "points": 25,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-contacts.sh"
+      },
+      "ask": "Repair `contacts.csv` so that it follows the five rules of `rules.txt`.",
+      "hints": [
+        "Go role by role: two people, different, who work here and can do it. Then the holidays, and at the end the channel.",
+        "Ada can do two roles, but she can only be the **first** one of one of them. And in one role, the two people are away in week 52: a third one can do it.",
+        "Lead: `ada` and `nina`. Technical: `leo` and `mia`. Legal: `olga` and `bruno`. For the other two, look at who is not away in week 52. If two still share a week, change the second one. All with `telephone`."
+      ],
+      "solution": "For example: `lead,ada,nina,telephone`, `technical,leo,mia,telephone`, `legal,olga,bruno,telephone`. In the other two roles, the third person takes the place of one of the two who are away in week 52.\n\nNo line of the old list was a stupid mistake. It was right on the day when somebody wrote it. That is why the last part of a plan is the **review**, with a date: each three months, somebody calls the ten numbers."
+    },
+    {
+      "id": "tell",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "CADB"
+      ],
+      "review": true,
+      "ask": "Who receives each sentence? `A` the lawyer · `B` the newspapers · `C` our people · `D` the police. Write four letters together, in order.\n\n1. *The shop is closed. Do not switch off your computer. The next message is at 12:00, on this door.*\n2. *We have declared a total. There may be data of customers outside. Which clocks have begun?*\n3. *Here are the hours in UTC, the addresses, and the copies with their hashes.*\n4. *We found a problem this morning, and the shop is closed while we repair it. We will say more at 18:00.*",
+      "hints": [
+        "One of them asks a question about the law.",
+        "One gives evidence, and it is for somebody who investigates.",
+        "The first one says what to do with *your* computer. The last one is for everybody in the street, and it promises little."
+      ],
+      "solution": "`CADB`. Compare the first one and the last one: they are about the same thing. Our people need to know what to **do**. The street needs to know that somebody is looking after it.\n\nAnd neither of the two says how they got in."
+    },
+    {
+      "id": "slow",
+      "points": 10,
+      "side": "detect",
+      "key": "slow",
+      "ask": "Before which step did they wait the longest? Write its letter.",
+      "hints": [
+        "For each line, count the minutes since the line above.",
+        "All the waits are short, except one of almost an hour, or more.",
+        "It is the letter of the line where the long wait **ends**."
+      ],
+      "solution": "Count the minutes between each line and the one above. One wait is of 48 minutes or more, and the others are of a quarter of an hour at most.\n\nIf you only look at the total, the exercise took too long, and everybody runs a little more next time. If you look at the waits, there is **one** thing to repair."
+    },
+    {
+      "id": "practice",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "BDAC"
+      ],
+      "review": true,
+      "ask": "What would you do? `A` tabletop · `B` training · `C` purple team · `D` simulation. Write four letters together, in order.\n\n1. *Sara is new on the list, and nobody has told her what her part is.*\n2. *Everybody knows the plan by heart. Now I want to know how many minutes they need to call the ten numbers.*\n3. *The directors have one hour, they have never thought about ransomware, and nothing may be touched.*\n4. *We want to know if our rules see somebody who moves from one machine to another, and to repair them the same day.*",
+      "hints": [
+        "Which one is for a person who does not know anything yet?",
+        "To measure minutes, people have to **do** it. For the directors, talking is enough.",
+        "The last one needs somebody who attacks, with permission."
+      ],
+      "solution": "`BDAC`. The order of the price is training, tabletop, simulation and purple team. Each one finds what the cheaper one cannot, and it is a waste before the cheaper one."
+    },
+    {
+      "id": "release",
+      "points": 10,
+      "side": "detect",
+      "key": "release",
+      "ask": "Which machine may come back today? Write its name.",
+      "hints": [
+        "It needs the five conditions.",
+        "Cross out every line with a `no`.",
+        "`grep -v ',no' machines.csv`"
+      ],
+      "solution": "`grep -v ',no' machines.csv`\n\nThe other four are missing only **one** thing each, and four people will tell you that it is almost ready. A machine without its passwords changed is clean until tonight."
+    },
+    {
+      "id": "root",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "SCRC"
+      ],
+      "review": true,
+      "ask": "The shop published the invoices of 300 customers. `S` symptom, `C` contributing factor, `R` root cause. Write four letters together, in order.\n\n1. *A customer calls: I can see the invoice of my neighbour.*\n2. *It was the week of the big sale, and Leo was alone.*\n3. *No change of the shop needs a test that asks for the invoice of somebody else.*\n4. *The records were kept for only seven days, so we do not know who else looked.*",
+      "hints": [
+        "The symptom is what somebody saw.",
+        "For each of the other three: if I repair only this, can it happen again next month?",
+        "With two people it can happen too. With records of a year, it can happen too, and you would know more. With the test, it cannot reach the shop."
+      ],
+      "solution": "`SCRC`. The week and the records made it easier, or worse. They are worth repairing too. But only the test stops the next one.\n\nLook at who is not in the list: *Leo made a mistake*. He did. Somebody will make another one, and the test will be there."
+    },
+    {
+      "id": "after",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "EAAE"
+      ],
+      "ask": "Where does each sentence go? `A` the after action report, `E` the executive summary. Write four letters together, in order.\n\n1. *It is over. It has cost about 9,000 euros, and no data of customers have gone out.*\n2. *09:14: the lead was called at an old number. 09:52: she was found through her sister.*\n3. *What worked: the copy on paper. What did not: two people were waiting for the same password. Ada, 15 March.*\n4. *You have to decide if we pay for somebody who watches at night.*",
+      "hints": [
+        "Who needs the minutes, and who needs the euros?",
+        "The one with a name and a date is a task for the team.",
+        "Two are for Vera: what it cost, and what she has to decide."
+      ],
+      "solution": "`EAAE`. The same morning, told twice. If you send the long one to the directors, they do not read it. If you give only the short one to the team, in a year they will lose the same 38 minutes."
+    },
+    {
+      "id": "press",
+      "points": 15,
+      "side": "learn",
+      "ask": "Write the first version for the journalist, in five lines at most. This is what you know at 11:00: the shop is closed since 09:40, you closed it yourselves, somebody was in one server, and you are still looking at whether they read data of customers.",
+      "model": "For example:\n\n*This morning we found that somebody had entered one of our servers without permission. We closed the shop at 09:40, to stop it and to look at it calmly. We do not know yet if they read data of customers. If they did, we will tell each person affected, directly. We will publish the next message here at 18:00.*\n\nLook at what is not there: how they got in, whose password it was, *a very sophisticated attack*, and *your data are safe*. That last one is the sentence that companies most often have to take back.\n\nAnd before it goes out, the lawyer reads it. Did you say when there will be more?"
+    }
+  ]
+}

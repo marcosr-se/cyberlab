@@ -1,0 +1,183 @@
+{
+  "about": "Eight reports from eight programs that you have never used, and no explanation. Ask each one how it knows, and how sure it is.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "scan-2",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "student@target",
+      "container": "target",
+      "user": "student",
+      "side": "detect"
+    }
+  ],
+  "commands": [
+    [
+      "ls -R",
+      "lists a folder and everything inside it"
+    ],
+    [
+      "grep -E 'ONE|OTHER' FILE",
+      "the lines that have one text or the other"
+    ],
+    [
+      "less -S FILE",
+      "reads without cutting the long lines: move with the arrows"
+    ],
+    [
+      "grep -l TEXT FILES",
+      "only the names of the files that have the text"
+    ],
+    [
+      "tail -n +2 FILE",
+      "the file from its second line"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "stranger",
+      "points": 10,
+      "side": "detect",
+      "key": "stranger",
+      "review": true,
+      "ask": "One machine is in October and was not in July. Write its address.",
+      "hints": [
+        "The two maps are in the same order, by address. Go down the two at the same time.",
+        "One name of July is not in October: that machine has gone. You look for the opposite.",
+        "The new one has no name: look for `[n/a]`."
+      ],
+      "solution": "`grep 'n/a' maps/angry-october.csv`. It is new, and nobody gave it a name.\n\nIt is probably a thing that somebody plugged in one afternoon. Nobody updates it, because nobody knows that it is there. And remember the one that has gone, `old-shop`: you will meet it again."
+    },
+    {
+      "id": "missed",
+      "points": 15,
+      "side": "detect",
+      "key": "missed",
+      "review": true,
+      "ask": "Masscan found one open door that is not in the report of Nmap. Write its number.",
+      "hints": [
+        "Nmap asked the 1,000 most usual doors. Look for a number that is not usual.",
+        "Take the machines one by one: the doors of Masscan against the ones of Nmap.",
+        "`cut -d' ' -f4 maps/masscan-october.txt | sort | uniq -c` gives the list of numbers. Which one is not in `nmap-october.txt`?"
+      ],
+      "solution": "It is the only big number that Nmap does not have. The three that this case can use are databases that keep things in the memory or in documents (6379 Redis, 11211 memcached, 27017 MongoDB), and they have often been left open without a password.\n\nNow Nmap goes back to that one door, to see what is there: `nmap -sV -p PORT`. The fast one finds, and the slow one looks."
+    },
+    {
+      "id": "blind",
+      "points": 10,
+      "side": "detect",
+      "key": "blind",
+      "review": true,
+      "ask": "One machine has a very short list because Nessus could not log in. Write its address.",
+      "hints": [
+        "You do not need the lines with a risk. Look for the plugin 19506 of each machine.",
+        "`grep 19506 nessus.csv` leaves five lines. Read their end.",
+        "`grep 'checks : no' nessus.csv`"
+      ],
+      "solution": "`grep 'checks : no' nessus.csv`\n\nIn the page of the director, that machine is the one with the fewest flaws. In reality it is the one that you know least about. Its line in your report is not *all right*. It is *not looked at*."
+    },
+    {
+      "id": "sure",
+      "points": 15,
+      "side": "detect",
+      "key": "sure",
+      "review": true,
+      "ask": "Three lines have a 9.8. Write the address of the machine that is repaired first.",
+      "hints": [
+        "Look at the QoD of the three. One of them is a guess.",
+        "Two are left, and both are sure. But the report is of August. Are both machines still there?",
+        "Look for each of the two addresses in `maps/angry-october.csv`. Only one is there."
+      ],
+      "solution": "`grep 9.8 openvas.csv`, and then the map of October.\n\nThe one with 30 % is not thrown away: you go and look, with an account. (It is the same machine that Nessus could not get into.) And the third one is `old-shop`, which was turned off after August. Its flaw is true, and there is nothing to repair.\n\nA number alone put the three together. The other columns, and another report, separated them."
+    },
+    {
+      "id": "real",
+      "points": 15,
+      "side": "detect",
+      "key": "real",
+      "review": true,
+      "ask": "Which of the four findings has something real behind it? Write the number of its file in `web/answers`, from 1 to 4.",
+      "hints": [
+        "Read `0.txt` again: it is what the website says when there is nothing.",
+        "Three of the four are the same page as `0.txt`, with the same `200`.",
+        "`grep -l Welcome web/answers/*.txt` names the ones that are only the front page. The one that is missing is yours."
+      ],
+      "solution": "`grep -l Welcome web/answers/*.txt` names `0.txt` and three more. The other one is real.\n\nThe four had a severity, a colour and an address. Three were the kindness of a website that never says *no*. Asking by hand took one minute."
+    },
+    {
+      "id": "tickets",
+      "points": 10,
+      "side": "fix",
+      "key": "tickets",
+      "review": true,
+      "ask": "Each kind of alert is one repair, even if it is on seven pages. **How many** kinds are there in the report of ZAP? Write the number.",
+      "hints": [
+        "The kind is in the third column.",
+        "`cut -d, -f3 web/zap.csv` leaves only that. Then put the equal ones together, as in **First Shell**.",
+        "`tail -n +2 web/zap.csv | cut -d, -f3 | sort | uniq -c`, and count the lines."
+      ],
+      "solution": "`tail -n +2 web/zap.csv | cut -d, -f3 | sort | uniq -c`\n\nA header that is missing on seven pages is one line in the settings of the website. If you open seven tickets, somebody will close them one by one, very angry.\n\nThe first one is the `High`: with confidence `Medium`, you try it by hand before you wake anybody up."
+    },
+    {
+      "id": "check",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "CDBA"
+      ],
+      "review": true,
+      "ask": "Put the four answers of `check` in order, from *it is not here* to *it is proved*. Write four letters together.",
+      "hints": [
+        "The first one and the last one are the easy ones. Which one says *not*?",
+        "Between the other two: one knows only that the service is there. The other one has read something, such as a version.",
+        "It begins with `C` and ends with `A`."
+      ],
+      "solution": "`CDBA`. D knows that somebody answers, and nothing more. B has read a version or a sign, and it can be wrong, as you saw with the updates that keep the old number.\n\nIn your report, write the sentence of the program and not your translation. *Appears* is one word, and it changes who gets up at night."
+    },
+    {
+      "id": "joins",
+      "points": 10,
+      "side": "detect",
+      "key": "joins",
+      "review": true,
+      "ask": "What do the two false shops have in common? Write it as it is in the table.",
+      "hints": [
+        "The two shops are in the column `from`. Look at the column `to`.",
+        "One value of `to` is there twice, once for each shop.",
+        "`cut -d, -f3 people/graph.csv | sort | uniq -c`, and look for the 2."
+      ],
+      "solution": "`cut -d, -f3 people/graph.csv | sort | uniq -c`\n\nWith one node you can look for the third shop, the one that you do not know yet: *what else has this?* That is the reason for drawing it."
+    },
+    {
+      "id": "tools",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "DAECB"
+      ],
+      "review": true,
+      "ask": "Choose a program for each question. `A` Masscan · `B` Maltego · `C` ZAP · `D` Angry IP Scanner · `E` Nessus with an account. Write five letters together, in order.\n\n1. *Who is connected to the network of this small office? I have two minutes and I like windows.*\n2. *We have 4,000 addresses. Which of them have the door 6379 open, tonight?*\n3. *Which packages are missing an update on our twelve servers?*\n4. *What can go wrong in the forms of our shop?*\n5. *Do these two false domains belong to the same person?*",
+      "hints": [
+        "The last one is about names and people, and not about machines.",
+        "For the third one you need to be inside the machine.",
+        "One is quick and with a window, and another one is quick and for thousands."
+      ],
+      "solution": "`DAECB`. None of them is *the good one*. Each one answers a question, and the mistake is to believe that it has answered the others."
+    },
+    {
+      "id": "page",
+      "points": 20,
+      "side": "learn",
+      "ask": "Write to Ada, in eight lines at most: the **three** things to do this week at Wick, in order, and what you still do **not** know.",
+      "model": "For example:\n\n1. **Today:** *the finding of the website that is real. Anybody can read it from the street. We take it out, and if there was a password inside, we change it.*\n2. **Today too:** *a door of a database is open on one machine, and the normal scan did not see it. I am going to look if it asks for a password. Until then, we close it to everybody except the program that uses it.*\n3. **This week:** *the 9.8 with a sure detection: there is an update. And somebody goes to see what the machine without a name is, and who plugged it in.*\n\n**We do not know:** *how one of the servers is, because the scanner could not log in: it needs an account, and another scan. The 9.8 with 30 % is still to be looked at. And the report of OpenVAS is of August.*\n\n*The rest is less than it looks: the long list of the website is a few repairs, and one of the 9.8 is a machine that is not there any more.*\n\nDid you write what you do not know? Without that line, Ada believes that you have looked at everything."
+    }
+  ]
+}

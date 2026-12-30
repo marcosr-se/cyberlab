@@ -572,6 +572,20 @@
    ]
   },
   {
+   "id": "scan-2",
+   "stage": 3,
+   "title": "Eight Reports, Eight Accents",
+   "hours": 2.0,
+   "mode": "LFD",
+   "kind": "data",
+   "needs": [
+    "scan-1"
+   ],
+   "topics": [
+    "vulnscan"
+   ]
+  },
+  {
    "id": "harden-2",
    "stage": 3,
    "title": "Linux That Takes Notes",
@@ -888,6 +902,21 @@
    "topics": [
     "soc",
     "cases"
+   ]
+  },
+  {
+   "id": "plan-1",
+   "stage": 4,
+   "title": "The Plan for the Bad Day",
+   "hours": 2.0,
+   "mode": "LFD",
+   "kind": "data",
+   "needs": [
+    "case-1"
+   ],
+   "topics": [
+    "ir",
+    "increport"
    ]
   },
   {

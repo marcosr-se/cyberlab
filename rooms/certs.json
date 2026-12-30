@@ -202,9 +202,9 @@
     ["Signs of malicious activity and tools", "logs-1 siem-1 pcap-1 winlog-1 endpoint-1 winlog-2 zeek-1 mal-2"],
     ["Threat intelligence and hunting", "threats-1 hunt-1"],
     ["Better processes, and AI in a SOC", "soar-1 case-1"],
-    ["Scanning, reading and prioritising vulnerabilities", "vuln-1 report-1 scan-1"],
+    ["Scanning, reading and prioritising vulnerabilities", "vuln-1 report-1 scan-1 scan-2 cloud-1 iac-1"],
     ["Frameworks of attack", "hunt-1 threats-1"],
-    ["Incident response", "ir-1 foren-1 foren-2 mem-1 cap-2"],
+    ["Incident response", "ir-1 plan-1 foren-1 foren-2 mem-1 cap-2"],
     ["Reports and metrics", "report-1 soar-1"] ] },
   { "id": "btl1", "name": "BTL1", "by": "Security Blue Team", "url": "https://www.centri.org/certifications/blue-team-level-1", "format": "24 hours investigating an incident", "besides": "Practise with Splunk before it: the exam uses it. The page only publishes the titles of its parts.", "points": [
     ["Security Fundamentals", "rules net-2 ad-1 grc-1 win-2"],
