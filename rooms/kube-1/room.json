@@ -88,11 +88,11 @@
       "key": "old",
       "ask": "Ada has to be the only person with `cluster-admin`. Who else has it?",
       "hints": [
-        "Look at the column `USERS` of the last command.",
+        "Look at the last word of each line of the last command.",
         "There are two people. One is `ada`.",
         "The binding is called `only-for-the-move`."
       ],
-      "solution": "`kubectl get clusterrolebindings -o wide | grep cluster-admin`\n\nThe binding is called `only-for-the-move`. The move ended, and the permission did not. What is given *for a few days* needs a date on which it ends."
+      "solution": "`kubectl get clusterrolebindings -o wide | grep cluster-admin | tr -s ' '`\n\nThe binding is called `only-for-the-move`. The move ended, and the permission did not. What is given *for a few days* needs a date on which it ends."
     },
     {
       "id": "boss",

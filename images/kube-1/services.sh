@@ -8,7 +8,7 @@ install -d -o www -g www /var/log/site; K=/srv/kube
   --audit-policy-file=$K/audit-policy.yaml --audit-log-path=$K/audit.log >> /var/log/site/error.log 2>&1; sleep 1; done) &
 H=/home/student/.kube; export KUBECONFIG=$H/config
 for _ in $(seq 120); do [ -s $K/certs/apiserver.crt ] && install -m 644 $K/certs/apiserver.crt $H/ca.crt && kubectl get --raw /readyz >/dev/null 2>&1 && break; sleep 0.2; done
-for _ in $(seq 20); do kubectl get clusterrole cluster-admin view >/dev/null 2>&1 && break; sleep 0.3; done
+for _ in $(seq 20); do kubectl get clusterrole cluster-admin >/dev/null 2>&1 && break; sleep 0.3; done
 kubectl apply -f /run/lab/cluster.json -f /home/student/web.yaml >/run/lab/load.log 2>&1 || kubectl apply -f /run/lab/cluster.json -f /home/student/web.yaml >>/run/lab/load.log 2>&1 || cat /run/lab/load.log >> /var/log/site/error.log
 cp $H/config /run/lab/admin.conf
 while read -r user what; do

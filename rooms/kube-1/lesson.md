@@ -56,7 +56,7 @@ kubectl describe role viewer -n payments
 kubectl describe role see-pods -n payments
 ```
 
-`viewer` sounds harmless. But it says `*.*`, *everything*, and in *everything* there are the secrets. Kubernetes brings a role of its own that is called `view`, and it leaves the secrets out on purpose.
+`viewer` sounds harmless. But it says `*.*`, *everything*, and in *everything* there are the secrets. Kubernetes brings a role of its own that is called `view`, and it leaves the secrets out on purpose. (In this machine `view` is empty. The program that fills it is another part of a cluster, and it is not here.)
 
 > `list` is as strong as `get`. Whoever can list the secrets receives them with their values inside.
 
@@ -65,8 +65,10 @@ kubectl describe role see-pods -n payments
 `payments` is one room. A **ClusterRoleBinding** is for the whole building, and `cluster-admin` can do everything:
 
 ```run
-kubectl get clusterrolebindings -o wide | grep -E 'NAME|cluster-admin'
+kubectl get clusterrolebindings -o wide | grep cluster-admin | tr -s ' '
 ```
+
+(`tr -s ' '` turns many spaces into one, because this table is very wide.) In each line you have the name of the binding, its role, its age, and who has it.
 
 The group `system:masters` comes with the cluster. It is the master key, and it is kept in a safe.
 

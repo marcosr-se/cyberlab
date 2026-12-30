@@ -21,7 +21,9 @@ for s, n in accounts: bind(f"{n}-looks", "payments", "viewer" if n == who else "
 add("Role", meta("deployer", "payments"), rbac + "/v1", rules=[{"apiGroups": [""], "resources": ["pods"], "verbs": ["get", "list", "create", "delete"]}])
 bind("leo-works", "payments", "deployer", [person("leo")])
 bind("ada", None, "cluster-admin", [person("ada")], "ClusterRole"); bind("only-for-the-move", None, "cluster-admin", [person(old)], "ClusterRole")
-for p in rest: bind(p, None, "view", [person(p)], "ClusterRole")
+# The role "view" is empty here: the program that fills it (the controller manager) is not in this machine
+add("ClusterRole", meta("looks-at-pods"), rbac + "/v1", rules=[{"apiGroups": [""], "resources": ["pods"], "verbs": ["get", "list"]}])
+for p in rest: bind(p, None, "looks-at-pods", [person(p)], "ClusterRole")
 add("Pod", meta("api", "payments", labels={"app": "api"}), spec={"serviceAccountName": "api", "containers": [{"name": "api", "image": "registry.lantern.example/api:1.9.0", "ports": [{"containerPort": 8080}], "env": [{"name": "KEY", "valueFrom": {"secretKeyRef": {"name": taken, "key": "key"}}}]}]})
 json.dump({"apiVersion": "v1", "kind": "List", "items": out}, open("/run/lab/cluster.json", "w"))
 others = [a for a in accounts if a != (ns, who)]; R.shuffle(others)
