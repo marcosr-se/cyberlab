@@ -14,7 +14,7 @@ They never paid for a Windows Server. Their domain controller is a Linux with **
 
 Windows computers can enter this domain and see no difference. Three things are different here: there is no event viewer, some new parts of Microsoft do not exist, and it is managed with one command, `samba-tool`.
 
-Press **Start machine**. It needs half a minute: it is a whole domain.
+Press **Start machine**. In a few seconds you have a whole domain.
 
 ```run
 cat NOTES.txt
@@ -56,13 +56,13 @@ The piece between quotes is the filter that you know. After it go the fields tha
 
 Now think about it. `audit` is an account without any power, and it can ask about **everybody**. It is not a mistake of Marsh: any directory works like this. So whatever somebody writes in it, the whole company can read.
 
-There is a field for notes, `description`. Ask for all the accounts that have one:
+There is a field for notes, `description`. These are the groups that have one, and whose name begins with `D`:
 
 ```run
-ldapsearch -LLL -Q '(description=*)' sAMAccountName description
+ldapsearch -LLL -Q '(&(objectClass=group)(sAMAccountName=D*)(description=*))' sAMAccountName description
 ```
 
-It is long, because Samba brings many groups of its own with their explanation. The accounts of programs begin with `svc-`, and a filter can have a `*` in the middle too.
+The domain brings them with their explanation. Now do the same with the accounts of the programs, `objectClass=user`. Their names begin with `svc-`.
 
 [[told]]
 
