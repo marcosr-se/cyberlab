@@ -1442,6 +1442,21 @@
    ]
   },
   {
+   "id": "ad-3",
+   "stage": 6,
+   "title": "A Domain That Answers",
+   "hours": 2.5,
+   "mode": "LFD",
+   "kind": "own",
+   "needs": [
+    "ad-2"
+   ],
+   "topics": [
+    "ad",
+    "identity"
+   ]
+  },
+  {
    "id": "m365-1",
    "stage": 6,
    "title": "The Office in the Cloud",

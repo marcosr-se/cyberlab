@@ -101,6 +101,7 @@ arch-1|The Map of a Company|2.5|LFD|data|ids-1 harden-1|architecture|Capas de re
 iam-1|Who Still Has a Key?|2.5|LFD|data|ad-1 jwt-1|iam|Altas y bajas, roles, segundo factor, SAML y revisión de permisos
 win-2|Locking Down Windows|2.5|LFD|data|ad-1 harden-1|windows hardening|Permisos NTFS y de recursos, UAC y privilegios, servicios, líneas base, AppLocker, LAPS y protocolos viejos
 ad-2|Tickets and Old Hashes|2.5|LFD|data|win-2 winlog-2|ad identity|NTLM y Kerberos desde quien defiende: cuentas de servicio, niveles de administrador, los eventos que importan y cómo cerrar cada cosa
+ad-3|A Domain That Answers|2.5|LFD|own|ad-2|ad identity|Un dominio de verdad con Samba: tiques, preguntas por LDAP, administradores escondidos, reglas de contraseñas y quién entró anoche
 m365-1|The Office in the Cloud|3|LFD|data|iam-1 siem-2|cloud identity|Microsoft 365 y Entra: inicios de sesión raros, permisos a aplicaciones, reglas del correo, acceso condicional y cortar una cuenta
 arch-2|Who May Plug In?|2.5|LFD|data|arch-1|architecture|VLAN, 802.1X y RADIUS, IPsec, proxies y WAF, DDoS y DNS envenenado
 place-1|Where Should It Live?|1.5|L|none|arch-1 cloud-1|architecture|Elegir dónde vive cada cosa: coste, dueño, escala, energía, recuperación, abierto o propietario

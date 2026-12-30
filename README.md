@@ -35,10 +35,10 @@ An AI. Claude, from Anthropic, wrote the lessons, the questions and the code, an
 | Systems: locking down a Linux server, throwing out somebody who is already inside, the favours that root should not do, running a scanner, reading the ones of others, WordPress, one network behind another, and an exam | 12 of 12 |
 | Defence: records, SIEM, detection rules, captures, Zeek, phishing, malware, Windows logs, disk and memory forensics, incident response, the signs of each attack, a queue of forty alerts, the plan for the bad day, and an exam | 26 of 26 |
 | AppSec: errors that talk, a server that goes where it is told, documents that give orders, objects from a stranger, signed tokens, APIs, CORS, GraphQL, JavaScript, a mobile app, assistants that obey an email, reading code, flaws of logic, checks on every commit, libraries, containers, threat models, and an exam | 20 of 20 |
-| Enterprise: permissions in the cloud, infrastructure as code, Windows, Active Directory, Microsoft 365, the map of a network, where each thing should live, doors, cards and radio, certificates, who has which key | 14 of 14 |
+| Enterprise: permissions in the cloud, infrastructure as code, Windows, Active Directory and a living domain, Microsoft 365, the map of a network, where each thing should live, doors, cards and radio, certificates, who has which key | 15 of 15 |
 | Professional: permission and method, the report, risk, changes, suppliers, data, ISO 27001, recovery, getting the job, three big final cases and a mock exam | 14 of 14 |
 
-That is about 285 hours of work.
+That is about 288 hours of work.
 
 ## Certifications
 

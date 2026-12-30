@@ -1,0 +1,6 @@
+PASSWORDS OF LANTERN, for every domain of the company
+
+- 14 characters or more. Complexity stays on.
+- They do not end by themselves (0 days). A password changes when there is a reason.
+- After 10 mistakes the account is closed, and it opens again alone after 15 minutes.
+  The mistakes are forgotten after 15 minutes too.

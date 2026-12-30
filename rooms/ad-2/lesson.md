@@ -281,4 +281,4 @@ You can say what a ticket is and who closes it, and find who still uses the old 
 
 Look at what repaired the most: dates, one checkbox, a group with three names. Almost everything in this room is free, and it is in Windows since many years ago.
 
-Write your five lines in the notebook. One of those accounts takes the whole directory to the cloud of Microsoft every two minutes. Go after it. Next comes **The Office in the Cloud**.
+Write your five lines in the notebook. One of those accounts takes the whole directory to the cloud of Microsoft every two minutes. Go after it: it leads to **The Office in the Cloud**. And if you want to touch a domain that is alive before that, next comes **A Domain That Answers**.

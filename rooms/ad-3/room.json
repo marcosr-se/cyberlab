@@ -1,0 +1,232 @@
+{
+  "about": "A real domain controller, with its tickets, its directory and its bad habits. Ask it, repair it, and find out who came in last night.",
+  "machine": {
+    "targets": [
+      {
+        "name": "dc1",
+        "image": "ad-3",
+        "ips": {
+          "front": 10
+        },
+        "memory": "1g"
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "root@dc1",
+      "container": "dc1",
+      "user": "root",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "samba-tool user list",
+      "the accounts of the domain"
+    ],
+    [
+      "samba-tool user list --hide-disabled",
+      "only the accounts that are open"
+    ],
+    [
+      "dig +short _kerberos._udp.DOMAIN SRV",
+      "who gives the tickets in this domain"
+    ],
+    [
+      "kinit NAME",
+      "asks for the ticket to come in"
+    ],
+    [
+      "klist",
+      "the tickets that you have now"
+    ],
+    [
+      "ldapsearch -LLL -Q 'FILTER' FIELDS",
+      "asks the directory, with your ticket"
+    ],
+    [
+      "samba-tool user show NAME",
+      "everything about an account"
+    ],
+    [
+      "samba-tool user setpassword NAME --random-password",
+      "a new password that nobody knows"
+    ],
+    [
+      "samba-tool user edit NAME --editor=nano",
+      "opens an account as a text, to change it"
+    ],
+    [
+      "samba-tool group listmembers \"GROUP\"",
+      "who is in a group"
+    ],
+    [
+      "samba-tool group removemembers \"GROUP\" NAME",
+      "takes somebody out of a group"
+    ],
+    [
+      "samba-tool user disable NAME",
+      "closes an account, without deleting it"
+    ],
+    [
+      "samba-tool user enable NAME",
+      "opens it again"
+    ],
+    [
+      "samba-tool domain passwordsettings show",
+      "the rules for the passwords"
+    ],
+    [
+      "samba-tool domain passwordsettings set --min-pwd-length=N --max-pwd-age=N --account-lockout-threshold=N --account-lockout-duration=N --reset-account-lockout-after=N",
+      "changes those rules: write only the ones that you need"
+    ],
+    [
+      "grep -o TEXT FILE",
+      "only the piece that fits, and not the whole line"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "ticket",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "krbtgt"
+      ],
+      "review": true,
+      "ask": "You have two tickets. Which account closes the **first** one, the one to come in? Write the name that is before the `/`.",
+      "hints": [
+        "Look at the column `Service principal` of `klist`.",
+        "One line begins with `ldap/`: it is the ticket for the service. You want the other one.",
+        "You know that account from **Tickets and Old Hashes**: nobody ever logs in with it."
+      ],
+      "solution": "`krbtgt/MARSH.EXAMPLE@MARSH.EXAMPLE` is the ticket to come in. The other one, `ldap/dc1.marsh.example`, is the ticket for the service that you have just used.\n\nYour password was used once, for the first ticket. From then on, tickets."
+    },
+    {
+      "id": "told",
+      "points": 10,
+      "side": "detect",
+      "key": "told",
+      "ask": "The password of one account is written in its description. Which account is it?",
+      "hints": [
+        "You are looking for an account of a program. Ask only for those: `(sAMAccountName=svc-*)`.",
+        "`ldapsearch -LLL -Q '(sAMAccountName=svc-*)' sAMAccountName description` shows four.",
+        "One of the four has `pw` in its text."
+      ],
+      "solution": "`ldapsearch -LLL -Q '(sAMAccountName=svc-*)' sAMAccountName description`\n\nSomebody wrote it there so that they would not forget it. An account without any power has just read it, in one line. It is one of the first questions that a thief asks in a directory, so ask it first."
+    },
+    {
+      "id": "easy",
+      "points": 10,
+      "side": "detect",
+      "key": "easy",
+      "ask": "Which account does not need the proof before the ticket?",
+      "hints": [
+        "It is the same filter as for the closed accounts, with another value.",
+        "The value is in the table: 4194304.",
+        "`ldapsearch -LLL -Q '(userAccountControl:1.2.840.113556.1.4.803:=4194304)' sAMAccountName`"
+      ],
+      "solution": "`ldapsearch -LLL -Q '(userAccountControl:1.2.840.113556.1.4.803:=4194304)' sAMAccountName`\n\nA very old program needed it, once. The box stayed."
+    },
+    {
+      "id": "services",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "dc1",
+        "script": "check-services.sh"
+      },
+      "ask": "Repair the two accounts: nobody can read a password, that password is not good any more, and the other account needs the proof again. Both must stay open.",
+      "hints": [
+        "For the first one there are two steps: a new password, and then the text out of the description.",
+        "`samba-tool user setpassword NAME --random-password`, and then `samba-tool user edit NAME --editor=nano`. In the text, take out what is after the comma, or the whole line.",
+        "For the other one, open it with `edit` and look for `userAccountControl: 4194816`. It is 512 + 4194304. Leave `512`."
+      ],
+      "solution": "The first one: `samba-tool user setpassword NAME --random-password`, and with `samba-tool user edit NAME --editor=nano` you take the password out of `description`.\n\nThe second one: with `edit`, `userAccountControl` goes from `4194816` to `512`.\n\nIf you only took the text out, the door would still be open for everybody who read it. And if you only changed the password, somebody would write the new one in the same place."
+    },
+    {
+      "id": "hidden",
+      "points": 10,
+      "side": "detect",
+      "key": "hidden",
+      "review": true,
+      "ask": "Who is an administrator of the domain without being on the first list? Write the short name.",
+      "hints": [
+        "Compare the two lists: the members of the group, and the answer of the long filter.",
+        "Three people come out of the filter. Two of them are in the first list.",
+        "It is the one who is not `Administrator` and not `ada`."
+      ],
+      "solution": "The long filter shows three people, and the third one comes through a group with an innocent name.\n\nThey may not even know. But whoever steals their password on a Tuesday has the whole company."
+    },
+    {
+      "id": "admins",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "dc1",
+        "script": "check-admins.sh"
+      },
+      "ask": "Leave in `Domain Admins` only the two names of `NOTES.txt`.",
+      "hints": [
+        "What is too much is not a person. It is a group.",
+        "`samba-tool group removemembers \"Domain Admins\" \"NAME OF THE GROUP\"`",
+        "Do not take the person out of their own group, and do not delete it."
+      ],
+      "solution": "`samba-tool group removemembers \"Domain Admins\" \"NAME OF THE GROUP\"`\n\nTheir ticket of this morning still has the old groups inside, until it ends or they log in again. If it is urgent, you do not wait."
+    },
+    {
+      "id": "left",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "dc1",
+        "script": "check-left.sh"
+      },
+      "ask": "Close the accounts of the people who left. Everybody else has to go on working.",
+      "hints": [
+        "Read also the last column of `left.csv`.",
+        "One of the four came back. Another one is already closed.",
+        "`samba-tool user disable NAME`, for the two that are left. If you closed one too many, `samba-tool user enable NAME`."
+      ],
+      "solution": "`samba-tool user disable NAME`, twice. One of the four was already closed, and another one came back in January.\n\nA list is never only a list. Whoever closes the four without reading has somebody at the door on Monday."
+    },
+    {
+      "id": "policy",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "dc1",
+        "script": "check-policy.sh"
+      },
+      "ask": "Change the rules of the domain so that they say the same as `policy.txt`.",
+      "hints": [
+        "There are five numbers. Complexity is already on.",
+        "The mistakes: threshold 10, duration 15 and reset 15.",
+        "`samba-tool domain passwordsettings set --min-pwd-length=14 --max-pwd-age=0 --account-lockout-threshold=10 --account-lockout-duration=15 --reset-account-lockout-after=15`"
+      ],
+      "solution": "`samba-tool domain passwordsettings set --min-pwd-length=14 --max-pwd-age=0 --account-lockout-threshold=10 --account-lockout-duration=15 --reset-account-lockout-after=15`\n\nThe old passwords do not change by themselves: the rule only looks at the next one. If you want everybody to have a long one, you have to ask for it, with a date and with help."
+    },
+    {
+      "id": "victim",
+      "points": 15,
+      "side": "detect",
+      "key": "victim",
+      "review": true,
+      "ask": "Last night, somebody tried one password on everybody. Whose password was it? Write the short name.",
+      "hints": [
+        "Look for the part of the night where many different names fail, one after the other.",
+        "In the middle of that row, one line says `NT_STATUS_OK`.",
+        "`grep -o -E '\"status\": \"[^\"]*\"|\"clientAccount\": \"[^\"]*\"' night.json`, without `head`. Go down to the long row of `WRONG_PASSWORD`, and find the `OK` inside it. The name is just after it."
+      ],
+      "solution": "`grep -o -E '\"status\": \"[^\"]*\"|\"clientAccount\": \"[^\"]*\"' night.json`\n\nThe failures make the noise, and the only line that matters is the one that is quiet. That account changes its password now, and you look at what it did later.\n\nThe lockout does not see this, because nobody made ten mistakes. What does see it: a rule in the SIEM that counts **different names** in a few minutes."
+    },
+    {
+      "id": "note",
+      "points": 15,
+      "side": "learn",
+      "ask": "Write to Ada, in eight lines at most: what you have closed, what has to be done **today**, and what you would look at before joining this domain with ours.",
+      "model": "For example:\n\n**Closed:** *two accounts of people who left. A group that was inside Domain Admins, and with it one person who was an administrator without knowing it. The password of a program that anybody could read, and an account that gave answers without a proof. The rules of the passwords are ours now.*\n\n**Today:** *last night somebody tried one password on everybody, and with one person it worked. New password for that person, by telephone, and we look at what that account has done since then.*\n\n**Before we join them:** *there is only one domain controller, and I have not seen a copy of it. Where does Administrator log in? When did `krbtgt` change its password? And nobody was reading the record: it has to go to our SIEM first.*\n\n*The program whose password I changed needs the new one: its owner does not know yet.*\n\nDid you write that last line? What you repair can stop somebody else, and it is better if they hear it from you."
+    }
+  ]
+}
