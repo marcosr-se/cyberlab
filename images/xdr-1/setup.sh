@@ -20,6 +20,12 @@ conditions:
   - { property: Title, operator: Equals, value: "Suspicious PowerShell command line" }
 action: Hide alert
 Q
+cat > $H/audit.yaml <<'Q'
+start: 2026-06-01
+end: 2027-03-10
+operations: []
+users: []
+Q
 cat > $H/response.csv <<'Q'
 Entity,Value,Action
 User,mia@lantern.example,ResetPassword

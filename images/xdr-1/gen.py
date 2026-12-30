@@ -46,6 +46,8 @@ alert(c + mi(9), "Suspicious OAuth app reads mail", "Collection", "Medium", C, "
 alert(g + mi(16), "Suspected DCSync attack", "CredentialAccess", "High", I, "T1003.006", ("User", "AccountUpn", upn(svc)), ("Machine", "DeviceName", dev), ("Machine", "DeviceName", "dc-1"))
 alert(z + mi(5), "Unusual creation of virtual machines", "Impact", "High", A, "T1496", ("User", "AccountUpn", upn(svc)), ("Ip", "RemoteIP", ip))
 for _ in range(9): p = R.choice(names); alert(back(R.uniform(1, 160)), *R.choice([("Unfamiliar sign-in properties", "InitialAccess", "Low", P, "T1078"), ("Suspicious PowerShell command line", "Execution", "Medium", E, "T1059.001"), ("Email reported by user as malware or phish", "InitialAccess", "Low", O, "T1566")]), ("User", "AccountUpn", upn(p)), ("Machine", "DeviceName", f"lt-{p}"))
+log = [{"CreationTime": iso(back(R.uniform(1, 4000))), "Operation": R.choice(["MailItemsAccessed", "FileAccessed", "Send", "FileDownloaded", "UserLoggedIn"]), "UserId": upn(R.choice(everybody)), "ClientIP": "10.20.1.9"} for _ in range(900)] + [{"CreationTime": iso(c + mi(R.uniform(3, 60))), "Operation": "MailItemsAccessed", "UserId": upn("mia"), "ClientIP": ip} for _ in range(12)]
+json.dump(sorted(log, key=lambda r: r["CreationTime"]), open(f"{D}/xdr/audit.json", "w"))
 json.dump(box, open(f"{D}/xdr/mailboxes.json", "w")); types = {"Timestamp": "datetime", "TimeGenerated": "datetime", "ResponseStatusCode": "int"}
 for n, rows in T.items():
     rows.sort(key=lambda r: next(iter(r.values())))

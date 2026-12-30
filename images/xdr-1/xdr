@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """xdr search FILE    looks for emails in all the mailboxes, with a question in KeyQL, as eDiscovery does
 xdr tuning FILE    passes the alerts of the week through a tuning rule
+xdr audit FILE     searches the audit log of Purview
 
 This program is of this lab. It knows a small part of KeyQL: subject, from, to, received, AND, OR, NOT and brackets."""
 import json, os, re, sys, yaml
@@ -60,14 +61,30 @@ def tuning(doc, alerts):
     if not c: raise Bad("Without conditions, the rule catches everything.")
     does = {"Equals": lambda a, b: a == b, "Contains": lambda a, b: b in a, "StartsWith": lambda a, b: a.startswith(b)}
     return [a for a in alerts if all(does[x["operator"]](a[x["property"]].lower(), str(x["value"]).lower()) for x in c)]
+def audit(d):
+    """The records that a search of the audit log finds. Lantern has Audit (Standard)."""
+    import datetime as dt
+    if not isinstance(d, dict): raise Bad("The file is empty.")
+    day = lambda k: d[k] if isinstance(d.get(k), dt.date) and not isinstance(d.get(k), dt.datetime) else no_day(k)
+    def no_day(k): raise Bad(f"{k} is a date, such as 2027-03-09.")
+    a, b = day("start"), day("end")
+    if a > b: raise Bad("The search ends before it begins.")
+    if (dt.date(2027, 3, 10) - a).days > 180: raise Bad("Audit (Standard) keeps 180 days, and your search begins before that.")
+    ops, who = [str(o) for o in d.get("operations") or []], [str(u).lower() for u in d.get("users") or []]
+    return [r for r in read("audit") if str(a) <= r["CreationTime"][:10] <= str(b) and (not ops or r["Operation"] in ops) and (not who or r["UserId"] in who)]
 read = lambda n: json.load(open(f"{SRV}/{n}.json"))
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in ("search", "tuning"): sys.exit("xdr search FILE     or     xdr tuning FILE")
+    if len(sys.argv) != 3 or sys.argv[1] not in ("search", "tuning", "audit"): sys.exit("xdr search FILE     xdr tuning FILE     xdr audit FILE")
     try:
         if sys.argv[1] == "search":
             f = keyql(text(sys.argv[2])); found = [e for e in read("mailboxes") if f(e)]
             for e in found[:40]: print(f"{e['Received'][:16].replace('T', ' ')}  {e['From']:32}  {e['To']:22}  {e['Subject']}")
             print(f"({len(found)} emails{', and here are the first 40' if len(found) > 40 else ''})")
+        elif sys.argv[1] == "audit":
+            try: found = audit(yaml.safe_load(text(sys.argv[2])))
+            except yaml.YAMLError: raise Bad("The file is not good YAML. Look at the spaces.")
+            for r in found[:25]: print(f"{r['CreationTime'][:16].replace('T', ' ')}  {r['Operation']:18}  {r['UserId']:22}  {r['ClientIP']}")
+            print(f"({len(found)} records{', and here are the first 25' if len(found) > 25 else ''})")
         else:
             try: doc = yaml.safe_load(text(sys.argv[2]))
             except yaml.YAMLError as e: raise Bad("The file is not good YAML. Look at the spaces and the quotes.")

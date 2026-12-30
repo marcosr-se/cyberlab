@@ -56,7 +56,16 @@ If you forget the two rules, two computers come out, and one of them only looked
 
 [[ti]]
 
-Write down the address. When you find something in a hunt, the portal lets you keep the line, with the question that found it and a note of yours. It is called a **bookmark**. Later you can put it in an incident, or make one with it. A *hunt* in Sentinel is a folder with your idea, your questions and your bookmarks.
+Write down the address. When you find something in a hunt, the *Hunting* page of Sentinel lets you keep the line, with the question that found it and a note of yours. (*Advanced hunting* does not have it.) It is called a **bookmark**. Later you can put it in an incident, or make one with it. A *hunt* in Sentinel is a folder with your idea, your questions and your bookmarks.
+
+That page also has hundreds of questions ready. With *Run all queries* you ask all of them, and two columns tell you where to begin:
+
+| Column | It says |
+|---|---|
+| *Results* | how many lines came out in the last 24 hours. *N/A* is that you do not have that log |
+| *Results delta* | how many more, or fewer, than in the 24 hours before |
+
+A question that gives 200 lines every day is the noise of the house. One that goes from 0 to 6 is the first that you open. In old books there is also the *livestream*, a question that stays awake. It does not exist any more: now you use a rule, or a job.
 
 [[bookmark]]
 
@@ -71,7 +80,7 @@ cat job.yaml
 ```
 
 - The new table ends in `_KQL_CL`.
-- `lookbackDays` says how much it reads.
+- `lookbackDays` says how much it reads. (This word is of the lab. In the portal you choose the time on the page.)
 - Bring **only** what you need: the quick place is the expensive one.
 
 `lake` is a program of this lab. In the portal it is a page, in *Data lake exploration*.

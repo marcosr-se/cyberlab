@@ -10,7 +10,7 @@ except (KeyError, TypeError, AttributeError) as e: no(f"Something is missing in 
 for c in pcs:
     g = out[c["name"]]; kind = "critical" if c["tag"] == "critical" else "server" if "Server" in c["os"] else "laptop"; want = "full" if kind == "laptop" else "semi-all"; new = " (it is a new computer, that arrives tomorrow)" if c["name"] in ("srv-new", "lt-new", "srv-bank") else ""
     if g["automation"] != want: no(f"{c['name']}{new} is in the group {g['name']}, with {m.LEVELS[g['automation']]}, and NOTES.txt asks for {m.LEVELS[want]}.")
-g = lambda t: {out[c["name"]]["name"] for c in pcs if t(c)}
-if g(lambda c: c["tag"] == "critical") & g(lambda c: c["tag"] != "critical"): no("The critical ones need a group of their own: only Hugo works on them, and who may enter is decided by group.")
+    team = {"laptop": "Helpdesk", "server": "Infrastructure", "critical": "Critical-Ops"}[kind]
+    if str(g.get("access", "")).lower() != team.lower(): no(f"{c['name']}{new} can be touched by {g.get('access', 'everybody')}, and NOTES.txt says {team}.")
 print("Each computer is in its group, also the ones that arrive tomorrow.")
 P

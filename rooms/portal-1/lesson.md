@@ -88,6 +88,12 @@ In `pages.csv` there are eight situations. Write the page of each one after the 
 
 [[pages]]
 
+Three of them need a little more:
+
+- **Workbooks.** You take a *template* from the content hub, and *Save* makes a copy that is yours. Inside there are pieces: text, and questions in KQL that become a graph. At the top there is a **parameter**, such as the time, and each question uses it with `| where TimeGenerated {TimeRange}`: you change it once, and the whole page changes. To share it, you give a role on the workbook, *Workbook Reader* or *Workbook Contributor*. The other person needs permission to read the logs too.
+- **Insider risk management.** An alert is confirmed, and becomes a **case** of one person. You look at *User activity*, what they did in weeks, and then you choose: *send a notice*, *escalate for investigation*, which opens a case of eDiscovery, or *resolve*, as benign or as a real violation.
+- **Data loss prevention.** In the alert you see the policy, the file and the kind of secret. You can take away the link that was shared, put a label on the file, or delete it. **Activity explorer** shows what people did with the documents that have a label, for 30 days: copied to a USB, printed, sent.
+
 The ones of Purview have a surprise. Since October 2026, what *Data loss prevention* sees does not make alerts in Defender: a rule of alert tuning, that comes already made, turns it into **behaviours**. They are not in the queue. They are in two tables, `BehaviorInfo` and `BehaviorEntities`, for whoever goes hunting. If you want the alerts back, you switch that rule off.
 
 [[behavior]]
@@ -101,7 +107,7 @@ The ones of Purview have a surprise. Since October 2026, what *Data loss prevent
 | **Soft delete** | takes an email out of the mailboxes | yes |
 | **Hard delete** | the same, and people cannot bring it back. An administrator can, with luck | almost no |
 | **Suppression rule** | in Defender for Cloud, similar alerts stop. It is in the tab *Take action* of the alert | yes |
-| **Email notification rule** | sends an email when there is an incident of the severity that you choose, for the groups of computers that you choose | yes |
+| **Email notification rule** | sends an email when there is an incident of the severity that you choose, for the groups of computers that you choose. Its page has three tabs: *Incidents*, *Actions* (what was done, alone or by hand, and if it failed) and *Threat analytics* (a new report) | yes |
 | **Session policy** | in Defender for Cloud Apps: a person comes in, and there is something that they cannot do, such as download. It needs *Conditional Access App Control* | yes |
 
 The tab *Take action* of Defender for Cloud has more: how to stop this threat, how to prevent the next one, and a button that starts a Logic App.

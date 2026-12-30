@@ -100,6 +100,8 @@ entityMappings:
         columnName: IPAddress
 ```
 
+In the Defender portal there is somebody else at work: its own engine joins incidents that share an entity, and it has the last word, also over your `groupingConfiguration`. It can only do it if your rule has entities, so the first line of the table is the one that matters most.
+
 For a person it is `Account` with `FullName`, and for a computer `Host` with `HostName`. A rule can have ten.
 
 `tactics` and `relevantTechniques` do not change anything of the alert. They are for the map of **MITRE ATT&CK**: Sentinel has a page that paints which techniques your rules cover, and the white squares are where you are blind.
@@ -137,7 +139,7 @@ cat automation.yaml
  It is closed, and everything looks fine. But they are already blocked.
 ```
 
-Read also its second condition: *the title contains scan*. It closes the scan of the testers, and any other scan, for ever.
+Read also its second condition: *the title contains scan*. It closes the scan of the testers, and any other scan, for ever. A title is also a bad condition for another reason: when the Defender portal joins two incidents, it can change it. Microsoft asks you to use the name of the analytics rule.
 
 The **playbook** is the other piece. An automation rule decides, and a playbook works: it is a *Logic App*, with a list of steps that can speak with other systems. You did the same with code in **Let the Machine Answer**. Each playbook has one **trigger**, the thing that wakes it up:
 

@@ -89,6 +89,12 @@ They are rules that people have made in their mailbox. You go in with a dot, `Ra
 kql 'CloudAppEvents | where ActionType == "New-InboxRule" | mv-expand P = RawEventData.Parameters | project AccountDisplayName, P.Name, P.Value'
 ```
 
+What comes out of a JSON is still `dynamic`. You can compare it, but `summarize … by` and `join` do not accept it. Then you turn it into text with `tostring`:
+
+```run
+kql 'CloudAppEvents | where ActionType == "New-InboxRule" | mv-expand P = RawEventData.Parameters | summarize count() by tostring(P.Name)'
+```
+
 You know from **The Office in the Cloud** what a thief does first with a mailbox: a rule that sends a copy out. It is called `ForwardTo`. A rule that sends to a colleague is normal here.
 
 [[outside]]
@@ -181,7 +187,7 @@ Then follow that computer in `DeviceNetworkEvents`.
 You have found it because you were looking. A question that works can stay awake for you. In Defender it is called a **custom detection rule**, and it asks for some things:
 
 - The answer needs the time (`Timestamp`), `ReportId`, and something that says **who** it is about, such as `DeviceId`. Without them, Defender cannot make the alert, nor isolate the computer.
-- You say how often it runs: every hour, every three, every twelve, every day, or almost at the moment. **Defender chooses the time that it looks at**, so there is no `ago` in the rule.
+- You say how often it runs: every hour, every three, every twelve, every day, or almost at the moment. **Defender chooses the time that it looks at**, so there is no `ago` in the rule. (If the rule only asks tables of Sentinel, you can choose both.)
 - You say what to do: only an alert, or also isolate the computer, or close the account.
 
 And one thing about names. For Windows, `WINWORD.EXE` and `winword.exe` are the same program, and for `==` they are not. `=~` compares without looking at the capitals, and `in~` does the same with a list:

@@ -5,4 +5,3 @@ echo "app=$(one 'CloudAppEvents | where ActionType == "Consent to application." 
 echo "read=$(one 'MicrosoftGraphActivityLogs | where Scopes has "offline_access" and ResponseStatusCode == 200 and RequestUri contains "/messages/" | summarize dcount(RequestUri)')"
 A=$(one 'AlertInfo | where Title has "DCSync" | join kind=inner AlertEvidence on AlertId | where EntityType == "User" | project AccountUpn')
 echo "device=$(one "IdentityLogonEvents | where AccountUpn == \"$A\" and DeviceName startswith \"lt-\" | distinct DeviceName")"
-echo "days=180"

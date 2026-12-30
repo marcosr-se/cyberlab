@@ -93,7 +93,7 @@ For each thing there is an action, and it is in a different product:
 | `User` | `RevokeSessions` | the sessions that were open are closed |
 | `User` | `DisableUser` | nobody comes in with it |
 | `User` | `ConfirmCompromised` | tells Entra that the risk was real. If it was a mistake, you *dismiss* it |
-| `App` | `DisableApp` | the app loses its permission |
+| `App` | `DisableApp` | the app cannot come in any more. Then you also take away the permission that Mia gave, in Entra |
 | `Device` | `Isolate` | the computer only speaks with Defender |
 | `Email` | `SoftDelete` | takes the emails out of all the mailboxes. They can come back |
 
@@ -132,6 +132,7 @@ On the same morning there were nine alerts about PowerShell. They come each nigh
 |---|---|
 | `Hide alert` | it does not make an incident, and it is not in the queue |
 | `Resolve alert` | it arrives closed. You can count it |
+| `Set as behavior` | it is not an alert any more. It goes to the table `BehaviorInfo`, for whoever hunts |
 
 ```run
 cat tuning.yaml
@@ -153,13 +154,29 @@ In two weeks somebody will ask: *what did they read?* The answer is in the **aud
 | Audit (Standard) | 180 days |
 | Audit (Premium) | one year for the mail, the files and the logins. Up to ten, if you pay |
 
-[[days]]
+You need the role *Audit Logs*, or *View-Only Audit Logs*, and then you fill in a form: from when until when, in **UTC**; which activities, by their name; and which people. The answer takes a while, and you can take it away as a CSV. This is the form, in a file:
 
-An incident with many hands also needs a **case**: who does what, until when, with what proof. The portal has *cases*, with tasks and comments, and you did the same by hand in **A Queue of Forty Alerts**.
+```run
+cat audit.yaml
+xdr audit audit.yaml
+```
+
+Ask only what you were asked: **what was opened in the mailbox of Mia, on the 9th and the 10th of March**. More than that is to look at the work of a person without a reason.
+
+[[audit]]
+
+An incident with many hands also needs a **case**: who does what, until when, with what proof. You did it by hand in **A Queue of Forty Alerts**. The portal has two kinds:
+
+| | It begins | To work on it you need |
+|---|---|---|
+| **incident case** | alone, from an incident. If you resolve it, its alerts are resolved too | permission to manage the data of security |
+| **generic case** | you create it, for example for a hunt. In *Linked objects* you add incidents and indicators | permission to manage the alerts |
+
+Both have an owner, a status, a priority, tasks with a date, comments and files. All that anybody does stays written down.
 
 **Security Copilot** is in many of those pages: it summarises an incident, explains a script, and writes KQL for you. Read it as you read a new colleague. It is fast, it writes well, and sometimes it is wrong. Before you do what it says, look at the line of the log that proves it.
 
-And so that an incident like this does not wait until the morning: in *Settings* there are two *Email notifications*: the one of *Microsoft Defender XDR* is for incidents, and the one of *Endpoints* is for alerts of the computers. Choose the severity, and send it to a group and not to one person.
+And so that an incident like this does not wait until the morning: in *Settings*, *Microsoft Defender XDR*, there is *Email notifications*. It has a tab for incidents, one for the actions that somebody or something takes, and one for the new reports of threats. Choose the severity, and send it to a group and not to one person.
 
 [[note]]
 

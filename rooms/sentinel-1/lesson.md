@@ -22,7 +22,7 @@ cat NOTES.txt
 ls
 ```
 
-There are four files. They have the shape of the real thing, but they do not touch any cloud.
+Besides the notes, there are five files. They have the shape of the real thing, but they do not touch any cloud.
 
 > You will see old videos with Sentinel inside the Azure portal. After 31 March 2027 it is only in the **Defender portal**, `security.microsoft.com`. The pieces have the same names.
 
@@ -38,8 +38,6 @@ You know the idea from **Who Still Has a Key?**: only what the work needs. These
 | Microsoft Sentinel Playbook Operator | see the playbooks and start them by hand |
 | Logic App Contributor | build and change playbooks |
 | Microsoft Sentinel Automation Contributor | **not for people**. It is for Sentinel, so that its rules can start a playbook |
-
-[[role]]
 
 A role has a second half: the **scope**, or *where*. On the subscription, it opens everything that the company has in Azure. On the resource group of Sentinel, only that.
 
@@ -90,10 +88,19 @@ Nothing is broken, and no light is red. But a rule that asks `SecurityEvent` wil
 | firewalls and VPNs, in the format CEF | CEF via AMA | `CommonSecurityLog` |
 | what people do in Azure | Azure Activity | `AzureActivity` |
 | logins of Entra ID | Microsoft Entra ID | `SigninLogs` |
-| lists of bad addresses | Threat Intelligence (TAXII, or its API) | `ThreatIntelIndicators` |
-| your own program | a table that you create | its name ends in `_CL` |
+| lists of bad addresses | Threat Intelligence - TAXII, and others | `ThreatIntelIndicators` |
+| your own program | Logs Ingestion API | one that you create. Its name ends in `_CL` |
 
 **AMA** is the *Azure Monitor Agent*. A computer that is not in Azure needs **Azure Arc** first: it gives it a name inside Azure. A firewall cannot have an agent, so it sends to a Linux that has one, by the port 514. That Linux is the *log forwarder*.
+
+Two of them have a little more behind:
+
+- **Bad addresses** arrive in three ways. The connector of *Microsoft Defender Threat Intelligence* is the list of Microsoft. **TAXII** is the language in which organisations share theirs: you need the address of the server (*API root*), the number of the collection, and how often you ask. And with the *upload API*, a program of yours sends them. An **ingestion rule** looks at each one as it arrives, and changes it: *if it comes from our sector and its confidence is more than 80, it is good for 30 days more*, or it puts a label on it.
+- **Your own program** needs a table first. You create it with its columns, and one of them is always `TimeGenerated`. The name ends in `_CL`. Then a collection rule says how each field goes into its column, and gives you an address to send to. The program comes in with an identity that has the role *Monitoring Metrics Publisher* on that rule. In old guides, and in private networks, there is one more piece: the *data collection endpoint*. When you create the table you also choose its **plan**: *Analytics*, or a cheaper one for what you almost never ask.
+
+`connectors.csv` has seven sources. Write the connector of each one after the last comma.
+
+[[connectors]]
 
 ## Ask only for what you use
 
@@ -152,12 +159,14 @@ What the transform throws away is lost. Nobody can ask for it later, so be caref
 
 ## How long, and where
 
-| | **Analytics tier** | **Data lake tier** |
-|---|---|---|
-| For | rules, hunting, workbooks | a lot of data that you almost never ask |
-| The rules can use it | yes | **no** |
-| Price to come in | normal | small |
-| Until | 2 years | 12 years |
+| | **Analytics tier** | **Data lake tier** | **XDR tier** |
+|---|---|---|---|
+| For | rules, hunting, workbooks | a lot of data that you almost never ask | the tables of Defender, such as `Device…` |
+| The rules can use it | yes | **no** | yes, the ones of Defender |
+| Price to come in | normal | small | it is in the licence |
+| Until | 2 years | 12 years | **30 days** |
+
+If you need a table of Defender for longer than 30 days, you bring it to Sentinel, and from then on it has the prices of Sentinel.
 
 A table has two numbers. The first is how many days it stays in the quick place, and the second is the **total**. What is over goes on in the lake: *90 quick, 365 in total*.
 
@@ -176,6 +185,8 @@ With `"tier": "lake"` there is no `analyticsDays`.
 `AzureActivity` says who created, changed or deleted something in Azure. A company can have forty subscriptions, and next month somebody creates another one. So its connector does not work by hand. It uses **Azure Policy**: *every subscription must send its activity to this workspace*.
 
 Nina assigns the policy, and one day later she has the activity of the new subscription only. The forty old ones say nothing. A policy looks at what is created **from now on**. For what was there before, there is a box in the assignment, in a tab of its own.
+
+`AzureActivity` says who changed a thing, from outside. What happens **inside** each thing is another log: who opened the vault of the passwords, which questions the database received. They are the *resource logs*, and by default nobody keeps them. In each resource you create a **diagnostic setting**, with two answers: which logs (*audit*, or all of them) and where they go: a workspace, a storage account, or an *event hub* for another program. A resource can have five. For forty databases, a policy does it for you, as before.
 
 [[remediation]]
 

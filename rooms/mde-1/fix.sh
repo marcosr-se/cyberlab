@@ -3,16 +3,19 @@ cat > groups.yaml <<'Q'
 - name: Critical
   rank: 1
   automation: semi-all
+  access: Critical-Ops
   match: { tag: "critical" }
 
 - name: Servers
   rank: 2
   automation: semi-all
+  access: Infrastructure
   match: { os: "WindowsServer*" }
 
 - name: Everything
   rank: 3
   automation: full
+  access: Helpdesk
   match: { name: "*" }
 Q
 P=$(kql --json 'DeviceEvents | where ActionType == "AsrOfficeChildProcessAudited" and FolderPath startswith "C:\\Program Files" | distinct FolderPath' | python3 -c 'import json,sys; print(json.load(sys.stdin)["rows"][0]["FolderPath"])')

@@ -14,16 +14,19 @@ cat > $H/groups.yaml <<'Q'
 - name: Everything
   rank: 1
   automation: full
+  access: Helpdesk
   match: { name: "*" }
 
 - name: Servers
   rank: 2
   automation: full
+  access: Helpdesk
   match: { os: "WindowsServer*" }
 
 - name: Critical
   rank: 3
   automation: none
+  access: Helpdesk
   match: { tag: "critical" }
 Q
 cat > $H/asr.yaml <<'Q'
@@ -45,9 +48,9 @@ Url,bulbs-ofers.example,Block,False shop
 Q
 cat > $H/NOTES.txt <<'N'
 GROUPS (groups.yaml)
-  Laptops            Defender repairs alone, everything
-  Servers            Defender proposes, and a person approves, for all the folders
-  With the tag       the same as the servers, and only Hugo works on them.
+  Laptops            Defender repairs alone, everything. The team Helpdesk works on them
+  Servers            Defender proposes, and a person approves, for all the folders. Infrastructure
+  With the tag       the same as the servers, and only the team Critical-Ops may touch them.
   "critical"         They are srv-pay and the screen of the entrance
 
 ASR RULES (asr.yaml)

@@ -30,6 +30,14 @@ They are in *Settings*, *Endpoints*, *Advanced features*. The exam likes them, b
 | **Allow or block file** | lets you block a file for everybody |
 | **Web content filtering** | closes whole kinds of website |
 
+Next to them, in *Rules*, there are the ones that tell the automatic part what to do:
+
+| Setting | What it does |
+|---|---|
+| **Indicators** | what is always allowed, or always blocked. You make two at the end of this room |
+| **Automation uploads** | which files, by their extension, go up to Microsoft to be studied while Defender investigates alone. Its *memory* part does the same with the memory of a strange process |
+| **Automation folder exclusions** | folders that the automatic investigation does not touch. The antivirus still looks at them. Write the name of the file too, or an attacker has a good place to hide |
+
 [[feature]]
 
 ## Each computer in its group
@@ -45,6 +53,8 @@ A **device group** decides two things: who may touch those computers, and how mu
 | `none` | it does not repair |
 
 What waits for a *yes* is in the **Action center**, and after seven days it goes away.
+
+`access` is the team that may see and touch those computers. It is a group of Entra ID, and it needs a role in Defender first: the role says **what** they can do, and the device group says **where**. A group without a team is open to everybody who comes into the portal.
 
 A computer can fit in many groups, and it goes into **one**: the one with the best rank. The rank 1 is the best.
 
@@ -169,8 +179,27 @@ If one indicator allows a file and another blocks the same file, the block wins.
 Defender for Endpoint needs a licence. Microsoft has a trial, and it asks for an email of a company. If you cannot have one, look at these once:
 
 - [Take response actions on a device](https://learn.microsoft.com/en-us/defender-endpoint/respond-machine-alerts), with a picture of each button.
-- **Automatic attack disruption**: when Defender is very sure of an attack that is happening now, it isolates a computer or closes an account alone, without waiting for you. You see it with a label in the incident, and you can undo it.
-- **Custom data collection**: the sensor does not send everything. If you need the files of one folder, you ask for them with a rule. They go to your Sentinel, in tables such as `DeviceCustomFileEvents`, and each computer sends 75,000 a day for each rule at most.
+- **Automatic attack disruption**, which comes now.
+- **Custom data collection**, which comes after it.
+
+**Automatic attack disruption.** When Defender is very sure of an attack that is happening now, it isolates a computer or closes an account alone, without waiting for you. You see it with a label in the incident, and you can undo it. It needs three things to work:
+
+1. Device groups in `full`, or at least in one of the *semi*. A group with *No automated response* stays out.
+2. *Device discovery* in *Standard*, so that it can contain a computer that has no Defender.
+3. The other products connected: the sensors of Defender for Identity in the controllers, and Office 365 in Defender for Cloud Apps.
+
+If there is an account that must never be closed, you leave it out in *Settings*, *Microsoft Defender XDR*, *Automated response*, *Identities*. For computers, you do it with their group. Each exclusion is a place where the attack goes on, so Microsoft does not recommend them.
+
+**Custom data collection.** The sensor does not send everything. If you need the files of one folder, you make a rule in *Settings*, *Endpoints*, *Rules*, with four parts:
+
+| Part | For example |
+|---|---|
+| the table | `DeviceCustomFileEvents` |
+| the action, and the conditions | a file is created, and the folder begins with `C:\Plans` |
+| which computers | all of them, or the ones with a **dynamic tag**: a tag that a rule puts. The ones that you write by hand do not work here |
+| where it goes | a workspace of Sentinel. Without one connected, there is no rule |
+
+Each computer sends 75,000 events a day for each rule, at most. Then that rule is quiet until the next day.
 
 [[note]]
 

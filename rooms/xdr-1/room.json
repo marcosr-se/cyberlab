@@ -29,6 +29,10 @@
       "passes the alerts through a tuning rule"
     ],
     [
+      "xdr audit FILE",
+      "searches the audit log of Purview"
+    ],
+    [
       "subject:\"two words\" AND from:some.example",
       "KeyQL: the language of eDiscovery",
       "code"
@@ -164,20 +168,20 @@
       "solution": "```\nname: The inventory of Hugo\nconditions:\n  - { property: Title, operator: Equals, value: \"Suspicious PowerShell command line\" }\n  - { property: Account, operator: Equals, value: svc-inventory }\n  - { property: CommandLine, operator: Equals, value: 'powershell.exe -File C:\\IT\\inventory.ps1' }\naction: Resolve alert\n```\n\nWith `Contains`, somebody adds one more order at the end of the line and nobody sees it."
     },
     {
-      "id": "days",
-      "points": 10,
-      "side": "learn",
-      "answers": [
-        "180",
-        "180 days"
-      ],
-      "ask": "Lantern has Audit (Standard). How many days back can you ask what was read?",
+      "id": "audit",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-audit.sh"
+      },
+      "ask": "Write the search in `~/audit.yaml`: what was opened in the mailbox of Mia, on the 9th and the 10th of March.",
       "hints": [
-        "It is in the table.",
-        "Half a year, more or less.",
-        "A number that ends in 80."
+        "`start` cannot go more than 180 days back: Lantern has Audit (Standard).",
+        "`operations` and `users` are lists: `[Something]`.",
+        "The activity is `MailItemsAccessed`, and the person `mia@lantern.example`."
       ],
-      "solution": "**180**.\n\nMany attacks are found later than that. If you need more, send those logs to Sentinel, and you know how long you keep them there."
+      "solution": "```\nstart: 2027-03-09\nend: 2027-03-10\noperations: [MailItemsAccessed]\nusers: [mia@lantern.example]\n```\n\nSome lines come from the address of the thief, and others from Mia working. Many attacks are found after more than 180 days. If you need longer, send this log to Sentinel, and you know how long you keep it there."
     },
     {
       "id": "note",

@@ -16,7 +16,7 @@ def load(path):
 def groups(doc, computers):
     """The group of each computer: the first one that fits, beginning with the rank 1."""
     for g in doc:
-        for k in ("name", "rank", "automation", "match"):
+        for k in ("name", "rank", "automation", "access", "match"):
             if k not in g: raise Bad(f"The group {g.get('name', '(without a name)')} has no {k}.")
         if g["automation"] not in LEVELS: raise Bad(f"{g['name']}: automation is one of {', '.join(LEVELS)}.")
         for k in g["match"]:
@@ -40,7 +40,7 @@ if __name__ == "__main__":
     if len(sys.argv) != 3 or sys.argv[1] not in ("groups", "asr"): sys.exit("mde groups FILE     or     mde asr FILE")
     try:
         if sys.argv[1] == "groups":
-            for c, g in groups(load(sys.argv[2]), read("computers")).items(): print(f"{c:12}  {g['name']:20}  {LEVELS[g['automation']]}")
+            for c, g in groups(load(sys.argv[2]), read("computers")).items(): print(f"{c:12}  {g['name']:14}  {g.get('access', 'everybody'):14}  {LEVELS[g['automation']]}")
         else:
             seen = {}
             for e in asr(load(sys.argv[2]), read("asr")): k = (e["rule"], e["path"], e["does"]); seen[k] = seen.get(k, 0) + 1

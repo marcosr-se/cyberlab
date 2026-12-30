@@ -257,6 +257,8 @@ class Reader:
             sums.append((label, what, args))
             if not self.eat(","): break
         if self.eat("by"): keys = self.items(t.columns)
+        for n, _, kd in keys:
+            if kd == "dynamic": raise Oops(f"summarize cannot make groups by {n}, because it comes from inside a JSON and its type is dynamic. Write tostring(…) around it.")
         piles = {}
         for r in t.rows: k = [f(r) for _, f, _ in keys]; piles.setdefault(tuple(map(hashable, k)), (k, []))[1].append(r)
         if not keys and not piles: piles = {(): ([], [])}
@@ -305,6 +307,8 @@ class Reader:
             else: x = self.name(); pairs.append((x, x))
             if not (self.eat(",") or self.eat("and")): break
         for x, y in pairs: known(x, left.columns, "the table of the left"); known(y, right.columns, "the table of the right")
+        for x, y in pairs:
+            if "dynamic" in (left.columns[x], right.columns[y]): raise Oops(f"join cannot compare {x}, because its type is dynamic. Before, make a column of text with extend and tostring(…).")
         kl = lambda r: tuple(hashable(r.get(x)) for x, _ in pairs); kr = lambda r: tuple(hashable(r.get(y)) for _, y in pairs)
         if how in ("leftanti", "leftsemi"): have = {kr(r) for r in right.rows}; return Table(left.columns, [r for r in left.rows if (kl(r) in have) == (how == "leftsemi")])
         if how in ("rightanti", "rightsemi"): have = {kl(r) for r in left.rows}; return Table(right.columns, [r for r in right.rows if (kr(r) in have) == (how == "rightsemi")])

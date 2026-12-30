@@ -75,9 +75,9 @@
       "hints": [
         "The group *Everything* fits all of them, and it has the rank 1. Nobody else gets anything.",
         "From the most special to the most general: Critical, Servers, Everything.",
-        "`semi-all` for the first two, and `full` for the last one."
+        "`semi-all` for the first two, and `full` for the last one. And in each one, its team in `access`."
       ],
-      "solution": "```\n- name: Critical\n  rank: 1\n  automation: semi-all\n  match: { tag: \"critical\" }\n\n- name: Servers\n  rank: 2\n  automation: semi-all\n  match: { os: \"WindowsServer*\" }\n\n- name: Everything\n  rank: 3\n  automation: full\n  match: { name: \"*\" }\n```\n\n`srv-pay` is also a server, and it goes to *Critical* because that one has a better rank. A computer that fits in none goes to *Ungrouped devices*: look at that list on Fridays."
+      "solution": "```\n- name: Critical\n  rank: 1\n  automation: semi-all\n  access: Critical-Ops\n  match: { tag: \"critical\" }\n\n- name: Servers\n  rank: 2\n  automation: semi-all\n  access: Infrastructure\n  match: { os: \"WindowsServer*\" }\n\n- name: Everything\n  rank: 3\n  automation: full\n  access: Helpdesk\n  match: { name: \"*\" }\n```\n\n`srv-pay` is also a server, and it goes to *Critical* because that one has a better rank. A computer that fits in none goes to *Ungrouped devices*: look at that list on Fridays."
     },
     {
       "id": "asr",

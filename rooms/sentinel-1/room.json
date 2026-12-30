@@ -47,23 +47,6 @@
   ],
   "tasks": [
     {
-      "id": "role",
-      "points": 10,
-      "side": "learn",
-      "answers": [
-        "Microsoft Sentinel Responder",
-        "Sentinel Responder",
-        "Responder"
-      ],
-      "ask": "Leo starts on Monday. He will take incidents, change their status and write comments. He will not touch the rules. Which role does he need?",
-      "hints": [
-        "Reader is too little: it cannot change the status of an incident.",
-        "Contributor is too much: it can create and delete rules.",
-        "The one in the middle, with *respond* in its name."
-      ],
-      "solution": "**Microsoft Sentinel Responder**, on the resource group.\n\nIf one day he has to start playbooks by hand, he gets a second role, *Playbook Operator*."
-    },
-    {
       "id": "roles",
       "points": 15,
       "side": "fix",
@@ -105,6 +88,22 @@
         "`| join kind=leftanti SecurityEvent on Computer`"
       ],
       "solution": "`kql 'Heartbeat | where TimeGenerated > ago(1h) | distinct Computer | join kind=leftanti SecurityEvent on Computer'`\n\nIn a real company this question is a rule, and it runs every day. A source that goes quiet does not warn you."
+    },
+    {
+      "id": "connectors",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-connectors.sh"
+      },
+      "ask": "Write in `~/connectors.csv` the connector for each source.",
+      "hints": [
+        "Each one is used once. The names are in `NOTES.txt`.",
+        "Look at who sends, and in which format.",
+        "The two of Windows are different: one has the agent, and the other ones go through a collector."
+      ],
+      "solution": "1 Windows Security Events via AMA · 2 Windows Forwarded Events · 3 CEF via AMA · 4 Syslog via AMA · 5 Azure Activity · 6 Threat Intelligence - TAXII · 7 Logs Ingestion API\n\nThe server of the cellar is not in Azure: before the agent, it needs Azure Arc."
     },
     {
       "id": "windows",
@@ -161,11 +160,11 @@
       },
       "ask": "Change `~/tables.json` so that each table stays the time that `NOTES.txt` says, and in its place.",
       "hints": [
+        "`DeviceProcessEvents` lives 30 days in the tier of Defender. To hunt in 90, bring it to `analytics`.",
         "`analyticsDays` is for the rules and the questions of every day. `totalDays` is until when you keep it.",
-        "Two tables need 90 and 365.",
-        "Only one table can go to the lake: the one that no rule asks."
+        "Two tables need 90 and 365."
       ],
-      "solution": "```\n\"SecurityEvent\":   { \"tier\": \"analytics\", \"analyticsDays\": 90, \"totalDays\": 365 },\n\"Syslog\":          { \"tier\": \"analytics\", \"analyticsDays\": 90, \"totalDays\": 90 },\n\"SigninLogs\":      { \"tier\": \"analytics\", \"analyticsDays\": 90, \"totalDays\": 365 },\n\"ProxyTraffic_CL\": { \"tier\": \"lake\", \"totalDays\": 730 }\n```\n\n`SigninLogs` was the opposite problem: thirty days, when the law asks for a year. To pay less is not the aim. The aim is to have it on the day that you need it."
+      "solution": "```\n\"SecurityEvent\":   { \"tier\": \"analytics\", \"analyticsDays\": 90, \"totalDays\": 365 },\n\"Syslog\":          { \"tier\": \"analytics\", \"analyticsDays\": 90, \"totalDays\": 90 },\n\"SigninLogs\":      { \"tier\": \"analytics\", \"analyticsDays\": 90, \"totalDays\": 365 },\n\"DeviceProcessEvents\": { \"tier\": \"analytics\", \"analyticsDays\": 90, \"totalDays\": 90 },\n\"ProxyTraffic_CL\": { \"tier\": \"lake\", \"totalDays\": 730 }\n```\n\n`SigninLogs` was the opposite problem: thirty days, when the law asks for a year. To pay less is not the aim. The aim is to have it on the day that you need it."
     },
     {
       "id": "remediation",

@@ -1,4 +1,5 @@
 cd /home/student
+printf 'start: 2027-03-09\nend: 2027-03-10\noperations: [MailItemsAccessed]\nusers: [mia@lantern.example]\n' > audit.yaml
 D=$(kql --json 'EmailEvents | where Subject startswith "Shared with you: Budget" or Subject startswith "Reminder: Budget" | extend D = tostring(split(SenderFromAddress, "@")[1]) | distinct D' | python3 -c 'import json,sys; print(json.load(sys.stdin)["rows"][0]["D"])')
 echo "subject:\"Budget 2027\" AND from:$D" > search.txt
 cat > tuning.yaml <<'Q'
