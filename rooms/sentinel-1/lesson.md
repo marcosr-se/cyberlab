@@ -199,4 +199,4 @@ Look also at **SOC optimization**, in the menu. Each day it tells you which tabl
 
 You give each person their role and its scope, you know which table each connector fills, you leave the noise at home, you do not pay twice, and you decide what is quick and what sleeps in the lake. In the exam of Microsoft, this is the biggest part.
 
-Write your five lines in the notebook. Next comes **Who May Plug In?**.
+Write your five lines in the notebook. Next comes **The Rule That Stayed Silent**.

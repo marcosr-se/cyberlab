@@ -1553,6 +1553,23 @@
    ]
   },
   {
+   "id": "sentinel-2",
+   "stage": 6,
+   "title": "The Rule That Stayed Silent",
+   "hours": 2.5,
+   "mode": "LFD",
+   "kind": "data",
+   "needs": [
+    "sentinel-1",
+    "soar-1"
+   ],
+   "topics": [
+    "siem",
+    "incidents",
+    "code"
+   ]
+  },
+  {
    "id": "arch-2",
    "stage": 6,
    "title": "Who May Plug In?",

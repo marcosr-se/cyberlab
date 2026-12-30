@@ -154,7 +154,7 @@ class Reader:
     def value(self):
         """After let: a table, or one value."""
         k, v, _ = self.peek(); after = self.peek(1)
-        table = k == "word" and (v in schema()["tables"] or isinstance(self.names.get(v), Table) or v in ("union", "datatable") or after[1] == "|")
+        table = k == "word" and (v in schema()["tables"] or isinstance(self.names.get(v), Table) or v in ("union", "datatable", "_GetWatchlist") or after[1] == "|")
         if table or (v == "(" and after[0] == "word" and (after[1] in schema()["tables"] or isinstance(self.names.get(after[1]), Table) or after[1] == "union")): return self.question()
         if v == "dynamic" or after: return self.expression({})[0]({})
     def source(self):
@@ -163,6 +163,7 @@ class Reader:
         if self.eat("datatable"): return self.datatable()
         if self.eat("print"): cells = self.items({}); r = {n: f({}) for n, f, _ in cells}; return Table({n: kind(v) for n, v in r.items()}, [r])
         v = self.name(); t = self.names.get(v)
+        if v == "_GetWatchlist": self.must("("); v = "watchlist_" + write(self.take()[1]); self.must(")")
         if isinstance(t, Table): return Table(dict(t.columns), [dict(r) for r in t.rows])
         if v in self.names: raise Oops(f"{v} is one value, and a question begins with a table.")
         return load(v)
@@ -453,6 +454,7 @@ class Reader:
             args.append(self.expression(c)); 
             if not self.eat(",") and not self.sign(")"): self.must(")")
         f = [a for a, _ in args]
+        if v == "ingestion_time": return (lambda r: when(r.get("_ingested"))), {"type": "datetime"}
         if v == "now": return (lambda r: now() + (f[0](r) if f else timedelta())), {"type": "datetime"}
         if v == "ago":
             if not f: raise Oops("ago of what? For example ago(1h).")

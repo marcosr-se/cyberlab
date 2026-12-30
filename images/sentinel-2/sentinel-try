@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""sentinel-try rule FILE         runs an analytics rule over two days, and shows its alerts and its incidents
+sentinel-try automation FILE   passes the incidents of today through the automation rules
+
+The names inside the files are the ones of Microsoft. This program is of this lab."""
+import collections, json, os, re, sys, yaml
+from datetime import timedelta
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__))); import kql
+class Bad(Exception): pass
+def span(v, what):
+    m = re.fullmatch(r"(\d+)([mhd])", str(v))
+    if not m: raise Bad(f"{what} is a time such as 30m, 1h or 1d, and here it says {v}.")
+    return timedelta(seconds=int(m[1]) * kql.UNIT[m[2]])
+def load(path):
+    try: return yaml.safe_load(open(path))
+    except OSError: raise Bad(f"I cannot read the file {path}.")
+    except yaml.YAMLError as e: raise Bad(f"{path} is not good YAML. Look at the spaces, near the line {e.problem_mark.line + 1 if getattr(e, 'problem_mark', None) else '?'}.")
+def analytics(rule):
+    """Returns (alerts, incidents, runs). A run looks at [t - period, t], five minutes later, with the lines that have arrived."""
+    if not isinstance(rule, dict): raise Bad("The rule is empty.")
+    for k in ("query", "queryFrequency", "queryPeriod", "triggerOperator", "triggerThreshold"):
+        if k not in rule: raise Bad(f"The rule has no {k}.")
+    if str(rule.get("kind", "Scheduled")).lower() != "scheduled": raise Bad("This lab only knows how to try rules of the kind Scheduled.")
+    every, back = span(rule["queryFrequency"], "queryFrequency"), span(rule["queryPeriod"], "queryPeriod"); lo, hi = timedelta(minutes=5), timedelta(days=14)
+    if not (lo <= every <= hi and lo <= back <= hi): raise Bad("queryFrequency and queryPeriod go from 5m to 14d.")
+    if back < every: raise Bad("queryPeriod is shorter than queryFrequency. Between one run and the next there would be minutes that nobody looks at, and Sentinel does not accept it.")
+    test = {"gt": lambda a, b: a > b, "lt": lambda a, b: a < b, "eq": lambda a, b: a == b, "ne": lambda a, b: a != b}.get(rule["triggerOperator"])
+    if not test: raise Bad("triggerOperator is gt, lt, eq or ne.")
+    maps = rule.get("entityMappings") or []
+    if len(maps) > 10: raise Bad("A rule can have ten entities at most.")
+    one = (rule.get("eventGroupingSettings") or {}).get("aggregationKind", "SingleAlert")
+    if one not in ("SingleAlert", "AlertPerResult"): raise Bad("aggregationKind is SingleAlert or AlertPerResult.")
+    g = (rule.get("incidentConfiguration") or {}).get("groupingConfiguration") or {}; within = span(g.get("lookbackDuration", "5h"), "lookbackDuration"); how = g.get("matchingMethod", "AllEntities")
+    if how not in ("AllEntities", "AnyAlert"): raise Bad("Here matchingMethod is AllEntities or AnyAlert.")
+    if not timedelta(minutes=5) <= within <= timedelta(days=7): raise Bad("lookbackDuration goes from 5m to 7d.")
+    quiet = span(rule.get("suppressionDuration", "5h"), "suppressionDuration") if rule.get("suppressionEnabled") else None
+    real, end = kql.load, kql.now(); t, alerts, incidents, runs, sleep = end - timedelta(days=2), [], [], 0, None; whole = {}
+    def seen(name):
+        if name not in whole: whole[name] = real(name)
+        x = whole[name]; moment = t + timedelta(minutes=5)
+        return kql.Table(dict(x.columns), [dict(r) for r in x.rows if "TimeGenerated" not in x.columns or (t - back <= r["TimeGenerated"] <= t and kql.when(r.get("_ingested") or r["TimeGenerated"]) <= moment)])
+    kql.load, clock = seen, kql.now; kql.now = lambda: t
+    try:
+        while t <= end:
+            if sleep is None or t >= sleep:
+                runs += 1; found = kql.ask(rule["query"]); n = len(found.rows)
+                for m in maps:
+                    for x in m.get("fieldMappings", []):
+                        if x.get("columnName") not in found.columns: raise Bad(f"The entity {m.get('entityType')} asks for the column {x.get('columnName')}, and the answer has: {', '.join(found.columns)}.")
+                if test(n, rule["triggerThreshold"]):
+                    for pile in ([[r] for r in found.rows] if one == "AlertPerResult" else [found.rows]):
+                        who = frozenset((m["entityType"], kql.write(r.get(x["columnName"]))) for r in pile for m in maps for x in m["fieldMappings"]); a = {"time": t, "entities": who, "rows": pile}; alerts.append(a)
+                        home = next((i for i in incidents if g.get("enabled") and t - i["time"] <= within and (how == "AnyAlert" or who and i["entities"] == who)), None)
+                        if home: home["alerts"].append(a)
+                        else: incidents.append({"time": t, "entities": who, "alerts": [a]})
+                    if quiet: sleep = t + quiet
+            t += every
+    finally: kql.load, kql.now = real, clock
+    return alerts, incidents, runs
+WHAT = ("IncidentTitle", "IncidentSeverity", "IncidentStatus", "IPAddress", "AccountName")
+DOES = {"Equals": lambda a, b: a.lower() == b.lower(), "NotEquals": lambda a, b: a.lower() != b.lower(), "Contains": lambda a, b: b.lower() in a.lower(), "NotContains": lambda a, b: b.lower() not in a.lower(), "StartsWith": lambda a, b: a.lower().startswith(b.lower()), "EndsWith": lambda a, b: a.lower().endswith(b.lower())}
+def automation(rules, incidents, books):
+    """Each incident goes through the rules, one after the other, by their order. A rule sees what the ones before have changed."""
+    if not isinstance(rules, list) or not rules: raise Bad("The file is a list of rules, and each one begins with a -")
+    for r in rules:
+        for k in ("name", "order", "actions"):
+            if k not in r: raise Bad(f"The rule {r.get('name', '(without a name)')} has no {k}.")
+        for c in r.get("conditions") or []:
+            if c.get("property") not in WHAT: raise Bad(f"{r['name']}: here the property is one of {', '.join(WHAT)}.")
+            if c.get("operator") not in DOES: raise Bad(f"{r['name']}: the operator is one of {', '.join(DOES)}.")
+    if len({r["order"] for r in rules}) != len(rules): raise Bad("Two rules have the same order. Then nobody knows which one goes first.")
+    out = []
+    for i in incidents:
+        i = {**i, "owner": None, "classification": None, "ran": [], "path": []}
+        for r in sorted(rules, key=lambda r: r["order"]):
+            if r.get("expires") and kql.when(str(r["expires"])) <= kql.when(i["created"]): continue
+            ok = True
+            for c in r.get("conditions") or []:
+                v, f = [str(x) for x in (c.get("values") or [])], DOES[c["operator"]]; ok = ok and (all if c["operator"].startswith("Not") else any)(f(i[c["property"]], x) for x in v)
+            if not ok: continue
+            i["path"].append(r["name"])
+            for a in r["actions"]:
+                if a.get("type") == "ModifyProperties":
+                    if a.get("status") == "Closed" and not a.get("classification"): raise Bad(f"{r['name']}: to close an incident you have to say its classification.")
+                    if a.get("classification") not in (None, "TruePositive", "BenignPositive", "FalsePositive", "Undetermined"): raise Bad(f"{r['name']}: I do not know the classification {a['classification']}.")
+                    i["IncidentStatus"] = a.get("status", i["IncidentStatus"]); i["IncidentSeverity"] = a.get("severity", i["IncidentSeverity"]); i["owner"] = a.get("owner", i["owner"]); i["classification"] = a.get("classification", i["classification"])
+                elif a.get("type") == "RunPlaybook":
+                    b = books.get(a.get("playbook"))
+                    if b is None: raise Bad(f"{r['name']}: there is no playbook {a.get('playbook')}. There are: {', '.join(sorted(books))}.")
+                    first = " ".join(b["definition"]["triggers"])
+                    if "incident" not in first.lower(): raise Bad(f"{r['name']}: the playbook {a['playbook']} begins with {first}, and this rule begins with an incident. It would not start.")
+                    i["ran"].append(a["playbook"])
+                else: raise Bad(f"{r['name']}: the type of an action is ModifyProperties or RunPlaybook.")
+        out.append(i)
+    return out
+def playbooks(folder): return {f[:-5]: json.load(open(f"{folder}/{f}")) for f in os.listdir(folder) if f.endswith(".json")}
+if __name__ == "__main__":
+    if len(sys.argv) != 3 or sys.argv[1] not in ("rule", "automation"): sys.exit("sentinel-try rule FILE     or     sentinel-try automation FILE")
+    short = lambda s: ", ".join(sorted(v for _, v in s)) or "no entities"
+    try:
+        if sys.argv[1] == "rule":
+            alerts, incidents, runs = analytics(load(sys.argv[2])); print(f"In two days, the rule runs {runs} times.\n\n{len(alerts)} alerts, in {len(incidents)} incidents:")
+            for i in incidents[:30]: print(f"  {i['time']:%d %b %H:%M}  {len(i['alerts']):3} {'alert ' if len(i['alerts']) == 1 else 'alerts'}  {short(i['entities'])}")
+            if len(incidents) > 30: print(f"  … and {len(incidents) - 30} more")
+        else:
+            today = json.load(open((os.environ.get("KQL_DATA") or "/srv/tables") + "/../incidents.json"))
+            for i in automation(load(sys.argv[2]), today, playbooks(os.path.join(os.path.dirname(os.path.abspath(sys.argv[2])), "playbooks"))):
+                print(f"{i['created'][:16].replace('T', ' ')}  {i['IncidentSeverity']:6}  {i['IPAddress']:14}  {i['IncidentTitle']}\n    {' -> '.join(i['path']) or 'no rule'}\n    {i['IncidentStatus']}{' as ' + i['classification'] if i['classification'] else ''}, owner {i['owner'] or 'nobody'}, playbooks: {', '.join(i['ran']) or 'none'}")
+    except (Bad, kql.Oops) as e: sys.exit(f"sentinel-try: {e}")
+    except (KeyError, TypeError, AttributeError) as e: sys.exit(f"sentinel-try: something is missing in the file, or it is not in its place: {e}")

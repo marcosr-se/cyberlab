@@ -1,0 +1,187 @@
+{
+  "about": "The rules of Microsoft Sentinel and the automation that comes after: why a good question can stay silent, one incident for each attack, and playbooks that do not block a friend.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "sentinel-2",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "student@target",
+      "container": "target",
+      "user": "student",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "sentinel-try rule FILE",
+      "runs an analytics rule over two days"
+    ],
+    [
+      "sentinel-try automation FILE",
+      "passes some incidents through the automation rules"
+    ],
+    [
+      "ingestion_time()",
+      "KQL: when the line arrived, not when it happened",
+      "code"
+    ],
+    [
+      "_GetWatchlist(\"offices\")",
+      "KQL: a small table that people keep up to date",
+      "code"
+    ],
+    [
+      "queryFrequency / queryPeriod",
+      "how often the rule runs, and how far back",
+      "code"
+    ],
+    [
+      "entityMappings",
+      "which column is an address, a person or a computer",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "kind",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "NRT",
+        "NRT rule",
+        "near real time",
+        "near-real-time"
+      ],
+      "ask": "Somebody becomes Global Administrator. You want to know it one minute later. Which kind of rule do you use?",
+      "hints": [
+        "A scheduled rule cannot run more than once every five minutes.",
+        "It is in the table, and it looks every minute.",
+        "Three letters: *near real time*."
+      ],
+      "solution": "**NRT**.\n\nThere can be only fifty in a company, so they are for the few things that cannot wait. In Defender, a custom detection has the same idea and is called *Continuous*."
+    },
+    {
+      "id": "late",
+      "points": 10,
+      "side": "detect",
+      "key": "late",
+      "ask": "How many minutes late did the slowest line of `SigninLogs` arrive?",
+      "hints": [
+        "Calculate `Late` for each line, as in the example.",
+        "Then `| summarize max(Late)`.",
+        "`kql 'SigninLogs | extend Late = datetime_diff(\"minute\", ingestion_time(), TimeGenerated) | summarize max(Late)'`"
+      ],
+      "solution": "`kql 'SigninLogs | extend Late = datetime_diff(\"minute\", ingestion_time(), TimeGenerated) | summarize max(Late)'`\n\nAsk it for each table before you write its rules. A period of one hour with a delay of fifty minutes is a rule that sees ten."
+    },
+    {
+      "id": "seen",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-seen.sh"
+      },
+      "ask": "Change `~/spray.yaml` so that it sees all the attacks, and stays quiet with the offices, the train and the hotel.",
+      "hints": [
+        "The query is good, and ten people is the right number. The attacks take almost two hours.",
+        "`queryPeriod: 4h`, with the same frequency.",
+        "The offices go out with the watchlist, and not with their address: the check tries your rule on two other days, with other offices."
+      ],
+      "solution": "```\nqueryFrequency: 1h\nqueryPeriod: 4h\n```\n\nand the query:\n\n```\n  let offices = _GetWatchlist(\"offices\") | project IPAddress;\n  SigninLogs\n  | where ResultType == \"50126\" and IPAddress !in (offices)\n  | summarize People = dcount(UserPrincipalName) by IPAddress\n  | where People >= 10\n```\n\nTo go down to five people also finds the attack, and every train that passes."
+    },
+    {
+      "id": "one",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-one.sh"
+      },
+      "ask": "In the same file: each attack has to make **one** incident, with its address as an entity.",
+      "hints": [
+        "First the `entityMappings`: type `IP`, identifier `Address`, column `IPAddress`.",
+        "The two attacks are close in time. `aggregationKind: AlertPerResult` keeps them apart.",
+        "And `enabled: true` in `groupingConfiguration`."
+      ],
+      "solution": "The whole file:\n\n```\nname: Password spray against Entra ID\nkind: Scheduled\nseverity: High\ntactics: [CredentialAccess]\nrelevantTechniques: [T1110]\nqueryFrequency: 1h\nqueryPeriod: 4h\ntriggerOperator: gt\ntriggerThreshold: 0\nquery: |\n  let offices = _GetWatchlist(\"offices\") | project IPAddress;\n  SigninLogs\n  | where ResultType == \"50126\" and IPAddress !in (offices)\n  | summarize People = dcount(UserPrincipalName) by IPAddress\n  | where People >= 10\nentityMappings:\n  - entityType: IP\n    fieldMappings:\n      - identifier: Address\n        columnName: IPAddress\neventGroupingSettings:\n  aggregationKind: AlertPerResult\nincidentConfiguration:\n  createIncident: true\n  groupingConfiguration:\n    enabled: true\n    lookbackDuration: 5h\n    matchingMethod: AllEntities\n```\n\nIf your period is very long, the alerts last longer too, and `lookbackDuration` has to grow with it."
+    },
+    {
+      "id": "fallen",
+      "points": 15,
+      "side": "detect",
+      "key": "fallen",
+      "ask": "Whose account did one of those addresses get into? Write the name, without what comes after the @.",
+      "hints": [
+        "`sentinel-try rule spray.yaml` gives you the two addresses.",
+        "Look for `ResultType == \"0\"` from one of them.",
+        "`kql 'SigninLogs | where IPAddress in (\"ONE\", \"TWO\") and ResultType == \"0\"'`"
+      ],
+      "solution": "`kql 'SigninLogs | where IPAddress in (\"ONE\", \"TWO\") and ResultType == \"0\"'`, with the two addresses.\n\nThis is the difference between *they tried* and *they are inside*. Many people put it in a second rule, of severity High, and leave the first one in Medium."
+    },
+    {
+      "id": "automation",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-automation.sh"
+      },
+      "ask": "Repair `~/automation.yaml` so that it does what `NOTES.txt` says.",
+      "hints": [
+        "The test goes first, and its condition is the address, `Equals`, and not the title.",
+        "It needs `expires: 2027-03-13`.",
+        "The other rule must not touch what is already closed: `IncidentStatus`, `NotEquals`, `Closed`. And it needs the playbook that begins with an incident."
+      ],
+      "solution": "```\n- name: Penetration test\n  order: 1\n  expires: 2027-03-13\n  conditions:\n    - { property: IPAddress, operator: Equals, values: [198.51.100.7] }\n  actions:\n    - { type: ModifyProperties, status: Closed, classification: BenignPositive }\n\n- name: Block the address\n  order: 2\n  conditions:\n    - { property: IncidentSeverity, operator: Equals, values: [High] }\n    - { property: IncidentStatus, operator: NotEquals, values: [Closed] }\n  actions:\n    - { type: ModifyProperties, owner: Vera }\n    - { type: RunPlaybook, playbook: Block-Address-v2 }\n```\n\nThe condition of the status is what makes the order useful. The first rule closes the incident, but it does not stop the second one."
+    },
+    {
+      "id": "permission",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "Microsoft Sentinel Automation Contributor",
+        "Sentinel Automation Contributor",
+        "Automation Contributor"
+      ],
+      "review": true,
+      "ask": "Which role does the account of Sentinel need, on the resource group of the playbook?",
+      "hints": [
+        "It is one of the roles of the last room, and it is not for people.",
+        "It has the word *Automation*.",
+        "Microsoft Sentinel … Contributor."
+      ],
+      "solution": "**Microsoft Sentinel Automation Contributor**.\n\nTo give it you need to be *Owner* of that resource group. From then on, any automation rule can start any playbook of that group: keep the dangerous ones in another one."
+    },
+    {
+      "id": "flighting",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "Flighting",
+        "flighting mode"
+      ],
+      "ask": "The original of an anomaly rule is in *Production*. What is the mode of the copy, while you try it? (Look for it in [the page of Microsoft](https://learn.microsoft.com/en-us/azure/sentinel/work-with-anomaly-rules).)",
+      "hints": [
+        "It is not called *test*.",
+        "Airlines have a word for *to try a plane in the air*.",
+        "It begins with F: *Flight…*"
+      ],
+      "solution": "**Flighting**.\n\nWhen you move the copy to *Production*, the original goes alone to *Flighting*. There is only one copy for each rule."
+    },
+    {
+      "id": "note",
+      "points": 10,
+      "side": "learn",
+      "ask": "The playbook blocks an address in the firewall, alone, at three in the morning. Write four lines for Nina: when it may do it alone, when it has to ask, and how you undo it.",
+      "model": "For example:\n\n*Alone: only addresses from outside, only with severity High, and never one that is in the watchlist of offices or of suppliers.*\n\n*It asks a person if the address is of a client, or if it has already blocked five in one hour. That is not an attack any more, it is a mistake of ours.*\n\n*Each block lasts 24 hours and goes away alone. It writes in the incident what it did and at what time.*\n\n*To undo it there is a second playbook, and Vera has tried it. If we have not tried it, we do not have it.*\n\nA robot is wrong many times in one minute. That is why the limit matters more than the action."
+    }
+  ]
+}
