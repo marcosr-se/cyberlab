@@ -1,0 +1,194 @@
+{
+  "about": "Set up Microsoft Sentinel with your head: who may do what, which logs come in, what you pay for twice, and how long each table stays.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "sentinel-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "student@target",
+      "container": "target",
+      "user": "student",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "dcr-try FILE",
+      "sends one hour of logs through a collection rule"
+    ],
+    [
+      "Security!*[System[(EventID=4624)]]",
+      "XPath: only that event, of that log",
+      "code"
+    ],
+    [
+      "source | where …",
+      "transformKql: which lines stay, before they are saved",
+      "code"
+    ],
+    [
+      "Usage | summarize sum(Quantity) by DataType",
+      "KQL: how much each table weighs",
+      "code"
+    ],
+    [
+      "join kind=leftanti (…) on Column",
+      "KQL: what is on the left and not on the right",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "role",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "Microsoft Sentinel Responder",
+        "Sentinel Responder",
+        "Responder"
+      ],
+      "ask": "Leo starts on Monday. He will take incidents, change their status and write comments. He will not touch the rules. Which role does he need?",
+      "hints": [
+        "Reader is too little: it cannot change the status of an incident.",
+        "Contributor is too much: it can create and delete rules.",
+        "The one in the middle, with *respond* in its name."
+      ],
+      "solution": "**Microsoft Sentinel Responder**, on the resource group.\n\nIf one day he has to start playbooks by hand, he gets a second role, *Playbook Operator*."
+    },
+    {
+      "id": "roles",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-roles.sh"
+      },
+      "ask": "Write `~/roles.csv` again, so that each person of `NOTES.txt` can do their work and nothing more.",
+      "hints": [
+        "Four people and five lines: one person needs two roles.",
+        "The scope is `rg-soc` in all of them.",
+        "Mia builds playbooks. Look for a role that does not have the word Sentinel."
+      ],
+      "solution": "```\nperson,role,scope\nNina,Microsoft Sentinel Contributor,rg-soc\nVera,Microsoft Sentinel Responder,rg-soc\nVera,Microsoft Sentinel Playbook Operator,rg-soc\nTom,Microsoft Sentinel Reader,rg-soc\nMia,Logic App Contributor,rg-soc\n```\n\n*Owner* is for the day when you give permissions to others. Nobody needs it to work."
+    },
+    {
+      "id": "biggest",
+      "points": 10,
+      "side": "detect",
+      "key": "biggest",
+      "ask": "Of the tables that you **pay** for, which one has brought the most megabytes in the last day?",
+      "hints": [
+        "Two conditions: `TimeGenerated > ago(1d)` and `IsBillable == true`.",
+        "`summarize MB = sum(Quantity) by DataType`",
+        "At the end, `| top 1 by MB`."
+      ],
+      "solution": "`kql 'Usage | where TimeGenerated > ago(1d) and IsBillable == true | summarize MB = sum(Quantity) by DataType | sort by MB'`\n\nWithout the second condition `AzureActivity` wins, and it is free. Without the first one, a bad day of last week wins."
+    },
+    {
+      "id": "unseen",
+      "points": 10,
+      "side": "detect",
+      "key": "unseen",
+      "review": true,
+      "ask": "Which computer is alive, and has nothing in `SecurityEvent`?",
+      "hints": [
+        "You did it in the last room, with other tables.",
+        "The left: `Heartbeat | where TimeGenerated > ago(1h) | distinct Computer`",
+        "`| join kind=leftanti SecurityEvent on Computer`"
+      ],
+      "solution": "`kql 'Heartbeat | where TimeGenerated > ago(1h) | distinct Computer | join kind=leftanti SecurityEvent on Computer'`\n\nIn a real company this question is a rule, and it runs every day. A source that goes quiet does not warn you."
+    },
+    {
+      "id": "windows",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-windows.sh"
+      },
+      "ask": "Change `~/windows-rule.json` so that only the events that Nina needs arrive.",
+      "hints": [
+        "Only one line changes: the one of `Security!*`.",
+        "Seven numbers, with `or` between them, and inside `*[System[( … )]]`.",
+        "`dcr-try windows-rule.json` has to show you seven kinds of event."
+      ],
+      "solution": "```\n\"xPathQueries\": [\n  \"Security!*[System[(EventID=4624 or EventID=4625 or EventID=4688 or EventID=4697 or EventID=4720 or EventID=4732 or EventID=1102)]]\"\n]\n```\n\nThe other way, *everything except 5156*, also makes the bill smaller. But then the next noise comes in alone."
+    },
+    {
+      "id": "twice",
+      "points": 10,
+      "side": "detect",
+      "key": "twice",
+      "ask": "How many lines of CEF are in the table `Syslog`?",
+      "hints": [
+        "The text of a CEF line begins with `CEF:0`.",
+        "The column is `SyslogMessage`.",
+        "`kql 'Syslog | where SyslogMessage has \"CEF:0\" | count'`"
+      ],
+      "solution": "`kql 'Syslog | where SyslogMessage has \"CEF:0\" | count'`\n\nThe same number is in `CommonSecurityLog`, and there each thing has its own column. The copy of `Syslog` is only a long text."
+    },
+    {
+      "id": "linux",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-linux.sh"
+      },
+      "ask": "Change `~/linux-rule.json`: in `Syslog`, only `auth` and `authpriv`, and no CEF. `CommonSecurityLog` stays as it is.",
+      "hints": [
+        "There are two sources. The one of CEF is good: change the one called `text`.",
+        "`\"facilityNames\": [\"auth\", \"authpriv\"]`",
+        "The VPN is still there, in `auth`. In the second `dataFlow`, change the `transformKql`."
+      ],
+      "solution": "In the source `text`:\n\n```\n\"facilityNames\": [\"auth\", \"authpriv\"],\n```\n\nand in its `dataFlow`:\n\n```\n\"transformKql\": \"source | where ProcessName !contains \\\"CEF\\\" and SyslogMessage !contains \\\"CEF:0\\\"\",\n```\n\nIt is the filter that Microsoft gives for this case. It looks at the two columns, because not every maker writes its name in the same place."
+    },
+    {
+      "id": "tables",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-tables.sh"
+      },
+      "ask": "Change `~/tables.json` so that each table stays the time that `NOTES.txt` says, and in its place.",
+      "hints": [
+        "`analyticsDays` is for the rules and the questions of every day. `totalDays` is until when you keep it.",
+        "Two tables need 90 and 365.",
+        "Only one table can go to the lake: the one that no rule asks."
+      ],
+      "solution": "```\n\"SecurityEvent\":   { \"tier\": \"analytics\", \"analyticsDays\": 90, \"totalDays\": 365 },\n\"Syslog\":          { \"tier\": \"analytics\", \"analyticsDays\": 90, \"totalDays\": 90 },\n\"SigninLogs\":      { \"tier\": \"analytics\", \"analyticsDays\": 90, \"totalDays\": 365 },\n\"ProxyTraffic_CL\": { \"tier\": \"lake\", \"totalDays\": 730 }\n```\n\n`SigninLogs` was the opposite problem: thirty days, when the law asks for a year. To pay less is not the aim. The aim is to have it on the day that you need it."
+    },
+    {
+      "id": "remediation",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "remediation task",
+        "a remediation task"
+      ],
+      "ask": "What does Nina have to create, together with the policy, so that the old subscriptions also send their activity? Two words.",
+      "hints": [
+        "It repairs what was there before.",
+        "In English, *to remedy* is to repair.",
+        "The tab is called *Remediation*, and the box says: *Create a … task*."
+      ],
+      "solution": "A **remediation task**. The policy looks after what is new, and the task goes one by one through what already existed."
+    },
+    {
+      "id": "note",
+      "points": 10,
+      "side": "learn",
+      "ask": "The boss asks: *why do we not save everything, for ever?* Answer in four lines, with what you have seen today.",
+      "model": "For example:\n\n*Because we pay for each gigabyte that comes in, and the event 5156 alone was more than a third of Windows, and nobody has ever asked it.*\n\n*Because in a mountain of noise, a person finds less, and later.*\n\n*What the law and our rules ask for is safe: 90 days in the quick place, and one year in total. The traffic of the proxy sleeps two years in the lake, for the day after an incident.*\n\n*And logs have names of people inside. What we do not need, we should not keep.*\n\nThe last line is not about money, and in Europe it is the law."
+    }
+  ]
+}

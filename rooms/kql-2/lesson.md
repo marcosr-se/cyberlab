@@ -208,4 +208,4 @@ This engine is ours, and it knows only a part of the language. The words and the
 
 You know which table answers which question. You ask for the last state and not for an old one, you open a JSON, you join two tables without losing lines, you ask who is missing, and you turn a question into a rule that Defender would accept.
 
-Write your five lines in the notebook. Next comes **Who May Plug In?**.
+Write your five lines in the notebook. Next comes **Who Pays for the Logs?**.

@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""dcr-try FILE: sends one hour of logs through a data collection rule, and says what would arrive, and where.
+
+The file has the real shape of Azure. This program is of this lab: it knows the part of a rule that you need here."""
+import collections, json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__))); import kql
+EVENTS = os.environ.get("DCR_EVENTS") or "/srv/events"
+class Bad(Exception): pass
+def xpath(query):
+    """Security!*[System[(EventID=4624 or EventID=4625)]] becomes (log, function of an event)."""
+    if "!" not in query: raise Bad(f"«{query}» has no log. It begins with its name and a !, like Security!*")
+    log, q = query.split("!", 1); q = q.strip()
+    if q == "*": return log, lambda e: True
+    for f in ("contains", "starts-with"):
+        if f in q: raise Bad(f"The agent does not have {f}() in its XPath 1.0.")
+    m = re.fullmatch(r"\*\[System\[(.*)\]\]", q, re.S)
+    if not m: raise Bad(f"I do not understand «{q}». The shape is *[System[(EventID=4624)]], and here only System is known.")
+    t = re.findall(r"\s*(\(|\)|\bor\b|\band\b|!=|<=|>=|=|<|>|EventID|Level|\d+|\S)", m[1]); i = 0
+    if sum(w in ("EventID", "Level") for w in t) > 20: raise Bad("One query can have 20 conditions at most. Write another query in the list.")
+    def take(w=None):
+        nonlocal i
+        if i >= len(t) or w and t[i] != w: raise Bad(f"I expected {w or 'something more'} in «{q}».")
+        i += 1; return t[i - 1]
+    def either():
+        parts = [both()]
+        while i < len(t) and t[i] == "or": take(); parts.append(both())
+        return lambda e: any(p(e) for p in parts)
+    def both():
+        parts = [one()]
+        while i < len(t) and t[i] == "and": take(); parts.append(one())
+        return lambda e: all(p(e) for p in parts)
+    def one():
+        if i < len(t) and t[i] == "(": take(); f = either(); take(")"); return f
+        what, sign, n = take(), take(), take()
+        if what not in ("EventID", "Level") or sign not in ("=", "!=", "<", ">", "<=", ">=") or not n.isdigit(): raise Bad(f"I do not understand «{what} {sign} {n}». It is written EventID=4624, and between two of them goes or, or and.")
+        n = int(n); return {"=": lambda e: e[what] == n, "!=": lambda e: e[what] != n, "<": lambda e: e[what] < n, ">": lambda e: e[what] > n, "<=": lambda e: e[what] <= n, ">=": lambda e: e[what] >= n}[sign]
+    f = either()
+    if i < len(t): raise Bad(f"There is something too much in «{q}»: {t[i]}")
+    return log, f
+NOT_HERE = ("summarize", "join", "union", "sort", "order", "top", "take", "limit", "distinct", "count", "mv-expand")
+COLUMNS = {"TimeGenerated": "datetime", "Computer": "string", "Facility": "string", "SeverityLevel": "string", "ProcessName": "string", "SyslogMessage": "string"}
+def through(rule, folder=EVENTS):
+    """Returns {table: [events]} for a rule."""
+    try: p = rule["properties"]; sources = p["dataSources"]; flows = p["dataFlows"]; places = {d["name"] for d in p["destinations"]["logAnalytics"]}
+    except (KeyError, TypeError): raise Bad("A rule has properties, and inside: dataSources, destinations and dataFlows.")
+    read = lambda n: [json.loads(l) for l in open(f"{folder}/{n}.jsonl")]
+    out = collections.defaultdict(list); streams = collections.defaultdict(dict)
+    for s in sources.get("windowsEventLogs", []):
+        tests = [xpath(q) for q in s["xPathQueries"]]
+        for k, e in enumerate(read("windows")):
+            if any(log == e["Channel"] and f(e) for log, f in tests):
+                for x in s["streams"]: streams[x][k] = e
+    for s in sources.get("syslog", []):
+        for k, e in enumerate(read("syslog")):
+            if ("*" in s["facilityNames"] or e["Facility"] in s["facilityNames"]) and ("*" in s["logLevels"] or e["SeverityLevel"] in [l.lower() for l in s["logLevels"]]):
+                for x in s["streams"]:
+                    if x != "Microsoft-CommonSecurityLog" or "CEF:0" in e["SyslogMessage"]: streams[x][k] = e
+    for f in flows:
+        if not set(f["destinations"]) <= places: raise Bad(f"The dataFlow goes to {f['destinations']}, and that name is not in destinations.")
+        for x in f["streams"]:
+            rows = list(streams[x].values()); q = f.get("transformKql")
+            if q and q.strip() != "source":
+                used = [w for w in re.findall(r"\|\s*([\w-]+)", q) if w in NOT_HERE]
+                if used: raise Bad(f"A transformKql looks at one line each time, so it cannot use {used[0]}.")
+                if not re.match(r"\s*source\b", q): raise Bad("A transformKql begins with the word source: it is the stream that comes in.")
+                r = kql.Reader(q); r.names["source"] = kql.Table(dict(COLUMNS), [{**e, "TimeGenerated": kql.when(e["TimeGenerated"])} for e in rows])
+                rows = r.everything().rows
+            out[f.get("outputStream", x).split("-", 1)[1]] += rows
+    return out
+def load(path):
+    try: return json.load(open(path))
+    except OSError: raise Bad(f"I cannot read the file {path}.")
+    except ValueError as e: raise Bad(f"{path} is not good JSON. Look near the line {e.lineno}: a comma or a quote.")
+if __name__ == "__main__":
+    if len(sys.argv) != 2: sys.exit("Say which rule: dcr-try windows-rule.json")
+    try: out = through(load(sys.argv[1]))
+    except (Bad, kql.Oops) as e: sys.exit(f"dcr-try: {e}")
+    except (KeyError, TypeError, AttributeError) as e: sys.exit(f"dcr-try: something is missing in the rule, or it is not in its place: {e}")
+    print("In one hour, this would arrive:\n")
+    for table, rows in out.items():
+        kind = (lambda e: f"event {e['EventID']}") if rows and "EventID" in rows[0] else (lambda e: f"{e.get('Facility')}, {'CEF' if 'CEF:0' in (e.get('SyslogMessage') or '') else 'text'}")
+        size = sum(len(json.dumps(kql.plain(e))) + e.get("Size", 0) for e in rows) / 1e6
+        print(f"{table}: {len(rows)} lines, {size:.1f} MB")
+        for k, n in collections.Counter(map(kind, rows)).most_common(): print(f"    {n:6}  {k}")
+    if not any(out.values()): print("Nothing.")

@@ -1537,6 +1537,22 @@
    ]
   },
   {
+   "id": "sentinel-1",
+   "stage": 6,
+   "title": "Who Pays for the Logs?",
+   "hours": 2.5,
+   "mode": "LFD",
+   "kind": "data",
+   "needs": [
+    "kql-2"
+   ],
+   "topics": [
+    "siem",
+    "logs",
+    "cloud"
+   ]
+  },
+  {
    "id": "arch-2",
    "stage": 6,
    "title": "Who May Plug In?",

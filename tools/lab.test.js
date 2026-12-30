@@ -156,6 +156,13 @@ test("the tool of the detection rules is the same in the rooms that use it", () 
   for (const other of others) assert.equal(other, first);
 });
 
+test("KQL is the same in the rooms that use it", () => {
+  const images = path.join(import.meta.dirname, "../images");
+  const [first, ...others] = fs.readdirSync(images).map((n) => path.join(images, n, "kql.py")).filter(fs.existsSync).map((f) => fs.readFileSync(f, "utf8"));
+  assert.ok(others.length);
+  for (const other of others) assert.equal(other, first);
+});
+
 test("the catalog and the built rooms agree", () => {
   const ids = catalog().rooms.map((r) => r.id);
   for (const d of fs.readdirSync(path.join(lab.ROOT, "rooms"), { withFileTypes: true })) if (d.isDirectory() && !d.name.startsWith(".")) assert.ok(ids.includes(d.name), d.name);
