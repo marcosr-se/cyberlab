@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+"""alerts REPORT: one line for each alert of ZAP. alerts REPORT RULE: what that rule says, and in which pages."""
+import html, json, re, sys
+
+if len(sys.argv) < 2: sys.exit("For example: alerts report.json")
+try: sites = json.load(open(sys.argv[1]))["site"]
+except OSError: sys.exit("There is no report with that name. Start the guard first.")
+found = sorted((a for s in sites for a in s["alerts"] if a["confidence"] != "0"), key=lambda a: -int(a["riskcode"]))
+if len(sys.argv) == 2:
+    print(f"{'RISK':<14}{'SURE':<9}{'RULE':<8}{'TIMES':<7}NAME")
+    for a in found:
+        risk, sure = a["riskdesc"].rstrip(")").split(" (")
+        print(f"{risk:<14}{sure:<9}{a['pluginid']:<8}{a['count']:<7}{a['alert']}")
+for a in found if len(sys.argv) > 2 else []:
+    if a["pluginid"] != sys.argv[2]: continue
+    print(f"{a['alert']}  [{a['riskdesc']}]\n\n{html.unescape(re.sub('<[^>]+>', ' ', a['desc'])).strip()[:500]}\n")
+    for i in a["instances"][:8]:
+        print(i["method"], i["uri"][:150])
+        for k in ("param", "attack", "evidence"):
+            if i.get(k): print(f"    {k + ':':<10}{i[k][:120]}")

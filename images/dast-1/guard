@@ -1,0 +1,8 @@
+#!/bin/bash
+# guard PLAN: starts ZAP with a plan, without windows (-cmd) and without calling its authors (-silent).
+# It runs as the user zap, and shows only the lines that say how it goes.
+plan=$(realpath "${1:?Which plan? For example: guard plan.yaml}")
+rm -f /srv/guard/report.json; cd /home/zap || exit 1
+setpriv --reuid zap --regid zap --init-groups env HOME=/home/zap \
+  /opt/zap/zap.sh -Xmx512m -cmd -silent -autorun "$plan" 2>&1 | grep -E '^Job .*(started|finished|found|requesting)|^Automation|^[[:space:]]|rror'
+exit "${PIPESTATUS[0]}"

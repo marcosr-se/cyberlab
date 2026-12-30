@@ -195,4 +195,4 @@ You have a folder of reports, and Ada has ten minutes. She does not want one sum
 
 You can open the report of a program that you have never used, and ask it how it knows, from where, when, and how sure it is. You can find the machine that nobody knows, the scan without a key, the page that says yes to everything, and a long list of alerts that is only a few repairs.
 
-Write your five lines in the notebook. The reports of the cloud are read with the same four questions: they are in **Someone Else's Computer**.
+Write your five lines in the notebook. The reports of the cloud are read with the same four questions: they are in **Someone Else's Computer**. And in **The Guard That Knocks** you start ZAP yourself, with a plan of your own.

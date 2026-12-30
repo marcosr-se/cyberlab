@@ -1301,6 +1301,23 @@
    ]
   },
   {
+   "id": "dast-1",
+   "stage": 5,
+   "title": "The Guard That Knocks",
+   "hours": 2.0,
+   "mode": "LFD",
+   "kind": "own",
+   "needs": [
+    "browser-1",
+    "pipeline-1",
+    "scan-2"
+   ],
+   "topics": [
+    "devsecops",
+    "vulnscan"
+   ]
+  },
+  {
    "id": "gate-5",
    "stage": 5,
    "title": "Gate 5: The Audit",

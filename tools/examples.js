@@ -39,7 +39,7 @@ export function typist(stream, { patience = 30_000 } = {}) {
         if (/password[^\n]*:\s*$/i.test(clean(out)) && asked < 3) { asked++; const seen = out; out = ""; stream.write("harbour\r"); out = seen + "\n"; }
         return back();
       };
-      let ended = await until(done, leave ? 2000 : patience);
+      let ended = await until(done, leave ? 2000 : /^guard /.test(command) ? 180_000 : patience); // a scanner needs its time
       const shown = clean(out);
       if (!ended) for (const key of [leave ?? "\x03", "n", "\x03", "\x04"]) { stream.write(key); if ((ended = await until(back, 1500))) break; }
       if (command === "python3") { stream.write("\x04"); out = ""; await until(back, 2000); } // the lesson goes on in the shell

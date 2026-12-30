@@ -151,7 +151,7 @@
   { "id": "oswe", "name": "OSWE", "by": "OffSec", "code": "WEB-300", "url": "https://www.offsec.com/courses/web-300/", "format": "48 hours reading code, and a report", "besides": "The exam gives you the code of the applications. Read real projects in PHP, C# and JavaScript, not only in Java, and write each finding as one script in Python.", "points": [
     ["JavaScript Prototype Pollution", "js-1"],
     ["Advanced Server-Side Request Forgery", "ssrf-1"],
-    ["Web Security Tools and Methodologies", "proxy-1 pipeline-1"],
+    ["Web Security Tools and Methodologies", "proxy-1 pipeline-1 dast-1"],
     ["Source Code Analysis", "review-1 gate-5 cap-3"],
     ["Persistent Cross-Site Scripting", "xss-1"],
     ["Session Hijacking", "auth-1 csrf-1 xss-1"],

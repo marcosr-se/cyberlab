@@ -1,0 +1,189 @@
+{
+  "about": "A guard that knocks on a website from outside, with ZAP. Give it a plan, prove what it says, find what it did not see, and let it say yes or no alone.",
+  "machine": {
+    "web": "target",
+    "targets": [
+      {
+        "name": "target",
+        "image": "dast-1",
+        "ips": {
+          "front": 10
+        },
+        "memory": "1200m"
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "root@target",
+      "container": "target",
+      "user": "root",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "guard plan.yaml",
+      "starts ZAP with a plan"
+    ],
+    [
+      "alerts report.json",
+      "the alerts of a report, in a table"
+    ],
+    [
+      "alerts report.json RULE",
+      "what one rule saw, and where"
+    ],
+    [
+      "curl -s -G --data-urlencode \"NAME=TEXT\" ADDRESS",
+      "writes a text in a box of a page"
+    ],
+    [
+      "grep -v -x -F -f LIST FILE",
+      "the lines of FILE that are not in LIST"
+    ],
+    [
+      "restart-site",
+      "compiles the website and starts it again"
+    ],
+    [
+      "echo $?",
+      "the exit code of the last command"
+    ],
+    [
+      "Web.escape(text)",
+      "Java: turns a text into one that is only text in the page",
+      "code"
+    ],
+    [
+      "reply.header(\"Name\", \"value\")",
+      "Java: adds a header to an answer",
+      "code"
+    ],
+    [
+      "type: alertFilter",
+      "ZAP: changes the risk of one rule, in one place",
+      "code"
+    ],
+    [
+      "type: exitStatus",
+      "ZAP: decides the exit code",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "where",
+      "points": 10,
+      "side": "detect",
+      "key": "box",
+      "review": true,
+      "ask": "In which box of the page `/lamps` does what you write become a piece of the page?",
+      "hints": [
+        "It is the only alert with the risk `High`. Its rule is 40012.",
+        "`alerts report.json 40012`",
+        "The line `param` has the name of the box."
+      ],
+      "solution": "`alerts report.json 40012`\n\nZAP wrote a piece of a program in each box, and looked for it in the answer. In two of them it came back escaped. In this one it came back as it was."
+    },
+    {
+      "id": "token",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "_csrf"
+      ],
+      "ask": "One of the two forms has a hidden box, which ZAP knows by its name. That is why it does not complain about that form. What is the box called?",
+      "hints": [
+        "Look for `type=\"hidden\"` in `App.java`.",
+        "`grep -n hidden /srv/site/App.java`",
+        "It is what goes in `name`, and it begins with `_`."
+      ],
+      "solution": "`grep -n hidden /srv/site/App.java`\n\nThe form of `/ask` keeps something in the shop, so it carries `_csrf`. The calculator only counts: if a stranger makes you send it, you get a number, and nothing changes. ZAP cannot know that. You can.\n\nThe rule is right, and here the alert is false."
+    },
+    {
+      "id": "unseen",
+      "points": 10,
+      "side": "detect",
+      "key": "page",
+      "ask": "Which page of the shop has the guard never visited?",
+      "hints": [
+        "Compare the list of the pages with the record of the visits.",
+        "The two commands of the lesson: the first one makes `visited.txt`, and the second one takes those pages away from `pages.txt`.",
+        "It begins with `/`, and nothing in the website has a link to it."
+      ],
+      "solution": "`grep -v -x -F -f visited.txt pages.txt`\n\nThe report did not say *there is a page that I do not know*. It said nothing. So ask always for the two lists: what exists, and what it visited."
+    },
+    {
+      "id": "page",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-page.sh"
+      },
+      "ask": "Repair the two pages, so that what a visitor writes comes back only as a text.",
+      "hints": [
+        "In `find`, compare the three lines of colour, size and room. One is different.",
+        "In `card`, the name of the person goes into the page without anything around it.",
+        "It is `Web.escape(colour)`, with the name of your box, and `Web.escape(name)`. Then `restart-site`."
+      ],
+      "solution": "In `find`, the box that was missing goes inside `Web.escape(…)`, like its two sisters. In `card`:\n\n```java\n\"<p>This lamp is for \" + Web.escape(name) + \"</p>…\n```\n\nThen `restart-site`.\n\nThe guard had seen only one of the two. If you repair only what the report says, you repair the report."
+    },
+    {
+      "id": "headers",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-headers.sh"
+      },
+      "ask": "Give all the pages a Content-Security-Policy with the three rules, and `nosniff`.",
+      "hints": [
+        "In `safely` there is one line that all the good answers cross: `return page.handle(request);`",
+        "`page.handle(request)` is a reply, so you can write `.header(\"Name\", \"value\")` behind it. And another one behind that.",
+        "The names are `Content-Security-Policy` and `X-Content-Type-Options`. The value of the second one is `nosniff`."
+      ],
+      "solution": "In `safely`:\n\n```java\nreturn page.handle(request)\n    .header(\"Content-Security-Policy\", \"default-src 'self'; frame-ancestors 'none'; form-action 'self'\")\n    .header(\"X-Content-Type-Options\", \"nosniff\");\n```\n\nThen `restart-site`. A page that somebody writes next month will carry them too, without knowing it."
+    },
+    {
+      "id": "gate",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-gate.sh"
+      },
+      "ask": "Finish `plan.yaml`: it knows all the pages, it is silent only about the calculator, and it stops the website if there is something of `Medium` or more. Then start it until it says yes.",
+      "hints": [
+        "The order is: `alertFilter`, `spider`, `passiveScan-wait`, `activeScan`, `report`, `exitStatus`.",
+        "In `urls` there are two lines now. The second one is the page that nobody visited, with `?name=Ada` at the end.",
+        "If the guard says no, look at `alerts report.json`. Each change of the plan or of the website needs a new `guard plan.yaml`."
+      ],
+      "solution": "The first job is the filter of the lesson, just below `jobs:`. In `urls`, one more line, with the name of your page:\n\n```yaml\n      urls:\n        - http://localhost/\n        - http://localhost/gift?name=Ada\n```\n\nAnd at the end of the file:\n\n```yaml\n  - type: exitStatus\n    parameters:\n      errorLevel: Medium\n```\n\nThen `guard plan.yaml`, and `echo $?` says `0`."
+    },
+    {
+      "id": "never",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "C"
+      ],
+      "review": true,
+      "ask": "Which one of the four will a guard like this never see alone? Write the letter.",
+      "hints": [
+        "Three of them leave a mark in the answer: a header that is not there, a tag, an error.",
+        "In which one is each answer correct, but the person is not?",
+        "To see it, somebody has to know whose invoice it is."
+      ],
+      "solution": "**C.** The answer is a good page with good headers. The only bad thing is **who** is reading it, and for that you have to know the rules of the shop.\n\nIt is the first of the OWASP list, and it needs a person, or a test that somebody writes on purpose: *Leo asks for the invoice of Nina, and the answer has to be no*."
+    },
+    {
+      "id": "note",
+      "points": 10,
+      "side": "learn",
+      "ask": "Write the rule of the team for this guard, in six lines at most: where it may knock and where never, when it runs, who may silence an alert, and what a person still has to look at.",
+      "model": "For example:\n\n*The guard knocks only on the test copy, with invented data. Never on the real shop, and never on the website of another company, such as the bank, without its written permission.*\n\n*The quick look runs with each change. The active one, every night. If there is something of Medium or more, the change does not go out.*\n\n*To silence an alert: one rule in one page, with the reason written beside it, and a second person who says yes. We read that list again every three months.*\n\n*Each month we compare `pages.txt` with what it has visited. And who may read whose data, a person checks it: the guard cannot.*\n\nYours may be different. If it does not say **who** may silence something, everybody will."
+    }
+  ]
+}

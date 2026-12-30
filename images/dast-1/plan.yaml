@@ -1,0 +1,27 @@
+env:
+  contexts:
+    - name: shop
+      urls:
+        - http://localhost/
+  parameters:
+    failOnError: true
+    progressToStdout: true
+
+jobs:
+  - type: spider
+    parameters:
+      maxDuration: 1
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 1
+
+  - type: activeScan
+    parameters:
+      maxScanDurationInMins: 2
+
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /srv/guard
+      reportFile: report.json

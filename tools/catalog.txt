@@ -91,6 +91,7 @@ browser-1|Who May Read the Answer?|2|LAFD|own|nosql-1|browser|CORS, clickjacking
 proxy-2|Two Readers, One Request|2|LAFD|own|browser-1|httpheaders|Cabecera Host, cachés engañadas y peticiones que dos servidores leen distinto. Se ataca en PortSwigger
 js-1|JavaScript That Hides|2|LAFD|data|proxy-2|js|Leer JavaScript ofuscado, XSS dentro de la propia página y contaminación de prototipos. Se ataca en PortSwigger
 mobile-1|The App in Your Pocket|2|LFD|data|review-1|mobile|Una app de Android por dentro: permisos, secretos en el paquete, dónde guarda las cosas, firma, certificados, MASVS y un informe de MobSF
+dast-1|The Guard That Knocks|2|LFD|own|browser-1 pipeline-1 scan-2|devsecops vulnscan|Un escáner web con ZAP: un plan, falsas alarmas, lo que no visitó y una puerta que decide sola
 gate-5|Gate 5: The Audit|4|G|own|llm-1 threat-1 supply-1|codereview chain|Auditar una aplicación Java entera y entregar los parches
 #6|Enterprise|Windows, Active Directory y nube
 cloud-1|Someone Else's Computer|2.5|LFD|own|crypto-1 harden-1|cloud|Identidades, permisos y almacenamiento en la nube
