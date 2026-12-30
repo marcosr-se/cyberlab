@@ -29,6 +29,7 @@ net = "198.51.100"; hosts = R.sample(range(2, 250), 15); who = R.sample(people, 
 for i, (h, p) in enumerate(zip(hosts, who)): gate(t(at + (i - who.index(thief)) * 3), "login-ok" if p == thief else "login-failed", p, f"{net}.{h}")
 did, later = R.sample(["user-created", "group-added", "password-changed", "backup-deleted"], 2)
 docs = [x for x in docs if not (x[0] == "logs-dc" and x[1]["user"]["name"] == thief)]
+add("dc", t(night - 3), "login-ok", next(p for p in people if p != thief), inside())  # the controller talks until the end
 add("dc", t(at + 5), did, thief, "10.20.9.9"); add("dc", t(at + 65), later, thief, "10.20.9.9")
 for _ in range(9): add("dc", t(R.uniform(0, night - 5)), R.choice(["user-created", "group-added", "password-changed", "backup-deleted"]), R.choice(["ada", "hugo"] if thief not in ("ada", "hugo") else ["leo", "tom"]), inside())
 strange = ["restarted reason=update", "disk 91% full", "clock not in agreement with its neighbour", "certificate ends in 20 days"]
