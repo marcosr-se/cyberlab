@@ -111,6 +111,7 @@ sentinel-1|Who Pays for the Logs?|2.5|LFD|data|kql-2|siem logs cloud|Microsoft S
 sentinel-2|The Rule That Stayed Silent|2.5|LFD|data|sentinel-1 soar-1|siem ir soc|Reglas de análisis de Sentinel, retrasos, entidades, agrupación de incidentes, reglas de automatización y playbooks
 mde-1|The Laptop Two Hours Away|2.5|LFD|data|sentinel-2 win-2 endpoint-1|windows ir forensics|Defender for Endpoint: grupos de equipos, reglas ASR, línea de tiempo, paquete de investigación, live response e indicadores
 xdr-1|Four Alerts, One Thief|3|LFD|data|mde-1 case-1 ad-2|ir identity phishing|Un incidente que cruza Defender XDR: evidencias, aplicación con permiso, Graph, DCSync, KeyQL, respuesta completa y ajuste de alertas
+hunt-2|A Year in One Question|2.5|LFD|data|xdr-1 hunt-1|hunting threatintel siem|Caza en más de un año de registros: indicadores caducados, trabajos en el data lake, reglas de resumen, un notebook y un grafo
 arch-2|Who May Plug In?|2.5|LFD|data|arch-1|architecture|VLAN, 802.1X y RADIUS, IPsec, proxies y WAF, DDoS y DNS envenenado
 place-1|Where Should It Live?|1.5|L|none|arch-1 cloud-1|architecture|Elegir dónde vive cada cosa: coste, dueño, escala, energía, recuperación, abierto o propietario
 doors-1|Doors, Cards and Radio|2.5|LFD|data|arch-1 iam-1|physical|El edificio, las tarjetas y la radio: puertas, copias de llaves, Bluetooth, NFC, wifi y sensores

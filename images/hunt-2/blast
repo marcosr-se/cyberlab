@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+"""blast NODE          what somebody can reach from there, step by step, until the critical things
+blast NODE FILE     the same, without the step that is written in FILE:  A -> B"""
+import json, os, sys
+G = os.environ.get("GRAPH") or "/srv/graph.json"
+def cut(path):
+    lines = [l.strip() for l in open(path) if l.strip() and not l.startswith("#")]
+    if len(lines) != 1 or lines[0].count("->") != 1: sys.exit(f"{path} has one line, with one step: A -> B")
+    return tuple(x.strip().lower() for x in lines[0].split("->"))
+def paths(g, start, without=None):
+    out, stack = [], [[(None, start)]]
+    while stack:
+        p = stack.pop(); here = p[-1][1]
+        if here in g["critical"] and len(p) > 1: out.append(p); continue
+        for a, how, b in g["edges"]:
+            if a == here and b not in [n for _, n in p] and (a.lower(), b.lower()) != without: stack.append(p + [(how, b)])
+    return sorted(out, key=len)
+if __name__ == "__main__":
+    if len(sys.argv) not in (2, 3): sys.exit("blast NODE     or     blast NODE FILE")
+    g = json.load(open(G)); nodes = {n for a, _, b in g["edges"] for n in (a, b)}; start = next((n for n in nodes if n.lower() == sys.argv[1].lower()), None)
+    if not start: sys.exit(f"There is no {sys.argv[1]}. There are: {', '.join(sorted(nodes))}")
+    found = paths(g, start, cut(sys.argv[2]) if len(sys.argv) == 3 else None)
+    for p in found: print(start + "".join(f"\n   --{how}--> {n}{'   (CRITICAL)' if n in g['critical'] else ''}" for how, n in p[1:]) + "\n")
+    print(f"{len(found)} ways to something critical." if found else "From here, nothing critical can be reached.")

@@ -1606,6 +1606,23 @@
    ]
   },
   {
+   "id": "hunt-2",
+   "stage": 6,
+   "title": "A Year in One Question",
+   "hours": 2.5,
+   "mode": "LFD",
+   "kind": "data",
+   "needs": [
+    "xdr-1",
+    "hunt-1"
+   ],
+   "topics": [
+    "hunting",
+    "threatintel",
+    "siem"
+   ]
+  },
+  {
    "id": "arch-2",
    "stage": 6,
    "title": "Who May Plug In?",

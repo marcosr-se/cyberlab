@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""lake job FILE       runs a KQL job on the data lake, and leaves the answer in a new table of the quick place
+lake summary FILE   runs a summary rule over the last 30 days
+
+The files have the words of Microsoft Sentinel. This program is of this lab."""
+import json, os, re, sys, yaml
+from datetime import timedelta
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__))); import kql
+class Bad(Exception): pass
+LAKE = os.environ.get("LAKE_DATA") or "/srv/lake"
+def load(path):
+    try: d = yaml.safe_load(open(path))
+    except OSError: raise Bad(f"I cannot read the file {path}.")
+    except yaml.YAMLError as e: raise Bad(f"{path} is not good YAML. Look at the spaces, near the line {e.problem_mark.line + 1 if getattr(e, 'problem_mark', None) else '?'}.")
+    if not isinstance(d, dict): raise Bad("The file is empty.")
+    return d
+def ask(query, start, end):
+    """One question to the lake, between two moments."""
+    keep, real = (kql.DATA, kql.SCHEMA), kql.load; kql.DATA, kql.SCHEMA = LAKE, None
+    def window(name): t = real(name); return kql.Table(t.columns, [r for r in t.rows if "TimeGenerated" not in t.columns or start <= r["TimeGenerated"] < end])
+    kql.load = window
+    try: return kql.ask(query)
+    finally: kql.load = real; kql.DATA, kql.SCHEMA = keep
+def clock(): return kql.when(json.load(open(f"{LAKE}/schema.json"))["now"])
+def job(d):
+    for k in ("name", "query", "lookbackDays", "destinationTable"):
+        if k not in d: raise Bad(f"The job has no {k}.")
+    if re.search(r"[#-]", d["name"]): raise Bad("The name of a job cannot have # nor -")
+    if not str(d["destinationTable"]).endswith("_KQL_CL"): raise Bad("The table that a job makes ends in _KQL_CL.")
+    n = d["lookbackDays"]
+    if not isinstance(n, int) or not 1 <= n <= 4380: raise Bad("lookbackDays goes from 1 to 4380, twelve years.")
+    end = clock(); t = ask(d["query"], end - timedelta(days=n), end + timedelta(seconds=1))
+    if "TimeGenerated" not in t.columns: raise Bad("The answer needs the column TimeGenerated.")
+    return t
+SIZES = (20, 30, 60, 120, 180, 360, 720, 1440)
+def summary(d, days=30):
+    for k in ("name", "query", "binSize", "destinationTable"):
+        if k not in d: raise Bad(f"The rule has no {k}.")
+    if d["binSize"] not in SIZES: raise Bad(f"binSize goes in minutes, and it is one of {', '.join(map(str, SIZES))}.")
+    if not str(d["destinationTable"]).endswith("_CL"): raise Bad("The table of a summary rule ends in _CL.")
+    if re.search(r"\bago\s*\(|TimeGenerated\s*(>|<|between)", d["query"]): raise Bad("Do not write the time in the query. The rule puts it alone, one bin after another.")
+    end = clock(); step = timedelta(minutes=d["binSize"]); t = kql.cut(end - timedelta(days=days), step); out, columns = [], None
+    whole = ask("ProxyTraffic_CL", t, end); keep = kql.load, kql.SCHEMA, kql.DATA; kql.DATA, kql.SCHEMA = LAKE, None; piles = {}
+    for r in whole.rows: piles.setdefault(kql.cut(r["TimeGenerated"], step), []).append(r)
+    kql.load = lambda name: kql.Table(dict(whole.columns), [dict(r) for r in piles[now]]) if name == "ProxyTraffic_CL" else keep[0](name)
+    try:
+        for now in sorted(piles):
+            a = kql.ask(d["query"]); columns = a.columns if columns is None else columns; out += [{**r, "_BinStartTime": now} for r in a.rows]
+    finally: kql.load, kql.SCHEMA, kql.DATA = keep
+    return kql.Table({**(columns or {}), "_BinStartTime": "datetime"}, out), len(whole.rows)
+def save(name, t):
+    if not re.fullmatch(r"\w+", name): raise Bad("The name of a table has only letters, numbers and _")
+    with open(f"{kql.DATA}/{name}.jsonl", "w") as f: f.writelines(json.dumps(kql.plain(r)) + "\n" for r in t.rows)
+    s = json.load(open(f"{kql.DATA}/schema.json")); s["tables"][name] = t.columns
+    with open(f"{kql.DATA}/schema.json", "w") as f: json.dump(s, f)
+if __name__ == "__main__":
+    if len(sys.argv) != 3 or sys.argv[1] not in ("job", "summary"): sys.exit("lake job FILE     or     lake summary FILE")
+    try:
+        d = load(sys.argv[2])
+        if sys.argv[1] == "job": t = job(d); print(f"The job has read {d['lookbackDays']} days of the lake.")
+        else: t, n = summary(d); print(f"Of {n} lines, the rule makes {len(t.rows)}.")
+        save(d["destinationTable"], t); print(f"{len(t.rows)} rows are now in {d['destinationTable']}. Ask it with kql.")
+    except (Bad, kql.Oops) as e: sys.exit(f"lake: {e}")
+    except (KeyError, TypeError, AttributeError) as e: sys.exit(f"lake: something is missing in the file, or it is not in its place: {e}")

@@ -1,0 +1,187 @@
+{
+  "about": "Hunt in more than a year of logs: indicators that are old, a job in the data lake, a summary rule, a notebook that finds a rhythm, and a graph with one step that closes all the ways.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "hunt-2",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "student@target",
+      "container": "target",
+      "user": "student",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "lake job FILE",
+      "runs a KQL job on the data lake"
+    ],
+    [
+      "lake summary FILE",
+      "runs a summary rule over 30 days"
+    ],
+    [
+      "blast lt-leo",
+      "what can be reached from that computer"
+    ],
+    [
+      "blast lt-leo cut.txt",
+      "the same, without one step"
+    ],
+    [
+      "on $left.A == $right.B",
+      "KQL: a join when the columns have other names",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "table",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "DeviceRegistryEvents"
+      ],
+      "ask": "Your idea: *a program writes itself in the key `Run`, to start with Windows*. Which table do you ask?",
+      "hints": [
+        "`Run` is a key of a place where Windows keeps its settings.",
+        "That place is the *registry*.",
+        "`Device` + `Registry` + `Events`"
+      ],
+      "solution": "`DeviceRegistryEvents`.\n\nTo choose the table is a question of the exam that comes back again and again. Say it aloud: *what would have to happen, and who would write it down?*"
+    },
+    {
+      "id": "ti",
+      "points": 15,
+      "side": "detect",
+      "key": "ti",
+      "review": true,
+      "ask": "Which computer has spoken to an address with an indicator that is good **today**?",
+      "hints": [
+        "First the last line of each indicator: `summarize arg_max(TimeGenerated, *) by Id`.",
+        "Then `where IsActive == true and ValidUntil > now()`.",
+        "The question of the lesson, in a file. The program that connects is `rundll32.exe`."
+      ],
+      "solution": "The question of the lesson, in `q.kql`, and `kql -f q.kql`.\n\nThe other computer that appears without the two rules opened a website of photos, in an address that changed its owner. To knock on that person's door is the way to lose the trust of the house."
+    },
+    {
+      "id": "bookmark",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "bookmark",
+        "a bookmark",
+        "bookmarks"
+      ],
+      "ask": "In a hunt you find a line that matters. What do you make, to keep it with its question and your note? One word.",
+      "hints": [
+        "You put it between the pages of a book.",
+        "It is in bold, in the lesson.",
+        "*Book* + *mark*"
+      ],
+      "solution": "A **bookmark**. From there you add it to an incident, or make a new one.\n\nWithout it, on Friday you will know that you saw something, and not what you asked."
+    },
+    {
+      "id": "job",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-job.sh"
+      },
+      "ask": "Repair `~/job.yaml`, so that it brings from the lake **all** that is known of that address, and nothing else.",
+      "hints": [
+        "The address is the `RemoteIP` of the last question, between quotes.",
+        "`lookbackDays: 400`",
+        "`destinationTable` has to end in `_KQL_CL`."
+      ],
+      "solution": "```\nname: Old visits\nlookbackDays: 400\ndestinationTable: OldVisits_KQL_CL\nquery: |\n  ProxyTraffic_CL\n  | where RemoteIP == \"THE_ADDRESS\"\n```\n\nand then `lake job job.yaml`."
+    },
+    {
+      "id": "first",
+      "points": 10,
+      "side": "detect",
+      "key": "first",
+      "ask": "On which day did somebody speak to that address for the first time? Write it as 2026-01-31.",
+      "hints": [
+        "Ask your new table, `OldVisits_KQL_CL`.",
+        "`| summarize min(TimeGenerated)`",
+        "`| sort by TimeGenerated asc | take 1` also tells you who."
+      ],
+      "solution": "`kql 'OldVisits_KQL_CL | sort by TimeGenerated asc | take 1'`\n\nThis date changes everything. The copies of security of the last months may have the thief inside, and the letter to the clients speaks of months, and not of days."
+    },
+    {
+      "id": "summary",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-summary.sh"
+      },
+      "ask": "Repair `~/summary.yaml`: one line for each day, computer and website, with the bytes that were sent.",
+      "hints": [
+        "One day is 1440 minutes.",
+        "Take away the line with `ago`, and the `project`.",
+        "`| summarize Sent = sum(SentBytes) by DeviceName, Url`"
+      ],
+      "solution": "```\nname: Bytes out\nbinSize: 1440\ndestinationTable: BytesOut_CL\nquery: |\n  ProxyTraffic_CL\n  | summarize Sent = sum(SentBytes), Visits = count() by DeviceName, Url\n```\n\nThe rule adds the column `_BinStartTime` alone: it is the day of each line."
+    },
+    {
+      "id": "leak",
+      "points": 10,
+      "side": "detect",
+      "key": "leak",
+      "ask": "Which computer has sent the most bytes in the month?",
+      "hints": [
+        "Ask `BytesOut_CL`, after `lake summary summary.yaml`.",
+        "The lines are for each day. Add them again.",
+        "`kql 'BytesOut_CL | summarize Total = sum(Sent) by DeviceName | top 3 by Total'`"
+      ],
+      "solution": "`kql 'BytesOut_CL | summarize Total = sum(Sent), Days = dcount(_BinStartTime) by DeviceName, Url | top 3 by Total'`\n\nThe biggest single line is a video that somebody sent on one day. The leak has thirty small lines. `Days` tells them apart."
+    },
+    {
+      "id": "beacon",
+      "points": 10,
+      "side": "detect",
+      "key": "beacon",
+      "ask": "Which website is visited with the rhythm of a clock?",
+      "hints": [
+        "Look at the column *tremble*.",
+        "The first line is almost zero.",
+        "A website that sounds boring, on purpose."
+      ],
+      "solution": "`python3 notebook.py`: the first line.\n\nA rhythm is not always a thief. The clock of the computer, an update and a printer have it too. Now you have to ask what that program is, and who put it there."
+    },
+    {
+      "id": "cut",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-cut.sh"
+      },
+      "ask": "Write in `~/cut.txt` the one step that you would take away, so that from Leo's laptop nothing critical can be reached.",
+      "hints": [
+        "Write down the steps that are in **all** the ways.",
+        "There are few: one into `hugo-adm`, and the ones after it. NOTES.txt says which ones Hugo needs.",
+        "It is the session of `hugo-adm` in a server: `SERVER -> hugo-adm`."
+      ],
+      "solution": "`SERVER -> hugo-adm`, with the server that you see in all the ways.\n\nIn the real house, it means that `hugo-adm` never opens a session in a normal server. For that, Hugo has another account, and a computer only to manage. If you only cut the group of Leo, the way of the other server stays."
+    },
+    {
+      "id": "note",
+      "points": 10,
+      "side": "learn",
+      "ask": "Close the hunt in five lines: the idea, where you looked, what you found, what you could not see, and what stays awake from now on.",
+      "model": "For example:\n\n*Idea: somebody was inside before we had Sentinel.*\n\n*I looked at 400 days of the proxy and at 7 days of the computers, with one address that our sector shared with us.*\n\n*It is true. The first visit was in the summer, from another laptop, and it went on for months.*\n\n*I could not see what they did inside in the summer: of the programs of the computers we only keep seven days. I ask for ninety.*\n\n*From today, a rule looks each hour for the active indicators, and the summary of bytes is looked at each Monday.*\n\nThe fourth line is the one that makes the next hunt better."
+    }
+  ]
+}
