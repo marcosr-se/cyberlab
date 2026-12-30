@@ -37,6 +37,16 @@ This is called **shared responsibility**, and all the clouds have a page about i
 
 [[whose]]
 
+How far the line moves has three names. They are the three **service models**:
+
+| | You rent | The cloud also looks after | Example |
+|---|---|---|---|
+| **IaaS** (*infrastructure as a service*) | a machine | the building, the disks, the network | a Linux where Leo installs what he wants |
+| **PaaS** (*platform*) | a place for your program | also the Linux and its updates | Leo sends only his code |
+| **SaaS** (*software*) | a program that is ready | also the program | the email of Lantern |
+
+In the three of them, your data, your accounts and who may enter are still yours.
+
 ## Is it really a cloud?
 
 A cousin of Tom also rents computers. You telephone him, he comes on Tuesday, and you pay for the year. That is not a cloud. A cloud has five marks:

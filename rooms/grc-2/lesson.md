@@ -278,6 +278,13 @@ What if two of them pull in different directions? The rule that is taught is the
 
 [[canons]]
 
+Two expressions of lawyers go with this, and they sound the same:
+
+- **due diligence** is to **find out** before you decide: Vera asks for the papers of a supplier, and reads them.
+- **due care** is to **do**, every day, what a sensible person would do: the updates are installed, the exits are checked.
+
+*Diligence* looks, and *care* acts. After an incident, a judge asks for both: *did you know? And what did you do?*
+
 ## One page that does something
 
 Choose one: the policy of the devices that people take home. **The Laptop in the Taxi** is about what happens without it.

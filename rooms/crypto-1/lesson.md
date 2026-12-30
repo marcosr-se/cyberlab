@@ -148,6 +148,8 @@ If it is good, you read `Verified OK`.
 
 Look at what a signature does **not** do: the text can be read by anybody. Signing and hiding are different things.
 
+And it does something that a paper cannot always do. Only one person has that private key, so that person cannot say tomorrow *it was not me*. That is called **non-repudiation**. It is worth as much as the care that you take of the key: if three people share it, nobody signed.
+
 ## Certificates: whose key is this?
 
 One problem is left. A website gives you its public key. How do you know that it is really the key of your bank, and not of somebody in the middle?

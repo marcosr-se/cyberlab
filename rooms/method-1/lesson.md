@@ -158,6 +158,18 @@ Both need a page with two signatures. And the ones on the other side have a name
 
 [[teams]]
 
+And not every test needs somebody who attacks. From the cheapest to the most expensive:
+
+| | What it looks at | When |
+|---|---|---|
+| **threat modeling** | a drawing, before there is any code: *what can go wrong here?* | when you design |
+| **static analysis** (**SAST**) | the code, without running it | at each change |
+| **vulnerability scan** | versions and settings, with a program | each week or each month |
+| **dynamic analysis** (**DAST**) | the program while it works, from outside | in a copy, before it goes out |
+| **penetration test** | what a person can really do with all that | once a year, or after a big change |
+
+The first ones find a lot, soon and cheap. The last one finds what a program does not understand: that a voucher can be used twice.
+
 ## A test through the door
 
 A server can also be reached on foot. A **physical** penetration test asks if a stranger could stand in front of it. Our page does not allow it, so it would need another one.
