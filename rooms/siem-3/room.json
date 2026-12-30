@@ -1,0 +1,179 @@
+{
+  "about": "The part of a SIEM that nobody sees, with a live OpenSearch: a machine that went quiet, records that nobody divided, a clock in another country, and a thief who was there all the time.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "siem-3",
+        "ips": {
+          "front": 10
+        },
+        "memory": "1200m"
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "student@target",
+      "container": "target",
+      "user": "student",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "lookup INDEX 'QUESTION'",
+      "the records that answer a question, in order of time"
+    ],
+    [
+      "siem GET PATH",
+      "asks OpenSearch something, with HTTP"
+    ],
+    [
+      "siem GET PATH FILE",
+      "the same, with a question written in a file"
+    ],
+    [
+      "siem PUT PATH FILE",
+      "creates something, such as a pipeline or an index"
+    ],
+    [
+      "siem POST '/_reindex?refresh=true' reindex.json",
+      "copies the records of an index to another one"
+    ],
+    [
+      "siem DELETE /INDEX",
+      "deletes a whole index"
+    ],
+    [
+      "%{NOTSPACE:user.name}",
+      "grok: everything until the next space, in the field user.name",
+      "code"
+    ],
+    [
+      "%{IP:source.ip}",
+      "grok: an address, in the field source.ip",
+      "code"
+    ],
+    [
+      "\"timezone\": \"Europe/Vienna\"",
+      "date: where the clock that wrote the time is",
+      "code"
+    ],
+    [
+      "on_failure",
+      "what to do with a record that a pipeline does not understand",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "silent",
+      "points": 10,
+      "side": "detect",
+      "key": "dead",
+      "review": true,
+      "ask": "Which machine has stopped sending its records?",
+      "hints": [
+        "Read the last time of each machine. The night ends at 06:00.",
+        "`print-1` has very few records, but look at its last one.",
+        "One of the five stopped hours before the others."
+      ],
+      "solution": "`siem GET '/logs-*/_search?filter_path=**.key,**.value_as_string' last.json`\n\nFour machines spoke until almost 06:00, and one stopped in the middle of the night. It had said a lot until then, so the total number does not warn you. Its **last** time does."
+    },
+    {
+      "id": "clock",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "60"
+      ],
+      "ask": "How many minutes ahead of UTC is the clock of the gate?",
+      "hints": [
+        "In one record, compare `received` with the time at the beginning of `message`.",
+        "The minutes are almost the same. The hour is not.",
+        "It is one hour. The question asks for minutes."
+      ],
+      "solution": "60 minutes. In winter, Vienna is one hour ahead of UTC. In summer it is two, and that is why you write the name of the place and not the number.\n\nThe best thing would be that the gate also wrote in UTC. If you can change it, change it there."
+    },
+    {
+      "id": "pipeline",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-pipeline.sh"
+      },
+      "ask": "Finish the pipeline: the action, the user and the address in their fields, the time of Vienna, and no line lost.",
+      "hints": [
+        "The rest of the pattern is ` user=%{…:user.name} from=%{…:source.ip}`, with the right shape in each one.",
+        "The user is a `NOTSPACE` and the address is an `IP`. In the second step, the `timezone` is `Europe/Vienna`.",
+        "The end of the file is `  ],` and then the block `on_failure` of the lesson, and then the last `}`. Send it again with `siem PUT /_ingest/pipeline/door door-pipeline.json`."
+      ],
+      "solution": "The pattern:\n\n```\n%{TIMESTAMP_ISO8601:when} gate %{NOTSPACE:event.action} user=%{NOTSPACE:user.name} from=%{IP:source.ip}\n```\n\nIn the second step, `\"timezone\": \"Europe/Vienna\"`. After the `]` of `processors`, a comma and the block `on_failure` of the lesson. Then you send it with `PUT`.\n\nThe check has tried it with a line of July, with an address of IPv6 and with a line that speaks of a full disk. A pipeline is tried with what is strange, because the normal lines always work."
+    },
+    {
+      "id": "index",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-index.sh"
+      },
+      "ask": "Make the index `logs-door` with the right types, and copy into it all the records of `door` through your pipeline.",
+      "hints": [
+        "In `door-index.json`, the address says `text`. Look at the table of the types.",
+        "First `siem PUT /logs-door door-index.json`, and then `siem POST '/_reindex?refresh=true' reindex.json`.",
+        "If you made it with another type, or you copied before the pipeline was right: `siem DELETE /logs-door`, and do the two steps again."
+      ],
+      "solution": "In `door-index.json`, `\"ip\": { \"type\": \"ip\" }`. Then the two orders of the lesson, in that order.\n\nIf you copy first and make the index later, OpenSearch makes one by itself and guesses the types. It is the most common way to end with an address that is a text."
+    },
+    {
+      "id": "odd",
+      "points": 10,
+      "side": "detect",
+      "key": "odd",
+      "ask": "How many records of the gate did the pipeline not understand?",
+      "hints": [
+        "They carry the tag `not-understood`.",
+        "`lookup logs-door 'tags:\"not-understood\"'`",
+        "The first line of the answer is the number."
+      ],
+      "solution": "`lookup logs-door 'tags:\"not-understood\"'`\n\nThey speak of an update, of a disk and of the clock. One of them could have told you the problem of this room on the first day. That is why they are kept."
+    },
+    {
+      "id": "thief",
+      "points": 15,
+      "side": "detect",
+      "key": "thief",
+      "review": true,
+      "ask": "With which account did somebody come in from the network of the warning?",
+      "hints": [
+        "You need two conditions: the network, and the action `login-ok`.",
+        "`lookup logs-door 'source.ip:\"198.51.100.0/24\" AND event.action:login-ok'`",
+        "If the answer is 0 records, look at the type of `source.ip`."
+      ],
+      "solution": "`lookup logs-door 'source.ip:\"198.51.100.0/24\" AND event.action:login-ok'`\n\nFifteen tries, fifteen addresses, fifteen accounts. Nobody failed twice, so no rule that counts failures would see it. You see it because the address is an address, and not a text."
+    },
+    {
+      "id": "did",
+      "points": 15,
+      "side": "detect",
+      "key": "did",
+      "ask": "What did that account do in the domain controller in the ten minutes after coming in through the gate? Write the action.",
+      "hints": [
+        "Write down the time when it came in. `lookup` gives it in UTC.",
+        "`lookup logs-dc 'user.name:NAME'`, with the name of the account.",
+        "There are two actions, one hour apart. Only one of them is near."
+      ],
+      "solution": "`lookup logs-dc 'user.name:NAME'`, with the name of the account, shows two actions. One is five minutes after the gate, and the other one is an hour later.\n\nThe two belong to the same account, so the two go in the report. But the first one says how fast they were, and with a clock that is wrong it looks as if it had happened **before** they came in."
+    },
+    {
+      "id": "note",
+      "points": 10,
+      "side": "learn",
+      "ask": "The next office opens in three months. Write the list of what somebody has to check before saying that a new machine *is in the SIEM*. Six lines at most.",
+      "model": "For example:\n\n1. *It arrives: I do something on the machine, and I find it in the SIEM one minute later.*\n2. *It is divided: the user, the address and the action are in the same fields as in the other machines.*\n3. *The time is right, compared with a clock that I trust, and it will also be right in summer.*\n4. *The types are right: I can ask for a whole network.*\n5. *What is not understood is kept and counted, and somebody receives a warning if it grows.*\n6. *If it goes quiet for an hour, an alarm rings. And one rule of ours has already caught a test on it.*\n\nThe first and the last one matter most. *It is connected* is not the same as *we would see it*."
+    }
+  ]
+}

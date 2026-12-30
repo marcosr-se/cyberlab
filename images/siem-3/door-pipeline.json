@@ -1,0 +1,9 @@
+{
+  "description": "The gate of Vienna",
+  "processors": [
+    { "grok": { "field": "message", "patterns": [
+      "%{TIMESTAMP_ISO8601:when} gate %{NOTSPACE:event.action}"
+    ] } },
+    { "date": { "field": "when", "formats": ["yyyy-MM-dd HH:mm:ss"], "timezone": "UTC" } }
+  ]
+}

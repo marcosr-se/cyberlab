@@ -1,0 +1,7 @@
+{
+  "size": 0,
+  "aggs": { "machines": {
+    "terms": { "field": "host" },
+    "aggs": { "last": { "max": { "field": "@timestamp" } } }
+  } }
+}

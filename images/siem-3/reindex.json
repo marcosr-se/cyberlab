@@ -1,0 +1,4 @@
+{
+  "source": { "index": "door" },
+  "dest":   { "index": "logs-door", "pipeline": "door" }
+}

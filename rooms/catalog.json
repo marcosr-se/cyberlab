@@ -876,6 +876,21 @@
    ]
   },
   {
+   "id": "siem-3",
+   "stage": 4,
+   "title": "The Records That Arrived Broken",
+   "hours": 2.5,
+   "mode": "LFD",
+   "kind": "own",
+   "needs": [
+    "soar-1"
+   ],
+   "topics": [
+    "siem",
+    "logs"
+   ]
+  },
+  {
    "id": "endpoint-1",
    "stage": 4,
    "title": "The Laptop in the Taxi",

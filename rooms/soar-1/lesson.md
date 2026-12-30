@@ -311,4 +311,4 @@ You have two programs, and one week that has already passed. Nobody switches on 
 
 You can measure how long an answer takes, decide what a machine may do alone, write a playbook that does not become a weapon, and say if it is worth its price. Each limit came from a real mistake: ours, for ever, on purpose, too many, and silence.
 
-Write your five lines in the notebook. Until now, all the machines were in their place, inside the company. The next one has been left on the back seat of a taxi: **The Laptop in the Taxi**.
+Write your five lines in the notebook. Your playbook begins with an alert. And if the alert never comes, because nobody could read the record? That is **The Records That Arrived Broken**. After it, a machine that was left on the back seat of a taxi: **The Laptop in the Taxi**.

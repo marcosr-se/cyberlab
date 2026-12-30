@@ -61,6 +61,7 @@ threats-1|Who Is Out There|2.5|LD|data|ir-1|threatintel malware|Quién ataca y p
 signs-1|What Was That?|2|LD|data|threats-1 phish-1|logs|Las señales de cada ataque: leer un trozo de registro, decir qué ha pasado y qué lo cierra
 siem-2|Same Question, Other Words|2.5|LD|data|threats-1|siem logs|Las mismas búsquedas en Splunk (SPL) y en Microsoft (KQL), y dos juegos gratuitos
 soar-1|Let the Machine Answer|2.5|LFD|data|siem-2|automation|Automatizar la respuesta a una alerta con límites, y medir cuánto se tarda
+siem-3|The Records That Arrived Broken|2.5|LFD|own|soar-1|siem logs|Lo que hay debajo de un SIEM, con OpenSearch: máquinas calladas, registros sin dividir, relojes, tipos y normalización
 endpoint-1|The Laptop in the Taxi|2.5|LFD|own|soar-1|endpoint|Portátiles y móviles: cifrado del disco, antivirus y EDR, fuga de datos y trampas
 case-1|A Queue of Forty Alerts|3|LD|data|endpoint-1|soc cases|Una cola de alertas de verdad: qué se mira primero, enriquecer sin avisar al atacante, notas del caso, sesgos y relevo de turno
 plan-1|The Plan for the Bad Day|2|LFD|data|case-1|ir increport|El plan de incidentes antes del incidente: cuándo se declara, quién responde, quién habla con quién, ensayos y vuelta a la normalidad

@@ -1,0 +1,7 @@
+#!/bin/bash
+# lookup INDEX 'QUESTION': how many records there are, and the first 40, from the oldest to the newest. The times are always in UTC.
+body=$(jq -n --arg q "${2:-*}" '{size: 40, track_total_hits: true, query: {query_string: {query: $q}}, docvalue_fields: [{field: "@timestamp", format: "strict_date_time_no_millis"}], sort: [{"@timestamp": {order: "asc", unmapped_type: "date"}}]}')
+curl -s -m 30 -H 'Content-Type: application/json' -d "$body" "http://localhost:9200/$1/_search" | jq -r '
+  if .error then (if .error.type == "index_not_found_exception" then "There is no index with that name yet." else "OpenSearch says: " + (.error.root_cause[0].reason // .error.reason) end)
+  else "\(.hits.total.value) records", (.hits.hits[] | (.fields."@timestamp"[0]? // "no time") as $t | ._source | if .event then
+    [$t, (.host // "-"), (.event.action // "-"), (.user.name // "-"), (.source.ip // "-")] | join("  ") else "\($t)  \(.host)  \(.message)" end) end'

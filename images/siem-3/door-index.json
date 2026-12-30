@@ -1,0 +1,13 @@
+{
+  "settings": { "number_of_replicas": 0 },
+  "mappings": { "properties": {
+    "@timestamp": { "type": "date" },
+    "received":   { "type": "date" },
+    "host":       { "type": "keyword" },
+    "message":    { "type": "text" },
+    "tags":       { "type": "keyword" },
+    "event":  { "properties": { "action": { "type": "keyword" } } },
+    "user":   { "properties": { "name":   { "type": "keyword" } } },
+    "source": { "properties": { "ip":     { "type": "text" } } }
+  } }
+}

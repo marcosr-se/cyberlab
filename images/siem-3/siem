@@ -1,0 +1,5 @@
+#!/bin/bash
+# siem METHOD PATH [FILE]: a question to OpenSearch, with curl, and the answer in order.
+# Here nobody asks for a password, because only this machine can reach it. A real one always does.
+answer=$(curl -s -m 60 -X "$1" -H 'Content-Type: application/json' ${3:+--data-binary "@$3"} "http://localhost:9200$2")
+jq . <<< "$answer" 2>/dev/null || echo "$answer"
