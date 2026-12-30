@@ -1,0 +1,205 @@
+{
+  "about": "The language of Microsoft Defender and Sentinel, with the real names of their tables. Follow one false invoice from the mail to the computer, and leave a rule that stays awake.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "kql-2",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "student@target",
+      "container": "target",
+      "user": "student",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "kql 'QUESTION'",
+      "asks the tables, in KQL"
+    ],
+    [
+      "kql -f FILE",
+      "the same, with a question written in a file"
+    ],
+    [
+      "Table | getschema",
+      "KQL: the columns of a table, and their types",
+      "code"
+    ],
+    [
+      "where Timestamp > ago(1h)",
+      "KQL: only the last hour",
+      "code"
+    ],
+    [
+      "extend New = …",
+      "KQL: adds a column that you calculate",
+      "code"
+    ],
+    [
+      "summarize arg_max(Timestamp, *) by X",
+      "KQL: the last line of each X",
+      "code"
+    ],
+    [
+      "mv-expand P = List",
+      "KQL: one line for each thing of a list",
+      "code"
+    ],
+    [
+      "let name = …;",
+      "KQL: gives a name to a piece of the question",
+      "code"
+    ],
+    [
+      "join kind=inner (…) on Column",
+      "KQL: two tables, side by side",
+      "code"
+    ],
+    [
+      "in~ (…)",
+      "KQL: is it in the list? Without looking at the capitals",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "table",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "UrlClickEvents"
+      ],
+      "ask": "Nina asks: *did anybody press the link of that email?* In which table do you look?",
+      "hints": [
+        "`EmailEvents` says who received it. It does not say who pressed.",
+        "It is one of the seven tables of the list, and its name says it.",
+        "A click, on an address."
+      ],
+      "solution": "`UrlClickEvents`. It has the person, the address, and if the click was allowed or stopped.\n\nIt only knows the clicks that go through *Safe Links*. If somebody copies the address by hand into the browser, look in `DeviceNetworkEvents`."
+    },
+    {
+      "id": "recent",
+      "points": 10,
+      "side": "detect",
+      "key": "recent",
+      "ask": "How many logins have failed in the last six hours?",
+      "hints": [
+        "The table is `SigninLogs`, so the time is `TimeGenerated`.",
+        "`ResultType != \"0\"`, with the quotes.",
+        "`kql 'SigninLogs | where TimeGenerated > ago(6h) and ResultType != \"0\" | count'`"
+      ],
+      "solution": "`kql 'SigninLogs | where TimeGenerated > ago(6h) and ResultType != \"0\" | count'`\n\nThe time goes first. In a real company there are millions of lines, and to begin with the time is what makes a question fast."
+    },
+    {
+      "id": "exposed",
+      "points": 10,
+      "side": "detect",
+      "key": "exposed",
+      "review": true,
+      "ask": "How many computers have `ExposureLevel` in `High` **now**?",
+      "hints": [
+        "First the last line of each computer, and only then the `where`.",
+        "`DeviceInfo | summarize arg_max(Timestamp, ExposureLevel) by DeviceName` gives you twenty lines, one for each.",
+        "Add `| where ExposureLevel == \"High\" | count`."
+      ],
+      "solution": "`kql 'DeviceInfo | summarize arg_max(Timestamp, ExposureLevel) by DeviceName | where ExposureLevel == \"High\" | count'`\n\nWith the `where` first you count computers that have been fine since yesterday."
+    },
+    {
+      "id": "outside",
+      "points": 15,
+      "side": "detect",
+      "key": "outside",
+      "ask": "Whose mailbox sends a copy of its mail out of the company? Write the name.",
+      "hints": [
+        "After the `mv-expand`, keep only the lines where `P.Name == \"ForwardTo\"`.",
+        "Then look at `P.Value`. The addresses of the house end in `@lantern.example`.",
+        "`| where P.Name == \"ForwardTo\" and P.Value !endswith \"@lantern.example\"`"
+      ],
+      "solution": "`kql 'CloudAppEvents | where ActionType == \"New-InboxRule\" | mv-expand P = RawEventData.Parameters | where P.Name == \"ForwardTo\" and P.Value !endswith \"@lantern.example\" | project AccountDisplayName, P.Value'`\n\nThe rule is called `.`, so that nobody sees it in the list, and it only takes the emails that speak of invoices and payments. It is another case, and not the one of the false invoice: tell Nina today."
+    },
+    {
+      "id": "clicks",
+      "points": 15,
+      "side": "detect",
+      "key": "clicks",
+      "review": true,
+      "ask": "How many clicks on the links of the false invoice were **allowed**? Count each click.",
+      "hints": [
+        "Join the clicks with the emails of that subject, by `NetworkMessageId`.",
+        "Somebody pressed more than once. With the `join` without `kind`, you lose those.",
+        "The question of the lesson with `kind=inner`, and at the end `| count`."
+      ],
+      "solution": "In `q.kql`:\n\n```\nlet bad = EmailEvents | where Subject == \"Invoice 4471 is overdue\";\nUrlClickEvents\n| where ActionType == \"ClickAllowed\"\n| join kind=inner bad on NetworkMessageId\n| count\n```\n\nWithout `kind=inner` the number is smaller, and nothing warns you. If the question were *how many people*, it would end with `summarize dcount(AccountUpn)`."
+    },
+    {
+      "id": "silent",
+      "points": 10,
+      "side": "detect",
+      "key": "silent",
+      "ask": "Which computer sends its state, and has not started one program in the last day?",
+      "hints": [
+        "The left: `DeviceInfo | distinct DeviceName`.",
+        "The right: `(DeviceProcessEvents | where Timestamp > ago(1d))`.",
+        "`| join kind=leftanti (…) on DeviceName`"
+      ],
+      "solution": "`kql 'DeviceInfo | distinct DeviceName | join kind=leftanti (DeviceProcessEvents | where Timestamp > ago(1d)) on DeviceName'`\n\nIt is alive, because it sends its state, and it tells you nothing of what happens inside. For a rule, that computer is always innocent."
+    },
+    {
+      "id": "laptop",
+      "points": 15,
+      "side": "detect",
+      "key": "laptop",
+      "ask": "In which computer did the false invoice start a shell?",
+      "hints": [
+        "Use the long question of the lesson, in a file.",
+        "Of the lines that come out, look for a father that is an Office program.",
+        "The child is `powershell.exe`, and it goes with a hidden window."
+      ],
+      "solution": "The long question of the lesson gives you a few lines. In one, Word starts `powershell.exe` with a hidden window and a file of the folder of downloads.\n\nThe other people also pressed, and in their computers nothing strange came after it. They are not safe yet: a password can be written on a page without starting any program."
+    },
+    {
+      "id": "address",
+      "points": 10,
+      "side": "detect",
+      "key": "address",
+      "ask": "To which address (IP) did that shell connect?",
+      "hints": [
+        "The table is `DeviceNetworkEvents`.",
+        "Two conditions: `DeviceName`, and `InitiatingProcessFileName == \"powershell.exe\"`.",
+        "It is the column `RemoteIP`."
+      ],
+      "solution": "`kql 'DeviceNetworkEvents | where DeviceName == \"lt-NAME\" and InitiatingProcessFileName == \"powershell.exe\"'`, with the name of the computer.\n\nThe next question is always the same: *who else has spoken to that address?* You ask it without the name of the computer."
+    },
+    {
+      "id": "rule",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-rule.sh"
+      },
+      "ask": "Finish `~/detection.kql`: any Office program that starts any shell of Nina's list, and with what Defender asks for.",
+      "hints": [
+        "Two lists, one for the fathers and one for the children, and `in~` in both.",
+        "The `project` needs `Timestamp`, `DeviceId` and `ReportId`. Leave also what a person will want to read.",
+        "No `ago` in the rule. Try it with `kql -f ~/detection.kql`: today it has to find one line."
+      ],
+      "solution": "```\nlet office = dynamic([\"winword.exe\", \"excel.exe\", \"powerpnt.exe\", \"outlook.exe\"]);\nlet shells = dynamic([\"powershell.exe\", \"cmd.exe\", \"wscript.exe\"]);\nDeviceProcessEvents\n| where InitiatingProcessFileName in~ (office) and FileName in~ (shells)\n| project Timestamp, DeviceId, ReportId, DeviceName, AccountUpn, InitiatingProcessFileName, FileName, ProcessCommandLine\n```\n\nThe check has tried it on two more days: one with other programs of the list, and one where nothing happens. The colleagues of IT use PowerShell every day, and their father is `explorer.exe`: that is why the rule looks at the two."
+    },
+    {
+      "id": "note",
+      "points": 10,
+      "side": "learn",
+      "ask": "Before you switch your rule on, Nina wants four lines: how often it runs, what it does alone when it rings, when it could be wrong, and who looks at it.",
+      "model": "For example:\n\n*It runs every hour. If almost nothing is lost by it, better at the moment (NRT), because in one hour a thief goes far.*\n\n*The first two weeks it only makes an alert. If in that time it has not been wrong, it also isolates the computer.*\n\n*It can be wrong with an old macro of Accounting that starts `cmd.exe`. I have asked in the last 30 days, and there was none.*\n\n*The person on call looks at it. If it rings, the first step is written: who sent the email, and who else received it.*\n\nThe third line is the one that people forget. Ask the past before you switch on a rule: the same question, with thirty days."
+    }
+  ]
+}

@@ -1520,6 +1520,23 @@
    ]
   },
   {
+   "id": "kql-2",
+   "stage": 6,
+   "title": "Seven Tables, One Story",
+   "hours": 2.5,
+   "mode": "LFD",
+   "kind": "data",
+   "needs": [
+    "m365-1",
+    "winlog-2"
+   ],
+   "topics": [
+    "siem",
+    "logs",
+    "identity"
+   ]
+  },
+  {
    "id": "arch-2",
    "stage": 6,
    "title": "Who May Plug In?",

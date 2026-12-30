@@ -106,6 +106,7 @@ win-2|Locking Down Windows|2.5|LFD|data|ad-1 harden-1|windows hardening|Permisos
 ad-2|Tickets and Old Hashes|2.5|LFD|data|win-2 winlog-2|ad identity|NTLM y Kerberos desde quien defiende: cuentas de servicio, niveles de administrador, los eventos que importan y cómo cerrar cada cosa
 ad-3|A Domain That Answers|2.5|LFD|own|ad-2|ad identity|Un dominio de verdad con Samba: tiques, preguntas por LDAP, administradores escondidos, reglas de contraseñas y quién entró anoche
 m365-1|The Office in the Cloud|3|LFD|data|iam-1 siem-2|cloud identity|Microsoft 365 y Entra: inicios de sesión raros, permisos a aplicaciones, reglas del correo, acceso condicional y cortar una cuenta
+kql-2|Seven Tables, One Story|2.5|LFD|data|m365-1 winlog-2|siem logs identity|KQL con las tablas de Defender y Sentinel: join, let, ago, arg_max, JSON por dentro y una regla de detección
 arch-2|Who May Plug In?|2.5|LFD|data|arch-1|architecture|VLAN, 802.1X y RADIUS, IPsec, proxies y WAF, DDoS y DNS envenenado
 place-1|Where Should It Live?|1.5|L|none|arch-1 cloud-1|architecture|Elegir dónde vive cada cosa: coste, dueño, escala, energía, recuperación, abierto o propietario
 doors-1|Doors, Cards and Radio|2.5|LFD|data|arch-1 iam-1|physical|El edificio, las tarjetas y la radio: puertas, copias de llaves, Bluetooth, NFC, wifi y sensores

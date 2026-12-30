@@ -234,11 +234,11 @@
     ["Automation", "soar-1", "The products, in Microsoft Learn"],
     ["Setting up the SIEM", "siem-1 siem-2 siem-3", "The products, in Microsoft Learn"],
     ["Bringing the logs in", "siem-1 winlog-1", "The products, in Microsoft Learn"],
-    ["Detections", "sigma-1 siem-2"],
+    ["Detections", "sigma-1 siem-2 kql-2"],
     ["Alerts and incidents", "soc-1 ir-1 gate-4 case-1 cap-2"],
     ["Investigating a computer", "foren-1 endpoint-1 winlog-2 foren-2", "The products, in Microsoft Learn"],
     ["Investigating mail and documents", "phish-1 iam-1 m365-1", "The products, in Microsoft Learn"],
-    ["Hunting with KQL", "hunt-1 siem-2"] ] } ] },
+    ["Hunting with KQL", "hunt-1 siem-2 kql-2"] ] } ] },
 { "title": "Cloud", "certs": [
   { "id": "awssec", "name": "AWS Security", "by": "Amazon", "code": "SCS-C03", "url": "https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html", "format": "50 questions that count, and some that do not", "besides": "It expects years of work with AWS. Cyberlab gives the base in permissions, which is the largest part. The rest needs an account of your own.", "points": [
     ["1.1 Monitoring and alerts", "cloud-1 siem-1"],
