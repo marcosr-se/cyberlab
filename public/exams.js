@@ -42,7 +42,7 @@ function testPage(n = 0) {
           h("p", {}, w.chosen ? ["You said ", h("s", {}, w.chosen), ". "] : "You left it empty. ", "It was ", h("strong", {}, w.right), "."), h("p", { class: "soft" }, w.why, " ", h("a", { href: `#/room/${w.room}` }, find(w.room).title)))))));
   } else add(h("p", {}, `${test.domains.reduce((a, d) => a + d[2], 0)} questions in ${test.minutes} minutes${test.code ? `, like the ${test.code}` : ""}, and with the weight that each domain has there. They come from ${test.questions}, so the next one will be different.`),
     h("ul", {}, h("li", {}, "The clock does not stop, even if you close the page."), h("li", {}, "A mistake does not take points away: leave nothing empty."), h("li", {}, "The practical part is apart: the exercises of ", h("a", { href: `#/certs/${test.id}` }, "its page"), " and the machines of the rooms.")),
-    test.id === "secplus" && h("p", {}, "First, the room ", h("a", { href: "#/room/exam-1" }, find("exam-1").title), "."), warning(c),
+    ["secplus", "cc"].includes(test.id) && h("p", {}, "First, the room ", h("a", { href: "#/room/exam-1" }, find("exam-1").title), "."), test.note && h("p", {}, test.note), warning(c),
     h("p", { class: "go" }, start));
   if (test.past.length > 1) add(h("p", { class: "soft" }, "Your tests: ", test.past.map((r) => `${percent(r)} %`).join(" · ")));
   return intro;

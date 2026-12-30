@@ -44,13 +44,14 @@ That is about 312 hours of work.
 
 The page **Certifications** takes 16 exams, from Security+ and CC to CPTS and OSCP+, and shows for each point of the official programme the room where you learn it. Each one has a **short route**: only the rooms that it needs, in order. For Security+ they are 69 rooms, about 155 hours. What you would miss from the other rooms comes on a small card, and a click on the name of any room opens a reminder of two lines.
 
-Security+ also has:
+To prepare the exam itself, Security+ has the most:
 
 - **26 exercises** like the practical part of an exam: match, put in order, fill a table, find the lines of a record, place things on a drawing. Each piece that is right gives its part of the points, and all of them work with the keyboard alone.
 - **A timed test**: 90 questions in 90 minutes, from a bank of 154, with the reason of each answer and the rooms to go back to. What you miss comes back after 1, 3 and 10 days.
+- **CC has a timed test too**: 100 questions in 120 minutes, from a bank of 400. The real one has between 100 and 125, and chooses each question by your last answer. This one does not.
 - **Are you ready?** A list that says what is missing before you pay for the exam. Its margins are careful, and not a promise.
 
-**Read this before the timed test.** An AI wrote its questions. They do not come from the real exam, and CompTIA has not reviewed or approved them. [Its rules](https://www.comptia.org/en-us/resources/test-policies/unauthorized-training-materials/) do not authorize practice questions made with AI, and it can punish people who study with real ones. If you prefer to be safe, use only the [official sample questions](https://www.comptia.org/en-gb/certifications/security/v8/practice-questions/).
+**Read this before the timed test.** An AI wrote its questions. They do not come from the real exam, and neither CompTIA nor ISC2 has reviewed or approved them. [The rules of CompTIA](https://www.comptia.org/en-us/resources/test-policies/unauthorized-training-materials/) do not authorize practice questions made with AI, and CompTIA can punish people who study with real ones. If you prefer to be safe, use only the [official sample questions](https://www.comptia.org/en-gb/certifications/security/v8/practice-questions/).
 
 Cyberlab is an independent project: CompTIA, ISC2 and the others have not made it, reviewed it or approved it. The names of the exams are theirs.
 

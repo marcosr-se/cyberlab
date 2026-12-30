@@ -178,7 +178,7 @@ export function timedTest(id, body, now = Date.now()) {
     i.chosen = body.chosen; i.later = body.later === true; save();
   }
   const mine = exercises().filter((x) => x.certs[id]);
-  return { id, title: b.title, code: b.code, by: b.by, minutes: b.minutes, domains: b.domains, questions: b.questions.length, past: t.past, last: t.last, now, running: t.running && exam.view(b, t.running),
+  return { id, title: b.title, code: b.code, note: b.note, by: b.by, minutes: b.minutes, domains: b.domains, questions: b.questions.length, past: t.past, last: t.last, now, running: t.running && exam.view(b, t.running),
     outside: !!t.outside, ready: { pass: exam.ready(b, t, mine), top: exam.ready(b, t, mine, exam.GOALS.top) } };
 }
 

@@ -373,9 +373,34 @@ Three multiplications, and they always come up: **SLE = value × EF**, how much 
 
 [[outside]]
 
+## 6 · The other words, for the CC
+
+The **CC** of ISC2 asks for almost the same things. It has its own timed test, and these words are not in the other tables. They are good for *Security+* too:
+
+| You know it as | The exam calls it |
+|---|---|
+| ask people only for the data that you need | **data minimization** |
+| the record says which person did it, and not only which account | **accountability** |
+| the login asks for more when something is strange: a new country, a new device | **adaptive authentication** |
+| a permission that exists for two hours, and then goes away alone | **just-in-time access** |
+| two people for one action, such as the two keys of a safe | **dual control** |
+| people change their post from time to time · they must take holidays, and somebody else sees their work | **job rotation** · **mandatory vacation** |
+| so many roles that each person has one | **role explosion** |
+| in *Zero Trust*, who says yes or no · who opens or closes the door | **policy decision point** · **policy enforcement point** |
+| only the traffic of the company goes by the VPN | **split tunnel** |
+| the router of your house: many devices go out with one public address | **NAT** |
+| a firewall that remembers who began each conversation · one that looks at each packet alone | **stateful** · **stateless**, or *packet filter* |
+| who acts, a person or a program · what is touched, a file or a table | **subject** · **object** |
+| the steps of an incident: be ready · see it · stop it from growing · take away its cause · come back · learn | **preparation** · **detection** · **containment** · **eradication** · **recovery** · **lessons learned** |
+| each server speaks only with those that it needs, also inside one network | **micro-segmentation** |
+| the key of an encrypted disk is destroyed, so nobody can read it | **cryptographic erasure** |
+| a strong magnet for old disks and tapes, but not for SSD | **degaussing** |
+| the numbers, each one next to its goal | **scorecard** |
+| a model was good, the world changed, and now it is wrong more often | **model drift** |
+
 ## What you can do now
 
-You can read a question of Security+ and hear behind it something that you have already done with your hands. That is the hard half. The words are the easy one.
+You can read a question of Security+, or of CC, and hear behind it something that you have already done with your hands. That is the hard half. The words are the easy one.
 
 Now, the clock. In **Certifications**, inside *Security+*, there is a **timed test**: 90 questions, 90 minutes, and at the end, which rooms to go back to. Do not do it tonight. Let three days go by, read the tables once more, and then sit down without a telephone.
 

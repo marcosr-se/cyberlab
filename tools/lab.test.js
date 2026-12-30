@@ -257,11 +257,11 @@ test("ready or not: two new tests with margin, the exercises, the time and a tes
 });
 
 test("what you missed comes back after 1, 3 and 10 days", () => {
-  const DAY = 86_400_000, t0 = 2e12, bank = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "../exams/secplus.json"), "utf8")), key = new Map(bank.questions.map((q) => [q[2], q[3]]));
+  const DAY = 86_400_000, t0 = 2e12, dir = path.join(import.meta.dirname, "../exams"), key = new Map(fs.readdirSync(dir).flatMap((f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")).questions.map((q) => [q[2], q[3]])));
   timedTest("secplus", { do: "start" }, t0); timedTest("secplus", { do: "finish" }, t0 + 1);
   let m = missedCards(undefined, t0 + 2 * DAY), c = m.card;
   assert.ok(m.left >= 90 && c.options.length === 4 && !("why" in c));
-  const say = (answer, t) => missedCards({ test: c.test, id: c.id, answer }, t), due = (t) => { let k = 0; for (let x = missedCards(undefined, t); x.card && k < 400; k++) { if (x.card.id === c.id) return true; missedCards({ test: x.card.test, id: x.card.id, answer: key.get(x.card.ask) }, t); x = missedCards(undefined, t); } return false; };
+  const say = (answer, t) => missedCards({ test: c.test, id: c.id, answer }, t), due = (t) => { let k = 0; for (let x = missedCards(undefined, t); x.card && k < 2000; k++) { if (x.card.id === c.id) return true; missedCards({ test: x.card.test, id: x.card.id, answer: key.get(x.card.ask) }, t); x = missedCards(undefined, t); } return false; };
   assert.deepEqual([say("nonsense", t0 + 2 * DAY).ok, say(key.get(c.ask), t0 + 3 * DAY).ok], [false, true]);
   assert.equal(due(t0 + 5 * DAY), false, "not before three days"); assert.equal(due(t0 + 6 * DAY + 1), true);
   say(key.get(c.ask), t0 + 7 * DAY); say(key.get(c.ask), t0 + 18 * DAY);
