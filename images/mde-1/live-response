@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""live-response DEVICE [command]: a remote session, with the commands of the live response of Defender for Endpoint. The computer is invented."""
+import json, os, sys
+DIR = os.environ.get("LIVE_DATA") or "/var/lib/live"
+HELP = """processes                      the programs that are running
+connections                    who they are talking to
+persistence                    what starts alone when Windows starts
+scheduledtasks                 the tasks with an hour
+fileinfo PATH                  size and SHA-256 of a file
+getfile PATH                   brings a copy to ~/evidence
+remediate process PID          stops a program
+remediate file PATH            puts a file in quarantine
+remediate registry PATH        deletes an entry of the registry
+remediate scheduledtask NAME   deletes a task
+undo PATH                      brings a file back from the quarantine
+exit                           ends the session"""
+def table(rows):
+    if not rows: return "Nothing."
+    k = list(rows[0]); w = [max(len(str(r[c])) for r in rows + [{c: c for c in k}]) for c in k]
+    return "\n".join("  ".join(str(r[c]).ljust(n) for c, n in zip(k, w)).rstrip() for r in [{c: c for c in k}] + rows)
+def do(d, line):
+    p = line.strip().split(None, 1); what, rest = p[0].lower(), (p[1].strip().strip('"') if len(p) > 1 else "")
+    find = lambda path, where: next((f for f in d[where] if f.lower() == path.lower()), None)
+    if what == "help": return HELP
+    if what in ("processes", "connections", "scheduledtasks"): return table(d[what])
+    if what == "persistence": return table([{"Type": "registry", "Where": x["Path"], "Starts": x["Value"]} for x in d["registry"]] + [{"Type": "scheduledtask", "Where": x["Name"], "Starts": x["Action"]} for x in d["scheduledtasks"]])
+    if what in ("fileinfo", "getfile"):
+        f = find(rest, "files")
+        if not f: return f"There is no file {rest}." + (" It is in quarantine: undo brings it back." if find(rest, "quarantine") else "")
+        if what == "fileinfo": return f"Path     {f}\nSize     {len(d['files'][f]['content'])}\nSHA256   {d['files'][f]['sha256']}\nSigned   {d['files'][f]['signer'] or 'no'}"
+        home = os.path.join(os.path.expanduser("~"), "evidence"); os.makedirs(home, exist_ok=True); name = f.rsplit("\\", 1)[1]
+        open(os.path.join(home, name), "w").write(d["files"][f]["content"]); return f"Saved in ~/evidence/{name}"
+    if what == "undo":
+        f = find(rest, "quarantine")
+        if not f: return f"{rest} is not in quarantine."
+        d["files"][f] = d["quarantine"].pop(f); return f"{f} is back."
+    if what == "remediate":
+        kind, _, x = rest.partition(" "); x = x.strip().strip('"')
+        if kind == "process":
+            n = len(d["processes"]); gone = [y for y in d["processes"] if str(y["PID"]) == x]
+            if not gone: return f"There is no process {x}."
+            if gone[0]["Path"].lower().startswith("c:\\windows"): return "This process is of Windows. Without it, the computer goes down."
+            d["processes"] = [y for y in d["processes"] if str(y["PID"]) != x]; d["connections"] = [y for y in d["connections"] if str(y["PID"]) != x]; return f"The process {x} has stopped."
+        if kind == "file":
+            f = find(x, "files")
+            if not f: return f"There is no file {x}."
+            if any(y["Path"].lower() == f.lower() for y in d["processes"]): return "The file is in use. Stop its process first."
+            d["quarantine"][f] = d["files"].pop(f); return f"{f} is in quarantine."
+        for k, w, c in (("registry", "registry", "Path"), ("scheduledtask", "scheduledtasks", "Name")):
+            if kind == k:
+                if not any(y[c].lower() == x.lower() for y in d[w]): return f"There is no {k} {x}."
+                d[w] = [y for y in d[w] if y[c].lower() != x.lower()]; return f"{x} is deleted."
+        return "remediate process, file, registry or scheduledtask. Write help."
+    return f"I do not know {what}. Write help."
+if __name__ == "__main__":
+    a = sys.argv[1:]; have = sorted(f[:-5] for f in os.listdir(DIR) if f.endswith(".json"))
+    if not a or a[0] not in have: sys.exit(f"live-response DEVICE     There is a session for: {', '.join(have)}")
+    path = f"{DIR}/{a[0]}.json"
+    def run(line):
+        d = json.load(open(path)); out = do(d, line)
+        with open(path, "w") as f: json.dump(d, f)
+        print(out)
+    if len(a) > 1: run(" ".join(a[1:]))
+    else:
+        print(f"You are in {a[0]}. Everything that you write here stays written down. Write help, or exit.")
+        while True:
+            try: line = input(f"{a[0]}> ")
+            except (EOFError, KeyboardInterrupt): print(); break
+            if line.strip() in ("exit", "quit"): break
+            if line.strip(): run(line)

@@ -1565,8 +1565,26 @@
    ],
    "topics": [
     "siem",
-    "incidents",
-    "code"
+    "ir",
+    "soc"
+   ]
+  },
+  {
+   "id": "mde-1",
+   "stage": 6,
+   "title": "The Laptop Two Hours Away",
+   "hours": 2.5,
+   "mode": "LFD",
+   "kind": "data",
+   "needs": [
+    "sentinel-2",
+    "win-2",
+    "endpoint-1"
+   ],
+   "topics": [
+    "windows",
+    "ir",
+    "forensics"
    ]
   },
   {

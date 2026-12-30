@@ -187,4 +187,4 @@ The [collection of rules of Microsoft](https://github.com/Azure/Azure-Sentinel/t
 
 You choose the kind of rule and its two clocks, you count with the logs that arrive late, you make one incident of each attack, you put the automation in an order that does not hurt anybody, and you know why a playbook does not start.
 
-Write your five lines in the notebook. Next comes **Who May Plug In?**.
+Write your five lines in the notebook. Next comes **The Laptop Two Hours Away**.

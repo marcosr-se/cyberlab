@@ -236,7 +236,7 @@
     ["Bringing the logs in", "siem-1 winlog-1 sentinel-1"],
     ["Detections", "sigma-1 siem-2 kql-2 sentinel-2"],
     ["Alerts and incidents", "soc-1 ir-1 gate-4 case-1 cap-2"],
-    ["Investigating a computer", "foren-1 endpoint-1 winlog-2 foren-2", "The products, in Microsoft Learn"],
+    ["Investigating a computer", "foren-1 endpoint-1 winlog-2 foren-2 mde-1"],
     ["Investigating mail and documents", "phish-1 iam-1 m365-1", "The products, in Microsoft Learn"],
     ["Hunting with KQL", "hunt-1 siem-2 kql-2"] ] } ] },
 { "title": "Cloud", "certs": [

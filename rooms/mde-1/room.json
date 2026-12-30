@@ -1,0 +1,194 @@
+{
+  "about": "Work with Microsoft Defender for Endpoint: device groups, rules that block without stopping Accounting, the timeline of a laptop, live response, and a door closed for all the others.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "mde-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "student@target",
+      "container": "target",
+      "user": "student",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "mde groups FILE",
+      "puts each computer in its device group"
+    ],
+    [
+      "mde asr FILE",
+      "passes the week through the ASR rules"
+    ],
+    [
+      "live-response lt-leo help",
+      "the commands of a remote session"
+    ],
+    [
+      "live-response lt-leo getfile PATH",
+      "brings a copy of a file"
+    ],
+    [
+      "live-response lt-leo remediate …",
+      "stops a program, or takes something away"
+    ],
+    [
+      "union TableA, TableB",
+      "KQL: puts one table on top of another",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "feature",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "EDR in block mode",
+        "Enable EDR in block mode"
+      ],
+      "ask": "Lantern pays for the antivirus of another company. Which switch lets Defender stop an attack all the same?",
+      "hints": [
+        "With another antivirus, the one of Defender only watches.",
+        "It is in the table, and it has the word *block*.",
+        "EDR in …"
+      ],
+      "solution": "**EDR in block mode**.\n\nWithout it, the EDR sees the attack, makes an alert, and waits for you."
+    },
+    {
+      "id": "groups",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-groups.sh"
+      },
+      "ask": "Write `~/groups.yaml` so that each computer has what `NOTES.txt` says, also the ones that arrive tomorrow.",
+      "hints": [
+        "The group *Everything* fits all of them, and it has the rank 1. Nobody else gets anything.",
+        "From the most special to the most general: Critical, Servers, Everything.",
+        "`semi-all` for the first two, and `full` for the last one."
+      ],
+      "solution": "```\n- name: Critical\n  rank: 1\n  automation: semi-all\n  match: { tag: \"critical\" }\n\n- name: Servers\n  rank: 2\n  automation: semi-all\n  match: { os: \"WindowsServer*\" }\n\n- name: Everything\n  rank: 3\n  automation: full\n  match: { name: \"*\" }\n```\n\n`srv-pay` is also a server, and it goes to *Critical* because that one has a better rank. A computer that fits in none goes to *Ungrouped devices*: look at that list on Fridays."
+    },
+    {
+      "id": "asr",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-asr.sh"
+      },
+      "ask": "Put the three rules of `~/asr.yaml` in `Block`, and let the program of Accounting work.",
+      "hints": [
+        "`mde asr asr.yaml` shows the paths. One is in `C:\\Program Files`, and it opens many times.",
+        "Write its complete path in `exclusions`, in the rule of the Office applications.",
+        "The exclusion of a whole folder, with a `*`, is too much."
+      ],
+      "solution": "In the three, `mode: Block`. And in the first one:\n\n```\nBlock all Office applications from creating child processes:\n  mode: Block\n  exclusions:\n    - C:\\Program Files\\Lantern\\NAME\\name.exe\n```\n\nwith the path that you see in `mde asr asr.yaml`. To leave the rule in `Audit` because of one program is what almost everybody does, and `bill.js` goes in through there."
+    },
+    {
+      "id": "dropped",
+      "points": 10,
+      "side": "detect",
+      "key": "dropped",
+      "ask": "Which program did `MeetingTool-setup.exe` leave in Leo's laptop? Write its name.",
+      "hints": [
+        "In the timeline, look for `FileCreated` by the installer.",
+        "`DeviceFileEvents`, with `InitiatingProcessFileName == \"MeetingTool-setup.exe\"`.",
+        "It ends in `.exe`, and its name sounds like a piece of Windows."
+      ],
+      "solution": "`kql 'DeviceFileEvents | where DeviceName == \"lt-leo\" and InitiatingProcessFileName == \"MeetingTool-setup.exe\"'`\n\nA minute later it writes itself in the key `Run` of the registry with the name *Helper*."
+    },
+    {
+      "id": "reach",
+      "points": 15,
+      "side": "detect",
+      "key": "reach",
+      "review": true,
+      "ask": "On how many **other** computers is the same file?",
+      "hints": [
+        "Take the `SHA256` of the last question.",
+        "Look for it in `DeviceFileEvents`, without `lt-leo`.",
+        "`| where SHA256 == \"…\" and DeviceName != \"lt-leo\" | summarize dcount(DeviceName)`"
+      ],
+      "solution": "In `q.kql`:\n\n```\nlet bad = DeviceFileEvents\n  | where DeviceName == \"lt-leo\" and InitiatingProcessFileName == \"MeetingTool-setup.exe\"\n  | distinct SHA256;\nDeviceFileEvents\n| where SHA256 in (bad) and DeviceName != \"lt-leo\"\n| project Timestamp, DeviceName, FileName\n```\n\nIf you look for the name, the answer is zero, and it is false."
+    },
+    {
+      "id": "task",
+      "points": 10,
+      "side": "detect",
+      "key": "task",
+      "ask": "Which scheduled task brings the program back? Write its name.",
+      "hints": [
+        "`cat \"package/Scheduled tasks/ScheduledTasks.csv\"`. The path has a space, so it needs quotes.",
+        "Do not read the names. Read the last column.",
+        "It opens a hidden window, copies a file and starts it."
+      ],
+      "solution": "`grep Hidden package/Scheduled*/ScheduledTasks.csv`\n\nEvery thirty minutes it copies `cache.dat` over the program and starts it. That is why the ones that *cleaned* it before came back."
+    },
+    {
+      "id": "contain",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "Contain device",
+        "contain"
+      ],
+      "ask": "The laptop has also attacked an old printer. The printer has no Defender, and you want the others to stop speaking with it. Which action do you use?",
+      "hints": [
+        "You cannot isolate it: nobody inside would obey you.",
+        "The others have Defender, and they can obey.",
+        "It is in the table: *for something that does not have Defender*."
+      ],
+      "solution": "**Contain device**. All the computers that have Defender stop speaking with it, in both directions.\n\nIt does not touch the printer. If two computers without Defender speak with each other, that goes on."
+    },
+    {
+      "id": "clean",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-clean.sh"
+      },
+      "ask": "Clean `lt-leo` with live response, and leave a copy of the program in `~/evidence`.",
+      "hints": [
+        "First `getfile`. Then the task, the entry *Helper* of the registry, the process, and the file.",
+        "`remediate scheduledtask NAME`, `remediate registry PATH`, `remediate process PID`, `remediate file PATH`",
+        "There is a second copy: `C:\\ProgramData\\cache.dat`."
+      ],
+      "solution": "With `live-response lt-leo` you stay inside, and then, with the names that you see in `persistence` and `processes`:\n\n```\ngetfile C:\\Users\\leo\\AppData\\Roaming\\NAME.exe\nremediate scheduledtask TASK\nremediate registry HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Helper\nremediate process PID\nremediate file C:\\Users\\leo\\AppData\\Roaming\\NAME.exe\nremediate file C:\\ProgramData\\cache.dat\nexit\n```\n\nThe other computers still have it, and Leo's password may be gone: the program touched LSASS, where Windows keeps them. That is the next call."
+    },
+    {
+      "id": "indicators",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-indicators.sh"
+      },
+      "ask": "Add two lines to `~/indicators.csv`: the file, with its SHA-256, and the address that it spoke to.",
+      "hints": [
+        "`sha256sum evidence/*` gives you the number of your copy.",
+        "The address is the `RemoteIP` of that program, in `DeviceNetworkEvents`.",
+        "`FileSha256,NUMBER,BlockAndRemediate,TITLE` and `IpAddress,ADDRESS,Block,TITLE`"
+      ],
+      "solution": "```\nFileSha256,THE_NUMBER,BlockAndRemediate,False program for meetings\nIpAddress,THE_ADDRESS,Block,Where the false program calls\n```\n\nThe number comes from `sha256sum evidence/*`, and the address from `kql 'DeviceNetworkEvents | where DeviceName == \"lt-leo\"'`. In the real one, give them also an end date: an address changes its owner."
+    },
+    {
+      "id": "note",
+      "points": 10,
+      "side": "learn",
+      "ask": "Write to Leo, who is not technical: what happened, what you have done, and what he has to do now. Four lines.",
+      "model": "For example:\n\n*Hello Leo. The program for meetings was a false one. It worked well, and it also left another one hidden, which started alone.*\n\n*I have taken it out from here, and I have kept a copy to study it. You do not have to reinstall anything.*\n\n*Now change your password from your phone, not from the laptop, and tell me if you see a login that is not yours.*\n\n*You did well to call. If you need a program, ask us: it takes us ten minutes.*\n\nThe last line is the most important one. If he feels stupid, the next time he will not call."
+    }
+  ]
+}
