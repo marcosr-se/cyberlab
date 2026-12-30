@@ -1,0 +1,190 @@
+{
+  "about": "Four alerts from four Microsoft products are one attack. Follow it from an email to the domain controller and to Azure, close its five doors, and silence the noise without going blind.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "xdr-1",
+        "ips": {
+          "front": 10
+        }
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "student@target",
+      "container": "target",
+      "user": "student",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "xdr search FILE",
+      "looks for emails in all the mailboxes"
+    ],
+    [
+      "xdr tuning FILE",
+      "passes the alerts through a tuning rule"
+    ],
+    [
+      "subject:\"two words\" AND from:some.example",
+      "KeyQL: the language of eDiscovery",
+      "code"
+    ],
+    [
+      "AlertInfo | join kind=inner AlertEvidence on AlertId",
+      "KQL: each alert with its evidence",
+      "code"
+    ],
+    [
+      "summarize dcount(X)",
+      "KQL: how many different ones",
+      "code"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "product",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "Microsoft Defender for Identity",
+        "Defender for Identity",
+        "MDI"
+      ],
+      "ask": "An account asks the domain controller for a copy of all the passwords. Which product tells you?",
+      "hints": [
+        "No email and no laptop is needed for that. Look for who watches the controllers.",
+        "It is in the table.",
+        "Defender for …, and it speaks of who people are."
+      ],
+      "solution": "**Microsoft Defender for Identity**. It has a sensor in each domain controller.\n\nEntra ID Protection sounds the same, and it looks at the logins of the cloud."
+    },
+    {
+      "id": "account",
+      "points": 10,
+      "side": "detect",
+      "key": "account",
+      "ask": "Which account was used for the *DCSync*? Write it without what comes after the @.",
+      "hints": [
+        "The question of the lesson gives you the evidence of that alert.",
+        "Look at the line with `EntityType` *User*.",
+        "It begins with `svc-`."
+      ],
+      "solution": "`kql 'AlertInfo | where Title has \"DCSync\" | join kind=inner AlertEvidence on AlertId | project Title, EntityType, AccountUpn, DeviceName'`\n\nThe same account is in the alert of the machines of Azure. Two alerts, one thread."
+    },
+    {
+      "id": "app",
+      "points": 10,
+      "side": "detect",
+      "key": "app",
+      "ask": "Which app did Mia say yes to?",
+      "hints": [
+        "The table has one line for each *yes*.",
+        "The column `ObjectName`, in the line of Mia.",
+        "`kql 'CloudAppEvents | where ActionType == \"Consent to application.\" and AccountDisplayName == \"Mia\"'`"
+      ],
+      "solution": "`kql 'CloudAppEvents | where ActionType == \"Consent to application.\" and AccountDisplayName == \"Mia\"'`\n\nA company can decide that people do not say yes alone, and that an administrator looks first. It is in Entra, and it closes this door for good."
+    },
+    {
+      "id": "read",
+      "points": 15,
+      "side": "detect",
+      "key": "read",
+      "review": true,
+      "ask": "How many **different** emails did the app read? Count only the requests that went well.",
+      "hints": [
+        "The address from outside is in the evidence of the alert of the app. Filter by `IPAddress`.",
+        "`ResponseStatusCode == 200`, and `RequestUri contains \"/messages/\"`.",
+        "Then `summarize dcount(RequestUri)`."
+      ],
+      "solution": "```\nMicrosoftGraphActivityLogs\n| where IPAddress == \"THE_ADDRESS\" and ResponseStatusCode == 200\n| where RequestUri contains \"/messages/\"\n| summarize dcount(RequestUri)\n```\n\nWith `count()` you say more than the truth, and with the `429` too. In a letter to a client, that number matters."
+    },
+    {
+      "id": "device",
+      "points": 10,
+      "side": "detect",
+      "key": "device",
+      "ask": "From which computer did they use that service account, where it had never worked?",
+      "hints": [
+        "Use its name in the question of the lesson.",
+        "A service account works from a server. One line is different.",
+        "Few logins, all of them on the same night, and from a laptop."
+      ],
+      "solution": "`kql 'IdentityLogonEvents | where AccountUpn startswith \"ACCOUNT\" | summarize count(), min(Timestamp) by DeviceName'`\n\nIt has only three logins, and from a laptop. In a big company you do not know the usual place by heart: you ask for the last thirty days, and look for what is new."
+    },
+    {
+      "id": "search",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-search.sh"
+      },
+      "ask": "Change `~/search.txt` so that it finds all the emails of the attack, and only those.",
+      "hints": [
+        "Look at who sends each email. The good one is of Vera.",
+        "The bad ones come from one domain with three different names before the @. `from:DOMAIN` takes the three.",
+        "That domain also sends a summary every month. You need the two conditions, with `AND`."
+      ],
+      "solution": "`subject:\"Budget 2027\" AND from:DOMAIN`, with the domain that you see in `xdr search search.txt`.\n\n`NOT from:vera` also works today. But then the next good email with that subject goes away too."
+    },
+    {
+      "id": "response",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-response.sh"
+      },
+      "ask": "Complete `~/response.csv` with what is missing to close all the doors.",
+      "hints": [
+        "The app, by its name. The sessions of Mia. The service account. The laptop. The emails.",
+        "Do not isolate the domain controller: nobody could work.",
+        "Five lines more, and the last one is `Email,search.txt,SoftDelete`."
+      ],
+      "solution": "```\nEntity,Value,Action\nUser,mia@lantern.example,ResetPassword\nUser,mia@lantern.example,RevokeSessions\nApp,NAME_OF_THE_APP,DisableApp\nUser,ACCOUNT@lantern.example,DisableUser\nDevice,LAPTOP,Isolate\nEmail,search.txt,SoftDelete\n```\n\nThere is still work: they have all the passwords of the domain, so the account `krbtgt` changes twice, as in **Tickets and Old Hashes**. And somebody has to delete the four machines of Azure, which cost money each hour."
+    },
+    {
+      "id": "tuning",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-tuning.sh"
+      },
+      "ask": "Change `~/tuning.yaml`: the inventory of Hugo does not bother any more, can be counted, and nothing else is silenced.",
+      "hints": [
+        "Today it silences `C:\\Users\\omar\\Downloads\\inventory.ps1`. Look at the folder.",
+        "Add two conditions: the `Account`, and the complete `CommandLine` with `Equals`.",
+        "The laptop is not a condition: tomorrow there is a new one. And the action is the one that lets you count."
+      ],
+      "solution": "```\nname: The inventory of Hugo\nconditions:\n  - { property: Title, operator: Equals, value: \"Suspicious PowerShell command line\" }\n  - { property: Account, operator: Equals, value: svc-inventory }\n  - { property: CommandLine, operator: Equals, value: 'powershell.exe -File C:\\IT\\inventory.ps1' }\naction: Resolve alert\n```\n\nWith `Contains`, somebody adds one more order at the end of the line and nobody sees it."
+    },
+    {
+      "id": "days",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "180",
+        "180 days"
+      ],
+      "ask": "Lantern has Audit (Standard). How many days back can you ask what was read?",
+      "hints": [
+        "It is in the table.",
+        "Half a year, more or less.",
+        "A number that ends in 80."
+      ],
+      "solution": "**180**.\n\nMany attacks are found later than that. If you need more, send those logs to Sentinel, and you know how long you keep them there."
+    },
+    {
+      "id": "note",
+      "points": 10,
+      "side": "learn",
+      "ask": "Write the summary of the incident for the director, in five lines: how it began, how far it went, what is closed, what is not sure yet, and what changes from tomorrow.",
+      "model": "For example:\n\n*Yesterday Mia received a false invitation to see the budget, and she gave an unknown app permission to read her mail.*\n\n*In that mail there was the password of a service account. With it they reached the domain controller, and they asked for a copy of all the passwords.*\n\n*The app, the two accounts, the laptop and the emails are closed since 12:40.*\n\n*We do not know yet if they have used other passwords. Tonight we change the ones of the administrators, and this week all of them.*\n\n*From tomorrow, an app needs the yes of Hugo, and we do not write passwords in emails.*\n\n*We do not know yet* is a good sentence. A report without it is not finished, it is only optimistic."
+    }
+  ]
+}

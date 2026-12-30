@@ -1588,6 +1588,24 @@
    ]
   },
   {
+   "id": "xdr-1",
+   "stage": 6,
+   "title": "Four Alerts, One Thief",
+   "hours": 3.0,
+   "mode": "LFD",
+   "kind": "data",
+   "needs": [
+    "mde-1",
+    "case-1",
+    "ad-2"
+   ],
+   "topics": [
+    "ir",
+    "identity",
+    "phishing"
+   ]
+  },
+  {
    "id": "arch-2",
    "stage": 6,
    "title": "Who May Plug In?",

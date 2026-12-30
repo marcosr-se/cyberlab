@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""xdr search FILE    looks for emails in all the mailboxes, with a question in KeyQL, as eDiscovery does
+xdr tuning FILE    passes the alerts of the week through a tuning rule
+
+This program is of this lab. It knows a small part of KeyQL: subject, from, to, received, AND, OR, NOT and brackets."""
+import json, os, re, sys, yaml
+class Bad(Exception): pass
+SRV = os.environ.get("XDR_DATA") or "/srv/xdr"
+def text(path):
+    try: return open(path).read()
+    except OSError: raise Bad(f"I cannot read the file {path}.")
+def keyql(q):
+    """A question in KeyQL becomes a function of an email."""
+    q = " ".join(l for l in q.splitlines() if not l.startswith("#")).strip()
+    if not q: raise Bad("The question is empty.")
+    t = [m[0] for m in re.finditer(r'\(|\)|\w+(?::|>=|<=|>|<|=)"[^"]*"|"[^"]*"|[^\s()]+', q)]; i = 0
+    def either():
+        nonlocal i; parts = [both()]
+        while i < len(t) and t[i] == "OR": i += 1; parts.append(both())
+        return lambda e: any(p(e) for p in parts)
+    def both():
+        nonlocal i; parts = [one()]
+        while i < len(t) and t[i] not in ("OR", ")"):
+            if t[i] == "AND": i += 1
+            parts.append(one())
+        return lambda e: all(p(e) for p in parts)
+    def one():
+        nonlocal i
+        if i >= len(t): raise Bad("The question ends too early.")
+        w = t[i]; i += 1
+        if w == "NOT": f = one(); return lambda e: not f(e)
+        if w == "(":
+            f = either()
+            if i >= len(t) or t[i] != ")": raise Bad("A bracket is never closed.")
+            i += 1; return f
+        if w in ("and", "or", "not"): raise Bad(f"In KeyQL {w.upper()} goes in capitals.")
+        m = re.fullmatch(r'(\w+)(:|>=|<=|>|<|=)"?([^"]*)"?', w)
+        if not m: v = w.strip('"').lower(); return lambda e: v in e["Subject"].lower()
+        k, sign, v = m[1].lower(), m[2], m[3].lower()
+        if not v: raise Bad(f"After {k}{sign} comes a value, without a space.")
+        if k == "received":
+            if ".." in v: a, b = v.split(".."); return lambda e: a <= e["Received"][:10] <= b
+            if not re.fullmatch(r"\d{4}-\d\d-\d\d", v): raise Bad("A date is written 2027-03-10, and between two of them go two points: received:2027-03-09..2027-03-10")
+            return {"=": lambda e: e["Received"][:10] == v, ":": lambda e: e["Received"][:10] == v, ">=": lambda e: e["Received"][:10] >= v, "<=": lambda e: e["Received"][:10] <= v, ">": lambda e: e["Received"][:10] > v, "<": lambda e: e["Received"][:10] < v}[sign]
+        column = {"subject": "Subject", "from": "From", "to": "To"}.get(k)
+        if not column or sign != ":": raise Bad(f"I do not know {k}{sign} . Here there are subject: from: to: and received>=")
+        return lambda e: v in e[column].lower()
+    f = either()
+    if i < len(t): raise Bad(f"There is something too much: {t[i]}")
+    return f
+def tuning(doc, alerts):
+    """Which alerts the rule catches."""
+    if not isinstance(doc, dict): raise Bad("The file is empty.")
+    if doc.get("action") not in ("Hide alert", "Resolve alert"): raise Bad("action is Hide alert or Resolve alert.")
+    c = doc.get("conditions") or []
+    for x in c:
+        if x.get("property") not in ("Title", "CommandLine", "Account", "Device", "FileName"): raise Bad("A property is Title, CommandLine, Account, Device or FileName.")
+        if x.get("operator") not in ("Equals", "Contains", "StartsWith"): raise Bad("The operator is Equals, Contains or StartsWith.")
+        if not x.get("value"): raise Bad("A condition has no value.")
+    if not c: raise Bad("Without conditions, the rule catches everything.")
+    does = {"Equals": lambda a, b: a == b, "Contains": lambda a, b: b in a, "StartsWith": lambda a, b: a.startswith(b)}
+    return [a for a in alerts if all(does[x["operator"]](a[x["property"]].lower(), str(x["value"]).lower()) for x in c)]
+read = lambda n: json.load(open(f"{SRV}/{n}.json"))
+if __name__ == "__main__":
+    if len(sys.argv) != 3 or sys.argv[1] not in ("search", "tuning"): sys.exit("xdr search FILE     or     xdr tuning FILE")
+    try:
+        if sys.argv[1] == "search":
+            f = keyql(text(sys.argv[2])); found = [e for e in read("mailboxes") if f(e)]
+            for e in found[:40]: print(f"{e['Received'][:16].replace('T', ' ')}  {e['From']:32}  {e['To']:22}  {e['Subject']}")
+            print(f"({len(found)} emails{', and here are the first 40' if len(found) > 40 else ''})")
+        else:
+            try: doc = yaml.safe_load(text(sys.argv[2]))
+            except yaml.YAMLError as e: raise Bad("The file is not good YAML. Look at the spaces and the quotes.")
+            alerts = read("noise"); hit = [a["Id"] for a in tuning(doc, alerts)]
+            for a in alerts: print(f"{'caught ' if a['Id'] in hit else 'stays  '}  {a['Device']:9}  {a['Account']:14}  {a['Title']}\n             {a['CommandLine']}")
+            print(f"\nThe rule catches {len(hit)} of {len(alerts)}, and what it does is: {doc['action']}")
+    except Bad as e: sys.exit(f"xdr: {e}")
+    except (KeyError, TypeError, AttributeError) as e: sys.exit(f"xdr: something is missing in the file, or it is not in its place: {e}")

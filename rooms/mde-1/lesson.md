@@ -178,4 +178,4 @@ Defender for Endpoint needs a licence. Microsoft has a trial, and it asks for an
 
 You decide which computers repair themselves and which ones ask, you take a rule from *watch* to *block* without stopping Accounting, you read a laptop minute by minute, you clean it from far away in the right order, and you close the door for all the others.
 
-Write your five lines in the notebook. Next comes **Who May Plug In?**.
+Write your five lines in the notebook. Next comes **Four Alerts, One Thief**.
