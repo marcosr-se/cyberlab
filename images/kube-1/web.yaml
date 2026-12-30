@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  namespace: shop
+  labels:
+    app: web
+spec:
+  serviceAccountName: web
+  containers:
+    - name: web
+      image: registry.lantern.example/shop:2.4.1
+      ports:
+        - containerPort: 8080
+      securityContext:
+        privileged: true

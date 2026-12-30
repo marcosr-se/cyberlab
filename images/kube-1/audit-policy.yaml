@@ -1,0 +1,12 @@
+apiVersion: audit.k8s.io/v1
+kind: Policy
+omitStages: ["RequestReceived"]
+rules:
+  # The cluster speaks with itself, and Ada works: that is not written here
+  - level: None
+    userGroups: ["system:masters"]
+  - level: None
+    users: ["system:apiserver", "system:anonymous"]
+  - level: None
+    nonResourceURLs: ["*"]
+  - level: Metadata

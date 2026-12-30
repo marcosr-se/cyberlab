@@ -1,0 +1,184 @@
+{
+  "about": "The office of a real Kubernetes. Ask what each account may do, close what is too much, put a guard at the door of a room, and find out who took a secret this morning.",
+  "machine": {
+    "targets": [
+      {
+        "name": "target",
+        "image": "kube-1",
+        "ips": {
+          "front": 10
+        },
+        "memory": "1g"
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "label": "student@target",
+      "container": "target",
+      "user": "student",
+      "side": "fix"
+    }
+  ],
+  "commands": [
+    [
+      "kubectl get WHAT -n ROOM",
+      "lists things of one namespace"
+    ],
+    [
+      "kubectl get WHAT -A",
+      "lists them in all the namespaces"
+    ],
+    [
+      "kubectl get WHAT -n ROOM -o wide",
+      "the same, with more columns"
+    ],
+    [
+      "kubectl describe WHAT NAME -n ROOM",
+      "tells everything about one thing"
+    ],
+    [
+      "kubectl auth can-i VERB WHAT -n ROOM --as=ACCOUNT",
+      "may this account do this?"
+    ],
+    [
+      "kubectl auth can-i --list -n ROOM --as=ACCOUNT",
+      "everything that this account may do there"
+    ],
+    [
+      "kubectl delete WHAT NAME -n ROOM",
+      "deletes one thing"
+    ],
+    [
+      "kubectl create rolebinding NAME -n ROOM --role=ROLE --serviceaccount=ROOM:ACCOUNT",
+      "gives a role to a program, in one namespace"
+    ],
+    [
+      "kubectl label namespace ROOM pod-security.kubernetes.io/enforce=LEVEL",
+      "puts a guard at the door of a namespace"
+    ],
+    [
+      "kubectl apply -f FILE",
+      "sends a file to the cluster"
+    ],
+    [
+      "calls",
+      "the audit log of the cluster, in columns"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "who",
+      "points": 10,
+      "side": "detect",
+      "key": "who",
+      "review": true,
+      "ask": "Which one of the three programs can read the secrets of `payments`? Write its short name.",
+      "hints": [
+        "The three are `tools:backup`, `tools:metrics` and `shop:robot`.",
+        "`kubectl auth can-i get secrets -n payments --as=system:serviceaccount:tools:backup`, and then the other two.",
+        "Two of them say `no`."
+      ],
+      "solution": "`kubectl auth can-i get secrets -n payments --as=system:serviceaccount:ROOM:NAME`, three times. One says `yes`.\n\nNobody decided that. Somebody gave it a role with a friendly name, and did not read what was inside."
+    },
+    {
+      "id": "old",
+      "points": 10,
+      "side": "detect",
+      "key": "old",
+      "ask": "Ada has to be the only person with `cluster-admin`. Who else has it?",
+      "hints": [
+        "Look at the column `USERS` of the last command.",
+        "There are two people. One is `ada`.",
+        "The binding is called `only-for-the-move`."
+      ],
+      "solution": "`kubectl get clusterrolebindings -o wide | grep cluster-admin`\n\nThe binding is called `only-for-the-move`. The move ended, and the permission did not. What is given *for a few days* needs a date on which it ends."
+    },
+    {
+      "id": "boss",
+      "points": 15,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-boss.sh"
+      },
+      "ask": "Leave Ada alone as administrator, and give the program of the first question only what the other two have.",
+      "hints": [
+        "For the person: delete the binding `only-for-the-move`. It is a `clusterrolebinding`.",
+        "The program has a binding in `payments` with the role `viewer`. Delete it, and make it again with the role `see-pods`.",
+        "`kubectl create rolebinding NAME -n payments --role=see-pods --serviceaccount=ROOM:ACCOUNT`, where the room is `tools` or `shop`."
+      ],
+      "solution": "First the person: `kubectl delete clusterrolebinding only-for-the-move`.\n\nThen the program: you delete its binding in `payments`, and you create it again with `--role=see-pods`. Its account may live in another room: that is why you write `ROOM:ACCOUNT`.\n\nIf you only delete, the program stops, and tomorrow somebody gives it `cluster-admin` *so that it works*."
+    },
+    {
+      "id": "more",
+      "points": 10,
+      "side": "learn",
+      "answers": [
+        "create pods",
+        "create pod",
+        "pods create"
+      ],
+      "review": true,
+      "ask": "With which permission of his list could Leo reach a secret that he cannot read? Write the verb and the thing, in English: `verb things`.",
+      "hints": [
+        "It is not `get` and it is not `list`. It is something that he can make.",
+        "What he makes can carry a secret inside, because its file asks for it.",
+        "The thing is `pods`."
+      ],
+      "solution": "`create pods`. A pod receives the secrets that its file names, and the account that it says. So whoever may create pods in a room has, in fact, all that is in that room.\n\nThat is why the secrets of the payments and the experiments of Leo do not live in the same namespace."
+    },
+    {
+      "id": "floor",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-floor.sh"
+      },
+      "ask": "Make `shop` accept only pods of the level `restricted`, and leave the website there with a file that obeys, and without the key of its account.",
+      "hints": [
+        "Three steps: the label on the namespace, `kubectl delete pod web -n shop`, and `kubectl apply -f web.yaml` with the file corrected.",
+        "In `securityContext`, `privileged: true` goes away. In its place: `allowPrivilegeEscalation: false`, `runAsNonRoot: true`, `capabilities` with `drop: [\"ALL\"]`, and `seccompProfile`.",
+        "`automountServiceAccountToken: false` goes at the height of `serviceAccountName`, and not inside the container."
+      ],
+      "solution": "The label of the lesson, and the end of `web.yaml` like this:\n\n```yaml\nspec:\n  serviceAccountName: web\n  automountServiceAccountToken: false\n  containers:\n    - name: web\n      image: registry.lantern.example/shop:2.4.1\n      ports:\n        - containerPort: 8080\n      securityContext:\n        allowPrivilegeEscalation: false\n        runAsNonRoot: true\n        capabilities:\n          drop: [\"ALL\"]\n        seccompProfile:\n          type: RuntimeDefault\n```\n\nThen you delete the old pod, and you send the file.\n\nIn a real company you first use `warn` in the place of `enforce`: it says who would not get in, and it stops nobody."
+    },
+    {
+      "id": "wall",
+      "points": 20,
+      "side": "fix",
+      "check": {
+        "where": "target",
+        "script": "check-wall.sh"
+      },
+      "ask": "Close `payments` to everybody, and open one door: the website of `shop` to the api, on port 8080.",
+      "hints": [
+        "The first policy, `nobody`, is written already. Yours goes below it, after a line `---`.",
+        "It lives in `namespace: payments`, because that is where the door is. Its `podSelector` is `app: api`.",
+        "In `from` there is one element only, with one dash: `namespaceSelector` with `shop`, and `podSelector` with `app: web`."
+      ],
+      "solution": "Below the first one:\n\n```yaml\n---\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: web-to-api\n  namespace: payments\nspec:\n  podSelector:\n    matchLabels:\n      app: api\n  policyTypes: [\"Ingress\"]\n  ingress:\n    - from:\n        - namespaceSelector:\n            matchLabels:\n              kubernetes.io/metadata.name: shop\n          podSelector:\n            matchLabels:\n              app: web\n      ports:\n        - port: 8080\n```\n\nThe policies add up: the first one closes, and the second one only opens. There is no policy that says *no* to one person."
+    },
+    {
+      "id": "taken",
+      "points": 15,
+      "side": "detect",
+      "key": "taken",
+      "ask": "Which secret did somebody take this morning?",
+      "hints": [
+        "In `calls`, look for the lines with `secrets/`.",
+        "One has a `403`: that account did not get it. Another one has a `200`.",
+        "It is the name after `secrets/`, in the line with the `200`."
+      ],
+      "solution": "In `calls` there are two lines that ask for one secret by its name. One received a `403`. The other one, a `200`.\n\nJust before, the same account had tried the secrets of `shop`, and the office said no. So it was not the program doing its work: somebody has its key."
+    },
+    {
+      "id": "note",
+      "points": 10,
+      "side": "learn",
+      "ask": "Write to Ada, in eight lines at most: what happened this morning, what you have closed, and what has to be done today that you cannot do from here.",
+      "model": "For example:\n\n*This morning, somebody used the account of one of our programs. They tried the secrets of `shop`, without luck. Then they read the pod `api`, and took the secret that it uses.*\n\n*The program could do it because its role, `viewer`, gave everything. Now it only sees the pods. I have also taken `cluster-admin` from a person who had it since the move.*\n\n*`shop` does not accept pods without walls any more, and only the website reaches the api.*\n\n***Today:** that secret has to change, at the bank or wherever it was made. To close the door does not bring it back. And somebody has the key of that program, so we make a new one, and we look for where they took it.*\n\nThe line that matters most is the one about the secret. It is out, and no permission changes that."
+    }
+  ]
+}

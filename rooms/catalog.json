@@ -1396,6 +1396,21 @@
    ]
   },
   {
+   "id": "kube-1",
+   "stage": 6,
+   "title": "Who May Move the Boxes?",
+   "hours": 2.5,
+   "mode": "LFD",
+   "kind": "own",
+   "needs": [
+    "iac-1"
+   ],
+   "topics": [
+    "containers",
+    "cloud"
+   ]
+  },
+  {
    "id": "ad-1",
    "stage": 6,
    "title": "The Company Directory",

@@ -174,4 +174,4 @@ They find the open port very well. They do not know that this database is the on
 
 You can read a building before it exists: Terraform and Kubernetes, their doors, their secrets, and who gives the orders. You know that a right change can destroy a database, and where it is seen.
 
-Write your five lines in the notebook. If you have a project of your own with a `Dockerfile`, a `compose.yaml` or some `.tf`, read it tomorrow with these eyes. You will need them in **Capstone Code: Real World**.
+Write your five lines in the notebook. If you have a project of your own with a `Dockerfile`, a `compose.yaml` or some `.tf`, read it tomorrow with these eyes. You will need them in **Capstone Code: Real World**. And if you want a Kubernetes that answers, next comes **Who May Move the Boxes?**.

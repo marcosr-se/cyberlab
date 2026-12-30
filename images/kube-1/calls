@@ -1,0 +1,7 @@
+#!/usr/bin/env python3
+"""calls: the audit log of the cluster, one line for each call: time, answer, verb, what, where, and who."""
+import json
+for line in open("/home/student/audit.log"):
+    e = json.loads(line); o = e.get("objectRef") or {}
+    what = o.get("resource", "-") + ("/" + o["name"] if o.get("name") else "")
+    print(e["stageTimestamp"][11:19], e["responseStatus"]["code"], f"{e['verb']:<7}{what:<28}{o.get('namespace', '-'):<10}{e['user']['username']}")
