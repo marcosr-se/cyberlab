@@ -129,5 +129,7 @@
   "mock-1": "This is a rehearsal of a long practical exam: three unknown practice machines, seven hours with the clock running, and three more hours on the next day to write the report.",
   "cap-2": "This is the big defence case: you protect the three machines of an invented company, find an intruder in eleven days of records, put them out in the right order, and write the report.",
   "cap-3": "This is the big code case: you audit a program of your own, repair one flaw with a test and an automatic check, and then propose one small security improvement to a real open source project.",
+  "mock-2": "This is a rehearsal of a defence exam that lasts a day: forty alerts and seven Windows records of an invented company. You separate the planned work, follow one attack from an email to the stolen folder, write a query for the next time, and give a mark to your own report.",
+  "mock-3": "This is a rehearsal of a long code exam: a ticket shop in Python with eight flaws next to protections that seem enough. You repair them, find in a month of records who used them, write a test that stays in the project, and give a mark to your own audit.",
   "career-1": "This is the last step, about finding a job: which skills the offers ask for, how to show three pieces of real work, how to write an honest CV, and how to prepare the interview."
 }

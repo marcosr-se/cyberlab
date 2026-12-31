@@ -437,4 +437,4 @@ Write your five lines in the notebook. To go on, with invented or old cases:
 
 > **Some of those files are real.** Only in a virtual machine that is for this, without your files, without your accounts and without a way out to your network. Never on your own computer, and never on the one of the company. If you do not have that machine yet, do the exercises that only need reading.
 
-This is the end of this branch. You have followed one story in the records, in the disk, in the memory and inside a document. If you have not done it yet, put it all together in **Gate 4: The Long Weekend**. After it, there is a whole company that needs you: **Capstone Blue: Meridian**.
+This is the end of this branch. You have followed one story in the records, in the disk, in the memory and inside a document. If you have not done it yet, put it all together in **Gate 4: The Long Weekend**. After it, there is a whole company that needs you: **Capstone Blue: Meridian**. And if you are preparing an exam of defence that lasts a day, the rehearsal is **The Long Day**.

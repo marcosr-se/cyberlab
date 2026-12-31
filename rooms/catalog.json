@@ -1987,6 +1987,44 @@
    ]
   },
   {
+   "id": "mock-2",
+   "stage": 7,
+   "title": "The Long Day",
+   "hours": 8.0,
+   "mode": "G",
+   "kind": "data",
+   "needs": [
+    "cap-2",
+    "winlog-2",
+    "mem-1",
+    "mal-2"
+   ],
+   "topics": [
+    "ir",
+    "siem",
+    "soc",
+    "increport"
+   ]
+  },
+  {
+   "id": "mock-3",
+   "stage": 7,
+   "title": "The Long Read",
+   "hours": 10.0,
+   "mode": "G",
+   "kind": "data",
+   "needs": [
+    "gate-5",
+    "include-1",
+    "pipeline-1"
+   ],
+   "topics": [
+    "codereview",
+    "chain",
+    "reporting"
+   ]
+  },
+  {
    "id": "career-1",
    "stage": 7,
    "title": "Show Your Work",

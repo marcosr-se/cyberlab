@@ -153,7 +153,7 @@
     ["JavaScript Prototype Pollution", "js-1"],
     ["Advanced Server-Side Request Forgery", "ssrf-1"],
     ["Web Security Tools and Methodologies", "proxy-1 pipeline-1 dast-1"],
-    ["Source Code Analysis", "review-1 gate-5 cap-3"],
+    ["Source Code Analysis", "review-1 gate-5 cap-3 mock-3"],
     ["Persistent Cross-Site Scripting", "xss-1"],
     ["Session Hijacking", "auth-1 csrf-1 xss-1"],
     [".NET Deserialization", "deser-1", "Here the same flaw is in Java"],
@@ -196,7 +196,7 @@
     ["Frameworks of defence", "hunt-1 threats-1"],
     ["Detecting threats", "logs-1 siem-1 pcap-1 winlog-1 winlog-2 m365-1 zeek-1"],
     ["Alert triage", "soc-1 case-1"],
-    ["Writing the report of a case", "soc-1 ir-1 gate-4 case-1 cap-2"],
+    ["Writing the report of a case", "soc-1 ir-1 gate-4 case-1 cap-2 mock-2"],
     ["The way an analyst thinks", "soc-1 hunt-1 case-1"] ] },
   { "id": "cysa", "name": "CySA+", "by": "CompTIA", "code": "CS0-004", "url": "https://www.comptia.org/en-us/certifications/cybersecurity-analyst/v4/", "samples": "https://www.comptia.org/en-gb/certifications/cybersecurity-analyst/v4/practice-questions/", "format": "85 questions at most in 165 minutes", "besides": "It goes well after Security+, if you look for work in a SOC.", "points": [
     ["Systems and networks", "arch-1 iam-1 place-1 cloud-1 m365-1 arch-2"],
@@ -214,7 +214,7 @@
     ["Threat Intelligence", "threats-1"],
     ["Digital Forensics", "foren-1 foren-2 mem-1"],
     ["SIEM", "siem-1 siem-2 case-1"],
-    ["Incident Response", "ir-1 gate-4 cap-2"] ] },
+    ["Incident Response", "ir-1 gate-4 cap-2 mock-2"] ] },
   { "id": "cdsa", "name": "CDSA", "by": "Hack The Box", "url": "https://academy.hackthebox.com/preview/certifications/htb-certified-defensive-security-analyst", "format": "7 days on several networks, and a report", "besides": "Before the exam you have to finish the SOC Analyst path. It uses Splunk and Elastic.", "points": [
     ["Incident Handling Process", "ir-1"],
     ["Security Monitoring & SIEM Fundamentals", "soc-1 siem-1 case-1"],
@@ -230,7 +230,7 @@
     ["YARA & Sigma", "sigma-1 mal-1"],
     ["Introduction to Digital Forensics", "foren-1 foren-2 mem-1"],
     ["Detecting Windows Attacks with Splunk", "ad-1 winlog-1 out-ad siem-2 winlog-2 ad-2 ad-3"],
-    ["Security Incident Reporting", "gate-4 report-1 cap-2"] ] },
+    ["Security Incident Reporting", "gate-4 report-1 cap-2 mock-2"] ] },
   { "id": "sc200", "name": "SC-200", "by": "Microsoft", "url": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-200", "format": "questions about Microsoft Defender and Sentinel", "besides": "It is about the products of one company. Cyberlab gives you the ideas and the language of the queries (KQL). The products, in the free lessons of Microsoft Learn.", "points": [
     ["Automation", "soar-1 sentinel-2"],
     ["Setting up the SIEM", "siem-1 siem-2 siem-3 sentinel-1"],

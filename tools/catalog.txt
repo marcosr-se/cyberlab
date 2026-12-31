@@ -136,4 +136,6 @@ exam-1|The Words of the Exam|3|LD|none|iso-1 m365-1 arch-2 crypto-2 resil-1 endp
 mock-1|The Long Exam|10|G|link|cap-1|chain reporting|Simulacro de examen: varias máquinas, un reloj y un informe
 cap-2|Capstone Blue: Meridian|6|G|own|gate-4 pivot-1 soar-1|chain ir siem|Defender una empresa de tres máquinas: preparar la vigilancia, detectar e informar
 cap-3|Capstone Code: Real World|6|G|link|gate-5|codereview devsecops|Auditar un proyecto tuyo y proponer una mejora a uno libre
+mock-2|The Long Day|8|G|data|cap-2 winlog-2 mem-1 mal-2|ir siem soc increport|Simulacro de un examen de defensa de un día: una cola de alertas, un caso entero en Windows, reloj, informe y nota
+mock-3|The Long Read|10|G|data|gate-5 include-1 pipeline-1|codereview chain reporting|Simulacro de un examen de código de un día o dos: ocho fallos en Python, un mes de registros, reloj, auditoría y nota
 career-1|Show Your Work|3|L|none|cap-3 cap-2 mock-1|career|Portfolio, CV y entrevistas técnicas

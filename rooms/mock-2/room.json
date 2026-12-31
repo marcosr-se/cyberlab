@@ -1,0 +1,234 @@
+{
+ "about": "One whole day in a company of ferries, with a queue of alerts, a clock and a report that gets a mark. It is a rehearsal of the exams of defence that last a day.",
+ "machine": {
+  "targets": [
+   {
+    "name": "target",
+    "image": "mock-2",
+    "ips": {
+     "front": 10
+    }
+   }
+  ]
+ },
+ "terminals": [
+  {
+   "label": "student@target",
+   "container": "target",
+   "user": "student",
+   "side": "detect"
+  }
+ ],
+ "commands": [
+  [
+   "kql --csv 'QUESTION'",
+   "the whole text, without cutting it"
+  ],
+  [
+   "base64 -d | tr -d '\\0'",
+   "reads the hidden text of a PowerShell",
+   "code"
+  ]
+ ],
+ "tasks": [
+  {
+   "id": "planned",
+   "points": 15,
+   "key": "planned",
+   "side": "detect",
+   "ask": "How many alerts of the queue are explained by the **planned work**? All of it has to agree: the machine, the account and the hours. Write the number.",
+   "hints": [
+    "Room: **A Queue of Forty Alerts**.",
+    "Open `changes.csv`. Each line gives you a machine, an account and two hours. Ask the table of the alerts for the ones that agree with the line, one line at a time.",
+    "`index=alerts host=scan-1 user=svc-scan`, and the same for each server with `svc-update`. Look at the hours. Then add them up."
+   ],
+   "solution": "The alerts of `scan-1` with `svc-scan`, and one for each server with `svc-update`, all inside their hours. You close them together, with one line that says which change explains them.\n\nThe others with the same **name** are not explained. A planned change is an excuse for one machine, one account and two hours, and not for a kind of alert."
+  },
+  {
+   "id": "other",
+   "points": 20,
+   "key": "other",
+   "side": "detect",
+   "ask": "One alert looks like the planned work, at the same hour, and has nothing to do with it. **Whose** computer is it? Write the user.",
+   "hints": [
+    "Rooms: **A Queue of Forty Alerts** and **Every Program Leaves a Trail**.",
+    "Which alerts have the same name as the ones of `scan-1`, and another machine?",
+    "`index=alerts rule=\"Many machines in little time\" host!=scan-1`, and then what that computer started: `index=processes host=PC program=netscan.exe`"
+   ],
+   "solution": "One computer of a normal person knocked at the same door of all the machines, with `E:\\tools\\netscan.exe`. `E:` is probably a USB stick, because it is not a disk of the company.\n\nIt happened in the middle of the planned look, and it was the easiest alert to close without reading. Nothing joins it to the other story: no shared address, file or account. It is **another case**, with its own number, and it begins with a phone call."
+  },
+  {
+   "id": "domain",
+   "points": 15,
+   "key": "domain",
+   "side": "detect",
+   "ask": "Now the serious one. From which **domain** did the email come that began it? Only what is after the `@`.",
+   "hints": [
+    "Rooms: **Hook, Line and Sinker** and **The Document That Runs**.",
+    "Which program started a PowerShell that did not come from `services.exe` or from `explorer.exe`? Whose was it, and what did that person receive that morning?",
+    "`index=mail attachment=\"*.docm\"`. Compare the domain, letter by letter, with the one of the other invoices."
+   ],
+   "solution": "The good supplier is `marlin-parts.example` and always sends a PDF. This one is almost the same, and sends a `.docm`, a document with macros. SPF says `pass`, and it is true: the owner of the **false** domain has put their own papers in order."
+  },
+  {
+   "id": "opened",
+   "points": 15,
+   "key": "opened",
+   "side": "detect",
+   "ask": "Who opened the document and let its macro **run**? Write the user.",
+   "hints": [
+    "Room: **Every Program Leaves a Trail**.",
+    "Opening it is one thing, and running the macro is another. Which of them leaves a child of `winword.exe`?",
+    "`index=processes parent=winword.exe`. A `splwow64.exe` is only somebody who prints."
+   ],
+   "solution": "Two people opened the document. Only in one computer did `winword.exe` start `powershell.exe`. The other one is not a victim, but you call them too: to know what they saw, and to thank them if they did not press the button."
+  },
+  {
+   "id": "download",
+   "points": 20,
+   "key": "download",
+   "side": "detect",
+   "ask": "That PowerShell carries a hidden text. From which **server** did it download the program? Only the name.",
+   "hints": [
+    "Rooms: **Every Program Leaves a Trail** and **The Document That Runs**.",
+    "What comes after `-enc` is Base64. The table cuts it: ask for it with `--csv`. PowerShell writes two bytes for each letter, so between the letters there are empty bytes.",
+    "`kql --csv 'Processes | where Parent == \"winword.exe\" and Program == \"powershell.exe\" | project Command'`, and what comes after `-enc` goes to `base64 -d | tr -d '\\0'`"
+   ],
+   "solution": "`echo 'TEXT' | base64 -d | tr -d '\\0'`\n\n`tr -d '\\0'` takes out the empty bytes. You read *download this image*, and the image is saved as an `.exe`. You read it, and never run it."
+  },
+  {
+   "id": "task",
+   "points": 15,
+   "key": "task",
+   "side": "detect",
+   "ask": "The program wants to come back after each start. What is the **name** of the task that it left? Exactly as it is written.",
+   "hints": [
+    "Room: **Every Program Leaves a Trail**.",
+    "A new task is event 4698. Four names appear in the day, and the four look honest. What else does each line say?",
+    "`index=system event=4698`. Which one starts something from the folder of a person?"
+   ],
+   "solution": "The name proves nothing: the attacker chose it. What gives it away is the **command**. The good ones live in `C:\\Program Files`, where a normal person cannot write. This one starts from `AppData\\Roaming`."
+  },
+  {
+   "id": "account",
+   "points": 20,
+   "key": "account",
+   "side": "detect",
+   "ask": "In the computer of the victim they took something that opened the other machines. Which **account** did they use to go on?",
+   "hints": [
+    "Rooms: **What Was in the Memory** and **Every Program Leaves a Trail**.",
+    "The program made a copy of the memory of `lsass`. Who had logged in on that computer, besides its owner?",
+    "`index=signins source=ADDRESS-OF-THE-VICTIM type=3`, with the address that is in `machines.csv`. Which user should not be there?"
+   ],
+   "solution": "A person of systems had come in that morning by remote desktop, with the account `adm-…`, to help. Their key stayed in the memory, the file `lsass.dmp` is a copy of that memory, and an hour later the account travels from the computer of the victim.\n\nThat person did nothing wrong today. What is wrong is the habit: an account that opens the servers must not log in on the desk of anybody."
+  },
+  {
+   "id": "erased",
+   "points": 15,
+   "key": "erased",
+   "side": "detect",
+   "ask": "On which machine did they **erase** the record of security?",
+   "hints": [
+    "Room: **Windows Remembers**.",
+    "It has its own event, and it is the first line that is written after erasing.",
+    "`index=system event=1102`"
+   ],
+   "solution": "Event 1102. On that machine there is nothing left from before. You can read the whole day because each line had already travelled to another place. That is the reason for sending the records away at the moment."
+  },
+  {
+   "id": "hop",
+   "points": 25,
+   "key": "hop",
+   "side": "detect",
+   "ask": "They did not stop at the first server. Which is the **second** one that they came into?",
+   "hints": [
+    "Rooms: **Through the Wall** and **Every Program Leaves a Trail**.",
+    "The victim's computer never speaks with it. From where does the account come this time?",
+    "Look for the address of the first server in `machines.csv`, and then `index=signins source=THAT-ADDRESS user=ACCOUNT`"
+   ],
+   "solution": "The source is no longer the computer of the victim, but the first server. If you only look for the address of the victim, you find one server and close the case with the attacker still in the house.\n\nThe question that finds the whole road is always the same: *and from here, where did they go?* You repeat it until the answer is *nowhere*."
+  },
+  {
+   "id": "folder",
+   "points": 15,
+   "key": "folder",
+   "side": "detect",
+   "ask": "Which **folder** did they pack? Only its name, without `D:\\Shares\\`.",
+   "hints": [
+    "Room: **Every Program Leaves a Trail**.",
+    "`7z.exe` also works for the copies of every night. Which account, which hour and which option are different?",
+    "`index=processes program=7z.exe user=SYSTEM | table _time host command`"
+   ],
+   "solution": "The copy of the night runs as `svc-backup`, from 18:30, and writes in `D:\\Backup`. This one runs as `SYSTEM` at another hour, puts a password on it (`-p`), and leaves it in a folder that everybody can write in.\n\nThe name of the folder decides half of the report: whose data it is, and who has to know."
+  },
+  {
+   "id": "mega",
+   "points": 20,
+   "key": "mega",
+   "side": "detect",
+   "ask": "How many **megabytes** went out to the server of the attackers? One MB is 1,000,000 bytes. Write the whole number.",
+   "hints": [
+    "Room: **Same Question, Other Words**.",
+    "From the second server two programs send a lot. One of them is the copy of the night.",
+    "`index=network host=SERVER program!=backup.exe | stats sum(bytes) by destination`"
+   ],
+   "solution": "Add up what that program sent to that destination, and to no other. The backup sends much more, and it is good: the size alone says nothing.\n\nWrite it as *at least*. It is what this record saw."
+  },
+  {
+   "id": "leaves",
+   "points": 15,
+   "key": "leaves",
+   "side": "detect",
+   "ask": "At what time (UTC) did the **first** byte go out to that server? Write it as `HH:MM:SS`.",
+   "hints": [
+    "Room: **Same Question, Other Words**.",
+    "It is the same question as before, with another calculation.",
+    "`… | stats min(_time)`"
+   ],
+   "solution": "This is the hour from which you cannot say *they got nothing*. The clock of the 72 hours for the data protection authority is another one: it begins when the company **knows** it, and not when it happened."
+  },
+  {
+   "id": "hunt",
+   "points": 30,
+   "side": "detect",
+   "check": {
+    "where": "target",
+    "script": "check-hunt.sh"
+   },
+   "ask": "Write `~/hunt.kql`, a question in KQL that finds this trick on any other day: **Word, Excel or Outlook** that start **PowerShell, `cmd.exe`, `wscript.exe` or `mshta.exe`**. It has to show the column `Host`, and leave the normal work alone. Try it with `kql -f ~/hunt.kql`.",
+   "hints": [
+    "Rooms: **Same Question, Other Words** and **Rules That Catch**.",
+    "Do not look for the name of today's program, its domain or its hidden text: tomorrow they are others. Look at the parent and the child.",
+    "`Processes`, and then `| where Parent in (\"winword.exe\", …)` and `| where Program in (\"powershell.exe\", …)`"
+   ],
+   "solution": "```\nProcesses\n| where Parent in (\"winword.exe\", \"excel.exe\", \"outlook.exe\")\n| where Program in (\"powershell.exe\", \"cmd.exe\", \"wscript.exe\", \"mshta.exe\")\n| project TimeGenerated, Host, User, Parent, Program, Command\n```\n\nOutlook that opens Word is normal, and so is Word that prints. Neither of them needs a console. In a real company there is always some old macro that does: it goes in a list, with its owner and a last day."
+  },
+  {
+   "id": "order",
+   "points": 15,
+   "side": "fix",
+   "answers": [
+    "CADB"
+   ],
+   "ask": "It is still the same evening and the program is still alive on three machines. Put these in order, and write the four letters together:\n\n`A` change the password of the `adm-…` account and close its sessions\n`B` install the three machines again\n`C` isolate the three machines from the network, without switching them off\n`D` copy the memory and the records of the three machines",
+   "hints": [
+    "Room: **The Worst Morning**.",
+    "What stops the damage today? What gets lost if you do another thing first?",
+    "First nobody goes on stealing, on the machines and with the account. Then you save, and only then you clean."
+   ],
+   "solution": "**CADB**. Isolated and switched on, they cannot send anything else and the memory is still there. The account goes next, because it also works from other machines. Then the evidence, and installing again is the last thing, because it destroys everything.\n\nIsolating one machine alone tells the attacker that you have seen them, while they still have the other two. You do the three at the same moment."
+  },
+  {
+   "id": "notes",
+   "points": 20,
+   "ask": "Write the notes of the queue. One line for each **group** of alerts: which ones, true or false, why, and what you did. Then answer: which alert should have been the first of the day, and at what time could all of this have ended?",
+   "model": "Compare yours with this list. One point for each *yes*:\n\n1. *The alerts of `scan-1` and of `svc-update`: true, and expected.* Do you name the change that explains them, its hours and its account?\n2. *PowerShell with hidden text, as `SYSTEM`: false.* Did you **decode one** of them before closing them all? It asks for the services that are stopped, and its parent is `services.exe`.\n3. *Several wrong passwords: false.* Do you say why? Same computer as always, a few failures, and then the good one.\n4. *A lot of data goes out, at 18:15: false.* It is the copy of the night, to its usual place.\n5. *`netscan.exe`: true, and another case.* With its owner and its own number?\n6. *The other seven are only one case.* Did you join them, or are there seven notes?\n\n**The first of the day** was the PowerShell whose user is a person and not `SYSTEM`. It had the severity *low*, and the same name as ten false ones. At that minute there was one computer to isolate and nothing had been lost. The *high* alert arrived more than an hour later.\n\nThe severity says how bad the rule is in general. You are the one who knows which line is different."
+  },
+  {
+   "id": "report",
+   "points": 40,
+   "ask": "Stop the clock and write the report, as if somebody had paid for it: a summary for the director, the timeline, what was taken, the machines and accounts affected, what you know, what you suppose and what you do not know, what has to be done today, and what so that it does not happen again. Two pages at most.",
+   "model": "Give it a mark, with somebody else if you can. **5 points for each yes**, 100 in all:\n\n**The summary**\n1. Can the director read it in one minute, without a single name of a program?\n2. Does it say what was lost, in words of the company, and since when?\n3. Does it say which decision you need from the director, and before when?\n\n**The story**\n4. Are all the hours in UTC, and does the page say so?\n5. The email, the macro, the download, the task, the copy of the memory, the first server, the second one, the packed folder, the exit, the erased record: are the ten there, and in order?\n6. Does each line say in which record you saw it?\n7. Are there **three** machines, and not two?\n8. Is it clear that the account was stolen, and that its owner is not guilty?\n9. The other people who received the email: how many, and who opened it?\n10. Are the server of the download and the one of the exit written so that nobody can click on them (`hxxp`, `[.]`)?\n\n**The honesty**\n11. Is what you know apart from what you suppose?\n12. *The memory was copied, so the key came from there*: did you write it as **probable**? Nobody saw the key come out.\n13. Did you say *at least* before the megabytes?\n14. Did you write what you could not look at: the content of the packed file, the memory, the days before?\n15. Is the USB case out of this story, with one line that says so?\n\n**What to do**\n16. Do the measures of today have an order and a name next to each one?\n17. Does it say who has to be told, and by when, according to the folder? If there is data of people, 72 hours from when the company knows it. The people affected too, if the risk for them is high.\n18. Is each measure for later joined to a step of the attack that it would have stopped?\n19. Is there one about the `adm-…` accounts on the desks of people?\n20. Did you leave out what is not necessary: passwords, whole records, the content of the files?\n\n**70 or more** and all the keys without the last hint: you are ready to pay for one of these exams. **Less than 70**: it is almost never the investigation, it is the writing. Leave it one day, and write it again without opening the machine."
+  }
+ ]
+}

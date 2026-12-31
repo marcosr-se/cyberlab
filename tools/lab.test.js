@@ -156,6 +156,11 @@ test("the tool of the detection rules is the same in the rooms that use it", () 
   for (const other of others) assert.equal(other, first);
 });
 
+test("the small engine of SPL and KQL is the same in the rooms that use it", () => {
+  const [a, b] = ["siem-2", "mock-2"].map((n) => fs.readFileSync(path.join(import.meta.dirname, "../images", n, "ask.py"), "utf8"));
+  assert.equal(b, a);
+});
+
 test("KQL is the same in the rooms that use it", () => {
   const images = path.join(import.meta.dirname, "../images");
   const [first, ...others] = fs.readdirSync(images).map((n) => path.join(images, n, "kql.py")).filter(fs.existsSync).map((f) => fs.readFileSync(f, "utf8"));

@@ -1,0 +1,166 @@
+{
+ "about": "A ticket shop in Python, a month of visits, a clock and an audit that gets a mark. It is a rehearsal of the long exams where they give you the code.",
+ "machine": {
+  "targets": [
+   {
+    "name": "target",
+    "image": "mock-3",
+    "ips": {
+     "front": 10
+    }
+   }
+  ]
+ },
+ "terminals": [
+  {
+   "label": "student@target",
+   "container": "target",
+   "user": "student",
+   "side": "fix"
+  }
+ ],
+ "commands": [
+  [
+   "quay-visit GET '/trips'",
+   "one visit to the program, without any network"
+  ],
+  [
+   "quay-visit -c 'card=…' GET ADDRESS",
+   "the same, with the card of somebody"
+  ],
+  [
+   "diff original/app.py quay/app.py",
+   "everything that you have changed"
+  ]
+ ],
+ "tasks": [
+  {
+   "id": "map",
+   "points": 15,
+   "side": "learn",
+   "ask": "Before the first repair, read the whole program once and write its map: the eleven doors, what each one receives from outside, who may use it, and in which places that text arrives at something that hurts (the database, a file, an object, a template). Mark three doors to begin with, and say why.",
+   "model": "A good map is a table, and not a list of flaws. For example:\n\n| Door | What comes from outside | Who | Where it ends |\n|---|---|---|---|\n| `/trips` | `sort` | anybody | inside the text of a question to the database |\n| `/help` | `name` | anybody | the path of a file |\n| `/import` | `list`, `format` | the office | an object |\n| `/ticket` | `id` | a customer | a question with a gap, well made. But who looks at the owner? |\n\nDid you mark who **may** use each one, and not only what it does? Half of the flaws of a program like this one are not in a strange line. They are in a line that is missing.\n\nIt is good to begin with the doors that need no account, and then with the ones where the text ends in something that acts."
+  },
+  {
+   "id": "read",
+   "points": 40,
+   "side": "fix",
+   "check": {
+    "where": "target",
+    "script": "check-read.sh"
+   },
+   "ask": "In four doors, somebody **reads** what is not theirs: `/trips`, `/ticket`, `/help` and `/greeting`. Repair the four in `quay/app.py`. The honest visits have to go on working: the four links that sort, the ticket for its owner and for the office, the pages in a folder, and the two gaps of the cards.",
+   "hints": [
+    "Rooms: **Trust No Input**, **Not Your Invoice**, **Reading the Wrong File** and **Pages Made of Pieces**.",
+    "In each one there is already a protection. Ask what it does **not** stop. What is a sort without `;`, without `--` and without `'`? What is left of `....//` when you take `../` out once? And what can `format` reach from an object, besides its data?",
+    "`/trips`: a list with the four that exist. `/ticket`: compare `row[\"who\"]` with `who[\"name\"]`, and remember the role `staff`. `/help`: `os.path.realpath`, and then `startswith` of the folder with its `/`. `/greeting`: two `replace`, and no `format`."
+   ],
+   "solution": "```python\n# /trips: only what exists\nif sort not in (\"day\", \"price\", \"price DESC\", \"route\"): raise Stop(400, \"We cannot sort like that\")\n\n# /ticket: of its owner, or of the office\nif row is None or (row[\"who\"] != who[\"name\"] and who[\"role\"] != \"staff\"): raise Stop(404, \"There is no such ticket\")\n\n# /help: first where it ends, and then if it is inside\npath = os.path.realpath(os.path.join(PAGES, form.get(\"name\", \"index.html\")))\nif not path.startswith(os.path.realpath(PAGES) + os.sep) or not os.path.isfile(path): raise Stop(404, \"There is no such page\")\n\n# /greeting: two gaps, and no template\ntext = text.replace(\"{trip.route}\", row[\"route\"]).replace(\"{name}\", who[\"name\"])\n```\n\nA gap (`?`) is good for a value, and `ORDER BY` receives a **name** of a column. There, only a list works. Without it, somebody asks yes or no to the whole database, and reads the answer in the order of the trips.\n\n`os.path.join` has a second surprise: if the name begins with `/`, it forgets the folder.\n\nThe one of the cards is the most serious. `{trip.__init__.__globals__[KEY]}` goes from the trip to its function, and from there to all the variables of the program. One of them is the key that signs the cards."
+  },
+  {
+   "id": "write",
+   "points": 40,
+   "side": "fix",
+   "check": {
+    "where": "target",
+    "script": "check-write.sh"
+   },
+   "ask": "In the other four, somebody **changes** what is not theirs, or makes the program do something: `/profile`, `/buy`, `/import` and `/forgot`. Repair the four. The honest visits have to go on working: phone and city, together or one alone, buying, the list in JSON, and a code that works once.",
+   "hints": [
+    "Rooms: **APIs Without a Face**, **Twice at the Same Time**, **Objects You Should Not Trust** and **Who Are You?**.",
+    "`/profile` says what may **not** change. What is missing from that list, and who writes the names of the columns? In `/buy`, which numbers are smaller than all of these? In `/forgot`, who else knows the hour?",
+    "`/profile`: only `phone` and `city`. `/buy`: at least one seat. `/import`: only JSON, and look first in `access.log` at who still uses the old one. `/forgot`: `secrets.token_urlsafe(16)`, without `random`."
+   ],
+   "solution": "```python\n# /profile: what may change, and not what may not\nnew = {k: v for k, v in form.items() if k in (\"phone\", \"city\")}\n\n# /buy\nif seats < 1: raise Stop(400, \"At least one seat\")\n\n# /import: the old road, closed\nif form.get(\"format\") != \"json\": raise Stop(400, \"Only JSON\")\nfound = json.loads(data)\n\n# /forgot\ncode = secrets.token_urlsafe(16)\n```\n\nA list of what is forbidden forgets `money` today, and tomorrow the column that somebody adds. Besides, those names went inside the question: `phone = 1, role` is a name too.\n\nMinus three seats cost minus 72 euros, and the account grows.\n\n`pickle` acts **while** it reads. Looking at the list afterwards is late, and saying that only the office comes in is not enough: it only needs one stolen card.\n\nWith the second in the clock as its seed, `random` always gives the same number. Whoever asks for the code of another person knows the second."
+  },
+  {
+   "id": "reader",
+   "points": 15,
+   "key": "reader",
+   "side": "detect",
+   "ask": "In November, one customer read tickets that were not theirs. Who?",
+   "hints": [
+    "Rooms: **Not Your Invoice** and **What Happened Last Night**.",
+    "`access.log` says who asked for each number, and `tickets.csv` says whose it is. A `200` is a ticket that was seen.",
+    "Look first at who asked for the most numbers: `grep '/ticket' access.log | cut -d' ' -f3 | sort | uniq -c`"
+   ],
+   "solution": "One customer asks for a number, and then for the next one, every second or two. Nobody reads tickets so fast."
+  },
+  {
+   "id": "read-count",
+   "points": 20,
+   "key": "read-count",
+   "side": "detect",
+   "ask": "How many tickets of **other people** did that customer see? Write the number.",
+   "hints": [
+    "Room: **What Happened Last Night**.",
+    "Not all the numbers exist, and some of the tickets are theirs.",
+    "For each `200` of that customer, find the owner in `tickets.csv`, and count the ones that are different."
+   ],
+   "solution": "```\ngrep ' CUSTOMER GET /ticket' access.log | grep ' 200 ' | sed 's|.*id=||' | cut -d' ' -f1 | sort -u |\n  while read -r n; do grep \"^$n,\" tickets.csv; done | grep -vc ',CUSTOMER$'\n```\n\nEach one has a name and a passport. It is personal data, and this number goes in the notice to the authority."
+  },
+  {
+   "id": "borrowed",
+   "points": 25,
+   "key": "borrowed",
+   "side": "detect",
+   "ask": "Somebody else did much more: they got the key of the cards, and signed one for themselves. In whose **name**? Write the user.",
+   "hints": [
+    "Rooms: **Pages Made of Pieces** and **Tokens and Trust**.",
+    "Which visit asks a card for something that is not a trip? Follow its address to the end of that evening.",
+    "`grep __globals__ access.log`, and then everything of that address. Which name appears there without a `/login` before it?"
+   ],
+   "solution": "The same address logs in as a normal customer, tries two doors that are closed, and asks a card for `KEY`. Some minutes later it is a person of the office, **without any login**.\n\nA card that nobody gave is a card that somebody signed. After it comes `/import?format=old`, first with a `500` and then with a `200`: from that second, a stranger's program has run on this machine."
+  },
+  {
+   "id": "old",
+   "points": 10,
+   "key": "old",
+   "side": "detect",
+   "ask": "Until which **day** did the office really use the old format of the lists? Write it as `YYYY-MM-DD`.",
+   "hints": [
+    "Room: **APIs Without a Face**.",
+    "The last line with `format=old` in the record is not of the office.",
+    "Take out the address of the stranger, and look at the last one."
+   ],
+   "solution": "After that day the office only sends JSON. The door stayed open *just in case*, and the only one who came through it was the stranger.\n\nThis is how you decide to delete something old: with the record, and not with an opinion."
+  },
+  {
+   "id": "chain",
+   "points": 20,
+   "side": "attack",
+   "answers": [
+    "CADB"
+   ],
+   "ask": "The stranger joined several flaws. Put these steps in order, and write the four letters together:\n\n`A` read the key that signs the cards\n`B` make the server run something, through the old format of the lists\n`C` open an account as a customer\n`D` sign a card with the name of a person of the office",
+   "hints": [
+    "Rooms: **Reading Code for Trouble** and **Objects You Should Not Trust**.",
+    "What does each step need from the one before?",
+    "`/greeting` asks for an account, and `/import` asks for the office."
+   ],
+   "solution": "**CADB**. One by one, they looked small: *a gap in a greeting card*, *an old format that only the office can use*. Together, they go from a stranger to the whole machine.\n\nThat is why a report says two things of a flaw: how serious it is **alone**, and what it opens for the others. And one good cut stops the chain: any of the three repairs would have done it."
+  },
+  {
+   "id": "test",
+   "points": 25,
+   "side": "fix",
+   "check": {
+    "where": "target",
+    "script": "check-test.sh"
+   },
+   "ask": "Write `~/audit/test.py`, a small program that says whether the flaw of `/ticket` is open. `python3 test.py original` has to end with an exit code of `1`, and `python3 test.py quay` with `0`. If the owner cannot see their own ticket either, it must not end with `0`.",
+   "hints": [
+    "Rooms: **Security in the Pipeline** and the two rooms of Python.",
+    "The folder comes in `sys.argv[1]`. With `sys.path.insert(0, sys.argv[1])` and then `import app`, you can call `app.handle` as `quay-visit` does. The card is `card=alba.` and what `app.sign(\"alba\")` gives.",
+    "Two visits: Alba to the 302, which must not be `200`, and Alba to the 301, which must be. `sys.exit(1)` for the first one, and another number for the second one."
+   ],
+   "solution": "```python\nimport sys\nsys.path.insert(0, sys.argv[1])\nimport app\n\ndef ticket(who, number):\n    return app.handle(\"GET\", f\"/ticket?id={number}\", \"\", f\"card={who}.{app.sign(who)}\")[0]\n\nif ticket(\"alba\", 302) == 200: print(\"Alba reads the ticket of Boris\"); sys.exit(1)\nif ticket(\"alba\", 301) != 200: print(\"Alba cannot read her own ticket\"); sys.exit(2)\nprint(\"Good\")\n```\n\nThe second visit is the one that people forget. Without it, a program that gives nothing to anybody passes the test.\n\nIn an exam like the OSWE they ask you for a program that shows the flaw from the beginning to the end. In a job they ask you for this one, which stays in the project and warns if the flaw comes back."
+  },
+  {
+   "id": "audit",
+   "points": 40,
+   "ask": "Stop the clock and write the audit: a summary for the director of Blue Quay, who does not program, the eight flaws for the programmers, the chain, what happened in November, and what has to be done today. Four pages at most.",
+   "model": "Give it a mark, with somebody else if you can. **5 points for each yes**, 100 in all:\n\n**The summary**\n1. Does the first line say how bad it is, without a single name of a technique?\n2. Does it say that it has **already happened**, and to whose data?\n3. Is there a decision for the director, with a date?\n\n**The eight flaws**\n4. Are the eight there, each one with its own title that says what happens?\n5. Does each one have its file, its function and its line?\n6. Can somebody repeat each one with the visit that you wrote, and only with that?\n7. Does each one say **why** the protection that was there is not enough?\n8. Is there a repair in code for each one, and not *validate the input*?\n9. Do you say how to know that it is repaired?\n10. Does each one have its severity, with the reason?\n11. Is the order the one of the risk, and not the one of the file?\n\n**The chain**\n12. Is it told in steps, from an account of a customer to the machine?\n13. Does it say which single repair cuts it first?\n\n**November**\n14. The customer who read tickets, with the number of tickets and the days?\n15. The stranger, with the hours and the address?\n16. *The last `/import` answered `200`*: do you say that something **was run**, that you do not know what, and that this machine cannot be trusted?\n17. Is what you know apart from what you suppose?\n\n**Today**\n18. The key of the cards has to be **changed**, and not only protected: did you write it? With the old one, the stranger can sign cards tomorrow.\n19. Building the machine again from the original, the notice for the passports (72 hours from when the company knows it), and the people affected?\n20. Did you write what you did **not** look at: the server, the network, the libraries, the pages of the browser?\n\n**70 or more**, with the two checks passed and without the last hints: go and read the official page of the exam. **Less than 70**: look at which block you lost the points in. If it is the first or the last one, you do not need more flaws. You need to write more reports."
+  }
+ ]
+}
