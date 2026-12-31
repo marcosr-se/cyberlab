@@ -99,7 +99,7 @@
     "Perhaps some numbers do not exist, and some of the tickets are theirs.",
     "For each `200` of that customer, find the owner in `tickets.csv`, and count the ones that are different."
    ],
-   "solution": "```\ngrep ' CUSTOMER GET /ticket' access.log | grep ' 200 ' | sed 's|.*id=||' | cut -d' ' -f1 | sort -u |\n  while read -r n; do grep \"^$n,\" tickets.csv; done | grep -vc ',CUSTOMER$'\n```\n\nEach one has a name and a passport. It is personal data, and this number goes in the notice to the authority."
+   "solution": "```\ngrep ' CUSTOMER GET /ticket' access.log | grep ' 200 ' | sed 's|.*id=||' | cut -d' ' -f1 | sort -u | while read -r n; do grep \"^$n,\" tickets.csv; done | grep -vc ',CUSTOMER$'\n```\n\nEach one has a name and a passport. It is personal data, and this number goes in the notice to the authority."
   },
   {
    "id": "borrowed",
