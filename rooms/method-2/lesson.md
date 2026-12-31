@@ -149,12 +149,13 @@ A good report is a map for a thief. So it travels **encrypted**, the key goes by
 
 As soon as the tests end, and before anybody writes a line of the report:
 
+- first the **evidence** is saved: the records, the pictures and the notes, each one with its hash. What you delete now does not come back;
 - what was left on the machines goes away: files, accounts, tasks;
-- your own things too: the servers that you rented, the domains with a name like theirs, the addresses. It is to **spin down** the infrastructure. A domain that you forget is bought by somebody else;
+- your own things too: the servers that you rented, the domains with a name like theirs, the addresses. It is to **spin down** the infrastructure. Do not simply let a domain go, because anybody can buy it the next day: keep it, pointing at nothing;
 
 And to close the job:
 
-- the evidence is kept as the page says, with its hash. On the agreed day it is destroyed: the encrypted disk loses its key, or the files are overwritten, and somebody signs it;
+- the evidence is kept as long as the page says. On the agreed day it is destroyed: the encrypted disk loses its key, or the files are overwritten, and somebody signs it;
 - the customer signs that the work is done: it is the **client acceptance**. Without it, the job never ends;
 - and there is a date for the **retest**.
 

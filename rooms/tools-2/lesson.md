@@ -94,7 +94,7 @@ One of the things that Seatbelt and WinPEAS look for is an **unquoted service pa
 
 And a **kiosk**, the screen of the entrance with only one application? People escape from it by a window that nobody thought of: *print*, *save as*, *help*, a link. So the account of a kiosk can do nothing, even outside its application. The same happens with an editor or a pager that somebody may run with `sudo`: from inside it, they open a shell. It is a **shell escape**.
 
-And with libraries: a program looks for a **DLL** in several folders, one after another. If a normal person can write in the first one, their DLL is loaded and not the good one. It is **library injection**. Sysmon writes it as event **7**: a DLL without a signature, from a folder of a person. What closes it: folders where normal people cannot write, programs that load their libraries by the full path, and a list of what may run. In Linux, the variable `LD_PRELOAD` is used for the same idea.
+And with libraries: a program looks for a **DLL** in several folders, one after another. If a normal person can write in the first one, their DLL is loaded and not the good one. It is **library injection**. Sysmon writes it as event **7**, if somebody has switched that event on (it comes switched off): a DLL without a signature, from a folder of a person. What closes it: folders where normal people cannot write, programs that load their libraries by the full path, and a list of what may run. In Linux, the variable `LD_PRELOAD` is used for the same idea.
 
 ## Moving to the next machine
 
@@ -168,7 +168,7 @@ A **covert channel** is a road that was not made for carrying data: names of DNS
 
 Whoever stays also cleans. To delete or change the records is **log tampering**. In Windows, to clear the security log writes one last event, `1102`: *somebody has cleared me*. A copy of the records in another machine is what they cannot reach.
 
-Before going out, the things are packed: a `.zip` or a `.7z` **with a password**, so that nobody can look inside. The sign is a big new file, in a folder where nobody works, at a strange hour. A DLP cannot read it, so it has to be stopped **because** it cannot be read.
+Before going out, the things are packed: a `.zip` or a `.7z` **with a password**, so that nobody can look inside. (A normal `.zip` still shows the **names** of the files. A `.7z` can hide them too.) The sign is a big new file, in a folder where nobody works, at a strange hour. A DLP cannot read it, so it has to be stopped **because** it cannot be read.
 
 The easiest door is the **email**: one attachment to a private address, or a rule that sends a copy of everything outside, every day. It is closed by forbidding the rules that forward outside, and by looking at them.
 
