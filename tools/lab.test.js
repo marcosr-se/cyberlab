@@ -207,6 +207,9 @@ test("the short route of a certification leaves nothing without explanation", ()
     const names = { id: "names", needs: [], commands: rooms.flatMap((r) => r.commands), tasks: [], text: "" };
     assert.deepEqual(untaught([...only, names], (r) => [...taskTexts(r), ["lesson", typed(r.text)]]), [], c.name);
     for (const [id, cards] of Object.entries(way.cards)) assert.ok(cards.length <= 6, `${c.name}: ${id} needs ${cards.length} cards`);
+    // A mistake in the timed test sends the student to a room. It has to be one of the route.
+    const bank = path.join(import.meta.dirname, `../exams/${c.id}.json`);
+    if (fs.existsSync(bank)) assert.deepEqual([...new Set(JSON.parse(fs.readFileSync(bank, "utf8")).questions.map((q) => q[1]))].filter((id) => !way.rooms.includes(id)), [], `${c.name}: questions of rooms that are not in its route`);
     if (c.id === "secplus") assert.ok(way.hours <= 160, `Security+ takes ${way.hours} hours`);
   }
   assert.deepEqual(Object.keys(known), rooms.map((r) => r.id));
