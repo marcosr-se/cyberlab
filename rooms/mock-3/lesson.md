@@ -101,4 +101,4 @@ An exam of this kind also has things that are not here: programs of thousands of
 
 For the web without the code, the blocks about the web of the page *Practice* are the best rehearsal of the **CWES**.
 
-Write three lines in the notebook: which door took you the most time, which protection convinced you when it should not have, and what was missing in your report. What is left is to tell it: **Show Your Work**.
+Write three lines in the notebook: which door took you the most time, which protection convinced you when it should not have, and what was missing in your report. If you are thinking of paying for one of these exams, read **Before You Pay** first. And what is left is to tell it: **Show Your Work**.

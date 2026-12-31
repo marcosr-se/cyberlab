@@ -2025,6 +2025,22 @@
    ]
   },
   {
+   "id": "bridge-1",
+   "stage": 7,
+   "title": "Before You Pay",
+   "hours": 1.0,
+   "mode": "L",
+   "kind": "none",
+   "needs": [
+    "mock-1",
+    "mock-3"
+   ],
+   "topics": [
+    "certification",
+    "career"
+   ]
+  },
+  {
    "id": "career-1",
    "stage": 7,
    "title": "Show Your Work",

@@ -47,7 +47,8 @@
    "side": "fix",
    "check": {
     "where": "target",
-    "script": "check-read.sh"
+    "script": "check-read.sh",
+    "user": "student"
    },
    "ask": "In four doors, somebody **reads** what is not theirs: `/trips`, `/ticket`, `/help` and `/greeting`. Repair the four in `quay/app.py`. The honest visits have to go on working: the four links that sort, the ticket for its owner and for the office, the pages in a folder, and the two gaps of the cards.",
    "hints": [
@@ -63,7 +64,8 @@
    "side": "fix",
    "check": {
     "where": "target",
-    "script": "check-write.sh"
+    "script": "check-write.sh",
+    "user": "student"
    },
    "ask": "In the other four, somebody **changes** what is not theirs, or makes the program do something: `/profile`, `/buy`, `/import` and `/forgot`. Repair the four. The honest visits have to go on working: phone and city, together or one alone, buying, the list in JSON, and a code that works once.",
    "hints": [
@@ -138,7 +140,7 @@
     "What does each step need from the one before?",
     "`/greeting` asks for an account, and `/import` asks for the office."
    ],
-   "solution": "**CADB**. One by one, they looked small: *a gap in a greeting card*, *an old format that only the office can use*. Together, they go from a stranger to the whole machine.\n\nThat is why a report says two things of a flaw: how serious it is **alone**, and what it opens for the others. And one good cut stops the chain: any of the three repairs would have done it."
+   "solution": "**CADB**. One by one, they looked small: *a gap in a greeting card*, *an old format that only the office can use*. Together, they go from a stranger to the whole machine.\n\nThat is why a report says two things of a flaw: how serious it is **alone**, and what it opens for the others. And one good cut stops the chain: the repair of the cards, or the one of the lists, would have done it."
   },
   {
    "id": "test",
@@ -146,7 +148,8 @@
    "side": "fix",
    "check": {
     "where": "target",
-    "script": "check-test.sh"
+    "script": "check-test.sh",
+    "user": "student"
    },
    "ask": "Write `~/audit/test.py`, a small program that says whether the flaw of `/ticket` is open. `python3 test.py original` has to end with an exit code of `1`, and `python3 test.py quay` with `0`. If the owner cannot see their own ticket either, it must not end with `0`.",
    "hints": [

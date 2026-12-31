@@ -88,7 +88,7 @@
     ["Linux Privilege Escalation", "privesc-1 privesc-2"],
     ["Windows Privilege Escalation", "win-1 out-windows win-2"],
     ["Documentation & Reporting", "report-1"],
-    ["Attacking Enterprise Networks", "gate-3 cap-1 mock-1 out-exam"] ] },
+    ["Attacking Enterprise Networks", "gate-3 cap-1 mock-1 out-exam bridge-1"] ] },
   { "id": "oscp", "name": "OSCP+", "by": "OffSec", "code": "PEN-200", "url": "https://www.offsec.com/courses/pen-200/", "format": "24 hours: 3 machines and an Active Directory, and a report", "besides": "What decides this exam is hours on machines without a guide: some fifty, with your own notes. Leave a good part of them for Active Directory.", "points": [
     ["Introduction to CyberSecurity", "rules crypto-1 net-2"],
     ["Report Writing", "report-1"],
@@ -109,7 +109,7 @@
     ["Active Directory: Introduction and Enumeration", "ad-1 out-ad ad-2 ad-3"],
     ["Attacking Active Directory Authentication", "out-ad"],
     ["Lateral Movement in Active Directory", "out-ad"],
-    ["The exam day", "gate-3 cap-1 mock-1 out-exam"] ] },
+    ["The exam day", "gate-3 cap-1 mock-1 out-exam bridge-1"] ] },
   { "id": "pentestplus", "name": "PenTest+", "by": "CompTIA", "code": "PT0-003", "url": "https://www.comptia.org/en-us/certifications/pentest/", "samples": "https://www.comptia.org/en-gb/certifications/pentest/practice-questions/", "format": "90 questions at most in 165 minutes", "besides": "If you go for CPTS or OSCP+, you do not need this one.", "points": [
     ["1 Engagement management", "method-1 method-2 report-1 grc-1 grc-2"],
     ["2 Reconnaissance and enumeration", "recon-1 recon-2 enum-1 py-2 services-2 tools-1"],
@@ -148,12 +148,12 @@
     ["Attacking GraphQL", "nosql-1"],
     ["API Attacks", "api-1 jwt-1"],
     ["Attacking Common Applications", "cms-1 out-apps"],
-    ["Bug Bounty Hunting Process", "rules method-1 report-1"] ] },
+    ["Bug Bounty Hunting Process", "rules method-1 report-1 bridge-1"] ] },
   { "id": "oswe", "name": "OSWE", "by": "OffSec", "code": "WEB-300", "url": "https://www.offsec.com/courses/web-300/", "format": "48 hours reading code, and a report", "besides": "The exam gives you the code of the applications. Read real projects in PHP, C# and JavaScript, not only in Java, and write each finding as one script in Python.", "points": [
     ["JavaScript Prototype Pollution", "js-1"],
     ["Advanced Server-Side Request Forgery", "ssrf-1"],
     ["Web Security Tools and Methodologies", "proxy-1 pipeline-1 dast-1"],
-    ["Source Code Analysis", "review-1 gate-5 cap-3 mock-3"],
+    ["Source Code Analysis", "review-1 gate-5 cap-3 mock-3 bridge-1"],
     ["Persistent Cross-Site Scripting", "xss-1"],
     ["Session Hijacking", "auth-1 csrf-1 xss-1"],
     [".NET Deserialization", "deser-1", "Here the same flaw is in Java"],

@@ -120,7 +120,7 @@
     "The program made a copy of the memory of `lsass`. Who had logged in on that computer, besides its owner?",
     "`index=signins source=ADDRESS-OF-THE-VICTIM type=3`, with the address that is in `machines.csv`. Which user should not be there?"
    ],
-   "solution": "A person of systems had come in that morning by remote desktop, with the account `adm-…`, to help. Their key stayed in the memory, the file `lsass.dmp` is a copy of that memory, and an hour later the account travels from the computer of the victim.\n\nThat person did nothing wrong today. What is wrong is the habit: an account that opens the servers must not log in on the desk of anybody."
+   "solution": "A person of systems had come in that morning by remote desktop, with the account `adm-…`, to help. Their key stayed in the memory, the file `lsass.dmp` is a copy of that memory, and less than an hour later the account travels from the computer of the victim.\n\nThat person did nothing wrong today. What is wrong is the habit: an account that opens the servers must not log in on the desk of anybody."
   },
   {
    "id": "erased",
@@ -193,7 +193,8 @@
    "side": "detect",
    "check": {
     "where": "target",
-    "script": "check-hunt.sh"
+    "script": "check-hunt.sh",
+    "user": "student"
    },
    "ask": "Write `~/hunt.kql`, a question in KQL that finds this trick on any other day: **Word, Excel or Outlook** that start **PowerShell, `cmd.exe`, `wscript.exe` or `mshta.exe`**. It has to show the column `Host`, and leave the normal work alone. Try it with `kql -f ~/hunt.kql`.",
    "hints": [
@@ -222,7 +223,7 @@
    "id": "notes",
    "points": 20,
    "ask": "Write the notes of the queue. One line for each **group** of alerts: which ones, true or false, why, and what you did. Then answer: which alert should have been the first of the day, and at what time could all of this have ended?",
-   "model": "Compare yours with this list. One point for each *yes*:\n\n1. *The alerts of `scan-1` and of `svc-update`: true, and expected.* Do you name the change that explains them, its hours and its account?\n2. *PowerShell with hidden text, as `SYSTEM`: false.* Did you **decode one** of them before closing them all? It asks for the services that are stopped, and its parent is `services.exe`.\n3. *Several wrong passwords: false.* Do you say why? Same computer as always, a few failures, and then the good one.\n4. *A lot of data goes out, at 18:15: false.* It is the copy of the night, to its usual place.\n5. *`netscan.exe`: true, and another case.* With its owner and its own number?\n6. *The other seven are only one case.* Did you join them, or are there seven notes?\n\n**The first of the day** was the PowerShell whose user is a person and not `SYSTEM`. It had the severity *low*, and the same name as ten false ones. At that minute there was one computer to isolate and nothing had been lost. The *high* alert arrived more than an hour later.\n\nThe severity says how bad the rule is in general. You are the one who knows which line is different."
+   "model": "Compare yours with this list. One point for each *yes*:\n\n1. *The alerts of `scan-1` and of `svc-update`: true, and expected.* Do you name the change that explains them, its hours and its account?\n2. *PowerShell with hidden text, as `SYSTEM`: false.* Did you **decode one** of them before closing them all? It asks for the services that are stopped, and its parent is `services.exe`.\n3. *Several wrong passwords: false.* Do you say why? Same computer as always, a few failures, and then the good one.\n4. *A lot of data goes out, at 18:15: false.* It is the copy of the night, to its usual place.\n5. *`netscan.exe`: true, and another case.* With its owner and its own number?\n6. *The other six are only one case.* Did you join them, or are there six notes?\n\n**The first of the day** was the PowerShell whose user is a person and not `SYSTEM`. It had the severity *low*, and the same name as about ten false ones. At that minute there was one computer to isolate and nothing had been lost. The *high* alert arrived more than an hour later.\n\nThe severity says how bad the rule is in general. You are the one who knows which line is different."
   },
   {
    "id": "report",

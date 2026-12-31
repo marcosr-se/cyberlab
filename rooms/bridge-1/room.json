@@ -1,0 +1,53 @@
+{
+ "about": "CWES, CPTS, OSCP+ and OSWE: which one is yours, a test to know if you are ready for its course, and which exercises to do before you pay.",
+ "tasks": [
+  {
+   "id": "which",
+   "points": 10,
+   "side": "learn",
+   "answers": [
+    "CWOP",
+    "C W O P",
+    "C,W,O,P",
+    "C, W, O, P",
+    "C-W-O-P"
+   ],
+   "ask": "Four people ask you which exam is for them. `W` CWES, `C` CPTS, `P` OSCP+, `O` OSWE. Write the four letters together.\n\n1. *I want to learn the work on whole networks without hurry, and to write a long report. I have ten days free in summer.*\n2. *I program websites. I want to begin to test them from outside, and I have never read the code of others.*\n3. *I have been reviewing the code of my team for five years. I want that to be my job.*\n4. *The three offers that I like name the same exam. I have one weekend, and I work well with a clock.*",
+   "hints": [
+    "Look at two things in each one: how much time they have, and whether they start from the code or from outside.",
+    "Ten days and a whole company is one of them. The other one of the same school is only about the web.",
+    "The third one reads code. The fourth one has a day, and not a week."
+   ],
+   "solution": "**CWOP**. The first one has time and wants the whole job: CPTS. The second one, the web from outside: CWES. The third one already reads code: OSWE, without going through the others. The fourth one needs a name that is written in the offers, and has a day: OSCP+.\n\nNobody asked which one is *the most difficult*. It is a question for a bar, and not for paying a bill."
+  },
+  {
+   "id": "test",
+   "points": 25,
+   "side": "learn",
+   "ask": "Do the entrance test: the three of everybody, and the ones of your exam. For each one write *yes* or *no*, how long it took, and the first thing that you did not know.",
+   "model": "A useful answer has more in the third column than in the first one:\n\n| | | Time | The first thing that I did not know |\n|---|---|---|---|\n| 2 the report | yes | 35 min | I did not know how to say the risk without the word *critical* |\n| 5 Windows | **no** | one evening | I came in, and then I did not know where to look |\n| 7 through another machine | yes | 20 min | which side of the tunnel is which: I drew it |\n\nIf everything is *yes* and the third column is empty, you probably looked at the solutions. Repeat two of them with another machine.\n\nThe time is not to compete with anybody. It is to know what an exam of 24 hours does to you."
+  },
+  {
+   "id": "result",
+   "points": 15,
+   "side": "learn",
+   "answers": [
+    "B"
+   ],
+   "ask": "Sara wants the OSCP+. In her test there are three *no*: the Windows machine, the domain, and the report. There is an offer: the course with 20 % off, only until Sunday. What do you tell her?\n\n`A` to buy it: with the course she will learn those three things\n`B` to wait, do those blocks first, and look at the price again when she repeats the test\n`C` to buy it, and to do the parts of Linux while she studies Windows\n`D` to change to the OSWE, which has no Windows",
+   "hints": [
+    "What begins to count on the day when she pays?",
+    "How many *no* are there, and which one counts double?",
+    "A discount saves 20 %. How much does it cost to spend half of the access on the basics?"
+   ],
+   "solution": "**B**. Three *no*, and one of them is the report. The access has a last day, and she would spend it learning things that are free in other places. There is always another offer.\n\nThe `A` is what the seller says, and it is partly true: the course does explain it. But it goes fast, because it expects somebody who already has the basics.\n\nThe `D` changes the exam to avoid a weakness. The OSWE is not an OSCP+ without Windows."
+  },
+  {
+   "id": "plan",
+   "points": 20,
+   "side": "learn",
+   "ask": "Write your plan in ten lines: which exam and why, or why none for now. The *no* that you have to change, with the block of *Practice* for each one. The date when you repeat the test. How much you can pay, all included. And what you will do if you fail the first time.",
+   "model": "For example:\n\n*I want the CWES, because I program websites and I want to go on near the code.*\n\n*Two things missing: the labs of logic, and writing the finding in less than half an hour. Block: Rules that somebody can go round, three each week. And one finding written each Friday.*\n\n*I repeat the test on 1 March. If the two are a yes, I pay in April, when the exams of the university are over.*\n\n*Money: the price of the official page, and I leave some for a second attempt.*\n\n*If I fail: I read what they answer me, I write the three doors that I did not see, and I repeat after a month. I tell it in the interviews without shame.*\n\n**None for now** is a good plan too. In the 23 offers that we read, almost none asked for a certificate as a condition. A report that can be opened, and an internship, open more doors at the beginning.\n\nDoes your plan have a **date** and an **amount**? Without them it is a wish."
+  }
+ ]
+}

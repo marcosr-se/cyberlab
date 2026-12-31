@@ -77,4 +77,4 @@ You know how you work with a clock: at what hour you get tired, how you lose tim
 
 Repeat the rehearsal until two things happen on the same day: two machines of three, and a report that somebody else can follow. Then pay for the exam, and not before.
 
-Write your five lines in the notebook. There are two other rehearsals: **The Long Day**, for the exams of defence, and **The Long Read**, for the ones where they give you the code. The last room is about the reason for all of this: **Show Your Work**.
+Write your five lines in the notebook. There are two other rehearsals: **The Long Day**, for the exams of defence, and **The Long Read**, for the ones where they give you the code. Before you pay for any of them, **Before You Pay**. The last room is about the reason for all of this: **Show Your Work**.

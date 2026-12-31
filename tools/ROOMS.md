@@ -139,6 +139,7 @@
 | change-1 | who depends on a thing, CAB, freeze, downtime and window, allow lists after a move, restarts and their order, fail forward, version of papers, SOP, `grep TEXT FOLDER/*` |
 | vendor-1 | MSP, SaaS and logistics, a stolen token, RFI, EOI, RFP, RFQ, conflict of interest, limits, ROSI, MOA against MOU, vendor registry, exit clause, SLI, SLO and SLA, assurance mechanisms |
 | exam-1 | the official words of Security+ for what the other rooms explain with simple ones |
+| bridge-1 | which exam of HTB or OffSec, an entrance test, the order of the outside exercises |
 | cap-1, cap-2, mock-1, mock-2, mock-3, cap-3, career-1 | nothing new: a whole job, a company to defend, three rehearsals with a clock (machines, defence, code), two real programs, and the first job |
 
 ## Words
