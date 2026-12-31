@@ -2,7 +2,7 @@
 
 Kettle, the company that tested Lantern, has a new boy, Iker. In his first job he found nineteen flaws in four days, and the customer did not call them again. Why? He did not ask what they were afraid of. He changed the plan alone, on Wednesday. The report arrived by email, without a password, with the passwords of the customer inside.
 
-In **Scope and Method** and in **Nobody Reads Your Exploit** you learned the page of permission, and how to write a finding. This room is the rest of what a tester does without a terminal. It is almost half of the PenTest+, and it is why customers come back.
+In **Scope and Method** and in **Nobody Reads Your Exploit** you learned the page of permission, and how to write a finding. This room is the rest of what a tester does without a terminal. In the PenTest+ it is a small part of the marks (the first domain is worth 13 %), and in real life it is why customers come back.
 
 ## Which test do you want?
 
@@ -37,9 +37,10 @@ You know PTES, the guide of OWASP for websites and the one of NIST. These other 
 | **MITRE ATT&CK** | what real attackers do, with a number for each technique. A common language, and not a plan |
 | **Purdue model** | the floors of a factory: where the walls go |
 
-For thinking about threats, you know **STRIDE** from **Thinking Before Coding**: six ways in which something can go wrong. It says **what**, and not how serious. Two more:
+For thinking about threats, you know **STRIDE** from **Thinking Before Coding**: six ways in which something can go wrong. It says **what**, and not how serious. Three more:
 
 - **DREAD** gives a number to each threat. Five questions, from 0 to 10: **d**amage, **r**eproducibility (does it work every time?), **e**xploitability (is it easy?), **a**ffected users, **d**iscoverability (is it easy to find?). You add and divide by five. Two people give two different numbers, so many teams have left it.
+- A **business impact analysis** (BIA) asks another question, and you read it if the customer has one: *if this stops, what happens to us, and after how many hours?* It says which processes are critical, how fast they must come back (RTO) and how much data can be lost (RPO). With it, a medium flaw in the machine of the invoices goes before a high one in the blog.
 - **OCTAVE** does not begin with the program. It begins with the **company**: its own people say what matters most, what threatens it, and which risk they take first.
 
 Iker looks at a flaw of the vouchers: damage 6, reproducibility 10, exploitability 8, affected users 5, discoverability 6.
@@ -76,6 +77,10 @@ You have a list of possible flaws, and little time. For each one, before you tou
 5. **What can it break?** Memory flaws make services fall. If a softer proof exists, choose the soft one.
 6. **What will they see?** If the aim is to know whether the SOC notices, you want noise little by little. If not, you do not hide.
 
+And if it does not fit? To **customise** an exploit is to change the address, the port or the payload, and to **take out** what is not needed or breaks something. You test it again in your laboratory after each change.
+
+When do you leave the scanner and work **by hand**? When the question is about the business: a voucher used twice, the order of another customer, three small flaws that together make a big one. No program knows what your shop must not do.
+
 When there are two hundred findings, nobody checks them by hand. A small script reads the list, asks each machine for its real version, and writes *yes*, *no* or *look at it*. It only **asks**, and a person looks at the third pile.
 
 The fragile systems (an old till, a scale, a machine for medicine) get a **label** before the first day: *do not touch*, or *only at 6 in the morning, with Bruno on the phone*.
@@ -86,7 +91,9 @@ And when the scanner comes back with an empty list? Do not write *all is well*. 
 
 ## Before it leaves the house
 
-The nineteen findings of Iker had one **root cause** behind eleven of them: nobody checked, in any page, whose thing was being asked for. Nineteen repairs are two weeks. One piece of code that all the pages use is an afternoon. To look for it is **root cause analysis**, and it is the most expensive thing that you sell.
+The nineteen findings of Iker had one **root cause** behind eleven of them: nobody checked, in any page, whose thing was being asked for. Eleven repairs are a week. One piece of code that all the pages use is an afternoon. (The other eight still need their own.) To look for it is **root cause analysis**, and it is the most expensive thing that you sell.
+
+For all this you make two drawings. A **low-level diagram** has the real machines, ports, accounts and arrows: *from `web-1` to `db-1`, 5432, with the account `shop`*. It is for Leo. A **storyboard** is the attack in scenes, each one with its picture or its line of a record: *1 the email, 2 the folder, 3 the password, 4 the invoices*. It is for Vera, and for not forgetting a step.
 
 Then somebody else of the house reads it, one who was not in the job. It is the **peer review**: do the steps work, does the number match the reason, is there a name of another customer (it happens), would Vera understand the first page?
 
@@ -118,6 +125,8 @@ Whoever only knows programs recommends only programs. The same problem has four 
 | **operational** | courses, **job rotation**, **mandatory vacations**, logins only at **certain hours** |
 | **physical** | an **access control vestibule**, cameras, a lock that reads the finger |
 
+And look for the repair of the **way of working**, and not only of the machine. A server without updates is repaired today with an update. The **process-level** repair is that somebody has the job of doing it each month, with a date and a list. A certificate that ended on a Sunday is changed in ten minutes. **Certificate management** is an inventory with its dates, renewal by a program, and a way to revoke one the day when its key gets lost.
+
 **Job rotation** and **mandatory vacations** look strange in a list of security. They are there for one thing: fraud that needs the same person every day. When somebody else sits in the chair for two weeks, the invoices without an owner come out.
 
 A finger as a key has its own problem: if it is too strict, the good people stay outside (*false rejection*), and if it is too soft, a stranger comes in (*false acceptance*). A camera does not stop anybody. It tells you afterwards.
@@ -138,10 +147,13 @@ The **secure development life cycle** puts one check in each step, because each 
 
 A good report is a map for a thief. So it travels **encrypted**, the key goes by **another road** (the telephone), only the people on the list receive it, and a date says when Kettle deletes its copy. That is **secure distribution**.
 
-On the last day:
+As soon as the tests end, and before anybody writes a line of the report:
 
 - what was left on the machines goes away: files, accounts, tasks;
 - your own things too: the servers that you rented, the domains with a name like theirs, the addresses. It is to **spin down** the infrastructure. A domain that you forget is bought by somebody else;
+
+And to close the job:
+
 - the evidence is kept as the page says, with its hash. On the agreed day it is destroyed: the encrypted disk loses its key, or the files are overwritten, and somebody signs it;
 - the customer signs that the work is done: it is the **client acceptance**. Without it, the job never ends;
 - and there is a date for the **retest**.

@@ -12,7 +12,7 @@
         "e,f,a,c,d",
         "e, f, a, c, d"
       ],
-      "ask": "`A` Shodan · `B` theHarvester · `C` Hunter.io · `D` OSINT Framework · `E` Wayback Machine · `F` Amass\n\nWhich one would you open? Five letters together, in order. One is left over.\n\n1. The page of prices was deleted in May. What did it say?\n2. I want all the subdomains, joined from many sources.\n3. Is there any machine of ours with the port of the cameras open, without sending one packet to it?\n4. I know that Nina Vidal works there. How would her email be written?\n5. I do not know which tool to use for photos. Is there a list?",
+      "ask": "`A` Shodan · `B` theHarvester · `C` Hunter.io · `D` OSINT Framework · `E` Wayback Machine · `F` Amass\n\nWhich one would you open? Five letters together, in order. One is left over.\n\n1. The page of prices was deleted in May. What did it say?\n2. I want **only** the subdomains, as many as possible, from dozens of sources. Emails do not matter to me.\n3. Is there any machine of ours with the port of the cameras open, without sending one packet to it?\n4. I know that Nina Vidal works there. How would her email be written?\n5. I do not know which tool to use for photos. Is there a list?",
       "hints": [
         "Years ago, subdomains, ports, a pattern, a list of links.",
         "Only one of them is not a tool: it is a page with links.",

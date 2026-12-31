@@ -8,7 +8,7 @@ The PenTest+ asks for all these names. This room has the ones that work from **o
 
 ## Without touching you
 
-The first group never speaks with your machines. It asks **other people** about you: it is **passive** reconnaissance, and it leaves nothing in your records.
+With the first group, **the one who searches** does not touch your machines. They ask **other people** about you: it is **passive** reconnaissance, and you do not see who is asking. (Shodan and Censys do visit you, all the time, as they visit everybody. What you never see is who reads their answers.)
 
 | Name | What it gives | Do not confuse it with |
 |---|---|---|
@@ -18,7 +18,7 @@ The first group never speaks with your machines. It asks **other people** about 
 | **Amass** | the most patient one for **subdomains**: it joins many sources. It also has an active mode, which does ask your DNS | |
 | **theHarvester** | emails, names of people and subdomains, from search engines and public lists | |
 | **Hunter.io** | how a company writes its emails: `name.surname@` | theHarvester, which looks for the addresses one by one |
-| **SpiderFoot** | runs hundreds of questions by itself and joins the answers | Maltego, where a person chooses each step and looks at a drawing |
+| **SpiderFoot** | runs hundreds of questions by itself and joins the answers. Some of its modules do ask your machines, so choose them | Maltego, where a person chooses each step and looks at a drawing |
 | **OSINT Framework** | nothing: it is a **web page with links** to other tools, by subject | a scanner |
 | **Wayback Machine** | how a page was years ago | |
 
@@ -27,6 +27,8 @@ You know Recon-ng and Maltego from **Ten Programs, Ten Accents**.
 A search engine does it too, with **operators**: `site:lantern.example` only that place, `filetype:xls` only that kind of file, `intitle:"index of"` only pages with that title. Three words, and there is the list of prices that nobody had linked. An old copy of a page may also be in a **cache** or in the Wayback Machine. To delete the page is not enough: whatever was in it, such as a key, has to **change**.
 
 And there is a DNS question that goes the other way round. A **PTR** record answers *which name does this address have?* It is a **reverse lookup**. With a whole range, it is a list of machines, with names such as `old-backup`. Those names are free information, so choose boring ones.
+
+People tell things too. In the **social networks** a photo of the new badge, *so happy with our new Fortinet firewall!*, or the list of who works in accounts, are enough to write a very good false email. The company cannot close the account of anybody. It can say in one page what is not published: badges, screens, names of products, trips of the director.
 
 What do **you** do with this list? Use it before the others do. Each month, ask Shodan and the certificates about your own company, and compare with your inventory.
 
@@ -90,7 +92,7 @@ These read **settings**, with an account that you give them. Ada uses almost all
 | **kube-hunter** | a cluster, from outside or inside: which doors answer | it is not being developed any more. **kube-bench** compares the settings with the CIS Benchmark |
 | **TruffleHog** | keys in the history of a repository | it can **ask** if the key still works. Gitleaks finds the shape of the key |
 
-A container can also have a neighbour that lives next to it, in the same pod, and looks at it or helps it: a **sidecar**. If it is there to look for flaws, it is a *sidecar scan*. It has to be asked for in the settings, so a new pod without it is a pod that nobody looks at.
+A container can also have a neighbour that lives next to it, in the same pod, and looks at it or helps it: a **sidecar**. If it is there to look for flaws, it is a *sidecar scan*. Somebody asks for it in the settings of each pod, or the cluster adds it by itself to all the new ones (*injection*). In both cases, look for the pods that do not have it: nobody looks at those.
 
 [[cloud]]
 
@@ -105,7 +107,7 @@ A container can also have a neighbour that lives next to it, in the same pod, an
 
 All of them look for the same: that you type your password in the wrong place. It is **credential harvesting**. In your records it looks like one login page that you do not know, visited from the link of an email.
 
-Two more, without a program of their own. In a **watering hole** they do not write to you: they poison a page that all your trade visits, such as the one of the lamp makers, and wait. And **eavesdropping** is to listen: the call in the train, or the network without encryption.
+Two more, without a program of their own. In a **watering hole** they do not write to you: they poison a page that all your trade visits, such as the one of the lamp makers, and wait. The sign: several people visit the same good page, and right after it their computers ask for a script or a file from a place that nobody knows. It is closed with an updated browser, a filter for what goes out, and by telling the owner of the page. And **eavesdropping** is to listen: the call in the train, or the network without encryption.
 
 [[session]]
 
@@ -113,12 +115,12 @@ Two more, without a program of their own. In a **watering hole** they do not wri
 
 An exam rarely asks *what is Nikto?* It gives a case, with three details, and four names. Read the details in this order: **what may I touch?** (only public lists, or also the machine), **what is it?** (a web page, a cloud, people), and **how quiet or how careful must it be?**
 
-Three pairs of words that are easy to mix up on a web page:
+Words that are easy to mix up:
 
 | | |
 |---|---|
 | **LFI** · **RFI** | the page includes a file that is **already in the server** · or one that it **brings from another place** |
-| **SQL injection** · **LDAP injection** | the text of a stranger becomes part of a question to the database · or to the **directory**, where a `*` can mean *anybody* |
+| **SQL injection** · **LDAP injection** | the text of a stranger becomes part of a question to the database · or to the **directory**, where a `*` can mean *anybody*. In the record you see `*`, `(` and `)` in the box of the name. It is closed as the other one: escape those characters, and accept only the ones that a name can have |
 | a **collision** | two different files with the same hash. It happens in MD5 and SHA-1, so a signature made with them can fit another document. Use SHA-256 |
 | **session fixation** · stealing a session | you log in with a session number that the **thief** chose · the thief takes yours. For the first one, the number changes at the login |
 

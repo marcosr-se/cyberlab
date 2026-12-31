@@ -24,7 +24,7 @@ Offline does not always mean *all the combinations*. In a **mask attack** you sa
 
 ## What the network gives away
 
-A laptop looks for a name, and the DNS does not know it. Then Windows can shout to the whole room: *does anybody know who is `printr`?* It uses **LLMNR** and **NBT-NS**. **Responder** is a program that always says *it is me*. The laptop believes it, and begins to log in. So a **hash** of the greeting arrives at the wrong place.
+A laptop looks for a name, and the DNS does not know it. Then Windows can shout to the whole room: *does anybody know who is `printr`?* It uses **LLMNR** and **NBT-NS**. **Responder** is a program that always says *it is me*. The laptop believes it, and begins to log in. So the answer of the greeting (**NetNTLMv2**) arrives at the wrong place. It is made with the hash of the password, and it is **not** that hash: it cannot be used for a *pass-the-hash*.
 
 The same trick exists with the proxy. With **WPAD**, a browser asks the network *who tells me which proxy to use?*, and anybody can answer.
 
@@ -33,7 +33,7 @@ And with that greeting there are two ways to go on. One is to take it home, to H
 | What | What closes it |
 |---|---|
 | shouting for names | LLMNR, NBT-NS and WPAD switched off by a policy |
-| the relay | **signing** compulsory in SMB and LDAP. The one in the middle cannot sign |
+| the relay | **signing** compulsory in SMB and LDAP. The one in the middle cannot sign. The web pages that accept NTLM, such as the one of the certificates, need something else: *Extended Protection*, or no NTLM at all |
 | the greeting taken home | long passwords, and Kerberos where you can |
 
 [[shout]]
@@ -52,7 +52,7 @@ To take them out is **credential dumping**, and the most famous program for it i
 
 | Name | What is stolen | Then |
 |---|---|---|
-| **pass-the-hash** | the hash of NTLM | you are that person, without the password |
+| **pass-the-hash** | the hash of NTLM **itself**, from the memory or the SAM | you are that person, without the password |
 | **pass-the-ticket** | a ticket of Kerberos | the same, until the ticket ends |
 | **pass-the-token** | the token or cookie of a session on the web or in the cloud | you are inside, and nobody asks for the second step. You have to **close the sessions**: a new password alone may not be enough |
 
@@ -94,11 +94,17 @@ One of the things that Seatbelt and WinPEAS look for is an **unquoted service pa
 
 And a **kiosk**, the screen of the entrance with only one application? People escape from it by a window that nobody thought of: *print*, *save as*, *help*, a link. So the account of a kiosk can do nothing, even outside its application. The same happens with an editor or a pager that somebody may run with `sudo`: from inside it, they open a shell. It is a **shell escape**.
 
-And with libraries: a program looks for a **DLL** in several folders, one after another. If a normal person can write in the first one, their DLL is loaded and not the good one. It is **library injection**. In Linux, the variable `LD_PRELOAD` is used for the same idea.
+And with libraries: a program looks for a **DLL** in several folders, one after another. If a normal person can write in the first one, their DLL is loaded and not the good one. It is **library injection**. Sysmon writes it as event **7**: a DLL without a signature, from a folder of a person. What closes it: folders where normal people cannot write, programs that load their libraries by the full path, and a list of what may run. In Linux, the variable `LD_PRELOAD` is used for the same idea.
 
 ## Moving to the next machine
 
-Each road has a door, and leaves a trace **on the machine where they arrive**:
+Windows has several honest ways of working on a machine that is far away:
+
+- **RPC** (*Remote Procedure Call*) is the base of many of them: a program calls a function that is in another computer. Port 135 is only the reception. It says at which high port each service is.
+- **WMI** is a way of asking Windows about itself, and of giving it orders: *which disks have you got? Start this.*
+- **WinRM** is the door of PowerShell for working from far away.
+
+They are closed in the same way: the firewall accepts them only from the machines of the administrators. Each road has a door, and leaves a trace **on the machine where they arrive**:
 
 | Road | Port | Programs that use it | What stays there |
 |---|---|---|---|
@@ -109,7 +115,7 @@ Each road has a door, and leaves a trace **on the machine where they arrive**:
 | **RDP** · **VNC** | 3389 · 5900 | the usual client | a logon of type 10 · only the record of the program itself |
 | **SSH** | 22 | **sshuttle**: a whole network inside one SSH | the login, and too many connections from the bridge |
 
-**Impacket** is a library of Python that speaks the languages of Windows. **CrackMapExec**, today **NetExec**, tries one account against hundreds of machines, and says where it opens. In the records it is the same account at fifty doors in one minute. **Proxychains** makes any program go out through a proxy, for example the bridge of **Through the Wall**.
+**Impacket** is a library of Python that speaks the languages of Windows. **CrackMapExec**, today **NetExec**, tries one account against hundreds of machines, and says where it opens. In the records it is the same account at fifty doors in one minute. **Proxychains** makes any program go out through a proxy, for example the bridge of **Through the Wall**. So the records show the address of the **bridge**, asking for things that it never asks for. It is closed with a list of where that bridge may go.
 
 There is also a jump between networks. **VLAN hopping** goes from one VLAN to another without passing by the firewall, because a socket on the wall accepted to speak as a *trunk*, or because a packet had **two labels** and the switch took off only the first one. What closes it: sockets fixed as *access*, and a *native* VLAN that nobody uses.
 
@@ -154,7 +160,7 @@ foreach ($pc in $list) {
 
 **Metasploit** you have already seen. Its brother **msfvenom** makes the file that will call home. When there are many machines that call home, somebody needs a panel: a **C2 framework** (*command and control*), such as **Covenant**, Sliver or Cobalt Strike. It has three pieces: the **server**, the **agent** on each machine, and a **listener** that waits for the calls. The call looks like the web, and it repeats: that is what you look for in **The Guard That Takes Notes**.
 
-To hide, the agent can live inside another program. In **process injection** it writes itself in a process that is already working. In **process hollowing** it starts a good one, stopped, takes out what is inside, and puts its own. In the list you read `svchost.exe`. In the memory there is another thing, and its parent is not the normal one.
+To hide, the agent can live inside another program. In **process injection** it writes itself in a process that is already working. In **process hollowing** it starts a good one, stopped, takes out what is inside, and puts its own. In the list you read `svchost.exe`. In the memory there is another thing, and its parent is not the normal one. An EDR sees the steps (start stopped, empty, write, go on). A list of allowed programs stops the one that would do it, and a person without administrator rights cannot do it to the processes of the system.
 
 Things can also hide in a file that looks normal. In NTFS a file can have a second content that the folder does not show, an **alternate data stream** (ADS): `dir /r` shows it. **Steganography** hides a message inside a photo or a song.
 
@@ -162,7 +168,13 @@ A **covert channel** is a road that was not made for carrying data: names of DNS
 
 Whoever stays also cleans. To delete or change the records is **log tampering**. In Windows, to clear the security log writes one last event, `1102`: *somebody has cleared me*. A copy of the records in another machine is what they cannot reach.
 
-And things go out by strange doors: a cloud folder of a private person, a web page to paste text, a virtual disk (`.vhdx`) that somebody opens as if it were a USB stick, or an extension of the browser that reads every page. The answer is a list of what is allowed, and a look at how much goes out.
+Before going out, the things are packed: a `.zip` or a `.7z` **with a password**, so that nobody can look inside. The sign is a big new file, in a folder where nobody works, at a strange hour. A DLP cannot read it, so it has to be stopped **because** it cannot be read.
+
+The easiest door is the **email**: one attachment to a private address, or a rule that sends a copy of everything outside, every day. It is closed by forbidding the rules that forward outside, and by looking at them.
+
+An **extension of the browser** is also a way to stay. It reads every page, it comes back when the browser starts, and a new password does not take it out. The company decides which ones may be installed.
+
+And things go out by strange doors: a cloud folder of a private person, a web page to paste text, or a virtual disk (`.vhdx`) that somebody opens as if it were a USB stick. The answer is a list of what is allowed, and a look at how much goes out.
 
 ## The fire drill
 

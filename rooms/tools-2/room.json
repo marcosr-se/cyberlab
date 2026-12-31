@@ -34,7 +34,7 @@
         "If nobody shouts, nobody can answer.",
         "The one in the middle cannot sign."
       ],
-      "solution": "**B.** The first half takes away the question. The second one makes the **relay** useless, also when the greeting was got in another way.\n\nLonger passwords (A) are good for the greeting that is taken home, and do nothing against the relay: there the password is never needed."
+      "solution": "**B.** The first half takes away the question. The second one makes the **relay** to those servers useless, also when the greeting was got in another way. (A web page that accepts NTLM needs its own repair.)\n\nLonger passwords (A) are good for the greeting that is taken home, and do nothing against the relay: there the password is never needed."
     },
     {
       "id": "passes",
@@ -127,7 +127,7 @@
       "points": 20,
       "side": "learn",
       "ask": "The report of a red team has one page: *Responder → hash of Tom → Hashcat, 4 minutes → his account is a local administrator of PRINT-1 → Mimikatz → ada-admin → the domain.* Vera asks: *what do we buy?* Write to her the three changes that would have stopped it, each one next to the step that it cuts, and what Ada should have seen that night.",
-      "model": "*Vera, nothing. The three are settings and habits.*\n\n1. *It began because our computers shout names to the whole room. We switch it off (LLMNR and NBT-NS), and make signing compulsory. This cuts **Responder**.*\n2. *The password of Tom lasted four minutes. A long sentence, and a list of forbidden ones. This cuts **Hashcat**. And Tom does not need to be an administrator of anything: we take it away.*\n3. *The key of Ada was in the memory of a printer server, because she had logged in there with her big account. That account will be used only from one computer and only for the domain. This cuts **Mimikatz**, and it is the one that I would do first.*\n\n*What we should have seen: a machine that answers for names that are not its own; the account of Tom in PRINT-1 at an hour when he sleeps; and somebody reading the memory of LSASS. From tomorrow, those three ring.*\n\n(Did you put each change **next to a step**? One would have been enough. You ask for three because one of them will fail.)"
+      "model": "*Vera, nothing. The three are settings and habits.*\n\n1. *It began because our computers shout names to the whole room. We switch it off (LLMNR and NBT-NS). This cuts **Responder**. While we are there, we make signing compulsory, so that a stolen greeting cannot be passed to another server.*\n2. *The password of Tom lasted four minutes. A long sentence, and a list of forbidden ones. This cuts **Hashcat**. And Tom does not need to be an administrator of anything: we take it away.*\n3. *The key of Ada was in the memory of a printer server, because she had logged in there with her big account. That account will be used only from one computer and only for the domain. This cuts **Mimikatz**, and it is the one that I would do first.*\n\n*What we should have seen: a machine that answers for names that are not its own; the account of Tom in PRINT-1 at an hour when he sleeps; and somebody reading the memory of LSASS. From tomorrow, those three ring.*\n\n(Did you put each change **next to a step**? One would have been enough. You ask for three because one of them will fail.)"
     }
   ]
 }

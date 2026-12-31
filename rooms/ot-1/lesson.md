@@ -39,7 +39,7 @@ The protocols of the factory are old, and most of them were born in a cable wher
 
 A PLC keeps its numbers in **registers**, small numbered boxes. In Modbus, a message says a **function** and a box: function `3` reads registers, `6` writes one, and `16` writes several.
 
-So there are two ways of lying to a factory. One is to write an order: *pump, stop*. The other is worse: to change the number that the person sees on the screen. It is **register manipulation**. The oven is at 900 degrees and the screen says 700. To read or change these messages on their way, because they are not encrypted, is called a **plaintext attack**.
+To write in a register without permission is **register manipulation**, and it lies to a factory in two ways. One is to write an order: *pump, stop*. The other is worse: to change the number that the person sees. The oven is at 900 degrees and the screen says 700. To read or change these messages on their way, because they are not encrypted, is called a **plaintext attack**.
 
 In the **CAN bus** the messages say *what* they are about, and not *who* sends them. The brakes cannot know if the message came from the pedal or from the radio with the music. That is why a modern car has a **gateway** between the radio and the brakes, which lets only a few messages pass.
 
@@ -97,9 +97,10 @@ You know from **Doors, Cards and Radio** that a card is a number. Now the names 
 - The old cards work at **125 kHz**. They say their number to whoever asks, so a cheap device makes a copy: **badge cloning**. Many newer ones work at **13.56 MHz**, and some of them prove a secret without saying it. The number of MHz is not enough: some old cards of 13.56 are broken too, so ask for the **model**.
 - **Bluetooth spamming** fills the phones around with windows, *do you want to pair?* It steals nothing. People get tired, and one of them says yes. The answer is to switch Bluetooth off for a while, and to update.
 - **Lock picking** opens a lock without its key and often without a mark. A tester does it only if the page of permission says so. The report does not say *I am good with my hands*. It says which lock, how long it took, and that nobody noticed.
-- A **site survey** is done before all that: which doors, which cameras, at what time people smoke, where the bins are. To look from the street is legal, and even so, it goes on the page of permission.
+- A **site survey** is done before all that: which doors, which cameras, at what time people smoke, where the bins are. To look from the street is usually allowed. To photograph people or film a door for days may not be. So it goes on the page of permission too.
+- **Surveillance** is the same done by somebody without permission, and for days: who has the keys, at what time the cleaner comes. The signs are a car or a person that is there again and again, and somebody who asks strange questions. Say it at the reception, change the hours of what is valuable, and do not leave the plan of the shifts on a window.
 
-**BlueStrike** is a program that you may see in a list of the exam. It is for tests of Bluetooth.
+**BlueStrike** is a name that is in the list of the exam, for tests of Bluetooth. What you have to know is what such a test looks for: devices that let themselves be found, old ones with flaws, and pairings that nobody asked for. In your phone you see a device or a window that you did not begin. It is closed as before: off, not discoverable, updated.
 
 [[card]]
 
@@ -116,7 +117,7 @@ A phone is a good safe while nobody has opened it. To take away the limits of th
 
 The last line is the important one, and you know it from **The App in Your Pocket**: a check that lives in the phone belongs to the owner of the phone.
 
-Two more names, for packets. **Scapy** is a library of Python that builds packets piece by piece, also impossible ones, and reads them. To build them like this is **packet crafting**. And to send thousands of them, each one a little wrong, to see if the program on the other side falls, is **protocol fuzzing**: only on a table, never in a plant that works. **tcpreplay** sends again a capture that you already have. Ada uses it for something very useful: she records the bad Tuesday once, and plays it each month in front of her sensor. *Did it ring?*
+Two more names, for packets. **Scapy** is a library of Python that builds packets piece by piece, also impossible ones, and reads them. To build them like this is **packet crafting**. In a capture they are easy to see: flags that never go together, sizes that do not add up, an answer without a question. A firewall that remembers the conversations throws them away. In the air, the false *goodbye* is a crafted packet too, and protected frames close it. And to send thousands of them, each one a little wrong, to see if the program on the other side falls, is **protocol fuzzing**: only on a table, never in a plant that works. From the other side you see hundreds of messages with a bad shape, and a service that starts again and again. It is closed by a program that checks what it reads, by updates, and by a wall. **tcpreplay** sends again a capture that you already have. Ada uses it for something very useful: she records the bad Tuesday once, and plays it each month in front of her sensor. *Did it ring?*
 
 These lines are from a small program that somebody left on a laptop of the plant:
 

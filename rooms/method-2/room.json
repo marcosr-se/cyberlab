@@ -143,7 +143,7 @@
         "Nobody signs what they have not read.",
         "Clean, read, send, sign."
       ],
-      "solution": "`BCDA`. The cleaning is before anything else: each hour, that account is a door that you have opened. And its list goes in the report.\n\nAfter the signature there is still a date in the calendar, the **retest**."
+      "solution": "`BCDA`. The cleaning is as soon as the tests end, and not on the day of the signature: each hour, that account is a door that you have opened. And its list goes in the report.\n\nAfter the signature there is still a date in the calendar, the **retest**."
     },
     {
       "id": "iker",
