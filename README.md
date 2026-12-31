@@ -47,7 +47,7 @@ The page **Certifications** takes 16 exams, from Security+ and CC to CPTS and OS
 To prepare the exam itself, Security+ has the most:
 
 - **26 exercises** like the practical part of an exam: match, put in order, fill a table, find the lines of a record, place things on a drawing. Each piece that is right gives its part of the points, and all of them work with the keyboard alone.
-- **A timed test**: 90 questions in 90 minutes, from a bank of 154, with the reason of each answer and the rooms to go back to. What you miss comes back after 1, 3 and 10 days.
+- **A timed test**: 90 questions in 90 minutes, from a bank of 600, with the reason of each answer and the rooms to go back to. What you miss comes back after 1, 3 and 10 days.
 - **CC has a timed test too**: 100 questions in 120 minutes, from a bank of 400. The real one has between 100 and 125, and chooses each question by your last answer. This one does not.
 - **Are you ready?** A list that says what is missing before you pay for the exam. Its margins are careful, and not a promise.
 
