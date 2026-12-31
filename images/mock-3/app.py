@@ -87,14 +87,14 @@ def trips(who, form):
     sort = form.get("sort", "day")
     if ";" in sort or "--" in sort or "'" in sort: raise Stop(400, "We cannot sort like that")
     found = rows(f"SELECT id, route, day, price, seats FROM trips WHERE seats > ? ORDER BY {sort}, id", 0)
-    return page("\n".join(f"<li>{t['id']} {html.escape(t['route'])} {t['day']} {t['price']} euros</li>" for t in found))
+    return page("\n".join(f"<li>{t['id']} {html.escape(t['route'])} {html.escape(t['day'])} {t['price']} euros</li>" for t in found))
 
 
 def ticket(who, form):
     member(who)
     row = one("SELECT tickets.*, route, day FROM tickets JOIN trips ON trips.id = trip WHERE tickets.id = ?", form.get("id", ""))
     if row is None: raise Stop(404, "There is no such ticket")
-    return page(f"<h1>Ticket {row['id']}</h1><p>{html.escape(row['who'])}, passport {html.escape(row['passport'])}</p><p>{html.escape(row['route'])}, {row['day']}, {row['seats']} seats</p>")
+    return page(f"<h1>Ticket {row['id']}</h1><p>{html.escape(row['who'])}, passport {html.escape(row['passport'])}</p><p>{html.escape(row['route'])}, {html.escape(row['day'])}, {row['seats']} seats</p>")
 
 
 def help_page(who, form):
@@ -137,10 +137,13 @@ def buy(who, form):
     trip = one("SELECT * FROM trips WHERE id = ?", form.get("trip", ""))
     if trip is None: raise Stop(404, "There is no such trip")
     cost = seats * trip["price"]
-    if seats > trip["seats"]: raise Stop(409, "There are not so many seats")
-    if not change("UPDATE people SET money = money - ? WHERE name = ? AND money >= ?", cost, who["name"], cost): raise Stop(402, "There is not enough money in your account")
-    change("UPDATE trips SET seats = seats - ? WHERE id = ?", seats, trip["id"])
-    change("INSERT INTO tickets (who, passport, trip, seats) VALUES (?, ?, ?, ?)", who["name"], who["passport"], trip["id"], seats)
+    con = db()
+    try:
+        with con:                                              # all of it, or nothing
+            if not con.execute("UPDATE trips SET seats = seats - ? WHERE id = ? AND seats >= ?", (seats, trip["id"], seats)).rowcount: raise Stop(409, "There are not so many seats")
+            if not con.execute("UPDATE people SET money = money - ? WHERE name = ? AND money >= ?", (cost, who["name"], cost)).rowcount: raise Stop(402, "There is not enough money in your account")
+            con.execute("INSERT INTO tickets (who, passport, trip, seats) VALUES (?, ?, ?, ?)", (who["name"], who["passport"], trip["id"], seats))
+    finally: con.close()
     return page(f"Bought: {seats} seats, {cost} euros")
 
 

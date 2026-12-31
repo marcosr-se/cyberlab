@@ -45,7 +45,10 @@ import random
 go("POST", "/forgot", {"name": "alba"}); now = int(time.time()); code = letter(); guess = set()
 for s in range(now - 3, now + 1):
     for q in (random.Random(s), random.Random(str(s))): guess |= {"%010d" % q.randrange(10 ** 10)}
-source = open(work + "/quay/app.py").read()
-if code in guess or len(code) < 8 or re.search(r"\brandom\.(seed|randrange|randint|random|choice|choices|getrandbits)\(", source): left.append(4)
+source = re.sub(r"#.*", "", open(work + "/quay/app.py").read())
+real = time.time; time.time = lambda: float(now); same = []          # the clock stops: a code that comes from the hour comes out twice
+for _ in range(2): go("POST", "/forgot", {"name": "alba"}); same.append(letter())
+time.time = real
+if code in guess or same[0] == same[1] or len(code) < 8 or re.search(r"\brandom\.(seed|randrange|randint|random|choice|choices|getrandbits)\(", source): left.append(4)
 end("Nobody changes what is not theirs, and the four pages go on working.")
 T

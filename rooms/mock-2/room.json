@@ -133,7 +133,7 @@
     "It has its own event, and it is the first line that is written after erasing.",
     "`index=system event=1102`"
    ],
-   "solution": "Event 1102. On that machine there is nothing left from before. You can read the whole day because each line had already travelled to another place. That is the reason for sending the records away at the moment."
+   "solution": "Event 1102. In the Security record of that machine there is nothing left from before. You can read the whole day because each line had already travelled to another place. That is the reason for sending the records away at the moment."
   },
   {
    "id": "hop",
@@ -143,7 +143,7 @@
    "ask": "They did not stop at the first server. Which is the **second** one that they came into?",
    "hints": [
     "Rooms: **Through the Wall** and **Every Program Leaves a Trail**.",
-    "The victim's computer never speaks with it. From where does the account come this time?",
+    "The stolen account never goes there **from the victim's computer**. From where does it come this time?",
     "Look for the address of the first server in `machines.csv`, and then `index=signins source=THAT-ADDRESS user=ACCOUNT`"
    ],
    "solution": "The source is no longer the computer of the victim, but the first server. If you only look for the address of the victim, you find one server and close the case with the attacker still in the house.\n\nThe question that finds the whole road is always the same: *and from here, where did they go?* You repeat it until the answer is *nowhere*."
@@ -211,7 +211,7 @@
    "answers": [
     "CADB"
    ],
-   "ask": "It is still the same evening and the program is still alive on three machines. Put these in order, and write the four letters together:\n\n`A` change the password of the `adm-…` account and close its sessions\n`B` install the three machines again\n`C` isolate the three machines from the network, without switching them off\n`D` copy the memory and the records of the three machines",
+   "ask": "It is still the same evening and the program is still alive on three machines. The account opens other servers too, and the copies of `D` take hours. Put these in order, and write the four letters together:\n\n`A` change the password of the `adm-…` account and close its sessions\n`B` install the three machines again\n`C` isolate the three machines from the network, without switching them off\n`D` copy the memory and the records of the three machines",
    "hints": [
     "Room: **The Worst Morning**.",
     "What stops the damage today? What gets lost if you do another thing first?",

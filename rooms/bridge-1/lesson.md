@@ -13,7 +13,7 @@ So the question of this room is not *which one is the best*. It is: **which one 
 
 Two things that surprise people:
 
-- In the ones of **Hack The Box**, you have to finish their whole course before you can sit the exam. So you do not pay for an exam. You pay for some months of study.
+- In the ones of **Hack The Box**, you have to finish their whole course before you can sit the exam. So you pay for the exam, and for some months of study too.
 - The **OSWE** is not *the next one after the OSCP+*. It is another job: reading code. A programmer can arrive there without having been a tester of networks.
 
 This table was read in December 2026. In the week when you pay, open the official page and read again the hours, the price, what is forbidden, and how many attempts there are.

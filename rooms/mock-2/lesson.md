@@ -39,7 +39,7 @@ kql 'Alerts | summarize count() by Rule'
 
 ## The queue
 
-About forty alerts. Do not begin with the first one. Look at them all for ten minutes, and make groups.
+Between thirty and forty alerts. Do not begin with the first one. Look at them all for ten minutes, and make groups.
 
 [[planned]]
 

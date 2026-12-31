@@ -25,7 +25,7 @@
    "points": 25,
    "side": "learn",
    "ask": "Do the entrance test: the three of everybody, and the ones of your exam. For each one write *yes* or *no*, how long it took, and the first thing that you did not know.",
-   "model": "A useful answer has more in the third column than in the first one:\n\n| | | Time | The first thing that I did not know |\n|---|---|---|---|\n| 2 the report | yes | 35 min | I did not know how to say the risk without the word *critical* |\n| 5 Windows | **no** | one evening | I came in, and then I did not know where to look |\n| 7 through another machine | yes | 20 min | which side of the tunnel is which: I drew it |\n\nIf everything is *yes* and the third column is empty, you probably looked at the solutions. Repeat two of them with another machine.\n\nThe time is not to compete with anybody. It is to know what an exam of 24 hours does to you."
+   "model": "A useful answer has more in the third column than in the first one:\n\n| | | Time | The first thing that I did not know |\n|---|---|---|---|\n| 2 the report | yes | 18 min | I did not know how to say the risk without the word *critical* |\n| 5 Windows | **no** | one evening | I came in, and then I did not know where to look |\n| 7 through another machine | yes | 20 min | which side of the tunnel is which: I drew it |\n\nIf everything is *yes* and the third column is empty, you probably looked at the solutions. Repeat two of them with another machine.\n\nThe time is not to compete with anybody. It is to know what an exam of 24 hours does to you."
   },
   {
    "id": "result",
