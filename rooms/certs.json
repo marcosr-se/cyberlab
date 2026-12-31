@@ -118,7 +118,7 @@
     ["4 Attacks: passwords, identity and machines", "pass-1 pass-2 iam-1 privesc-1 win-2 ad-1 ad-2 tools-2 out-windows"],
     ["4 Attacks: web", "sqli-1 xss-1 path-1 cmd-1 upload-1 csrf-1 deser-1 include-1 ssrf-1 jwt-1 api-1 gate-2"],
     ["4 Attacks: cloud and AI", "cloud-1 cloud-2 cont-1 iac-1 llm-1"],
-    ["4 Attacks: people, radio, phones and factories", "phish-1 threats-1 doors-1 mobile-1 ot-1"],
+    ["4 Attacks: people, radio, phones and factories", "phish-1 threats-1 doors-1 mobile-1 ot-1 out-radio"],
     ["5 After the first access", "shells-1 pivot-1 privesc-2 winlog-1 winlog-2 zeek-1 method-1"] ] },
   { "id": "pnpt", "name": "PNPT", "by": "TCM Security", "url": "https://certifications.tcm-sec.com/pnpt/", "format": "5 days on a company, 2 more for the report, and 15 minutes explaining it", "besides": "The page only publishes the titles of its five courses. It ends with a conversation in English about your report: rehearse it aloud.", "points": [
     ["Practical Ethical Hacking", "recon-1 services-1 out-exploits shells-1 out-ad"],

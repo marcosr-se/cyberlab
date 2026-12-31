@@ -55,7 +55,7 @@ To prepare the exam itself, Security+ has the most:
 
 Cyberlab is an independent project: CompTIA, ISC2 and the others have not made it, reviewed it or approved it. The names of the exams are theirs.
 
-What to expect: the rooms explain most of what Security+, CySA+ and CC ask for. PenTest+ has its route too, 69 rooms and about 150 hours: what each tool asks, what it leaves behind and what closes it. They are not enough yet to pass with nothing else. For the practical exams of attack (CPTS, OSCP+) they are the base, and not enough alone. There is no real Windows machine here, and attacking is practised on the platforms that are made for it: the page **Practice** puts 158 of their exercises in order, most of them free.
+What to expect: the rooms explain most of what Security+, CySA+ and CC ask for. PenTest+ has its route too, 69 rooms and about 150 hours: what each tool asks, what it leaves behind and what closes it. They are not enough yet to pass with nothing else. For the practical exams of attack (CPTS, OSCP+) they are the base, and not enough alone. There is no real Windows machine here, and attacking is practised on the platforms that are made for it: the page **Practice** puts 164 of their exercises in order, most of them free.
 
 ## Install
 

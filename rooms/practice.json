@@ -123,6 +123,7 @@
 { "id": "out-htb-defence", "after": "siem-2", "title": "Windows, disks and networks, in longer courses", "why": "For whoever defends.", "items": [
   ["Windows Event Logs & Finding Evil", "https://academy.hackthebox.com/course/preview/windows-event-logs--finding-evil", "see its page"],
   ["Introduction to Digital Forensics", "https://academy.hackthebox.com/course/preview/introduction-to-digital-forensics", "see its page"],
-  ["Intermediate Network Traffic Analysis", "https://academy.hackthebox.com/course/preview/intermediate-network-traffic-analysis", "see its page"] ] }
+  ["Intermediate Network Traffic Analysis", "https://academy.hackthebox.com/course/preview/intermediate-network-traffic-analysis", "see its page"] ] },
+ {"id": "out-radio", "after": "ot-1", "title": "The air and the factory", "why": "A Wi-Fi and a plant that nobody minds if you break. Never try this on a network or a machine that is not yours. For cards, Bluetooth and cars there is nothing good in a browser: read about it, and look at your own things.", "items": [["Wifi Hacking 101", "https://tryhackme.com/room/wifihacking101", "see its page"], ["Wi-Fi Fundamentals and Reconnaissance", "https://tryhackme.com/room/wififundamentalsandrecon", "see its page"], ["Wi-Fi Penetration Testing Basics", "https://academy.hackthebox.com/course/preview/wi-fi-penetration-testing-basics", "see its page"], ["Wi-Fi Evil Twin Attacks", "https://academy.hackthebox.com/course/preview/wi-fi-evil-twin-attacks", "see its page"], ["Attacking ICS Plant #1", "https://tryhackme.com/room/attackingics1", "see its page"], ["Attacking ICS Plant #2", "https://tryhackme.com/room/attackingics2", "see its page"]]}
 ]
 }
