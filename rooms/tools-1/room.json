@@ -1,0 +1,133 @@
+{
+  "about": "sqlmap, Shodan, Gophish, Prowler… The names in a record are programs, and not people. For each one: what it asks, what it leaves behind, and what closes it.",
+  "tasks": [
+    {
+      "id": "outside",
+      "points": 10,
+      "side": "learn",
+      "review": true,
+      "answers": [
+        "EFACD",
+        "e f a c d",
+        "e,f,a,c,d",
+        "e, f, a, c, d"
+      ],
+      "ask": "`A` Shodan · `B` theHarvester · `C` Hunter.io · `D` OSINT Framework · `E` Wayback Machine · `F` Amass\n\nWhich one would you open? Five letters together, in order. One is left over.\n\n1. The page of prices was deleted in May. What did it say?\n2. I want all the subdomains, joined from many sources.\n3. Is there any machine of ours with the port of the cameras open, without sending one packet to it?\n4. I know that Nina Vidal works there. How would her email be written?\n5. I do not know which tool to use for photos. Is there a list?",
+      "hints": [
+        "Years ago, subdomains, ports, a pattern, a list of links.",
+        "Only one of them is not a tool: it is a page with links.",
+        "theHarvester collects the addresses that are already written somewhere."
+      ],
+      "solution": "`EFACD`. theHarvester is left over. In 4 the address of Nina is written nowhere, so you need the **pattern**, and that is what Hunter.io gives.\n\nIn 3 the words that decide are *without sending one packet*. Nmap would answer the same question, but it knocks."
+    },
+    {
+      "id": "record",
+      "points": 15,
+      "side": "detect",
+      "review": true,
+      "answers": [
+        "198.51.100.4"
+      ],
+      "ask": "```\n203.0.113.8   GET /admin          404   gobuster/3.6\n203.0.113.8   GET /administrator  404   gobuster/3.6\n198.51.100.4  GET /product?id=7'                       200   Mozilla/5.0\n198.51.100.4  GET /product?id=7 AND 1=1                200   Mozilla/5.0\n198.51.100.4  GET /product?id=7 AND SLEEP(5)           200   Mozilla/5.0   (5.1 seconds)\n192.0.2.77    GET /wp-content/plugins/forms/readme.txt 404   WPScan v3.8\n```\n\nLantern has no WordPress. Which address do you look at **first**? Write it.",
+      "hints": [
+        "Which one received a different answer because of what it asked?",
+        "A name such as `gobuster` frightens, and all its answers are 404.",
+        "Look at the time of the fifth line."
+      ],
+      "solution": "`198.51.100.4`. It says that it is a normal browser, and it is the only one that got something: the page took five seconds because the **database obeyed**. The other two shout their name and find nothing.\n\nThe shape is the one of sqlmap, or of a person by hand. It does not matter which. The page of the product is repaired today."
+    },
+    {
+      "id": "origin",
+      "points": 10,
+      "side": "fix",
+      "review": true,
+      "answers": [
+        "B"
+      ],
+      "ask": "The shop is behind a CDN with a WAF. In the records of the real server there are attacks that the WAF never saw. What do you do? **A** Buy a better WAF. **B** Make the server accept only the addresses of the CDN. **C** Hide the old DNS record, and leave the rest. **D** Block the address of the attacker. Write the letter.",
+      "hints": [
+        "How did they get to the server without passing by the guard?",
+        "Whoever knows the address once knows it for ever.",
+        "If the server answers only the CDN, the address is of no use."
+      ],
+      "solution": "**B.** They know the **origin** address. C is good, but late: the address is already in old lists. With D, tomorrow they come from another one.\n\nMany CDN also let the server ask for a certificate or a secret, so that not even another customer of the same CDN can come in by the back."
+    },
+    {
+      "id": "nse",
+      "points": 10,
+      "side": "learn",
+      "review": true,
+      "answers": [
+        "A"
+      ],
+      "ask": "The page of permission says: *no tries of passwords, and nothing that can stop a service*. Which script can you run? **A** One in the categories `default` and `safe`. **B** One in `brute` and `intrusive`. **C** One in `vuln` and `dos`. **D** One in `vuln`, `exploit` and `intrusive`. Write the letter.",
+      "hints": [
+        "Look at **all** the categories of each one.",
+        "`vuln` alone could be all right. What is beside it?",
+        "`brute` tries passwords, and `dos` stops things."
+      ],
+      "solution": "**A.** In C and D there is a word that looks good, `vuln`, next to another one that breaks the promise. The categories are added: the worst one decides.\n\nAnd before running even a safe one, you read what it does. It is one page."
+    },
+    {
+      "id": "cloud",
+      "points": 10,
+      "side": "learn",
+      "review": true,
+      "answers": [
+        "BCDAE",
+        "b c d a e",
+        "b,c,d,a,e",
+        "b, c, d, a, e"
+      ],
+      "ask": "`A` Pacu · `B` Prowler · `C` Grype · `D` TruffleHog · `E` Docker Bench · `F` kube-bench\n\nFive letters together, in order. One is left over.\n\n1. A list of `PASS` and `FAIL` of our whole AWS account.\n2. Has our image a library with a CVE?\n3. The key that Leo deleted from the repository last year: does it still work?\n4. In the records, one key asks in four minutes for the users, the roles, the buckets and the regions.\n5. Is this computer with Docker set as the CIS Benchmark says?",
+      "hints": [
+        "An account, an image, a key, an attacker with a key, a computer.",
+        "Which one can ask if a key is alive?",
+        "The last one is about Docker, and not about a cluster."
+      ],
+      "solution": "`BCDAE`. Left over: kube-bench, which does with a cluster the same as Docker Bench does with a computer.\n\nIn 4, a program that works for you asks always for the same thing. One that asks for **everything** is somebody who does not know the house."
+    },
+    {
+      "id": "session",
+      "points": 10,
+      "side": "detect",
+      "review": true,
+      "answers": [
+        "B"
+      ],
+      "ask": "Mia typed her password and the code of her phone in a page with a strange address, and then her email opened as always. Ten minutes later, somebody reads her email from another country. What do you do **first**, and what would have stopped it? **A** Change the password; a longer password. **B** Close all her sessions, and then change the password; a passkey. **C** Send her to a course; a code by SMS. **D** Restart her laptop; an antivirus. Write the letter.",
+      "hints": [
+        "The code was good, and it was used. What has the thief now?",
+        "The thief has the session. Does a new password always end it?",
+        "What looks at the address of the page before answering?"
+      ],
+      "solution": "**B.** The false page was in the middle (the idea of Evilginx) and kept the **session**. If you only change the password, the thief may go on reading.\n\nA passkey belongs to one address. In the false page it does not appear, and there is nothing to type. SMS or app, any code that a person types can be typed in the wrong place."
+    },
+    {
+      "id": "choose",
+      "points": 15,
+      "side": "learn",
+      "review": true,
+      "answers": [
+        "BACD",
+        "b a c d",
+        "b,a,c,d",
+        "b, a, c, d"
+      ],
+      "ask": "Write the letter of the best one for each case, four letters together.\n\n1. *Without touching the machines of the customer*, find which ones show a login to the internet. `A` Nmap · `B` Censys · `C` Nikto · `D` Hydra\n2. A website with WordPress. The customer wants the plugins and their flaws. `A` WPScan · `B` Trivy · `C` Pacu · `D` Maltego\n3. A campaign of false emails, with permission and with numbers at the end. `A` BeEF · `B` SpiderFoot · `C` Gophish · `D` Wfuzz\n4. An API with a document of 40 calls. You want to try them by hand, keep them and repeat them. `A` Shodan · `B` ScoutSuite · `C` Kismet · `D` Postman",
+      "hints": [
+        "In 1, the first five words decide.",
+        "Each case has one word that belongs to one program: WordPress, campaign, API.",
+        "Censys has already asked."
+      ],
+      "solution": "`BACD`. In the first case, Nmap finds the same, and it breaks the condition. That is how these questions are made: there are two tools that **can**, and only one that **may**."
+    },
+    {
+      "id": "note",
+      "points": 20,
+      "side": "learn",
+      "ask": "Leo asks if they should be afraid of the six lines of the exercise with the three addresses. Write to him, in five or six lines: who is who, what you do today, and one thing that Lantern should start doing **every month** with one of the programs of this room.",
+      "model": "*Leo, two of the three are noise. `203.0.113.8` tries names of folders and `192.0.2.77` looks for a WordPress that we do not have. All their answers are 404. Half of the internet receives the same each night. I block nothing: tomorrow they will have another address.*\n\n*The third one is serious, although it says that it is a browser. In `/product?id=` the page took five seconds because they asked the database to wait. So the database listens to strangers. Today: a `PreparedStatement` on that page, and I look in the records at everything that `198.51.100.4` has asked, to see if they took something out. If they did, we open an incident.*\n\n*Each month, the first Monday: I ask Shodan and the certificates about Lantern, and compare with the inventory. What appears there and not in our list, we close or we write down.*\n\n(Did you decide by the **answer** and not by the name? Did you say what you will look at before you say *nothing happened*?)"
+    }
+  ]
+}

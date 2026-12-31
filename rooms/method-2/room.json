@@ -1,0 +1,156 @@
+{
+  "about": "Which test, which guide, who says yes on Wednesday, one cause behind eleven flaws, and a report that travels closed. The half of a tester's work that has no commands.",
+  "tasks": [
+    {
+      "id": "kind",
+      "points": 10,
+      "side": "learn",
+      "review": true,
+      "answers": [
+        "ACBED",
+        "a c b e d",
+        "a,c,b,e,d",
+        "a, c, b, e, d"
+      ],
+      "ask": "`A` API · `B` cloud · `C` physical · `D` wireless · `E` social engineering · `F` mobile\n\nWhich test does each one need? Five letters together, in order. One is left over.\n\n1. *Two programs of ours speak with each other. Can one ask for the things of another customer?*\n2. *Can somebody walk into the store room with a box in their hands?*\n3. *We have forty roles, and nobody knows who can read the bills in the bucket.*\n4. *Do people of accounts pay if the boss asks by telephone?*\n5. *From the car park, how far can they get?*",
+      "hints": [
+        "Programs, a building, permissions, people, the air.",
+        "The telephone of 4 is about a person, and not about an app.",
+        "In 5 nobody opens a door."
+      ],
+      "solution": "`ACBED`. The mobile test is left over.\n\n2 and 4 are near: both deceive somebody. In the physical one there is a building, and somebody has to carry the letter in the pocket."
+    },
+    {
+      "id": "dread",
+      "points": 10,
+      "side": "learn",
+      "review": true,
+      "answers": [
+        "7",
+        "7.0"
+      ],
+      "ask": "What is the DREAD number of the flaw of the vouchers? Write it.",
+      "hints": [
+        "Five numbers. Add them.",
+        "6 + 10 + 8 + 5 + 6.",
+        "35 divided by 5."
+      ],
+      "solution": "**7.** 6 + 10 + 8 + 5 + 6 = 35, and 35 / 5 = 7.\n\nTry it with a friend, without looking at each other's numbers. If one says 7 and the other 4, you have understood why many teams use the CVSS, where each answer is chosen from a list."
+    },
+    {
+      "id": "guides",
+      "points": 15,
+      "side": "learn",
+      "review": true,
+      "answers": [
+        "BDCEF",
+        "b d c e f",
+        "b,d,c,e,f",
+        "b, d, c, e, f"
+      ],
+      "ask": "`A` OSSTMM · `B` CREST · `C` STRIDE · `D` OCTAVE · `E` MASVS · `F` DREAD\n\nFive letters together, in order. One is left over.\n\n1. *Before hiring you: is your company examined by somebody?*\n2. *We begin with what matters to the company, and our own people do it.*\n3. *For each arrow of the drawing: can somebody pretend, change, deny, read, stop, or climb?*\n4. *What does our Android app have to fulfil?*\n5. *I want a number for each threat, from five questions.*",
+      "hints": [
+        "One of them is not a method.",
+        "Six ways is STRIDE, and five questions is the other one.",
+        "The one left over measures the security of an operation, with facts."
+      ],
+      "solution": "`BDCEF`. Left over: OSSTMM.\n\nThe favourite trap is the first one. CREST looks like the name of a guide, and it is who examines the testers."
+    },
+    {
+      "id": "change",
+      "points": 10,
+      "side": "learn",
+      "review": true,
+      "answers": [
+        "C"
+      ],
+      "ask": "On Wednesday, Leo says to Iker in the corridor: *leave the blog, and test the payments of the bank instead*. The bank is another company, and it is not on the page. What does Iker do? **A** He does it: Leo works there. **B** He does it at night, more slowly. **C** He stops, tells his boss at Kettle, and nothing of the bank is touched until the page changes and the bank says yes too. **D** He goes on with the blog, and says nothing. Write the letter.",
+      "hints": [
+        "Who signed the page?",
+        "There are two problems: who asks, and whose thing it is.",
+        "The one who signed, in writing. And for the thing of a third one, its owner."
+      ],
+      "solution": "**C.** Leo did not sign, and Lantern cannot give permission for the machines of a bank. Without that yes, it is a crime with good intentions.\n\nD is not good either. Leo has said that what worries them has changed, and somebody has to hear it."
+    },
+    {
+      "id": "pick",
+      "points": 15,
+      "side": "learn",
+      "review": true,
+      "answers": [
+        "B"
+      ],
+      "ask": "You have a flaw in an old server of invoices, and four programs from the internet. Which one do you try first, in **your** laboratory? **A** One of 2,000 lines, half of them impossible to read, *works 100 %*. **B** One of 40 lines that you have understood: it asks for the version and one file of the program that has nothing private. **C** One that writes in the memory of the service. Its author warns that it falls one time out of three. **D** One for the next version of the server, which *should also work*. Write the letter.",
+      "hints": [
+        "One of them you cannot read.",
+        "Which one proves the flaw and breaks the least?",
+        "The version has to be yours."
+      ],
+      "solution": "**B.** You have read it, it fits, and its proof is soft. A may attack **you**. C may leave a company without invoices, to prove something that B already proves. D is for another machine.\n\nAnd *in your laboratory* first, always: there you see what else it installs and what it leaves behind."
+    },
+    {
+      "id": "report",
+      "points": 10,
+      "side": "learn",
+      "review": true,
+      "answers": [
+        "CDAEB",
+        "c d a e b",
+        "c,d,a,e,b",
+        "c, d, a, e, b"
+      ],
+      "ask": "`A` executive summary · `B` methodology · `C` definitions · `D` attack narrative · `E` appendices\n\nIn which piece does each one go? Five letters together, in order.\n\n1. *Critical: somebody without an account can read or change the data of customers.*\n2. *With the old account of the scale we read a folder. In the folder there was a password. With it, on Thursday, we were in the invoices.*\n3. *Three things are repaired this month. The first one costs a day.*\n4. *The 212 addresses, with their ports.*\n5. *Between the 3rd and the 7th, with the guide of OWASP and Nmap 7.95. The payments of the bank were not looked at.*",
+      "hints": [
+        "What does the word mean, how did it happen, what do I decide, the long list, how was it looked at.",
+        "1 explains a word.",
+        "5 says also what was not looked at."
+      ],
+      "solution": "`CDAEB`. The last half of 5 is worth money: without *was not looked at*, in March somebody will say *you told us that it was fine*."
+    },
+    {
+      "id": "medicine",
+      "points": 15,
+      "side": "fix",
+      "review": true,
+      "answers": [
+        "BADCE",
+        "b a d c e",
+        "b,a,d,c,e",
+        "b, a, d, c, e"
+      ],
+      "ask": "`A` job rotation · `B` access control vestibule · `C` logins only at certain hours · `D` SCA in the pipeline · `E` a policy with an owner for each access · `F` a camera\n\nWhich one would you recommend? Five letters together, in order. One is left over.\n\n1. Three times, somebody came in behind an employee with their hands full.\n2. For six years, only Hugo has paid the suppliers. Nobody else knows how.\n3. An old library with a flaw arrives in production each month.\n4. The accounts of the warehouse log in at four in the morning, and there is no night shift.\n5. Nobody knows who has to say yes when somebody asks for a permission.",
+      "hints": [
+        "Physical, operational, technical, operational, administrative.",
+        "For 1, something that lets in one person at a time.",
+        "The one that only looks is left over."
+      ],
+      "solution": "`BADCE`. The camera is left over: in the first case it would show you, very clearly, how they came in.\n\nOnly **one** of the five is a program. If all your recommendations are programs, look again at your findings."
+    },
+    {
+      "id": "last",
+      "points": 10,
+      "side": "learn",
+      "review": true,
+      "answers": [
+        "BCDA",
+        "b c d a",
+        "b,c,d,a",
+        "b, c, d, a"
+      ],
+      "ask": "Put them in order, from the first to the last. Four letters together.\n\n`A` The customer signs that the work is done.\n`B` The tester deletes the accounts and the files left on the machines, and returns the rented servers.\n`C` A colleague who was not there reads the report.\n`D` The report is sent encrypted, and the key by telephone.",
+      "hints": [
+        "What is on the machines of the customer cannot wait.",
+        "Nobody signs what they have not read.",
+        "Clean, read, send, sign."
+      ],
+      "solution": "`BCDA`. The cleaning is before anything else: each hour, that account is a door that you have opened. And its list goes in the report.\n\nAfter the signature there is still a date in the calendar, the **retest**."
+    },
+    {
+      "id": "iker",
+      "points": 20,
+      "side": "learn",
+      "ask": "You do the peer review of Iker. His report has nineteen findings, eleven of them *I changed the number and saw the thing of another customer*. The first page says *Lantern is VERY insecure!!*. In an appendix there are 300 real emails of customers. It is ready to go out by normal email. Write to him what to change, in order, and one thing that he did **well**.",
+      "model": "*Iker, you have found what three people before you did not find, and each finding can be repeated: I have done five of them with your steps. Now, before it goes out:*\n\n1. *The 300 emails, out. Leave one, half covered, as a proof. Delete your copy, and write that you did. This is the first one because it is data of real people.*\n2. *The eleven are **one** finding with eleven examples. The cause: no page asks whose thing it is. The repair: one piece of code that all of them use. Vera will understand one afternoon of work, and not eleven red lines.*\n3. *The first page says what happens and what to do: «anybody with an account can see the orders of the others. It is repaired in days. We recommend to do it before the campaign.» Without shouting.*\n4. *It is missing: what you did not look at, the dates, and what* critical *means for us.*\n5. *It goes encrypted, only to the two people on the page, and I give them the key by telephone.*\n\n(Did you begin with the data of the people? And did you say the good thing with a detail? *Good job* teaches nothing.)"
+    }
+  ]
+}

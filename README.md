@@ -35,10 +35,10 @@ An AI. Claude, from Anthropic, wrote the lessons, the questions and the code, an
 | Systems: locking down a Linux server, throwing out somebody who is already inside, the favours that root should not do, running a scanner, reading the ones of others, WordPress, one network behind another, and an exam | 12 of 12 |
 | Defence: records, SIEM, detection rules, captures, Zeek, phishing, malware, Windows logs, disk and memory forensics, incident response, the signs of each attack, a queue of forty alerts, the plan for the bad day, and an exam | 27 of 27 |
 | AppSec: errors that talk, a server that goes where it is told, documents that give orders, objects from a stranger, signed tokens, APIs, CORS, GraphQL, JavaScript, a mobile app, assistants that obey an email, reading code, flaws of logic, checks on every commit, libraries, containers, threat models, and an exam | 21 of 21 |
-| Enterprise: permissions in the cloud, infrastructure as code, Windows, Active Directory and a living domain, Microsoft 365, the map of a network, where each thing should live, doors, cards and radio, certificates, who has which key | 23 of 23 |
-| Professional: permission and method, the report, risk, changes, suppliers, data, ISO 27001, recovery, getting the job, three big final cases and a mock exam | 14 of 14 |
+| Enterprise: permissions in the cloud, infrastructure as code, Windows, Active Directory and a living domain, Microsoft 365, the map of a network, where each thing should live, doors, cards and radio, factories, certificates, who has which key | 24 of 24 |
+| Professional: permission and method, the report, the names of the tools of a tester, risk, changes, suppliers, data, ISO 27001, recovery, getting the job, three big final cases and a mock exam | 17 of 17 |
 
-That is about 312 hours of work.
+That is about 319 hours of work.
 
 ## Certifications
 
@@ -55,7 +55,7 @@ To prepare the exam itself, Security+ has the most:
 
 Cyberlab is an independent project: CompTIA, ISC2 and the others have not made it, reviewed it or approved it. The names of the exams are theirs.
 
-What to expect: the rooms explain most of what Security+, CySA+ and CC ask for. They are not enough yet to pass with nothing else. For the practical exams of attack (CPTS, OSCP+) they are the base, and not enough alone. There is no real Windows machine here, and attacking is practised on the platforms that are made for it: the page **Practice** puts 158 of their exercises in order, most of them free.
+What to expect: the rooms explain most of what Security+, CySA+ and CC ask for. PenTest+ has its route too, 69 rooms and about 150 hours: what each tool asks, what it leaves behind and what closes it. They are not enough yet to pass with nothing else. For the practical exams of attack (CPTS, OSCP+) they are the base, and not enough alone. There is no real Windows machine here, and attacking is practised on the platforms that are made for it: the page **Practice** puts 158 of their exercises in order, most of them free.
 
 ## Install
 

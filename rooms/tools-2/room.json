@@ -1,0 +1,133 @@
+{
+  "about": "Mimikatz, BloodHound, PsExec, Responder: the famous names of a night inside a Windows company. What each one has to touch, the line that it leaves, and the boring thing that closes it.",
+  "tasks": [
+    {
+      "id": "door",
+      "points": 10,
+      "side": "learn",
+      "review": true,
+      "answers": [
+        "OFFO",
+        "o f f o",
+        "o,f,f,o",
+        "o, f, f, o"
+      ],
+      "ask": "`O` online, `F` offline. Four letters together, in order.\n\n1. Hydra, against the login of the email.\n2. Hashcat, with a list of hashes that left the company in June.\n3. A thief has recorded the greeting of a Wi-Fi with WPA2, and is at home.\n4. Medusa, against two hundred machines with SSH.",
+      "hints": [
+        "Who sees each try: you, or nobody?",
+        "In 3, does anybody have to be near the Wi-Fi?",
+        "If a login answers, it is online."
+      ],
+      "solution": "`OFFO`. For the two `O`, a limit of tries is the answer. For the two `F` it does nothing: nobody asks you for permission to try. There, only a long password or a slow hash is left.\n\nThat is why *we block after five tries* is half of an answer."
+    },
+    {
+      "id": "shout",
+      "points": 10,
+      "side": "fix",
+      "review": true,
+      "answers": [
+        "B"
+      ],
+      "ask": "In the network of Lantern, a machine says *it is me* to every name that somebody shouts. Which **two** measures together stop both the shouting and the use of what it steals at once? **A** Longer passwords and an antivirus. **B** LLMNR and NBT-NS off, and signing compulsory in SMB and LDAP. **C** A new DNS server and a camera. **D** Block port 443, and change the passwords each month. Write the letter.",
+      "hints": [
+        "One measure for the question, one for the relay.",
+        "If nobody shouts, nobody can answer.",
+        "The one in the middle cannot sign."
+      ],
+      "solution": "**B.** The first half takes away the question. The second one makes the **relay** useless, also when the greeting was got in another way.\n\nLonger passwords (A) are good for the greeting that is taken home, and do nothing against the relay: there the password is never needed."
+    },
+    {
+      "id": "passes",
+      "points": 15,
+      "side": "detect",
+      "review": true,
+      "answers": [
+        "DCEAF",
+        "d c e a f",
+        "d,c,e,a,f",
+        "d, c, e, a, f"
+      ],
+      "ask": "`A` pass-the-hash · `B` pass-the-ticket · `C` pass-the-token · `D` Kerberoasting · `E` golden ticket · `F` AS-REP roasting\n\nFive letters together, in order. One is left over.\n\n1. In one minute, the account of Mia asks for tickets for 31 services, all with `0x17`.\n2. Somebody reads the email in the cloud with the cookie of Nina. Nobody asked for the code.\n3. After the incident, the password of `krbtgt` is changed twice.\n4. The hash of the local administrator of one laptop opens the other forty.\n5. An account has *do not require preauthentication* switched on, and strangers ask for it.",
+      "hints": [
+        "31 services, a cookie, `krbtgt`, a hash, an option.",
+        "The key of `krbtgt` makes all the tickets.",
+        "The one left over needs a ticket that somebody has stolen."
+      ],
+      "solution": "`DCEAF`. Left over: pass-the-ticket.\n\nLook at the repairs, because they are different: long passwords of 25 or more for the accounts of services (1), close sessions (2), `krbtgt` twice, because Windows remembers the last two (3), LAPS (4), and one box in the settings (5)."
+    },
+    {
+      "id": "graph",
+      "points": 15,
+      "side": "fix",
+      "review": true,
+      "answers": [
+        "B"
+      ],
+      "ask": "Look at the drawing of BloodHound. Both Mia and Tom have a road to *Domain Admins*. Which **one** repair cuts both? **A** Take Mia out of Helpdesk. **B** Take away the permission to reset the password of `svc-print`. **C** A new password for Tom. **D** Switch off `PRINT-1` at night. Write the letter.",
+      "hints": [
+        "Put your finger on the road of Mia, and then on the road of Tom. Where do they join?",
+        "A cuts only one of them.",
+        "They join at *can reset*."
+      ],
+      "solution": "**B.** Both roads pass by that arrow. A cuts one, C cuts none (the road is of permissions, and not of the password of Tom), and D leaves the whole day.\n\nThere is a second good place to cut, which is not in the list: `ada-admin` should never log in to `PRINT-1`. Do both. A graph is not a list of 900 things to repair. It shows the two that matter."
+    },
+    {
+      "id": "road",
+      "points": 15,
+      "side": "detect",
+      "review": true,
+      "answers": [
+        "C"
+      ],
+      "ask": "This is what stays on `ACC-07`, a laptop of accounts, at 02:12:\n\n```\n4624   type 3   mia   from 10.20.3.41\n7045   a new service   PSEXESVC   %SystemRoot%\\PSEXESVC.exe\n4688   cmd.exe   parent: PSEXESVC.exe\n```\n\nWhich road did they use? **A** RDP. **B** WinRM. **C** A service over SMB, as PsExec does. **D** SSH. Write the letter.",
+      "hints": [
+        "Look at the parent, and at the event in the middle.",
+        "`7045` is *a new service*. Which row of the table has it?",
+        "RDP would be type 10, and WinRM would have `wsmprovhost.exe`."
+      ],
+      "solution": "**C.** The new service gives it away. Ada also uses PsExec, so the name is not a crime. What is strange is the hour, that the account is of Mia, and that `10.20.3.41` is another **laptop**.\n\nThe next two things: look at `10.20.3.41`, because the story comes from there, and close port 445 between laptops."
+    },
+    {
+      "id": "land",
+      "points": 10,
+      "side": "detect",
+      "review": true,
+      "answers": [
+        "C"
+      ],
+      "ask": "Which line do you look at first? **A** `rundll32.exe`, started by `explorer.exe`, with a library of the printer. **B** `msbuild.exe` on the laptop of Leo, at 11:00. **C** `cmd.exe`, a child of `WINWORD.EXE`, on a laptop of sales, and then `net group \"Domain Admins\"`. **D** `netstat -ano`, by Ada, on a server. Write the letter.",
+      "hints": [
+        "None of the names is bad. Ask who started it.",
+        "Does a document of Word need a black window?",
+        "And what did it ask next?"
+      ],
+      "solution": "**C.** The parent is wrong, the person is wrong, and the question is wrong: a document does not need to know who the administrators are.\n\nThe others are normal days. If your rule rings with the name of the program alone, it will ring with all four, and on Friday nobody will look at it."
+    },
+    {
+      "id": "drill",
+      "points": 10,
+      "side": "learn",
+      "review": true,
+      "answers": [
+        "ACDB",
+        "a c d b",
+        "a,c,d,b",
+        "a, c, d, b"
+      ],
+      "ask": "`A` Atomic Red Team · `B` Infection Monkey · `C` a penetration test · `D` Caldera\n\nFour letters together, in order.\n\n1. Ada has written one rule for `T1003`, and wants to know today if it rings.\n2. *Is there something wrong that nobody has thought of?*\n3. She wants many steps of a visitor, one after another, without a person typing.\n4. She has just put walls between the warehouse and accounts. How far does something get that walks alone?",
+      "hints": [
+        "One small test, a person who thinks, a chain, walls.",
+        "Only one of them finds what is not in any list.",
+        "The Monkey walks."
+      ],
+      "solution": "`ACDB`. The three programs repeat what is known, and they do it each week without getting tired. The person finds the thing that is only wrong **here**. You need both, and in that order: there is no sense in paying for a red team if the small test does not ring."
+    },
+    {
+      "id": "night",
+      "points": 20,
+      "side": "learn",
+      "ask": "The report of a red team has one page: *Responder → hash of Tom → Hashcat, 4 minutes → his account is a local administrator of PRINT-1 → Mimikatz → ada-admin → the domain.* Vera asks: *what do we buy?* Write to her the three changes that would have stopped it, each one next to the step that it cuts, and what Ada should have seen that night.",
+      "model": "*Vera, nothing. The three are settings and habits.*\n\n1. *It began because our computers shout names to the whole room. We switch it off (LLMNR and NBT-NS), and make signing compulsory. This cuts **Responder**.*\n2. *The password of Tom lasted four minutes. A long sentence, and a list of forbidden ones. This cuts **Hashcat**. And Tom does not need to be an administrator of anything: we take it away.*\n3. *The key of Ada was in the memory of a printer server, because she had logged in there with her big account. That account will be used only from one computer and only for the domain. This cuts **Mimikatz**, and it is the one that I would do first.*\n\n*What we should have seen: a machine that answers for names that are not its own; the account of Tom in PRINT-1 at an hour when he sleeps; and somebody reading the memory of LSASS. From tomorrow, those three ring.*\n\n(Did you put each change **next to a step**? One would have been enough. You ask for three because one of them will fail.)"
+    }
+  ]
+}

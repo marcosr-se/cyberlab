@@ -1683,6 +1683,23 @@
    ]
   },
   {
+   "id": "ot-1",
+   "stage": 6,
+   "title": "Machines That Believe Everyone",
+   "hours": 1.5,
+   "mode": "LFD",
+   "kind": "none",
+   "needs": [
+    "doors-1",
+    "place-1",
+    "mobile-1"
+   ],
+   "topics": [
+    "physical",
+    "networking"
+   ]
+  },
+  {
    "id": "crypto-2",
    "stage": 6,
    "title": "The Life of a Key",
@@ -1738,6 +1755,57 @@
     "method-1"
    ],
    "topics": [
+    "reporting"
+   ]
+  },
+  {
+   "id": "tools-1",
+   "stage": 7,
+   "title": "Names in the Night",
+   "hours": 2.0,
+   "mode": "LFD",
+   "kind": "none",
+   "needs": [
+    "method-1",
+    "scan-2",
+    "cloud-1",
+    "phish-1",
+    "ot-1"
+   ],
+   "topics": [
+    "recon",
+    "vulnscan"
+   ]
+  },
+  {
+   "id": "tools-2",
+   "stage": 7,
+   "title": "Inside the House",
+   "hours": 2.0,
+   "mode": "LFD",
+   "kind": "none",
+   "needs": [
+    "tools-1",
+    "ad-2",
+    "pivot-1"
+   ],
+   "topics": [
+    "winlogs",
+    "passwords"
+   ]
+  },
+  {
+   "id": "method-2",
+   "stage": 7,
+   "title": "The Half Without Commands",
+   "hours": 2.0,
+   "mode": "LF",
+   "kind": "none",
+   "needs": [
+    "report-1"
+   ],
+   "topics": [
+    "process",
     "reporting"
    ]
   },

@@ -318,4 +318,4 @@ You can open an app that you have not written, and in one afternoon say if it ca
 
 And you have done it without a telephone, without running anything, and in the language that you already knew.
 
-Write your five lines in the notebook. The next one is **The Guard That Knocks**: a scanner that says yes or no alone, before a website goes out.
+Write your five lines in the notebook. The next one is **The Guard That Knocks**: a scanner that says yes or no alone, before a website goes out. (The programs that a tester uses with phones, such as Frida and Drozer, are in **Machines That Believe Everyone**.)

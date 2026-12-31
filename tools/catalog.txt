@@ -116,11 +116,15 @@ portal-1|Which Page, Which Button?|2|LFD|data|hunt-2|siem windows certification|
 arch-2|Who May Plug In?|2.5|LFD|data|arch-1|architecture|VLAN, 802.1X y RADIUS, IPsec, proxies y WAF, DDoS y DNS envenenado
 place-1|Where Should It Live?|1.5|L|none|arch-1 cloud-1|architecture|Elegir dónde vive cada cosa: coste, dueño, escala, energía, recuperación, abierto o propietario
 doors-1|Doors, Cards and Radio|2.5|LFD|data|arch-1 iam-1|physical|El edificio, las tarjetas y la radio: puertas, copias de llaves, Bluetooth, NFC, wifi y sensores
+ot-1|Machines That Believe Everyone|1.5|LFD|none|doors-1 place-1 mobile-1|physical networking|Fábricas, radio, tarjetas y móviles: Purdue, Modbus, CAN, los programas que escuchan el aire y cómo se cierra cada cosa
 crypto-2|The Life of a Key|2.5|LFD|own|crypto-1 harden-1|crypto|Pedir un certificado, firmarlo, la cadena, encontrar de quién es una clave perdida, revocar, HSM y TPM, y qué cambia con la computación cuántica
 resil-1|The Day After the Fire|2.5|LFD|data|cloud-1 ir-1|resilience|Copias que se pueden recuperar, RTO y RPO, y seguir trabajando cuando todo falla
 #7|Professional|Método, informes y proyectos que puedas enseñar
 method-1|Scope and Method|2|L|none|threat-1 vuln-1|process|Alcance, autorización por escrito y fases de un trabajo real
 report-1|Nobody Reads Your Exploit|2.5|L|own|method-1|reporting|Escribir un informe que alguien pueda usar
+tools-1|Names in the Night|2|LFD|none|method-1 scan-2 cloud-1 phish-1 ot-1|recon vulnscan|Los programas famosos de fuera: listas públicas, webs, nube y personas. Qué preguntan, qué dejan y qué los cierra
+tools-2|Inside the House|2|LFD|none|tools-1 ad-2 pivot-1|winlogs passwords|Los programas famosos de dentro: contraseñas, Windows, moverse y quedarse. Qué tocan, qué dejan y qué los cierra
+method-2|The Half Without Commands|2|LF|none|report-1|process reporting|Lo que hace un tester sin terminal: tipos de prueba, guías, cambios de plan, causa común, revisión, entrega y cierre
 grc-1|Risk, Rules and Paper|2.5|L|none|report-1|grc|Riesgo, ENS, NIS2 y RGPD, lo justo para un junior
 grc-2|The Paper That Works|2.5|L|none|grc-1|thirdparty|Políticas, cambios, proveedores, auditorías, formación y riesgo en euros
 change-1|Before You Touch It|2|LFD|data|grc-2 arch-1|process|Un cambio de principio a fin: quién opina, qué se rompe, vuelta atrás, planos y papeles al día

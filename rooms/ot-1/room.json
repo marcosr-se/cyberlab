@@ -1,0 +1,133 @@
+{
+  "about": "A pump that obeys anybody, a network that shouts its name, a card that says its number and a phone that belongs to its owner. What each one believes, what it leaves behind, and what closes it.",
+  "tasks": [
+    {
+      "id": "floors",
+      "points": 10,
+      "side": "learn",
+      "review": true,
+      "answers": [
+        "512D0",
+        "5 1 2 d 0",
+        "5,1,2,d,0",
+        "5, 1, 2, d, 0"
+      ],
+      "ask": "On which floor of the drawing is each one? Write the five numbers together, in order (for the industrial DMZ, write `D`).\n\n1. The email of Vera.\n2. The small computer that reads the probe and decides to open the valve.\n3. The screen where a person watches the ovens.\n4. The copy of the numbers of the day, which the office reads and the plant writes.\n5. The probe that measures the heat.",
+      "hints": [
+        "Begin at the bottom: what touches the real world?",
+        "The one that decides is just above the ones that move and measure.",
+        "What both sides need waits in the DMZ. The email is at the top."
+      ],
+      "solution": "`512D0`.\n\nThe fourth one is the reason for the whole drawing. The office wants the numbers of the plant, and it is a good wish. If it gets them by a hole down to the PLC, a false invoice opened on floor 5 can move a valve. So the plant **leaves** them half way, and nobody goes down."
+    },
+    {
+      "id": "pump",
+      "points": 15,
+      "side": "detect",
+      "review": true,
+      "answers": [
+        "10.60.4.23"
+      ],
+      "ask": "Look at the lines of Tuesday. Which address stopped the pump? Write it.",
+      "hints": [
+        "To read does no harm. Which function writes?",
+        "There are two lines with function `6`. One of them comes from the screens.",
+        "The other one writes a 0, and four seconds later the screens write a 1."
+      ],
+      "solution": "`10.60.4.23`, at 09:14:33, with function `6` and the value 0. Two seconds before, it had read the register to see what was there.\n\nIt did not break anything: it wrote, and the pump obeyed. A rule for the sensor comes out by itself: *a function that writes, from anybody that is not `10.60.2.10`*. And perhaps it is not a thief. In many plants it is the laptop of the supplier who came to repair something else."
+    },
+    {
+      "id": "test",
+      "points": 10,
+      "side": "learn",
+      "review": true,
+      "answers": [
+        "B"
+      ],
+      "ask": "The plant asks if its PLCs are safe. What do you do **first**? **A** A fast scan of all the ports, at night. **B** Copy the traffic with a TAP, and read the settings and the drawings. **C** Write a 0 in a register, to prove that it is possible. **D** Install an antivirus in the PLC. Write the letter.",
+      "hints": [
+        "One of them cannot stop anything.",
+        "A PLC of twenty years ago may stop with a fast scan.",
+        "A TAP only copies."
+      ],
+      "solution": "**B.** With one hour of copied traffic you already know who speaks with whom, in which protocol, and who writes. A may stop the plant, C stops it for sure, and D does not fit in there.\n\nIf somebody needs a proof, it is done with a spare PLC on a table."
+    },
+    {
+      "id": "air",
+      "points": 10,
+      "side": "learn",
+      "review": true,
+      "answers": [
+        "ADCB",
+        "a d c b",
+        "a,d,c,b",
+        "a, d, c, b"
+      ],
+      "ask": "`A` deauthentication · `B` evil twin · `C` jamming · `D` wardriving · `E` rogue access point\n\nFour letters together, in order. One is left over.\n\n1. The sensor hears 900 *goodbye* messages in a minute, in the name of our box.\n2. A car goes slowly down the street with an aerial, and in a week our name is on a map.\n3. In the meeting room nobody hears any network, not even the one of the neighbours.\n4. The phone of Nina is on `Lantern`, with a page that asks for the password of her email. The box is in a car.",
+      "hints": [
+        "Two of them are about silence or goodbye, and they are different.",
+        "If not even the neighbours are heard, it is not against you: it is noise.",
+        "The box in the car is not plugged into our network."
+      ],
+      "solution": "`ADCB`. The rogue access point is left over: it is **plugged into** our network, and the one of 4 is in a car.\n\n1 and 4 often come together. If the sensor rings with 1, look for 4 in the next minutes."
+    },
+    {
+      "id": "card",
+      "points": 10,
+      "side": "fix",
+      "review": true,
+      "answers": [
+        "B"
+      ],
+      "ask": "The report says: *we copied the card of the cleaner in a lift, in two seconds*. What closes it for good? **A** A camera in the lift. **B** Cards that prove a secret, with readers that ask for it. **C** A course for the cleaner. **D** To change the number of the card each month. Write the letter.",
+      "hints": [
+        "The card says its number to whoever asks. What has to change?",
+        "The person did nothing wrong.",
+        "D gives a new number that is copied in two seconds."
+      ],
+      "solution": "**B.** The card has to stop being a number that is said aloud. And both halves have to change: with a new card and an old reader that only reads the number, nothing has improved.\n\nMeanwhile, for the store room: a card **and** a PIN."
+    },
+    {
+      "id": "script",
+      "points": 15,
+      "side": "detect",
+      "review": true,
+      "answers": [
+        "B"
+      ],
+      "ask": "What does the small Python program do? **A** It stops the PLCs of the plant. **B** It asks all the addresses of a network if port 502 is open, and writes the ones that say yes. **C** It reads the registers of 254 pumps. **D** It throws people off the Wi-Fi. Write the letter.",
+      "hints": [
+        "What does it send? Look at `flags`.",
+        "It sends only a SYN. Is there any function of Modbus?",
+        "`SA` is the answer of an open port."
+      ],
+      "solution": "**B.** It is a scan of one port, written by hand. It sends no Modbus at all, so it reads nothing and writes nothing.\n\nAnd even so, it is an active scan in a plant. It says somebody was **looking for PLCs**. The question for the owner of the laptop is not *what is this?* but *who asked you for it?*"
+    },
+    {
+      "id": "match",
+      "points": 10,
+      "side": "learn",
+      "review": true,
+      "answers": [
+        "CAEBF",
+        "c a e b f",
+        "c,a,e,b,f",
+        "c, a, e, b, f"
+      ],
+      "ask": "`A` Kismet · `B` Frida · `C` tcpreplay · `D` ADB · `E` Drozer · `F` Scapy\n\nWhich one is it? Five letters together, in order. One is left over.\n\n1. Ada plays the bad Tuesday again, to see if the sensor rings.\n2. She wants to listen to the air without saying a word, and find networks with a hidden name.\n3. She wants to know if another app of the phone could open the payments of ours.\n4. She changes a function of the app while it runs, to see if the server checks again.\n5. She builds one packet with two flags that never go together.",
+      "hints": [
+        "Again, listen, another app, while it runs, builds.",
+        "ADB is only the official cable.",
+        "Scapy builds. The other one repeats what already exists."
+      ],
+      "solution": "`CAEBF`. The one left over is ADB, which the other phone tools often use underneath.\n\nNotice how many of these uses are of Ada, and not of a thief. A tool is a question. What changes is who has permission to ask it."
+    },
+    {
+      "id": "page",
+      "points": 20,
+      "side": "learn",
+      "ask": "The plant of the supplier has one flat network: the office, the screens and the PLCs together. There is a Wi-Fi with WPS switched on, and old cards of 125 kHz at the door. Nothing of the PLCs can change until August. Write for the director: the **three** things that you would do this month, in order, with one reason each. And one thing that you would **not** do.",
+      "model": "There is more than one good order. Compare the reasons.\n\n1. **A wall between the office and the plant**, with an industrial DMZ for the numbers of the day, and one rule: only the screens write to the PLCs. *Today, whoever opens a bad email in accounts can stop a pump. It does not touch any PLC.*\n2. **A sensor on a copy of the traffic**, with one alarm: somebody who is not a screen has written. *We cannot repair the PLC, so at least we know in a second, and not after a hundred lamps.*\n3. **WPS off, and the Wi-Fi of the office apart from the plant.** *It costs an afternoon.* The cards go next, beginning with the door of the plant: until then, card and PIN.\n\n**What I would not do:** scan the plant with a normal scanner to *see how it is*, or put updates in the PLCs before the stop of August. There, a thing that stops can hurt somebody.\n\n(Did you put people first? Did you say what each thing does **not** solve?)"
+    }
+  ]
+}
