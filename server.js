@@ -17,7 +17,7 @@ const JS = "text/javascript", CSS = "text/css", FONT = "font/ttf", PNG = "image/
 const FILES = {
   "/": ["public/index.html", "text/html"], "/app.js": ["public/app.js", JS], "/style.css": ["public/style.css", CSS],
   "/xterm.js": ["node_modules/@xterm/xterm/lib/xterm.js", JS], "/xterm.css": ["node_modules/@xterm/xterm/css/xterm.css", CSS],
-  "/fit.js": ["node_modules/@xterm/addon-fit/lib/addon-fit.js", JS], "/coach.js": ["public/coach.js", JS], "/exams.js": ["public/exams.js", JS],
+  "/fit.js": ["node_modules/@xterm/addon-fit/lib/addon-fit.js", JS], "/coach.js": ["public/coach.js", JS], "/exams.js": ["public/exams.js", JS], "/start.js": ["public/start.js", JS],
   "/mono.ttf": ["public/fonts/JetBrainsMono-Regular.ttf", FONT], "/mono-bold.ttf": ["public/fonts/JetBrainsMono-Bold.ttf", FONT],
   "/mono-extra.ttf": ["public/fonts/JetBrainsMono-ExtraBold.ttf", FONT], "/serif.ttf": ["public/fonts/InstrumentSerif-Regular.ttf", FONT],
   "/inter.ttf": ["public/fonts/Inter.ttf", FONT], "/favicon.png": ["public/favicon.png", PNG],
@@ -108,6 +108,7 @@ const taskActions = {
 
 // The certification that you prepare. With it, the map shows only the rooms of its short route.
 const ROUTE = "route"; // no room can have this name
+const START = "start"; // the answers of the first visit, or "skipped"
 const certs = () => JSON.parse(fs.readFileSync(path.join(lab.ROOT, "rooms/certs.json"), "utf8"));
 const routes = {}; // they are worked out once, because the rooms do not change while the lab is open
 function routeOf(id) {
@@ -129,7 +130,7 @@ function state() {
   });
   const { answers, ...visible } = machine;
   const way = following();
-  return { missed: missedNow().length, route: way && { id: way.id, name: way.name, rooms: way.rooms, hours: way.hours }, machine: visible, webPort: lab.WEB_PORT, stages: stages.map((s) => ({ n: s.n, title: s.title })), rooms };
+  return { missed: missedNow().length, start: progress[START] ?? null, route: way && { id: way.id, name: way.name, rooms: way.rooms, hours: way.hours }, machine: visible, webPort: lab.WEB_PORT, stages: stages.map((s) => ({ n: s.n, title: s.title })), rooms };
 }
 
 function roomView(room, review) {
@@ -263,6 +264,13 @@ export async function handle(req, res) {
       const { id } = await readBody(req);
       if (id && !routeOf(id)) return send(404, { error: "not found" });
       if (id) progress[ROUTE] = id; else delete progress[ROUTE];
+      save();
+      return send(200, { ok: true });
+    }
+    if (url.pathname === "/api/start") {
+      const { answers } = await readBody(req);
+      if (answers !== "skipped" && !(Array.isArray(answers) && answers.length === 6 && answers.every((a) => Number.isInteger(a) && a >= 0 && a < 6))) return send(400, { error: "bad answers" });
+      progress[START] = answers;
       save();
       return send(200, { ok: true });
     }

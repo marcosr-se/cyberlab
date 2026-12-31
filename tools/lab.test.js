@@ -264,6 +264,30 @@ test("ready or not: two new tests with margin, the exercises, the time and a tes
   assert.ok(!all([r(46, 46), r(46, 46)], undefined, true, GOALS.top).every(Boolean), "a very high mark asks for more");
 });
 
+test("the scripts of the page share one space, so no name is used twice", () => {
+  const names = ["coach", "exams", "start", "app"].flatMap((f) => [...fs.readFileSync(path.join(import.meta.dirname, `../public/${f}.js`), "utf8").matchAll(/^(?:async )?(?:function|const|let|class) (\w+)/gm)].map((m) => m[1]));
+  assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), []);
+});
+
+test("the first questions: every combination leads to a certification that exists", async () => {
+  const { QUESTIONS, REASONS, LADDERS, fits } = vm.runInNewContext(fs.readFileSync(path.join(import.meta.dirname, "../public/start.js"), "utf8") + ";({ QUESTIONS, REASONS, LADDERS, fits })");
+  const ids = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "../rooms/certs.json"), "utf8")).groups.flatMap((g) => g.certs.map((c) => c.id));
+  assert.equal(LADDERS.length, QUESTIONS[2].options.length);
+  const seen = new Set();
+  const all = QUESTIONS.reduce((sets, q) => sets.flatMap((s) => q.options.map((_, i) => [...s, i])), [[]]);
+  for (const a of all) {
+    const { list } = fits(a);
+    assert.ok(list.length > 0 && list.length < 4 && new Set(list).size === list.length, a.join());
+    for (const id of list) { assert.ok(ids.includes(id) && REASONS[id], id); seen.add(id); }
+    if (a[0] < 2) assert.ok(!["cwee", "oswe", "oscp", "cdsa", "awssec"].includes(list[0]), `too hard to begin with: ${a} ${list[0]}`);
+  }
+  assert.deepEqual([...seen].sort(), Object.keys(REASONS).sort(), "each reason is used");
+  const send = (answers) => call("POST", "/api/start", { headers: { origin: "http://localhost:5180" }, body: { answers } });
+  for (const bad of [null, [1], [0, 0, 0, 0, 0, 9], "x", { a: 1 }]) assert.equal((await send(bad)).code, 400);
+  assert.equal((await send([0, 1, 5, 2, 1, 1])).code, 200);
+  assert.deepEqual(JSON.parse((await call("GET", "/api/state")).text).start, [0, 1, 5, 2, 1, 1]);
+});
+
 test("what you missed comes back after 1, 3 and 10 days", () => {
   const DAY = 86_400_000, t0 = 2e12, dir = path.join(import.meta.dirname, "../exams"), key = new Map(fs.readdirSync(dir).flatMap((f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")).questions.map((q) => [q[2], q[3]])));
   timedTest("secplus", { do: "start" }, t0); timedTest("secplus", { do: "finish" }, t0 + 1);

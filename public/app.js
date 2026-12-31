@@ -160,6 +160,7 @@ function certsPage() {
   return h("div", { class: "page" }, h("h1", {}, "Certifications"),
     h("p", { class: "soft" }, "What the official programme of each exam asks for, and the rooms where you learn it. Compared point by point on ", new Date(certs.checked).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }), "."),
     h("p", { class: "soft" }, "Cyberlab is an independent project. None of these organizations has made it, reviewed it or approved it, and the names of the exams are theirs."),
+    h("p", {}, "You do not know which one to choose? ", h("a", { href: "#/start" }, Array.isArray(state.start) ? "See the one that fits your answers" : "Answer six questions"), "."),
     certs.groups.map((g) => h("section", {}, h("h2", {}, g.title), h("ul", { class: "rows" }, g.certs.map((c) => {
       const p = points(c), n = p.filter(learned).length, text = `${n} of ${p.length} points learned`;
       return h("li", {}, h("div", {}, h("b", {}, h("a", { href: `#/certs/${c.id}` }, c.name)), h("small", {}, `${c.by} · ${c.format}`), bar(n, p.length, text)), h("span", { class: "soft count" }, `${n} of ${p.length}`, h("br"), time(Math.round(c.route.hours))));
@@ -510,9 +511,10 @@ async function route() {
   room = null; tab = 0; stopClock();
   [state, commands] = await Promise.all([get("/api/state"), commands ?? get("/api/commands")]);
   const [, page, id] = location.hash.split("/");
-  for (const a of document.querySelectorAll("header nav a")) a.toggleAttribute("aria-current", a.getAttribute("href") === `#/${{ room: "", test: "certs", exercise: "certs", missed: "review" }[page] ?? page ?? ""}`);
+  for (const a of document.querySelectorAll("header nav a")) a.toggleAttribute("aria-current", a.getAttribute("href") === `#/${{ room: "", test: "certs", exercise: "certs", start: "certs", missed: "review" }[page] ?? page ?? ""}`);
   const list = page !== "room" && page !== "review"; // pages whose second part is not a room
-  if (["certs", "practice", "test", "exercise"].includes(page)) [certs, practice, exercises] = await Promise.all([get("/api/certs"), get("/api/practice"), get("/api/exercises")]);
+  const start = page === "start" || (!page && !state.start && !state.route); // the first visit begins with a few questions
+  if (start || ["certs", "practice", "test", "exercise"].includes(page)) [certs, practice, exercises] = await Promise.all([get("/api/certs"), get("/api/practice"), get("/api/exercises")]);
   if (!await openExam(page, id)) { location.hash = "#/certs"; return; }
   if (id && !list) {
     const r = await get(`/api/room/${encodeURIComponent(id)}${page === "review" ? "?review=1" : ""}`);
@@ -521,7 +523,7 @@ async function route() {
     const all = sections(); open = { step: (all.find((s) => !stepDone(s)) ?? all[0]).i };
   }
   const cert = page === "certs" && certs.groups.flatMap((g) => g.certs).find((c) => c.id === id);
-  $main.replaceChildren(room ? roomPage() : page === "test" ? testPage() : page === "exercise" ? exercisePage() : page === "missed" ? missedPage() : page === "practice" ? practicePage() : page === "certs" ? cert ? certPage(cert) : certsPage() : page === "review" ? reviewPage() : page === "commands" ? commandsPage() : page === "notebook" ? notebookPage() : mapPage());
+  $main.replaceChildren(start ? startPage() : room ? roomPage() : page === "test" ? testPage() : page === "exercise" ? exercisePage() : page === "missed" ? missedPage() : page === "practice" ? practicePage() : page === "certs" ? cert ? certPage(cert) : certsPage() : page === "review" ? reviewPage() : page === "commands" ? commandsPage() : page === "notebook" ? notebookPage() : mapPage());
   $main.scrollTop = 0;
   if (room && open.step > 0) document.getElementById(`step-${open.step}`).scrollIntoView({ block: "start" });
   if (page === "practice" && id) document.getElementById(`practice-${id}`)?.scrollIntoView({ block: "start" });

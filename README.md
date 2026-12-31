@@ -42,6 +42,8 @@ That is about 338 hours of work.
 
 ## Certifications
 
+The first time that you open the lab, it asks **six simple questions** and tells you which certification fits you, why, what comes after it, and how long it takes with your hours. You can skip them, and your answers stay on your computer.
+
 The page **Certifications** takes 16 exams, from Security+ and CC to CPTS and OSCP+, and shows for each point of the official programme the room where you learn it. Each one has a **short route**: only the rooms that it needs, in order. For Security+ they are 69 rooms, about 155 hours. What you would miss from the other rooms comes on a small card, and a click on the name of any room opens a reminder of two lines.
 
 To prepare the exam itself, Security+ has the most:
