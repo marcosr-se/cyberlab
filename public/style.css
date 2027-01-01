@@ -249,6 +249,7 @@ button.try:hover::after { background: var(--green); color: #06130c; }
 .clock summary { list-style: none; cursor: pointer; }
 .test fieldset { border: 0; padding: 0; margin: 1rem 0; min-height: 21rem; }
 .test legend { font-size: 1.25rem; line-height: 1.45; margin-bottom: 1.25rem; padding: 0; }
+.test .evidence { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .875rem; font-weight: 400; line-height: 1.55; margin: .8rem 0; padding: .8rem 1rem; border-radius: 8px; background: var(--panel); }
 .test legend small { display: block; font-size: .875rem; color: var(--dim); margin-bottom: .4rem; }
 .test fieldset label { display: flex; gap: .9rem; align-items: baseline; padding: .8rem 1.1rem; margin-top: .6rem; border-radius: 10px; background: var(--panel); cursor: pointer; }
 .test fieldset label:hover { background: var(--raised); }

@@ -14,6 +14,9 @@ async function openExam(page, id) { // what these pages need before they are dra
   return true;
 }
 
+// The lines of a question that begin with two spaces are a log, a query or the output of a tool.
+const asked = (text) => text.split(/((?:^|\n)(?: {2}.*(?:\n|$))+)/).filter((part) => part.trim()).map((part) => /^\n? {2}/.test(part) ? h("code", { class: "evidence" }, part.replace(/^\n|\n$/g, "").replace(/^ {2}/gm, "")) : part);
+
 // CompTIA does not want questions made with artificial intelligence, and whoever studies with them has to know it.
 const warning = (c) => c.by === "CompTIA" ? h("p", {}, h("b", {}, "Before you start. "), "An AI wrote these questions for Cyberlab. They do not come from the real exam, and CompTIA has not reviewed or approved them. ",
     outlink("https://www.comptia.org/en-us/resources/test-policies/unauthorized-training-materials/", "Its rules"), " do not authorize practice questions made with AI, and it can punish people who study with real ones. If you prefer to be safe, use only its ",
@@ -38,10 +41,10 @@ function testPage(n = 0) {
       rooms.length > 0 && h("section", {}, h("h2", {}, "Go back to these rooms"), h("p", { class: "back" }, rooms.map(([id, w]) => h("a", { href: `#/room/${id}` }, find(id).title, h("small", {}, ` ${w.length}`))))),
       h("p", { class: "go" }, start),
       rooms.length > 0 && h("section", {}, h("h2", {}, "What you missed"), h("p", { class: "soft" }, "These questions come back in Review tomorrow, without a clock, until you get them right three times."),
-        h("ol", { class: "missed" }, last.wrong.map((w) => h("li", {}, h("b", {}, w.ask),
+        h("ol", { class: "missed" }, last.wrong.map((w) => h("li", {}, h("b", {}, asked(w.ask)),
           h("p", {}, w.chosen ? ["You said ", h("s", {}, w.chosen), ". "] : "You left it empty. ", "It was ", h("strong", {}, w.right), "."), h("p", { class: "soft" }, w.why, " ", h("a", { href: `#/room/${w.room}` }, find(w.room).title)))))));
   } else add(h("p", {}, `${test.domains.reduce((a, d) => a + d[2], 0)} questions in ${test.minutes} minutes${test.code ? `, like the ${test.code}` : ""}, and with the weight that each domain has there. They come from ${test.questions}, so the next one will be different.`),
-    h("ul", {}, h("li", {}, "The clock does not stop, even if you close the page."), h("li", {}, "A mistake does not take points away: leave nothing empty."), h("li", {}, "The practical part is apart: the exercises of ", h("a", { href: `#/certs/${test.id}` }, "its page"), " and the machines of the rooms.")),
+    h("ul", {}, h("li", {}, "The clock does not stop, even if you close the page."), h("li", {}, "A mistake does not take points away: leave nothing empty."), h("li", {}, "The practical part is apart: ", exercises.some((e) => e.certs[test.id]) && ["the exercises of ", h("a", { href: `#/certs/${test.id}` }, "its page"), " and "], "the machines of the rooms.")),
     ["secplus", "cc"].includes(test.id) && h("p", {}, "First, the room ", h("a", { href: "#/room/exam-1" }, find("exam-1").title), "."), test.note && h("p", {}, test.note), warning(c),
     h("p", { class: "go" }, start));
   if (test.past.length > 1) add(h("p", { class: "soft" }, "Your tests: ", test.past.map((r) => `${percent(r)} %`).join(" · ")));
@@ -62,7 +65,7 @@ function testRunning(n) {
   return h("div", { class: "page test" },
     h("p", { class: "clock" }, left, h("span", { class: "soft" }, empty ? `${empty} empty` : "Nothing is empty"), h("span", { class: "grow" }),
       h("details", {}, h("summary", { class: "button" }, "Finish"), h("p", {}, empty ? `${empty} are still empty. ` : "", h("button", { class: "primary", onclick: finish }, "Finish and see the result")))),
-    h("fieldset", {}, h("legend", {}, h("small", {}, `Question ${n + 1} of ${items.length}`), i.ask),
+    h("fieldset", {}, h("legend", {}, h("small", {}, `Question ${n + 1} of ${items.length}`), asked(i.ask)),
       i.options.map((o, k) => h("label", { class: i.chosen === k ? "on" : "" }, h("input", { type: "radio", name: "option", value: k, checked: i.chosen === k, onchange: () => save({ chosen: k }) }), h("b", {}, "ABCD"[k]), o))),
     h("p", { class: "go" }, h("button", { disabled: n === 0, onclick: () => redraw(n - 1) }, "Previous"), h("button", { class: "primary", disabled: n === items.length - 1, onclick: () => redraw(n + 1) }, "Next"),
       h("label", { class: "later" }, h("input", { type: "checkbox", value: "later", checked: i.later, onchange: (e) => save({ later: e.target.checked }) }), "Look at it again later")),
@@ -101,7 +104,7 @@ function missedPage() {
     after.replaceChildren(h("p", {}, h("b", {}, r.ok ? "Right. " : "Not that one. "), r.why, " ", h("a", { href: `#/room/${r.room}` }, find(r.room).title)), h("p", { class: "go" }, next));
     next.focus();
   };
-  page.append(h("p", { class: "soft" }, `${c.title} · ${missed.left} for today`), h("fieldset", {}, h("legend", {}, c.ask), c.options.map((o, k) => { const l = h("label", { "data-text": o }, h("input", { type: "radio", name: "option", onchange: () => answer(o, l) }), h("b", {}, "ABCD"[k]), o); return l; })), after);
+  page.append(h("p", { class: "soft" }, `${c.title} · ${missed.left} for today`), h("fieldset", {}, h("legend", {}, asked(c.ask)), c.options.map((o, k) => { const l = h("label", { "data-text": o }, h("input", { type: "radio", name: "option", onchange: () => answer(o, l) }), h("b", {}, "ABCD"[k]), o); return l; })), after);
   return page;
 }
 
