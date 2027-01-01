@@ -10,7 +10,7 @@ Press **Start machine**. You are in the attack box, and the old shop is called `
 
 ## First wide, and then slow
 
-In **Talking to Machines** you knocked on the doors with `nmap`, and you learnt that by default it only tries the 1000 most common ones. Now you want a **map**: all the doors, and what is behind each one.
+In **Talking to Machines** you knocked on the doors with `nmap`, and you learnt that by default it only tries the 1000 most common ones. They are the ones that are open most often, and not the numbers from 1 to 1000. Now you want a **map**: all the doors, and what is behind each one.
 
 To try all the ports is quick. To ask each one *who are you?* is slow. So you do it in two steps:
 

@@ -132,7 +132,7 @@ You know most of these boxes already:
 - **Look** is `nmap` and reading the site with patience. If you miss a page here, you will not test it later.
 - **Think** is **Thinking Before Coding**, with a program that already exists: a drawing, its borders, and a list of threats.
 - **Search** is slow. You try the same small things in every place, and write down also what does **not** fail.
-- **Prove** is one or two requests. You stop when it is clear.
+- **Prove** is one or two requests. You stop when it is clear. If the only proof can break what the page protects, you do not run it. You write the version and the reason, and say that it was not proved.
 - **Go on** asks what the flaw opens. One invoice, or all of them? Only as far as the page allows.
 
 Why so long before and after? Because nobody pays for *we got in*. They pay for *we looked at everything on this list, this is what we found, and this is how you repair it*.
@@ -194,7 +194,7 @@ Nobody invents this list alone. There are public guides, and a contract often sa
 | Name | Made by | What it is for |
 |---|---|---|
 | **PTES** | a group of professionals | the seven phases of a job, from the first call to the report |
-| **OWASP WSTG** | OWASP, the same people as the Top 10 | how to test a **website**, piece by piece: the login, the cookies, the errors… |
+| **OWASP WSTG** | OWASP, the same people as the Top 10 | how to test a **website**, piece by piece: the login, the cookies, the errors… The **Top 10** is another thing: a list of the worst risks, and not the steps to test them |
 | **NIST SP 800-115** | the standards institute of the United States | how an organisation plans its tests and does them. It is from 2008, and nothing has taken its place |
 
 The seven boxes of the drawing are the ones of PTES, with shorter names.
@@ -249,6 +249,7 @@ Something always goes wrong. A good team is not the one that never breaks anythi
 | a service stops | bring it back yourself | stop and call. It is not your machine, and you do not know what else is running |
 | the address belongs to another company | *it is only one request* | stop and call |
 | you see data of a real person | look for more, to be sure | one is enough. Do not copy it: note that you have seen it, and prove the flaw with your two accounts |
+| you find a key for the service of another company | *one login, to see if it works* | do not use it. Call **today**: anybody else can find it too |
 
 **With your voice** is important. Nobody reads an email at three. And if somebody bad is inside, they may be reading the email too.
 

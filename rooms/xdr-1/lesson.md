@@ -36,7 +36,9 @@ kql 'AlertInfo | where Title has "DCSync" | join kind=inner AlertEvidence on Ale
 
 [[account]]
 
-When two alerts share an account, a computer, an address or an app, Defender puts them in the same **incident**. If it does not see it, you do it by hand: you move the alert to the other incident.
+When two alerts share an account, a computer, an address or an app, Defender puts them in the same **incident**. If it does not see it, you do it by hand: you move the alert to the other incident. It never joins two incidents with different owners or different classifications, or when one is closed.
+
+Each product may write another hour. Put all of them in UTC before you say what came first.
 
 Do it here on paper. One alert has Mia and an app. Another one has that same address from outside. Follow it from alert to alert, and you have the four.
 
@@ -49,7 +51,7 @@ Mia pressed the link. It was not a false page: it was the **real** page of Micro
  a permission for an app ──►  you change the password ──►  the app goes on reading
 ```
 
-The app has its own key, and it lasts until somebody takes it away. The moment is in `CloudAppEvents`:
+The app has its own key, and it lasts until somebody takes it away. The moment is in `CloudAppEvents`, which also has what people do with the files of SharePoint:
 
 ```run
 kql 'CloudAppEvents | where ActionType == "Consent to application." | project Timestamp, AccountDisplayName, ObjectName'
@@ -65,9 +67,11 @@ What did it read? Almost everything in Microsoft 365 goes through one door, **Mi
 kql 'MicrosoftGraphActivityLogs | project TimeGenerated, RequestUri, ResponseStatusCode, IPAddress, Scopes | take 4'
 ```
 
-The address from outside is in the alert of the app. Each email has its own `RequestUri`, that ends in `/messages/` and a number. The app asked for some of them twice, and some requests failed: `200` is *here you are*, and `429` is *too many, wait*.
+The address from outside is in the alert of the app. Each email has its own `RequestUri`, that ends in `/messages/` and a number. The app asked for some of them twice, and some requests failed: `200` is *here you are*, `429` is *too many, wait*, and `403` is *you have no permission*. The text of the email is not there, only its address.
 
 [[read]]
+
+Two columns more. `SignInActivityId` is the same value as `UniqueTokenIdentifier` in `SigninLogs`: it joins a request with its login. And if `UserId` is empty and `Roles` has the permission, the app works as **itself**, for no person. Then no new password stops it. Only closing the app does.
 
 Look also at the first thing that it asked: `$search=password`. In her mail there was the password of a service account.
 
@@ -79,9 +83,19 @@ Service accounts are for programs. They always work from the same place, at the 
 kql 'IdentityLogonEvents | where AccountUpn startswith "ACCOUNT" | summarize count(), min(Timestamp) by DeviceName'
 ```
 
+This table has what the domain controllers see, so it also knows the computers without Defender for Endpoint.
+
 [[device]]
 
 From there, the account asked the domain controller for a copy of all the passwords, as another controller would do. You know it from **Tickets and Old Hashes**: it is a **DCSync**. And one hour later it made four machines in Azure. Now the story is complete, and it has five doors.
+
+These are three alerts of Defender for Identity:
+
+| Alert | Its sign | What follows |
+|---|---|---|
+| **DCSync** | the one that asks for the copy is not a domain controller | change the password of `krbtgt`, the account that signs the tickets, **twice**. It remembers the last one, and with it they make false tickets |
+| **Kerberoasting** | one account asks for the tickets of many services | they guess the passwords of those services at home |
+| **Pass-the-ticket** | one ticket, in two computers | the ticket was stolen |
 
 ## Close the five
 
@@ -91,7 +105,7 @@ For each thing there is an action, and it is in a different product:
 |---|---|---|
 | `User` | `ResetPassword` | the old password does not work any more |
 | `User` | `RevokeSessions` | the sessions that were open are closed |
-| `User` | `DisableUser` | nobody comes in with it |
+| `User` | `DisableUser` | nobody comes in with it. If the account is in the domain and in Entra, close both. In the domain, the sensor of Defender for Identity does it |
 | `User` | `ConfirmCompromised` | tells Entra that the risk was real. If it was a mistake, you *dismiss* it |
 | `App` | `DisableApp` | the app cannot come in any more. Then you also take away the permission that Mia gave, in Entra |
 | `Device` | `Isolate` | the computer only speaks with Defender |
@@ -103,7 +117,7 @@ Begin with the emails, because they are still in the mailboxes of the others. To
 subject:"two words" AND from:some.example AND received>=2027-03-09
 ```
 
-`AND`, `OR` and `NOT` go in capitals. There is no space after the `:`.
+`AND`, `OR` and `NOT` go in capitals. There is no space after the `:`. With a space, it looks for that word in any place. `participants:` is the sender and all who receive. A search without any condition finds **everything**.
 
 ```run
 cat search.txt
@@ -114,13 +128,17 @@ xdr search search.txt
 
 [[search]]
 
-Defender for Office 365 also does it alone, for two days after an email arrives: if it learns later that it was bad, it goes back for it. It is the **zero-hour auto purge**, or *ZAP*.
+To look and to delete are two permissions. To delete with `New-ComplianceSearchAction -Purge` you need the role **Search And Purge**, and it does not touch the chats of Teams. And if the only member of a case leaves the company, an **eDiscovery Administrator** can open it: a *Manager* only sees their own.
+
+Defender for Office 365 also does it alone, for two days after an email arrives: if it learns later that it was bad, it goes back for it. It is the **zero-hour auto purge**, or *ZAP*. What it did is in `EmailPostDeliveryEvents`. The older emails are your work.
 
 Now write the whole answer in `~/response.csv`. For the emails, the value is the name of your search: `Email,search.txt,SoftDelete`. There is already one line, that somebody of the night shift wrote. It is not bad. It is not enough.
 
 [[response]]
 
-> When Defender is very sure and the attack is happening, it does part of this alone: it is the **automatic attack disruption**. You see what it did in the **Action center**, and you can undo it.
+> When Defender is very sure and the attack is happening, it does part of this alone: it is the **automatic attack disruption**. You see what it did in the **Action center**, and you can undo it: you enable the user again from the incident. To know if it is still in force **now**, look at *Policy status*, in the tab *Activities* of the incident. To *contain a user* is not to close the account: the computers with Defender refuse it.
+>
+> In the tab *Evidence and Response*, *Pending approval* means that Defender waits for your *yes*.
 
 ## An alert that nobody reads any more
 
@@ -130,9 +148,9 @@ On the same morning there were nine alerts about PowerShell. They come each nigh
 
 | Action | What happens |
 |---|---|
-| `Hide alert` | it does not make an incident, and it is not in the queue |
+| `Hide alert` | it does not make an incident, and it is not in the queue. Only for alerts of Defender for Endpoint |
 | `Resolve alert` | it arrives closed. You can count it |
-| `Set as behavior` | it is not an alert any more. It goes to the table `BehaviorInfo`, for whoever hunts |
+| `Set as behavior` | it is not an alert any more. It goes to the table `BehaviorInfo`, for whoever hunts. Not for alerts of Office 365 or Defender for Cloud |
 
 ```run
 cat tuning.yaml
@@ -147,14 +165,23 @@ In YAML, a value with a `\` goes between single quotes.
 
 ## What the law will ask
 
-In two weeks somebody will ask: *what did they read?* The answer is in the **audit** of Purview, which keeps what each person did in Microsoft 365. With `MailItemsAccessed` you see which emails were opened. But it does not stay for ever:
+In two weeks somebody will ask: *what did they read?* The answer is in the **audit** of Purview, which keeps what each person did in Microsoft 365. With `MailItemsAccessed` you see which emails were opened. Its type matters:
+
+- **Bind**: one message, and its ID is there.
+- **Sync**: a mail program copied the whole folder. Count all of it as read.
+
+`SendAs` is another useful one: a colleague with permission sent an email in the name of that mailbox.
+
+But it does not stay for ever:
 
 | | It stays |
 |---|---|
 | Audit (Standard) | 180 days |
-| Audit (Premium) | one year for the mail, the files and the logins. Up to ten, if you pay |
+| Audit (Premium) | one year for the mail, the files and the logins. Up to ten, if you pay. Other services, such as Teams, stay 180 days until you write a *retention policy* |
 
-You need the role *Audit Logs*, or *View-Only Audit Logs*, and then you fill in a form: from when until when, in **UTC**; which activities, by their name; and which people. The answer takes a while, and you can take it away as a CSV. This is the form, in a file:
+A better licence does not bring back what is already gone.
+
+You need the role *Audit Logs*, or *View-Only Audit Logs*, and then you fill in a form: from when until when, in **UTC**; which activities, by their name; and which people. The answer takes a while, and you can take it away as a CSV. What happened in the last hour may not be there yet. In PowerShell, the same search is `Search-UnifiedAuditLog`. This is the form, in a file:
 
 ```run
 cat audit.yaml
@@ -172,9 +199,9 @@ An incident with many hands also needs a **case**: who does what, until when, wi
 | **incident case** | alone, from an incident. If you resolve it, its alerts are resolved too | permission to manage the data of security |
 | **generic case** | you create it, for example for a hunt. In *Linked objects* you add incidents and indicators | permission to manage the alerts |
 
-Both have an owner, a status, a priority, tasks with a date, comments and files. All that anybody does stays written down.
+Both have an owner, a status, a priority, tasks with a date, comments and files. All that anybody does stays written down in the *activity history*: who, what and when.
 
-**Security Copilot** is in many of those pages: it summarises an incident, explains a script, and writes KQL for you. Read it as you read a new colleague. It is fast, it writes well, and sometimes it is wrong. Before you do what it says, look at the line of the log that proves it.
+**Security Copilot** is in many of those pages: it summarises an incident, explains a script with its techniques of ATT&CK, and writes KQL for you. Read it as you read a new colleague. It is fast, it writes well, and sometimes it is wrong. Before you do what it says, look at the line of the log that proves it.
 
 And so that an incident like this does not wait until the morning: in *Settings*, *Microsoft Defender XDR*, there is *Email notifications*. It has a tab for incidents, one for the actions that somebody or something takes, and one for the new reports of threats. Choose the severity, and send it to a group and not to one person.
 

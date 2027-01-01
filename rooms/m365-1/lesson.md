@@ -91,6 +91,8 @@ Six accounts! Do you close the six? Wait. The country is a guess, made from the 
 | the person is really travelling | one new address, and somebody who can tell you about it |
 | somebody has the password | an address that appears one day, with failures before the yes |
 
+For the first one, you close the alert and add those addresses to Defender for Cloud Apps, with the label *VPN*. To leave the person out of the rule would leave them without a guard. And if the person says *it was not me*, do not wait for a second alert.
+
 So do not look at the country. Look at **the life of the address**: since when, how many people, how many failures. `min( … )` gives the smallest value, and for a time that is the first one.
 
 ```run
@@ -123,6 +125,8 @@ With the password in their hand, they asked again and again, while she slept. Ea
 There is a cure, and today it is on for everybody who uses the application of Microsoft: **number matching**. The page shows two digits, and you have to type them in the telephone. Who only sees the telephone does not know the digits, so a tired *yes* is not enough.
 
 And then they rang her. *I am from Computers. Type the number that I tell you.* The cure was good, and they went round it with a voice. Against that there are two things: a key or a **passkey**, which has no number to say aloud, and a sentence that everybody has heard before: *we never call you to ask for that*.
+
+There is a third trick, **attacker in the middle**. The false page passes everything to the real one: the password, and the digits too. Then it keeps the session that comes back. Number matching does not stop it. A passkey does, because it only answers to the real address. If it has happened, a new password is not enough: end the sessions.
 
 [[prompts]]
 
@@ -193,7 +197,9 @@ In `OfficeActivity` the operation is called `New-InboxRule`, and the column `Par
 kql 'OfficeActivity | where Parameters has "news.example" | project UserId, ClientIP, Parameters'
 ```
 
-(If the person uses Outlook for Windows, the operation has another name, `UpdateInboxRules`. Look for the two.)
+(If the person uses Outlook for Windows, the operation has another name, `UpdateInboxRules`. Look for the two. An application can also make one through Microsoft Graph: `POST …/messageRules`, with the answer `201`.)
+
+How do you know who made it? Not by the rule alone: some people do forward their mail. An address that is new for that person says much more.
 
 [[folder]]
 
@@ -223,6 +229,8 @@ One more door, and no stranger opened this one. When you share a document, there
 The last one is comfortable, and it travels. Somebody forwards it, and it goes on working. For the catalogue it is right. That is why the folder `Press` of Lantern has them.
 
 The operations are `AnonymousLinkCreated` and `AnonymousLinkUsed`, and `OfficeObjectId` is the document. One customer who opens it thirty times is not a problem. Many different addresses are.
+
+`FileSyncDownloadedFull` is another one to know: the program of OneDrive copied a file to a computer. Thousands in one night can be a new laptop, or a person who leaves on Friday. Ask.
 
 [[file]]
 
@@ -354,11 +362,13 @@ So:
 | | Step | Why here |
 |---|---|---|
 | 1 | **Block sign-in** | nobody comes in while you work |
-| 2 | **Revoke the sessions** | no pass is renewed. In the mail and the documents they end almost at once, and in other programs in about one hour |
+| 2 | **Revoke the sessions** | no pass is renewed. In the mail and the documents they end almost at once, and in other programs in about one hour. A program of another company may have its own session, and there you close it in that program |
 | 3 | **Change the password** | the old one is known |
 | 4 | **Look at what was added**: second factors, applications, rules, roles | here is their way back |
 | 5 | **Open the account again**, with her, and with a second factor that is hers | not before 4 |
 | 6 | **Tell people** | whoever received something from that mailbox |
+
+If the account is of somebody who has already left the company, there is nothing to open again: close it everywhere first, and then look at what it did.
 
 And talk to Vera by telephone. Whoever has her mailbox reads your emails too.
 

@@ -171,6 +171,14 @@ Remember the order: no program at all if Java can do it. If you need one, a list
 
 Look again with `ss -tnp`. The website is new, and the line of the stranger **is still open**. It is another process, and nobody has told it to stop. To start a website again does not throw anybody out.
 
+There is a cousin of this flaw, and the two are often mixed up. Here, the text of a visitor became a command **on the server**. If a page shows the text of a visitor as it came, and there is a `<script>` in it, it becomes a program **in the browser of whoever reads the page**. That is **cross-site scripting** (**XSS**). If the text was saved first, such as a message to the support team, it is *stored* XSS.
+
+| The text goes to | The repair |
+|---|---|
+| a command | a list without a shell |
+| a question to the database | `PreparedStatement` |
+| a page | **encode** it when the page is written: `<` becomes `&lt;`, and the browser shows it and does not run it |
+
 ## Nobody goes out without a reason
 
 Think about the letter again: *call me*. It needs the machine to go out. If the machine of Porto could only call Lisbon, the letter would have done nothing, even with the hole open.

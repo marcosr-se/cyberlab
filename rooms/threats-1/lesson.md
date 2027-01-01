@@ -307,6 +307,16 @@ Now you have two cases. Analysts put each case in a drawing with four corners, t
 
 When you know one corner, you walk along a line to the next one: *who else has asked for this name? Where else is this program?* To go from one corner to another is called **pivoting** on it.
 
+Say where you start and where you arrive. From a server to another computer that called it: from infrastructure to victim. From a program to the new servers written inside it: from capability to infrastructure.
+
+Three rules keep the drawing honest:
+
+- A corner that you do not know stays **empty**. You can work with the other three. A guess is worse than a gap.
+- A corner belongs to **this** attack. If a thief uses the website of an innocent shop against you, that website is *infrastructure* here. The shop is the *victim* of another diamond.
+- One equal corner proves little. Thousands of customers can share the address of one hosting company.
+
+And one diamond is one **event**. A whole attack has several: the email, the program that stays, the call to the server. Put each one in its step of the Cyber Kill Chain, and you have both things: the chain says **how far** they got, and each diamond says **who, with what, from where and against whom**.
+
 [[corner]]
 
 ### Who was it?

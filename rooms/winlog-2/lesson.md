@@ -190,6 +190,10 @@ The computer was switched off at lunch, or at least the person logged out. And a
 
 (4698 also has to be switched on. The WMI is the most hidden one, and that is why some people like it.)
 
+The number says **how**, and not always **what for**. In ATT&CK, one technique can be under several tactics. `T1053.005` is under *Execution*, *Persistence* and *Privilege Escalation*. So two colleagues can write the same number with different tactics, and both can be right. Look at the evidence: a task that starts at every login is there to stay, and that is *Persistence*. The piece after the point, `.005`, is the sub-technique. It is not the tactic.
+
+One more that you will meet: a strange program reads the memory of `lsass.exe`, which keeps the logins. What for? To steal passwords. That tactic is *Credential Access*.
+
 These are the services and the tasks of the three computers:
 
 ```run

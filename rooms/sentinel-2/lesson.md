@@ -15,8 +15,8 @@ These are the kinds of rule that Sentinel has:
 | Kind | When it looks | For |
 |---|---|---|
 | **Scheduled** | every so often, from 5 minutes to 14 days. You decide | almost everything |
-| **NRT** (*near real time*) | every minute | the few things that cannot wait |
-| **Threat intelligence** | alone | compares your logs with lists of bad addresses. You cannot change it |
+| **NRT** (*near real time*) | every minute | the few things that cannot wait. There can be 50 |
+| **Threat intelligence** | alone | compares your logs with lists of bad addresses. You cannot change it: for a table of yours, write a *Scheduled* one with a `join` |
 | **Anomaly** | alone | learns what is normal in your house, and marks what is not |
 | **ML behaviour analytics** | alone | strange logins by SSH and RDP. You cannot change it |
 
@@ -60,6 +60,8 @@ The attacker does not know your rule, but goes slowly just in case. So the perio
 
 The price is in the drawing: now each attack rings several times. You will repair that later.
 
+If the problem is only that lines come late, and not that the attack is slow, there is a cleaner cure. Make the period longer, and add `where ingestion_time() > ago(1h)`, with the same time as the frequency. Each line counts once, in the run after it arrives.
+
 There is also the opposite noise. On Mondays, half an office writes the password wrong, and all of them share one address. You do not write that address inside the rule. You put it in a **watchlist**, a small table that people keep up to date, and the rule asks it:
 
 ```run
@@ -82,13 +84,14 @@ Look at what your rule makes now:
 sentinel-try rule spray.yaml
 ```
 
-Many incidents, and without entities. Vera would open the same attack four times. There are three things to change, and they go in this order:
+Many incidents, and without entities. Vera would open the same attack four times. There are three things to change, in this order, and a fourth that helps whoever reads:
 
 | In the file | What it does |
 |---|---|
 | `entityMappings` | says which column is an address, a person or a computer. Without it, Sentinel does not know what your rule is about |
-| `aggregationKind: AlertPerResult` | one alert for each line of the answer. With `SingleAlert`, two attacks at the same time go in one alert |
+| `aggregationKind: AlertPerResult` | one alert for each line of the answer. With `SingleAlert`, two attacks at the same time go in one alert. One run makes 150 alerts at most, and the last one sums up everything |
 | `groupingConfiguration` | puts the alerts with the same entities in one incident, for as long as `lookbackDuration` says |
+| `customDetails` | shows in the alert the columns that you choose, so that nobody has to open the logs to read them |
 
 An entity has a type, and a piece that identifies it:
 
@@ -100,15 +103,25 @@ entityMappings:
         columnName: IPAddress
 ```
 
-In the Defender portal there is somebody else at work: its own engine joins incidents that share an entity, and it has the last word, also over your `groupingConfiguration`. It can only do it if your rule has entities, so the first line of the table is the one that matters most.
+In the Defender portal there is somebody else: a **correlation engine** that joins incidents when they share entities. For the rules of Sentinel it is switched off at first. You decide it for all of them in the settings, and for one in its *Incident correlation*:
+
+| Value | Who groups the alerts of that rule |
+|---|---|
+| *Enabled* | the engine too. It can join two incidents, whatever your `groupingConfiguration` says |
+| *Disabled* | only your `groupingConfiguration` |
+| *Tenant default* | what the settings say for all |
+
+Without entities the engine has little to compare, so the first line of the other table is the one that matters most.
 
 For a person it is `Account` with `FullName`, and for a computer `Host` with `HostName`. A rule can have ten.
 
-`tactics` and `relevantTechniques` do not change anything of the alert. They are for the map of **MITRE ATT&CK**: Sentinel has a page that paints which techniques your rules cover, and the white squares are where you are blind.
+`tactics` and `relevantTechniques` do not change anything of the alert. They are for the map of **MITRE ATT&CK**: Sentinel has a page that paints which techniques your rules cover, and the white squares are where you are blind. With *Simulated rules* it also paints what you have and do not use, such as the templates. Press a square, and it also takes you to the hunting queries that exist for it.
 
 [[one]]
 
 > There is an easier cure that is a trap: `suppressionEnabled`, *after an alert, be quiet for five hours*. The repeated alerts go away. The second attack, which began three hours later, goes away too.
+
+One day a rule can appear with `AUTO DISABLED` before its name. Sentinel switched it off, because something that it needs is not there any more: a table, a function, a permission. For a question that was only slow one night, it tries again.
 
 Now, did it work for them? Take the two addresses, and look for a login that went well.
 
@@ -122,6 +135,8 @@ An **automation rule** does the small things of each incident: it puts an owner,
 - **if**: the conditions. All of them have to be true,
 - **then**: the actions, from top to bottom,
 - the **order** and the **date** when it stops.
+
+A rule for new incidents looks once, at the beginning. If what matters happens later, such as a new owner, you need *an incident changes*, and the condition says what changed. For a label or an owner you do not need a playbook.
 
 The rules go one after the other, by their order, and **each one sees what the one before has changed**. That is where people make mistakes:
 
@@ -148,7 +163,7 @@ ls playbooks
 grep Microsoft_Sentinel playbooks/*
 ```
 
-A rule that begins with an incident can only start a playbook that begins with an incident.
+A rule that begins with an incident can only start a playbook that begins with an incident. One that begins with an *entity* is for a person, who starts it by hand on an address or an account.
 
 Repair the file. The conditions can use `IncidentStatus`, `IncidentSeverity`, `IncidentTitle` and `IPAddress`, and a rule can have `expires: 2027-03-13`. From that day on, it does nothing.
 
@@ -162,13 +177,15 @@ Everything is right, and in the real Sentinel the playbook still does not start:
 
 [[permission]]
 
+Without it, the playbook is grey in the list, and you cannot choose it.
+
 ## The ones that learn alone
 
 For *forty people logged in* there is no number that is good for every company. The **anomaly rules** learn your number, and write what they find in the table `Anomalies`. Alone they do not make incidents: you use them as one more sign.
 
-You cannot change one of them. You make a **copy**, change its threshold, and the two work at the same time, so that you can compare them. The copy is in test, and the original in **Production**. When the copy is better, you exchange them.
+You cannot change one of them. You make a **copy**, change its threshold, and the two work at the same time, so that you can compare them. The copy is in test, and the original in **Production**. When the copy is better, you exchange them. If it finds too much, raise its threshold.
 
-**UEBA** is the cousin. For each person and each computer, it says what is usual: from where, at what time, with which colleagues. It writes in `BehaviorAnalytics`.
+**UEBA** is the cousin. For each person and each computer, it says what is usual: from where, at what time, with which colleagues. It writes in `BehaviorAnalytics`. You also see it in the page of the user: is this strange for this person, and for the people around them?
 
 [[flighting]]
 
@@ -176,7 +193,7 @@ You cannot change one of them. You make a **copy**, change its threshold, and th
 
 If you made `rg-practice` in the last room, you still have your 31 days:
 
-1. *Analytics*, *Create*, *Scheduled query rule*. Write the rule of today. In the page of the query, the button *Test with current data* does the work of `sentinel-try`.
+1. *Analytics*, *Create*, *Scheduled query rule*. Write the rule of today. In the page of the query, the button *Test with current data* does the work of `sentinel-try`: it draws the last 50 runs, before anybody receives an alert.
 2. Look at the page **MITRE ATT&CK** before and after.
 3. *Automation*, *Create*, *Automation rule*: when the incident is created, put yourself as owner.
 4. *Automation*, *Create*, *Playbook with incident trigger*. One step is enough: *Add comment to incident*. Then start it by hand from an incident.

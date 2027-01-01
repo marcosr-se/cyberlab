@@ -12,23 +12,27 @@ With the first group, **the one who searches** does not touch your machines. The
 
 | Name | What it gives | Do not confuse it with |
 |---|---|---|
-| **Shodan** | asks the whole internet, port by port, and keeps the answers. You search in what it already has | Censys |
+| **Shodan** | asks the whole internet, port by port, and keeps the answers. You search in what it already has: `net:` is a range, `port:` a port, `org:` a company | Censys |
 | **Censys** | the same idea, and very good with **certificates** | Shodan |
 | **DNSdumpster** | a web page with a drawing of the names of a domain | |
 | **Amass** | the most patient one for **subdomains**: it joins many sources. It also has an active mode, which does ask your DNS | |
-| **theHarvester** | emails, names of people and subdomains, from search engines and public lists | |
+| **theHarvester** | emails, names of people and subdomains, from search engines and public lists. `-d` is the domain, `-b` the source, `-l` the limit of results | |
 | **Hunter.io** | how a company writes its emails: `name.surname@` | theHarvester, which looks for the addresses one by one |
 | **SpiderFoot** | runs hundreds of questions by itself and joins the answers. Some of its modules do ask your machines, so choose them | Maltego, where a person chooses each step and looks at a drawing |
 | **OSINT Framework** | nothing: it is a **web page with links** to other tools, by subject | a scanner |
 | **Wayback Machine** | how a page was years ago | |
 
+Each answer of Shodan has a **date**. It says what was open that day. Before you write it in a report, look at the port today, if you have permission.
+
 You know Recon-ng and Maltego from **Ten Programs, Ten Accents**.
 
 A search engine does it too, with **operators**: `site:lantern.example` only that place, `filetype:xls` only that kind of file, `intitle:"index of"` only pages with that title. Three words, and there is the list of prices that nobody had linked. An old copy of a page may also be in a **cache** or in the Wayback Machine. To delete the page is not enough: whatever was in it, such as a key, has to **change**.
 
-And there is a DNS question that goes the other way round. A **PTR** record answers *which name does this address have?* It is a **reverse lookup**. With a whole range, it is a list of machines, with names such as `old-backup`. Those names are free information, so choose boring ones.
+And there is a DNS question that goes the other way round. A **PTR** record answers *which name does this address have?* It is a **reverse lookup**: `dig -x ADDRESS` or `nslookup ADDRESS`. The owner of the range writes that name by hand, so it can be old or false. With a whole range, it is a list of machines, with names such as `old-backup`. Those names are free information, so choose boring ones.
 
-People tell things too. In the **social networks** a photo of the new badge, *so happy with our new Fortinet firewall!*, or the list of who works in accounts, are enough to write a very good false email. The company cannot close the account of anybody. It can say in one page what is not published: badges, screens, names of products, trips of the director.
+A name can also point to nothing. A `CNAME` sends `promo` to a cloud service, the service is deleted, and the record stays. Whoever creates a service with that free name now answers as you. It is a **subdomain takeover**. Delete the record first, and the service after.
+
+People tell things too. In the **social networks** a photo of the new badge, *so happy with our new Fortinet firewall!*, or the list of who works in accounts, are enough to write a very good false email. With the photo somebody can print a badge that **looks** good. It does not copy the chip. The company cannot close the account of anybody. It can say in one page what is not published: badges, screens, names of products, trips of the director.
 
 What do **you** do with this list? Use it before the others do. Each month, ask Shodan and the certificates about your own company, and compare with your inventory.
 
@@ -43,7 +47,7 @@ Now the ones that do speak with you. Most of them say their name in the `User-Ag
 | **Gobuster**, **ffuf**, **DirBuster** | tries thousands of names of folders | many `404` in a second, in the order of a dictionary |
 | **Wfuzz** | puts words from a list in **any** part of a request | the same page, with one piece that changes |
 | **Nikto** | known files and old versions of a web server | strange paths of programs that you do not have |
-| **WPScan** | a WordPress: users, plugins, versions | `/wp-content/plugins/…` one after another |
+| **WPScan** | a WordPress: users, plugins, versions | `/wp-content/plugins/…` one after another. The source of the front page already shows some of those paths, with one visit |
 | **sqlmap** | looks for SQL injection and, if it finds one, takes out data | one parameter with quotes, `AND`, `SLEEP` and `UNION`, again and again |
 | **Burp Suite** · **ZAP** | stop and change one request · the same, and free, with a scanner | very little, if a person works by hand |
 | **Postman** | sends requests to an **API**, and keeps them in collections | normal requests. Look in the collections: people leave keys in them |
@@ -69,13 +73,13 @@ Two more things that a tester asks before starting. *Is there a WAF in front?* I
 | `intrusive` | may break something, or make a lot of noise |
 | `brute` · `dos` · `exploit` | tries passwords · may leave the service without air · uses the flaw |
 
-A script can be in several: read all its categories, and not only the first one. The last two rows are only for when the page of permission says so in words.
+A script can be in several: read all its categories, and not only the first one. With `--script "vuln and safe"` it has to be in both. With `or`, or a comma, one is enough. The last two rows are only for when the page of permission says so in words.
 
-Before the ports, a map asks who is alive: **host discovery**. In your own network it uses ARP, because nobody can refuse to answer that. Farther away, it uses pings and a few usual ports. A machine that does not answer the ping is not always off.
+Before the ports, a map asks who is alive: **host discovery**. In your own network it uses ARP, because nobody can refuse to answer that. Farther away, it uses pings and a few usual ports. A machine that does not answer the ping is not always off. If you know that it is alive, `-Pn` skips this step and goes to the ports. `-sn` does the opposite: only who is alive, and no ports.
 
-Then come the ports. A normal connection says SYN, SYN-ACK, ACK. The **SYN scan**, or *half-open*, never says the last word: with the answer it already knows that the door is open. People call it a **stealth scan**, and today the name is too good. The program behind the door writes nothing, because nobody came in. But a firewall or a sensor sees it well: many SYN from one address, and no conversation. To read the first words that a service says when somebody connects, often its name and version, is **banner grabbing**. With `-O`, Nmap also guesses the **operating system**, by the way in which it builds its packets, and says how sure it is.
+Then come the ports. A normal connection says SYN, SYN-ACK, ACK. The **SYN scan**, or *half-open*, never says the last word: with the answer it already knows that the door is open. People call it a **stealth scan**, and today the name is too good. The program behind the door writes nothing, because nobody came in. But a firewall or a sensor sees it well: many SYN from one address, and no conversation. It needs the privileges of root. Without them Nmap makes the whole connection (`-sT`), and the program behind the door can write it down. `-sU` asks by UDP. To read the first words that a service says when somebody connects, often its name and version, is **banner grabbing**. With `-O`, Nmap also guesses the **operating system**, by the way in which it builds its packets, and says how sure it is. It needs one open port and one closed port to guess well. A ping gives a clue too: the **TTL** starts at 64 in Linux and usually at 128 in Windows, and each router takes one away.
 
-And one more question, only for HTTPS: *which old languages does this server still accept?* **testssl.sh** and **sslscan** make a list: versions (TLS 1.0 and 1.1 should not be there), weak ciphers, and the certificate with its date.
+And one more question, only for HTTPS: *which old languages does this server still accept?* **testssl.sh** and **sslscan** make a list: versions (TLS 1.0 and 1.1 should not be there), weak ciphers, and the certificate with its date. To use an old version, an attacker has to be **between** the two sides.
 
 [[nse]]
 
@@ -91,6 +95,8 @@ These read **settings**, with an account that you give them. Ada uses almost all
 | **Docker Bench** | a computer with Docker, against the CIS Benchmark | it prints `[PASS]`, `[WARN]` and `[INFO]` |
 | **kube-hunter** | a cluster, from outside or inside: which doors answer | it is not being developed any more. **kube-bench** compares the settings with the CIS Benchmark |
 | **TruffleHog** | keys in the history of a repository | it can **ask** if the key still works. Gitleaks finds the shape of the key |
+
+In AWS, a key that begins with `AKIA` is long-term, and one with `ASIA` is temporary.
 
 A container can also have a neighbour that lives next to it, in the same pod, and looks at it or helps it: a **sidecar**. If it is there to look for flaws, it is a *sidecar scan*. Somebody asks for it in the settings of each pod, or the cluster adds it by itself to all the new ones (*injection*). In both cases, look for the pods that do not have it: nobody looks at those.
 

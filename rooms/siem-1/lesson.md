@@ -91,6 +91,17 @@ This way of writing, `name=value`, is called **logfmt**. If you tell Loki, it se
 
 [[broken]]
 
+A real SIEM does this work when the record arrives. The piece that cuts each line into fields is the **parser**, and it knows only one shape. Two things go wrong:
+
+| What you see | What has happened | The repair |
+|---|---|---|
+| the lines still arrive and you can find the text, but the field is empty | the program was updated and writes in another way. **The parser does not understand the new shape** | change the parser. Then try the rules that use that field |
+| a question about one address finds only half of the sources | one source calls it `ip`, and another one calls it `client` | give both the same name when they arrive |
+
+The second repair is called **normalization**. There are public lists of common names, such as **ECS**, of Elastic, where that field is always `source.ip`. Then one rule works for every source, and nobody has to remember the names.
+
+A rule on an empty field gives no error. It is silent, and that looks like a quiet day.
+
 ## Counting
 
 A number says more than a thousand lines. This is read from the inside to the outside:

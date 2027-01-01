@@ -10,6 +10,8 @@ Now try with `/staff`, and then with `/staff/orders.html`.
 
 No page of the shop has a link to that. You have just read the orders of real people.
 
+When a server shows the list of a folder, it is called **directory listing**. Many servers write *Index of* as the title of that page, so a search engine can find it.
+
 ## A link is not a door
 
 This website has no program behind. It gives the files of a folder, and nothing else:
@@ -119,6 +121,13 @@ curl -s -o /dev/null -w "%{http_code}\n" http://localhost/backup.zip
 ```
 
 `-o /dev/null` throws the page away, and `-w` writes what you ask for, here the status code.
+
+| Code | What it tells a stranger |
+|---|---|
+| `200` | it is there, and you can read it. Look at these first, and at `.git` before any other |
+| `301`, `302` | go to another address |
+| `403` | the server understood, and says no. Probably there is something |
+| `404` | nothing here, or the server does not want to say |
 
 You can do it too, against your own website, before somebody else does.
 

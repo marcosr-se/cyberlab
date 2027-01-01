@@ -4,6 +4,8 @@ In **Names in the Night** the programs were outside. Now somebody has one accoun
 
 For each one there are programs with famous names. An antivirus knows many of them, so they arrive changed, or only in the memory. That is why Ada does not learn the names to look for the names. She learns **what each one has to touch**, because that does not change.
 
+They also prefer the machine that nobody watches: a printer or a screen without EDR, which sends no records. So the inventory of Ada has a column for that.
+
 This room says what they are, what they leave and what closes them. It does not say how to use them.
 
 ## Guessing: at the door or at home
@@ -75,7 +77,7 @@ Before moving, they look around. These programs only ask, and almost all the que
 
 | Name | What it asks | What you see |
 |---|---|---|
-| **BloodHound** | who can reach whom in the domain. It draws a graph, and the shortest road to *Domain Admins* | one laptop that asks LDAP for **everything** in some minutes |
+| **BloodHound** | who can reach whom in the domain. It draws a graph, and the shortest road to *Domain Admins*. Each arrow needs what the one before gives | one laptop that asks LDAP for **everything** in some minutes |
 | **PowerView**, of the box **PowerSploit** | the same questions from PowerShell | the text in event `4104`: names such as `Get-DomainUser` |
 | **PowerUpSQL** | the SQL Servers of the company, and their bad settings | connections from one laptop to all the databases |
 | **Seatbelt** · **WinPEAS** · **LinPEAS** | what is badly closed in **this** computer, in Windows or in Linux | many different things read in a short time |
@@ -152,7 +154,7 @@ foreach ($pc in $list) {
 }
 ```
 
-`$list` is a **variable**, `foreach` takes the names one by one, and `if` asks. So: *which of these machines are switched on?* In Python the same words come back, and three more: a **function** is a piece with a name, a **class** joins data with its functions, as in Java, and a **library** is a file that others wrote, and that you bring with `import`.
+`$list` is a **variable**, `foreach` takes the names one by one, and `if` asks. So: *which of these machines are switched on?* A machine that does not answer the ping is missing from the list, even if it is on. In Python the same words come back, and three more: a **function** is a piece with a name (the same lines three times become one function, and a repair is made once), a **class** joins data with its functions, as in Java, and a **library** is a file that others wrote, and that you bring with `import`.
 
 [[land]]
 
@@ -187,6 +189,8 @@ If you know all these signs, you can ask *would we see it?*, without waiting for
 | **Infection Monkey** | walks from machine to machine, and shows how far it gets: it tests your **walls** |
 
 It is not a penetration test. It proves that a known thing is seen. It does not find what nobody thought of. And it also needs permission, and somebody of the SOC who knows the hour.
+
+In a report of a real test, put the number of the ATT&CK technique next to each step too. Then the SOC can compare it with its rules, and see which one is missing.
 
 [[drill]]
 

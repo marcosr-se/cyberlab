@@ -110,7 +110,8 @@ And four things that you look at before you press the button:
 - **performance**: how many questions in each second. Too many, and the machine or the network becomes slow.
 - **sensitivity**: how sure it must be before it shouts. Very sensitive: more false alarms. Not very sensitive: it is silent about real things.
 - **segmentation**: the firewall between two parts of the network stops the scanner too. Put one scanner in each part, or open a way only for its address.
-- **the rules from outside**: some say how often, and who. If you keep cards of customers (**PCI DSS**), there is a scan from inside and another one from outside at least every three months, and the one from outside is made by a company that is approved for it (an **ASV**, *approved scanning vendor*).
+- **the rules from outside**: some say how often, and who. If you keep cards of customers (**PCI DSS**), there is a scan from inside and another one from outside at least every three months, and the one from outside is made by a company that is approved for it (an **ASV**, *approved scanning vendor*). You also scan after every **big change**, such as a new firewall, without waiting for the next date. And *what* do you scan? The machines that touch the cards, and also the ones that can reach them, such as a **jump host**: the machine from which the others are managed.
+- **the data**: a machine with medical records is scanned more often than one with the public catalogue. Look after its report too, because it is a list of its weak points.
 
 ## When it says yes and it is no
 
@@ -137,6 +138,7 @@ The other mistake is worse, because nobody sees it: the scanner is quiet, and th
 
 - The program did not come in a package. Somebody copied it by hand.
 - The machine was turned off that night, or it is not on the list of machines.
+- The machine does not answer the first *are you there?*, because a firewall throws it away. `nmap` then says `0 hosts up`. With `-Pn` it does not ask, and goes straight to the doors.
 - The account of the scanner does not work any more, and nobody read the message.
 - Nobody has published the flaw yet.
 

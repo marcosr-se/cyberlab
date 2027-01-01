@@ -48,12 +48,13 @@ Rare does not mean bad: somebody has to be the only designer. It means that it i
 
 If you say *it copied itself into the start of the session*, and I say *it had persistence*, are we talking about the same thing?
 
-**MITRE ATT&CK** is a public catalogue of what attackers do, taken from real cases. It has two levels:
+**MITRE ATT&CK** is a public catalogue of what attackers do, taken from real cases. It has two main levels, and reports add a third one:
 
 | Word | It answers | Example |
 |---|---|---|
 | **Tactic** | *what for?* | Persistence: to be able to come back |
 | **Technique** | *how?* | `T1136`: by creating an account |
+| **Procedure** | *how exactly, this time?* | the group ran `net user helper7 /add` on each server at 02:00 |
 
 Reports, tools and job offers use these numbers. You do not have to learn them by heart. You have to know how to look for them. The complete catalogue is at `attack.mitre.org`, and here you have ten techniques:
 
@@ -62,6 +63,18 @@ head -4 attack.csv
 ```
 
 The tactic *Stealth* was part of *Defense Evasion* until 2026. You will still see the old name.
+
+A number with a point, such as `T1136.001`, is a **sub-technique**: a more exact *how*. It is still general. A procedure has the names and the hours of one case.
+
+Three tactics happen when somebody is already inside:
+
+| Tactic | What for | What you may see |
+|---|---|---|
+| **Discovery** | to learn what there is | `whoami /groups`, `net view`, `net group "domain admins" /domain` (who rules here?), `nltest /domain_trusts` (which other domains trust this one?) |
+| **Credential Access** | to steal passwords | a program that reads where Windows keeps the logins |
+| **Lateral Movement** | to go to the next machine | logins from one office computer to another |
+
+*Reconnaissance* is also looking around, but from outside, **before** they get in.
 
 [[masquerade]]
 

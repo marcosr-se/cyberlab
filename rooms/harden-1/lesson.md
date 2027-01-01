@@ -288,6 +288,10 @@ If it says that a file has changed since you made the list, make the list again.
 
 On real servers, **AIDE** does this every night, with thousands of files. And the list is kept **on another machine**. Whoever is root here can change a file, and can also change your list.
 
+With twenty servers there is another problem. You repair five settings by hand, and next month the same five are wrong again, on a new server. Each person installs them in their own way. More scans only tell you sooner.
+
+The repair is **one secure configuration for all**, written and approved: a **baseline**. A program applies it to each new server, and puts back what has changed. An exception has a name and a date. The CIS Benchmarks are a good first version.
+
 ## What you can do now
 
 You can take a server that has grown for years, look at it from outside and from inside, and close what is not needed without stopping the work. You can use keys instead of passwords, and you have a way of knowing if something changes.

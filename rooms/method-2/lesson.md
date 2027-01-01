@@ -37,7 +37,20 @@ You know PTES, the guide of OWASP for websites and the one of NIST. These other 
 | **MITRE ATT&CK** | what real attackers do, with a number for each technique. A common language, and not a plan |
 | **Purdue model** | the floors of a factory: where the walls go |
 
-For thinking about threats, you know **STRIDE** from **Thinking Before Coding**: six ways in which something can go wrong. It says **what**, and not how serious. Three more:
+For thinking about threats, you know **STRIDE** from **Thinking Before Coding**: six ways in which something can go wrong. It says **what**, and not how serious.
+
+| Letter | Name | What happens |
+|---|---|---|
+| **S** | spoofing | somebody pretends to be another person or machine |
+| **T** | tampering | somebody changes data |
+| **R** | repudiation | somebody says *it was not me*, and there is no record to prove it |
+| **I** | information disclosure | somebody reads what is not for them |
+| **D** | denial of service | nobody can use it |
+| **E** | elevation of privilege | somebody can do more than their account allows |
+
+One attack can touch several. Ask what the attacker **has** at the end.
+
+Three more:
 
 - **DREAD** gives a number to each threat. Five questions, from 0 to 10: **d**amage, **r**eproducibility (does it work every time?), **e**xploitability (is it easy?), **a**ffected users, **d**iscoverability (is it easy to find?). You add and divide by five. Two people give two different numbers, so many teams have left it.
 - A **business impact analysis** (BIA) asks another question, and you read it if the customer has one: *if this stops, what happens to us, and after how many hours?* It says which processes are critical, how fast they must come back (RTO) and how much data can be lost (RPO). With it, a medium flaw in the machine of the invoices goes before a high one in the blog.
@@ -53,7 +66,7 @@ Iker looks at a flaw of the vouchers: damage 6, reproducibility 10, exploitabili
 
 A **test case** is one line that is written **before**: what you will try, how, and what result would be good. *Order 1042 is of Mia. With the account of Tom, ask for it. It has to answer 403.* With a list of them, two people do not try the same thing, and at the end you can also say what **was fine**.
 
-But on Tuesday you find something bigger, or the customer calls: *forget the blog, look at the new payments*. To change the order of what matters is **goal reprioritization**, and it is normal. It has three steps: you say it, **the one who signed** says yes in writing, and the date goes in the notes. If the new thing is outside the page, first the page changes.
+But on Tuesday you find something bigger, or the customer calls: *forget the blog, look at the new payments*. Or two bosses of the customer expect two different tests. Then everybody sits down and agrees on the aim. To change the order of what matters is **goal reprioritization**, and it is normal. It has three steps: you say it, **the one who signed** says yes in writing, and the date goes in the notes. If the new thing is outside the page, first the page changes.
 
 People have to know who to call, and it is written before the first day:
 
@@ -72,12 +85,12 @@ You have a list of possible flaws, and little time. For each one, before you tou
 
 1. **Is it in the page?** And do the terms of the provider allow it?
 2. **Does the version really match?** Is there a patch that came without changing the number?
-3. **Who wrote this program?** You read it **whole**. One that nobody can read is not used in the house of a customer. More than one *exploit* on the internet attacks whoever runs it.
-4. **What does it need?** Its **dependencies**: a version of Python, a library, something installed on the other side. Try it first on a machine of yours.
-5. **What can it break?** Memory flaws make services fall. If a softer proof exists, choose the soft one.
+3. **Who wrote this program?** You read it **whole**. One that nobody can read is not used in the house of a customer. A piece in `base64` is decoded and read, and never run to see what it does. More than one *exploit* on the internet attacks whoever runs it.
+4. **What does it need?** Its **dependencies**: a version of Python, a library, something installed on the other side. What is missing on **your** side is installed on your machine, in a **virtual environment** of Python, apart from the rest. Try it first on a machine of yours.
+5. **What can it break?** Memory flaws make services fall. If a softer proof exists, choose the soft one. If it restarts something or creates an account, tell the contact **before**, and write it in the list of things to clean.
 6. **What will they see?** If the aim is to know whether the SOC notices, you want noise little by little. If not, you do not hide.
 
-And if it does not fit? To **customise** an exploit is to change the address, the port or the payload, and to **take out** what is not needed or breaks something. You test it again in your laboratory after each change.
+And if it does not fit? To **customise** an exploit is to change the address, the port or the payload, and to **take out** what is not needed or breaks something. Look twice at the address where the answer goes. If it is the one of the author, you give a stranger the access to your customer. You test it again in your laboratory after each change.
 
 When do you leave the scanner and work **by hand**? When the question is about the business: a voucher used twice, the order of another customer, three small flaws that together make a big one. No program knows what your shop must not do.
 
@@ -145,7 +158,7 @@ The **secure development life cycle** puts one check in each step, because each 
 
 ## The envelope, and the last day
 
-A good report is a map for a thief. So it travels **encrypted**, the key goes by **another road** (the telephone), only the people on the list receive it, and a date says when Kettle deletes its copy. That is **secure distribution**.
+A good report is a map for a thief. So it travels **encrypted**, the key goes by **another road** (the telephone), only the people on the list receive it (if somebody else asks, the contact of the customer decides), and a date says when Kettle deletes its copy. That is **secure distribution**.
 
 As soon as the tests end, and before anybody writes a line of the report:
 

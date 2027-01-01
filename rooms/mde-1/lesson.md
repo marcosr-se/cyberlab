@@ -35,8 +35,15 @@ Next to them, in *Rules*, there are the ones that tell the automatic part what t
 | Setting | What it does |
 |---|---|
 | **Indicators** | what is always allowed, or always blocked. You make two at the end of this room |
-| **Automation uploads** | which files, by their extension, go up to Microsoft to be studied while Defender investigates alone. Its *memory* part does the same with the memory of a strange process |
-| **Automation folder exclusions** | folders that the automatic investigation does not touch. The antivirus still looks at them. Write the name of the file too, or an attacker has a good place to hide |
+| **Automation uploads** | which files, by their extension, go up to Microsoft to be studied when Defender looks into an alert alone. Its *memory* part does the same with the memory of a strange process |
+| **Automation folder exclusions** | folders that this automatic work does not touch. The antivirus still looks at them. Write the name of the file too, or an attacker has a good place to hide |
+
+With an antivirus of another company, the one of Defender can stay in **passive mode**: it watches, and does not block.
+
+| In passive mode | |
+|---|---|
+| **it works** | the timeline, isolating, and an antivirus scan that you start from the portal, next to the other antivirus |
+| **it does not work** | the indicators and the ASR rules, which come later in this room |
 
 [[feature]]
 
@@ -52,7 +59,9 @@ A **device group** decides two things: who may touch those computers, and how mu
 | `semi-all` | Semi: it always asks, for all folders |
 | `none` | it does not repair |
 
-What waits for a *yes* is in the **Action center**, and after seven days it goes away.
+What waits for a *yes* is in the **Action center**. After seven days without an answer, it counts as a *no*.
+
+Until 1 September 2026 you could start an *automated investigation* by hand. Now it is part of the antivirus, and starts alone. To check a computer yourself, run a full antivirus scan.
 
 `access` is the team that may see and touch those computers. It is a group of Entra ID, and it needs a role in Defender first: the role says **what** they can do, and the device group says **where**. A group without a team is open to everybody who comes into the portal.
 
@@ -78,12 +87,14 @@ kql 'DeviceEvents | where ActionType startswith "Asr" | summarize count() by Act
 mde asr asr.yaml
 ```
 
-One of those is a program of the house, that opens from Excel every day. The others are not. An **exclusion** is a hole, so make it small: one path, complete, and only in the rule that needs it.
+One of those is a program of the house, that opens from Excel every day. The others are not. `Audited` was only written down, and `Blocked` was stopped. An **exclusion** is a hole, so make it small: one path, complete, and only in the rule that needs it.
 
 ```
   exclusions:
     - C:\Program Files\Something\program.exe
 ```
+
+In a real company, **Intune** sends the rules, with a policy called *attack surface reduction*. Each rule has its own exclusions there, apart from the ones of the antivirus.
 
 [[asr]]
 
@@ -105,6 +116,20 @@ Is it only Leo? The name does not help you: in each computer it is another one. 
 
 [[reach]]
 
+The timeline of the portal also has this:
+
+| On the page | What to know |
+|---|---|
+| the dates | it opens with the last 30 days. You can choose older ones |
+| **Flag** | marks an event. Then you can see and export only those |
+| **Export** | seven days each time, at most |
+| **Hunt for related events** | a query: that computer, near that moment |
+| a bold line with a blue icon | it looks like a technique of ATT&CK. It is not an alert, and honest programs do it too |
+| *Critical* mode | the computer had few resources, and the sensor stopped reading |
+| the firewall | it only appears if Windows audits *Filtering Platform Connection* |
+
+A **file** has a page too, and you open it by its hash. It shows which computers have it, of those that your role covers. **Deep analysis** runs it in a closed machine, and tells you what it does. **Stop and quarantine file** reaches 1,000 computers at most, and waits three days for the ones that are off.
+
 ## The bag with everything inside
 
 The timeline has a lot, and not all. So you ask the laptop for its **investigation package**. It is a compressed file with some folders, each about one thing. Here it is already open:
@@ -117,6 +142,8 @@ cat package/Autoruns/Run.txt
 Something that starts with Windows is only one way to come back. The other one has an hour. Look in *Scheduled tasks*, and read what each one starts. The name can say anything.
 
 [[task]]
+
+A real package also has `DnsCache.txt`, with the names that the computer asked for lately, and `CollectionSummaryReport.xls`, which says what could not be collected.
 
 ## Close, look and clean
 
@@ -131,6 +158,8 @@ First you put the laptop in a corner, and then you clean. You have several ways 
 | **Run antivirus scan** | quick, or full |
 
 [[contain]]
+
+If the laptop is off, the order to isolate waits three days. Then you give it again. If it is isolated and does not answer, its page has a script that frees it.
 
 Then you go in. **Live response** gives you a session with its own commands:
 
@@ -147,11 +176,13 @@ The order matters, and there are two traps:
 1. **Copy before you delete.** `getfile` brings the program to `~/evidence`. Without it, nobody can study what it did.
 2. **First what brings it back, and then the program.** If you stop the process and forget the task, in half an hour it is there again.
 
-`remediate file` does not destroy: it puts the file in **quarantine**. And that program has a second copy of itself, with another name, in the folder that the task reads.
+In this lab, `remediate file` puts the file in **quarantine**. The real one **deletes** it. In Windows, `undo` can bring it back. And that program has a second copy of itself, with another name, in the folder that the task reads.
 
 [[clean]]
 
 > All that you do in a session stays written down, with your name. That is good for you.
+
+In a real session there are two levels. The **basic** one looks and downloads. `remediate`, `run` and `putfile` need the **advanced** one. `run` starts a script that you put before in the **library**. Sign it: to allow scripts without a signature is a risk. After Control+C, the computer may go on.
 
 ## The door behind you
 
@@ -182,7 +213,11 @@ Defender for Endpoint needs a licence. Microsoft has a trial, and it asks for an
 - **Automatic attack disruption**, which comes now.
 - **Custom data collection**, which comes after it.
 
-**Automatic attack disruption.** When Defender is very sure of an attack that is happening now, it isolates a computer or closes an account alone, without waiting for you. You see it with a label in the incident, and you can undo it. To do all that it can, it needs this:
+**Automatic attack disruption.** When Defender is very sure of an attack that is happening now, it isolates a computer or closes an account alone, without waiting for you. It joins many signals, so one strange alert is not enough. You see it with a label in the incident. When the danger is over, you can undo it.
+
+It can also **contain a user**. The account stays open in Entra, but the computers with Defender refuse it. Each refusal is in `DeviceEvents`, with `ContainedUser` in its name. In `DisruptionAndResponseEvents`, `Skipped` means that somebody left that computer out: isolate it by hand. If a closed account opens again, look for a script of the company that does it.
+
+To do all that it can, attack disruption needs this:
 
 1. Device groups in `full`, or at least in one of the *semi*. A group with *No automated response* stays out.
 2. *Device discovery* in *Standard*, so that it can contain a computer that has no Defender.
@@ -199,7 +234,7 @@ If there is an account that must never be closed, you leave it out in *Settings*
 | which computers | all of them, or the ones with a **dynamic tag**: a tag that a rule puts. The ones that you write by hand do not work here |
 | where it goes | a workspace of Sentinel. Without one connected, there is no rule |
 
-Each computer sends 75,000 events a day for each rule, at most. Then that rule is quiet until the next day.
+Each computer sends 75,000 events a day for each rule, at most. Then that rule is quiet there until the next day, so make its conditions narrow.
 
 [[note]]
 

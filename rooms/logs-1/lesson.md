@@ -75,6 +75,8 @@ One of the most common mistakes in an investigation is to compare two files that
 
 Choose one clock for your notes, always the same one. Professionals use **UTC**. `README.txt` says which clock each file uses.
 
+There is a second problem: a clock that is simply wrong. A machine that is ten minutes ahead writes ten minutes too many in every line, and no change of zone repairs that. So all the machines of a company ask the same source for the time, with **NTP** (*Network Time Protocol*). If one machine never fits with the others, look at its NTP first. Until it is repaired, write in your notes how far away its clock is.
+
 [[utc]]
 
 ## Before the attack

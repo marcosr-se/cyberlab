@@ -160,7 +160,7 @@
       },
       "ask": "Change `~/tables.json` so that each table stays the time that `NOTES.txt` says, and in its place.",
       "hints": [
-        "`DeviceProcessEvents` lives 30 days in the tier of Defender. To hunt in 90, bring it to `analytics`.",
+        "With the licence of Lantern, `DeviceProcessEvents` lives 30 days in the tier of Defender. To hunt in 90, bring it to `analytics`.",
         "`analyticsDays` is for the rules and the questions of every day. `totalDays` is until when you keep it.",
         "Two tables need 90 and 365."
       ],

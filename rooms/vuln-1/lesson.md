@@ -96,6 +96,8 @@ This one sorts by the last column. You will see in a moment what it is:
 sort -t',' -k7 -nr findings.csv | head -5
 ```
 
+`sort` puts all the lines in order. To keep only **some**, `awk` can ask about a column: with `-F,` the words are cut at the commas, `$5=="yes"` is a question, `&&` is *and*, and `||` is *or*, as in Java.
+
 [[highest]]
 
 [[why]]
@@ -109,7 +111,7 @@ Tens of thousands of flaws are published every year. Attackers use only a few of
 | **EPSS** | how **likely** it is that somebody uses the flaw in the next 30 days. From 0 to 1: `0.040` is 4 % | FIRST, the same organisation that looks after CVSS |
 | **KEV** | the flaws that somebody **has already used**, with proof (*Known Exploited Vulnerabilities*) | CISA, the cybersecurity agency of the United States |
 
-EPSS is a weather forecast. KEV is looking out of the window: it is already raining.
+EPSS is a weather forecast. KEV is looking out of the window: it is already raining. If a flaw is not in KEV, it only means that nobody has shown the proof yet.
 
 Both are free, and both change every day. In your folder, the EPSS is in the last column of `findings.csv`, and `known-exploited.txt` does the job of the KEV list. It has flaws of the whole world, so most of them are not in your company.
 
@@ -143,6 +145,8 @@ With them, each company writes its own rule **before** the scan, so that nobody 
 | **Later**, with the normal updates | the rest |
 
 It is not a strange rule. Since June 2026, the offices of the US government follow one that is very similar, from CISA. It asks if the flaw is on the KEV list, if the internet can reach the machine, if the attack can be automated, and how much control it gives. The worst cases have three days.
+
+Look also at two findings **together**. A flaw in a database that only the web server can reach seems a small one. But if the web server has a flaw too, a thief takes the first one and is standing in front of the second. They are **chained**: each one opens the way to the next, and the pair is as urgent as the whole road.
 
 Sometimes the decision is to do nothing: that is called **to accept the risk**. It is a real decision, so it needs a name and a date. The machine that is turned off is a good example: *nobody turns it on before it is updated. Signed, Ada*.
 
@@ -336,6 +340,16 @@ The repair exists, everybody knows it, and three months later it is still not th
 | **proprietary system** | *only the maker may touch that machine* | ask the maker in writing, with a date |
 | **a contract**: an **SLA** promises numbers, and an **MOU** says what two sides have agreed | *we promised that it would never be off* | read it: there is usually an hour for repairs |
 | **governance**: how the company decides | *it needs three signatures, and one is on holiday* | a short road for the urgent ones, agreed before |
+
+The number of an SLA is time, so calculate it. A month of 30 days has 43,200 minutes:
+
+| It promises | It may be stopped each month |
+|---|---|
+| 99 % | about 7 hours |
+| 99.9 % | about 43 minutes |
+| 99.99 % | about 4 minutes |
+
+With 99.9 %, a restart of 20 minutes fits, if nothing else has stopped this month.
 
 What you do in the meantime, instead of the repair that you should do, is a **compensating control**. To put the machine where almost nobody reaches it is the most usual one. An **isolated** machine is a smaller problem, and it is still a problem: somebody will plug in a USB stick.
 

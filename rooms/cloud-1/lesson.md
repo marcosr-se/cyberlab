@@ -335,6 +335,16 @@ head -3 calls.log
 
 One warning about the real one. CloudTrail always writes who changes a bucket or a permission. **It does not write who reads each file, unless somebody has turned that on before**, and it costs money. Azure and Google Cloud do the same. Lantern had it on. Many companies find out on the worst day that they did not.
 
+Three calls that you will see in real cases:
+
+| Call | What it does | How bad |
+|---|---|---|
+| `GetCallerIdentity` | *who am I?* | a thief asks it first, and so do many honest programs |
+| `ListBuckets` | the names of the buckets, not what is in them | it is looking around |
+| `StopLogging` | the trail stops writing | **very**: somebody does not want to be seen |
+
+After a `StopLogging`, AWS still keeps its own event history: 90 days of changes to the account, without the reading of files.
+
 Look for the secret file that you found. Who has read it? And what happened with the key that was in it? `grep` is all that you need.
 
 [[stranger]]
@@ -474,6 +484,8 @@ A **CSPM** (*cloud security posture management*) is a program that reads the **s
 
 - the record of calls says **what somebody did**. The CSPM says **how things are**;
 - a scanner of flaws looks for old programs **inside** a machine. The CSPM looks at the settings **around** it.
+
+It also finds what somebody changed **by hand**. Many companies write their cloud in files, and a program builds it from them. If somebody opens a door in the console, the files still look perfect, and the cloud is different. That distance is called **drift**. A program that reads the files cannot see it. One that reads the account can.
 
 It knows the rules, and it does not know your shop. This is its report of another account of Lantern, the one of the fairs:
 

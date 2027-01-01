@@ -60,7 +60,7 @@ column -s, -t nessus.csv | less -S
 
 (`less -S` keeps each line in one row of the screen, and what does not fit is hidden at the right: move with the arrows, and close it with `q`.)
 
-There is one line that everybody jumps over, because its risk is `None`. It is the plugin **19506**, *Nessus Scan Information*. It says how that machine was looked at. If it says `Credentialed checks : no`, the scanner stayed in the street.
+There is one line that everybody jumps over, because its risk is `None`. It is the plugin **19506**, *Nessus Scan Information*. It says how that machine was looked at. If it says `Credentialed checks : no`, the scanner stayed in the street. It also gives the date of the plugins, `Plugin feed version`. A plugin of September does not know a flaw of November: update, and scan again.
 
 [[blind]]
 
@@ -94,9 +94,9 @@ column -s, -t openvas.csv
 | **ZAP** (*Zed Attack Proxy*) | it goes through the pages as a visitor, and tries things in the forms | the same alert, once for each page |
 | **Burp Suite** | the one that you know from **Between Browser and Server**. The version that you pay for also scans | it needs somebody who knows how to use it |
 
-Begin with Nikto: `less web/nikto.txt`. The first lines are facts, such as the version and a header that is missing. The long list of *might be interesting* only says that the website did not answer *no*. Remember it for a minute.
+Begin with Nikto: `less web/nikto.txt`. The first lines are facts, such as the version and a header that is missing. The long list of *might be interesting* only says that the website did not answer *no*. One kind of line is different: the output of `phpinfo()`. That page shows strangers the versions, the folders and the settings of PHP. Open the address, and if it is real, take the page away. Remember it for a minute.
 
-A line of Nuclei has always the same pieces: `[template] [protocol] [severity] address`. And this is a template. Read the last lines:
+A line of Nuclei has always the same pieces: `[template] [protocol] [severity] address`. And this is a short template, which somebody at Wick wrote. Read the last lines:
 
 ```
 id: git-config
@@ -122,7 +122,7 @@ cat web/answers/0.txt
 
 [[real]]
 
-A good template also asks for a **word** that can only be in the real thing, such as `[core]`. That is how you repair a noisy one.
+A good template also asks for a **word** that can only be in the real thing, such as `[core]`. That is how you repair a noisy one. The public template of Nuclei for this same file does it: it asks for the word, and it says no to a page of HTML.
 
 Now the one of ZAP. It has two marks, and they are not the same: **Risk** is how bad it would be, and **Confidence** is how sure ZAP is.
 
@@ -133,6 +133,8 @@ column -s, -t web/zap.csv
 (To count, take the title away first: `tail -n +2 FILE` begins at the second line.)
 
 [[tickets]]
+
+ZAP can look in two ways. The **passive** scan only reads the answers. The **active** scan attacks: it sends its tests to every form, and a form of a shop makes orders. So run it on a **copy**, and not on the real shop, not even at night.
 
 ## Metasploit: a question, or a kick?
 
@@ -181,7 +183,7 @@ column -s, -t people/graph.csv
 
 Two false shops in the same cheap hosting say little: thousands of people are there. An email or a certificate that is the same says much more. And still it is *probably*, and not *proved*.
 
-Now look at these two programs from the other side. The list of names of Recon-ng is what a stranger sees of **your** company: the shop, the mail, and an old shop that somebody forgot. To make that list yourself, again and again, and to close what is left over, is called **attack surface management**. And to know what a machine is by the way in which it answers, is called **fingerprinting**. Nmap does it with the programs (`-sV`) and with the whole system (`-O`): each system builds its packets a little in its own way. With `9100` and `631` open you already say *printer*. It is a good guess, and not a proof.
+Now look at these two programs from the other side. The list of names of Recon-ng is what a stranger sees of **your** company: the shop, the mail, and an old shop that somebody forgot. To make that list yourself, again and again, and to close what is left over, is called **attack surface management**. And to know what a machine is by the way in which it answers, is called **fingerprinting**. Nmap does it with the programs (`-sV`) and with the whole system (`-O`): each system builds its packets a little in its own way. With `9100` and `631` open you already say *printer*. With `135`, `139`, `445` and `3389` together you say *Windows, with remote desktop*. It is a good guess, and not a proof.
 
 ## The right program for the question
 

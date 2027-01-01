@@ -64,6 +64,11 @@
       "code"
     ],
     [
+      "union withsource=Name T1, T2",
+      "KQL: one table under the other, and where each line comes from",
+      "code"
+    ],
+    [
       "in~ (…)",
       "KQL: is it in the list? Without looking at the capitals",
       "code"

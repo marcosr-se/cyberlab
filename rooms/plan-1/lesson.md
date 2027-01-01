@@ -38,6 +38,8 @@ An alert is not an incident. Somebody has to say the sentence *this is an incide
 
 Who declares it? Whoever is on duty may declare a *serious*, without asking. Only the lead or the director declares a *total*. And it is always allowed to **escalate** (to pass it up) too soon. Nobody gets angry about that. To pass it up too late is what costs money.
 
+The level is not for ever. It follows **what you know now**. One test machine is a small thing. If two hours later the same program is on ten machines of the shop, raise the level at once, and start what the new level says. Do not open ten small incidents: they hide that it is one big one. And do not wait for the cause, because the level does not need it.
+
 [[declare]]
 
 ## Somebody who answers
@@ -110,6 +112,14 @@ A machine that was apart, in **isolation**, wants to come back to work. People p
 3. The **passwords** and keys that lived in it are changed.
 4. It is **watched**: for some weeks, somebody looks at it every day.
 5. Somebody **signs**: the owner of the machine, and not the one who cleaned it.
+
+If several machines are ready, which one goes **first**? Not the one that earns the most, but the one that the others need. Draw it with arrows:
+
+```
+ directory (who may log in?)  ──►  database  ──►  shop
+```
+
+The shop without its database only shows errors, and without the directory nobody can log in. This order belongs in the plan, before the bad day.
 
 ```run
 column -s, -t machines.csv

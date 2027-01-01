@@ -97,6 +97,17 @@ At the end goes the filter, with words of its own: `host 10.0.0.5 and port 80`. 
 
 The last piece of each address is the port: `10.0.0.5.22` is the port 22 of `10.0.0.5`.
 
+And if there is no line of answer, not even after asking twice? Probably a firewall threw the question away. `nmap` calls that door `filtered`.
+
+Look at the shape of the questions too:
+
+| What you see | What it is |
+|---|---|
+| one address asks **many doors of one** machine | somebody wants to know what that machine has |
+| one address asks **the same door of many** machines | somebody looks for one service. It is a *horizontal* scan |
+
+The number of the door says which service. **445** is **SMB**, the shared folders of Windows. **3389** is the remote desktop. An office computer uses 445 with the file server all day, but hardly ever with the other office computers. If it suddenly opens 445 on many of them, and also logs in to some, somebody is going from machine to machine: **lateral movement**.
+
 ## Take the file out
 
 The website did not use HTTPS, so the file itself is in the capture, cut into pieces. `tshark` can put the pieces together, and save every file of the web traffic in a folder. Here the folder is called `out`:

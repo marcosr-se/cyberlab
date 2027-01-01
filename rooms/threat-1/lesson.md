@@ -95,6 +95,15 @@ Take each border, and ask the six questions. Some will have no good answer, and 
 
 So for each defence, ask: **against which threat?** And then: **which ones are still there?**
 
+Take the table of passwords. HTTPS protects a password on the road. If somebody steals the **table**, HTTPS does nothing. There, each password is kept as a hash, with two things more:
+
+| | Against what |
+|---|---|
+| a **salt**: some random text, different for each person, mixed with the password before the hash | without it, two people with the same password have the same hash, and one list made before opens them all |
+| a **slow** hash, such as Argon2id, bcrypt or PBKDF2 | MD5 and SHA-256 are fast, so a thief can try millions of passwords each second |
+
+Base64 does not count: it is another way of writing, and anybody can read it back.
+
 [[cover]]
 
 ## Write them down

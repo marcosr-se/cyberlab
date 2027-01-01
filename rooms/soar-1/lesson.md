@@ -203,6 +203,18 @@ A wire can break without a noise. The firewall gets a new version, and it writes
 
 Many teams use a model that reads the alert and writes a summary. It is good at what tires people: reading a hundred lines, putting them in order, writing a first version. A machine that reads fast is not a machine that is right.
 
+It can also **invent**: a flaw with a number, a link, an hour that is in no record. It sounds as sure as the rest. This is called a **hallucination**, and nobody has attacked anything: the model fills a gap with what is probable. So open each link, and look for each fact in the records.
+
+With that in mind, it can write the first version of a report:
+
+| | Good use | Bad use |
+|---|---|---|
+| **It starts from** | notes that a person has checked | the title of an alert |
+| **Where something is missing** | it writes *not known* | it fills the hour with what probably happened |
+| **At the end** | a person reads it, corrects it and signs | it goes out alone |
+
+The cause of the incident is decided by a person, with proof. The model may help with the words.
+
 It can also look at the past, in two ways:
 
 | | It asks | Example |

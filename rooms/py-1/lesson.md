@@ -132,6 +132,17 @@ max(ages, key=ages.get)   # "bruno": the key with the highest value
 
 An empty one is `ages = {}`.
 
+To count, add one to what there was: `n[ip] = n.get(ip, 0) + 1`. And a list can be made in one line, with a condition: `[name for name in ages if ages[name] > 30]` gives the **names**, and not the numbers.
+
+A value can also be a list, or another dictionary. Many records arrive like this, in a format called **JSON**, and Python turns it into the same two things. Go in from the outside, one step at a time:
+
+```
+e = {"host": "pc-4", "disk": {"free": 12, "parts": ["C", "D"]}}
+e["disk"]                 # the dictionary that is inside
+e["disk"]["parts"]        # ["C", "D"]
+e["disk"]["parts"][0]     # "C": lists begin at 0
+```
+
 [[top]]
 
 You did the same in **First Shell** with `sort | uniq -c | sort -nr | head -1`. For something quick, the shell is shorter. When the problem has more steps, Python is easier to read.

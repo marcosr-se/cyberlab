@@ -14,7 +14,7 @@ If you learn them as two lists of words, you will forget them. So look at what t
 | **keep** | `grep failure` | `result=failure` | `where Result == "failure"` |
 | **count** | `cut … \| sort \| uniq -c` | `stats count by user` | `summarize count() by User` |
 | **order** | `sort -nr` | `sort -count` | `sort by count_ desc` |
-| **the first ones** | `head -5` | `head 5` | `take 5` |
+| **the first ones** | `head -5` | `head 5` | `take 5` (any five) |
 
 The pipe is the same one in the four. You already know how to do this.
 
@@ -76,7 +76,7 @@ KQL begins with the name of a **table**, alone. All the rest goes after a pipe, 
 kql 'Signins | where Result == "failure" and Country == "Spain" | take 3'
 ```
 
-It looks like Java, and that helps you: two `==` to compare, and the texts in quotes. Capitals matter, in the tables, in the columns and in the values.
+It looks like Java, and that helps you: two `==` to compare, and the texts in quotes. Capitals matter in the names of tables and columns, and in a value after `==`. To compare without them there is `=~`. `has` and `contains`, which you will see soon, do not look at them either.
 
 | Piece | What it does |
 |---|---|
@@ -85,6 +85,7 @@ It looks like Java, and that helps you: two `==` to compare, and the texts in qu
 | `summarize Times = count() by App` | the same, with the name that you want |
 | `sort by Times` | the biggest first. For the smallest first, `sort by Times asc` |
 | `top 5 by Times` | in order, and only five |
+| `take 5` | any five, without order. Each time they can be others |
 | `project User, Address` | only these columns |
 
 ```run
@@ -109,7 +110,7 @@ Zero. And it is not true. In KQL there are two ways of looking inside a text:
 
 | | It looks for | `powershell.exe` |
 |---|---|---|
-| `has "shell"` | a whole word, between dots, spaces or signs | no: the words are `powershell` and `exe` |
+| `has "shell"` | a whole word, between dots, spaces, hyphens or other signs | no: the words are `powershell` and `exe` |
 | `contains "shell"` | that piece, anywhere | yes |
 
 `has` is much faster, because Microsoft keeps an index of words, like the one at the end of a book. `contains` has to read everything. That is why all the guides tell you to use `has`. They are right, and one day it will hide something from you.
@@ -170,7 +171,7 @@ Signins
 | where People > 10
 ```
 
-*Addresses that fail with more than ten people in the same hour.* `bin(TimeGenerated, 1h)` is the way of KQL to cut time into pieces: 14:07 and 14:52 become 14:00. In SPL it is a step of its own, before you count:
+*Addresses that fail with more than ten people in the same hour.* `bin(TimeGenerated, 1h)` is the way of KQL to cut time into pieces: 14:07 and 14:52 become 14:00. It always goes down, never to the nearest hour. In SPL it is a step of its own, before you count:
 
 ```run
 spl 'index=network | bin _time span=1h | stats sum(bytes) as sent by host, _time | sort -sent | head 4'

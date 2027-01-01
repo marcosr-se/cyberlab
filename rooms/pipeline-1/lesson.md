@@ -333,6 +333,10 @@ The code of a team lives on a server, for example GitHub, and `git push` sends y
              └─ fast: you know it now            └─ slower, but nobody skips it
 ```
 
+For keys there is something better than looking after the `push`: **not letting it in**. GitHub calls it **push protection**. If it recognises a key in what you send, it stops the `push`. Somebody with permission can still pass it, and a key with an unknown shape is not recognised, so keep your `check.sh`.
+
+After an incident with a key, this is what repairs the **cause**. To revoke the key repairs one case. To ask people to be careful repairs nothing: one day they will be tired.
+
 [[skip]]
 
 ## Read a workflow

@@ -102,6 +102,8 @@ A restart also forgets who had logged in. If you want to repeat your attack, **l
 
 > **Would random numbers have been enough?** If the invoices had long random numbers instead of 1003, 1004, 1005…, guessing them would be very hard. It helps, but it is the same as the hidden port: whoever gets the number goes in. The check is the real fix.
 
+> **The same question with files.** Some pages take the name of a file from the address, such as `/download?file=bill.pdf`. In a path, `..` means *the folder above*. So `file=../../etc/passwd` can walk out of the folder and bring a file of the system. This is **path traversal**. To delete `../` from the text is not enough: from `....//`, one `../` is left. The good repair is a list: the server knows which files belong to this person, and accepts **only** those names.
+
 ## Was anybody here before you?
 
 You have closed the hole. A good defender now asks: *did somebody use it?*

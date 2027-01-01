@@ -29,6 +29,18 @@ eth0@if12   UP        192.168.1.20/24    ◄── "eth0" is the network card
 
 The `/24` at the end says how big the network is: the first three numbers are the network, and the last one is the machine. So `192.168.1.20` and `192.168.1.35` are neighbours.
 
+That number changes the size. Each step up cuts the network in half:
+
+| Ending | Addresses | The blocks begin at |
+|---|---|---|
+| `/24` | 256 | `.0` |
+| `/25` | 128 | `.0`, `.128` |
+| `/26` | 64 | `.0`, `.64`, `.128`, `.192` |
+| `/27` | 32 | `.0`, `.32`, `.64`, `.96`… |
+| `/28` | 16 | `.0`, `.16`, `.32`, `.48`… |
+
+So `192.168.1.32/27` goes from `.32` to `.63`. Machines do not use the first address, which names the network, or the last one, which speaks to all of them. The address `.64` is in the next block, and it may belong to somebody else.
+
 [[my-ip]]
 
 ## Names instead of numbers
@@ -119,6 +131,8 @@ PORT     STATE  SERVICE
 | `filtered` | there is no answer: something is in the way, probably a firewall |
 
 A **firewall** is a filter that decides which packets may pass.
+
+With UDP there is no hello, so silence is harder to read. A closed port usually sends back an error. An open one may say nothing. When no answer comes, `nmap` writes `open|filtered`: perhaps a program is there, or perhaps a firewall threw the packet away.
 
 > **Remember the first room.** Scanning machines that are not yours, without permission, can get you into trouble. Here everything is yours.
 

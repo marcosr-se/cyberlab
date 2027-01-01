@@ -149,6 +149,22 @@ So the invoices are: from anywhere, no defence, nothing special, with a normal a
 
 You do not calculate the mark by hand. FIRST has a calculator on its website, `first.org/cvss/calculator/4.0`: you press the answers and it gives you the number. With only these letters, the mark is called **CVSS-B**, where the B means *base*.
 
+You will still receive many vectors of version **3.1**. Most letters are the same, with four differences:
+
+| In 3.1 | What it means |
+|---|---|
+| `C`, `I`, `A` | what is lost: read, change, stop |
+| `S:U` or `S:C` (**Scope**) | `C`, *changed*: the harm leaves the program with the flaw and reaches something that another one protects, such as the machine below. In 4.0, `SC`, `SI` and `SA` say this |
+| `UI:R` | a person has to help |
+| no `AT` | what depends on luck goes in `AC:H` |
+
+Two flaws with the same number can lose different things. Read the letters: for a page of opening hours, `A:H` is worse than `C:H`.
+
+The base is the same for everybody. Two more groups change it:
+
+- **Environmental**: **your** house. For example, your firewall lets only a few machines reach it.
+- **Temporal** in 3.1, **Threat** in 4.0: what happens in the world, such as a public exploit.
+
 [[vector]]
 
 ## The number is not the reason

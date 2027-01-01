@@ -57,6 +57,10 @@ ps aux | grep /var/tmp
 
 You will see that folder in more than one line. The last one is your own `grep`, and `flock` and `bash` are normal programs of Linux. The strange thing is the **file** that they are running.
 
+Now say how serious it is. Ask **who has logged in here since they came in**. If it was an account that rules all the computers (a *domain administrator*), the whole company may be in danger.
+
+Do not upload the file to a public website to ask what it is. Others may get it, and the attacker may learn that you have found them. Search for its **hash** first.
+
 ## Keep the evidence
 
 You are going to change the machine. Before that, save what you will need later to understand it. Remember **What the Disk Knows**: a copy, and its hash.
@@ -68,6 +72,8 @@ You have everything for this since **First Shell**: `mkdir` makes the folder, `c
 ## Contain: close the door
 
 To contain is to stop it from getting worse, **quickly**, even if it is not elegant: to lock an account, to block an address, to disconnect a machine from the network. It is what you do in the first ten minutes.
+
+And if you do not know which machines are infected? Make the company's DNS answer the attacker's name with an address of yours. The program cannot reach its owner, and each machine that asks is written down. This is a **DNS sinkhole**.
 
 `passwd` changes the password of an account. With `-l` (*lock*), it locks it:
 
@@ -105,6 +111,8 @@ cat /root/.ssh/authorized_keys
 
 ## Clean: take it all out
 
+If it comes back on many computers at each login, look at what they share: a **login script** in a common folder. Repair that first. If they had full control for days, install again from a **trusted image**, one made where they could not write.
+
 | Command | What it does |
 |---|---|
 | `userdel -r NAME` | deletes an account and its folder |
@@ -121,7 +129,7 @@ Wait for a minute and look again with `ps`. If the program is back, you have mis
 
 ## Recover: the right copy
 
-A **backup** is only useful if it is from before the problem. If the attacker had been there for a month, the backups of that month have the attacker inside.
+A **backup** is only useful if it is from before the problem. If the attacker had been there for a month, the backups of that month have the attacker inside. If you are not sure of the date, restore in a **separate network**, and look there before you connect anything.
 
 `diff` compares two files, and prints only the lines that are different. Try it with the first two nights:
 
@@ -137,6 +145,8 @@ Attackers like to add a line to a page. In HTML, `<script src="…">` brings a p
 [[backup]]
 
 `restart-site` compiles the website and starts it again. To see the result, press **Open the website**, or ask for the page with `curl http://localhost/pay`. (`localhost` is this same machine.)
+
+*It works* is not *it is clean*. Try the hole again, and look for the same signs on the **other** machines.
 
 [[recover]]
 

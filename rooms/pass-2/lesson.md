@@ -59,6 +59,8 @@ For the third one, the program has a method that nobody uses yet, `everyQuarter`
 
 > **Is it perfect?** No. A whole office goes out to the street with the same address, and somebody with money can use thousands of addresses. The big shops count in several ways at the same time, and add up. But this one stops almost everybody, and it does not hurt Leo. To allow only so many requests in a time is called **rate limiting**.
 
+The names have to come from somewhere too. You know from **Who Are You?** that a page can say who is a customer: *we have sent you a link* for one name, and *we do not know you* for another. The sentence has to be the same for both, and it has to take the **same time**. If one answer always comes later, the clock tells the secret.
+
 ## Something that you have
 
 Against the third way, no lock is enough. The thief has the good password, and goes in at the first attempt. So you ask for something else:

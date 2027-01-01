@@ -8,7 +8,7 @@ The director is angry:
 
 Nobody has given it. It is published. In this room you will read your own company as a stranger does, before tonight's update of the website goes out.
 
-You do not touch any machine here, and nobody can notice that you are reading. This is why it is called **passive reconnaissance**: *to look without knocking*.
+You do not touch any machine here, and nobody can notice that you are reading. This is why it is called **passive reconnaissance**: *to look without knocking*. To open the website of the company, even one public file, is already **active**: the visit stays in its records.
 
 Press **Start machine**. You have a folder with everything:
 
@@ -122,9 +122,11 @@ Compare that list with what the company believes that it has. You did the same w
 
 You can look at this list for any real website in [crt.sh](https://crt.sh). To read it is not to touch the machine.
 
+Two warnings. A name such as `*.lantern.example` is a **wildcard**: one certificate for all the names of that level. Then the list does not say which machines exist, and you have to look in other places. And a name that you find is a clue, and not a permission. Before you touch it, the owner says if it is theirs and if it is in the scope.
+
 Two more public books, for the exams and for the day when you do it with permission:
 
-- **WHOIS** (and **RDAP**, the modern one): who registered a name, when, and until when. Today the person is almost always hidden, but the dates say a lot. A bank with a name of last Tuesday is not a bank.
+- **WHOIS** (and **RDAP**, the modern one): who registered a name, when, and until when. Today the person is almost always hidden, but the dates say a lot. A bank with a name of last Tuesday is not a bank. You can also ask for an **address**: the answer is the organisation that has that block. It is a good check before a test. The name that the DNS gives for an address proves less, because whoever has the block writes what they want.
 - **Virtual hosts.** One machine can serve twenty websites, and it chooses by the name that the browser says. So a name that you find in the certificates may be a different website at the same address, even if you only see one by going to its number.
 
 ## The job advertisement
@@ -136,6 +138,8 @@ cat advert.txt
 It is a sincere advertisement. Now read it again, as if you were not looking for a job.
 
 [[advert]]
+
+What you read there is a clue about what to look for, and not proof of a flaw: nobody has seen the version or the patches. And the company can still look for people. It asks for general skills in public, and tells the products and versions in the interview.
 
 ## What you cannot take back
 

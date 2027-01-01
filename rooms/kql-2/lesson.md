@@ -14,13 +14,17 @@ The first thing that an analyst has to know is not a command. It is **where to l
 |---|---|---|
 | `SigninLogs` | somebody who tries to log in | Entra ID |
 | `EmailEvents` | an email that arrived, or that was stopped | Defender for Office 365 |
+| `EmailUrlInfo` | a link that was inside an email | Defender for Office 365 |
 | `UrlClickEvents` | a click on a link of an email or of Teams | Defender for Office 365 |
 | `DeviceInfo` | the state of a computer, again and again | Defender for Endpoint |
 | `DeviceProcessEvents` | a program that starts | Defender for Endpoint |
 | `DeviceNetworkEvents` | a connection of a computer | Defender for Endpoint |
 | `CloudAppEvents` | what somebody does in Exchange, SharePoint, Teams… | Defender for Cloud Apps |
+| `IdentityLogonEvents` | a login that the domain controllers or the cloud saw | Defender for Identity, and for Cloud Apps |
+| `IdentityQueryEvents` | somebody who asks the directory, such as *give me all the users* | Defender for Identity |
+| `IdentityDirectoryEvents` | a change in the directory, such as a new password | Defender for Identity |
 
-The names help: what begins with `Device` comes from a computer, and what begins with `Email` comes from the mail. There are more. `Identity…` comes from the domain controllers, and `Alert…` has the alerts of all of them.
+The names help: what begins with `Device` comes from a computer, and what begins with `Email` comes from the mail. There are more, and `Alert…` has the alerts of all of them.
 
 `getschema` tells you the columns of a table, and `take` shows you some lines. Do both before you ask anything:
 
@@ -30,6 +34,8 @@ kql 'EmailEvents | take 3'
 ```
 
 [[table]]
+
+In `UrlClickEvents`, `ClickBlocked` is not always the end. If `IsClickedThrough` is true, the person saw the warning and went on.
 
 > The column of the time has two names. In the tables of Sentinel, such as `SigninLogs`, it is `TimeGenerated`. In the ones of Defender it is `Timestamp`. Half of the errors of the first week are this.
 
@@ -51,6 +57,10 @@ In `SigninLogs`, `ResultType` is a **text** with a code. `"0"` is that they came
 kql 'UrlClickEvents | extend HoursAgo = datetime_diff("hour", now(), Timestamp) | project HoursAgo, AccountUpn, ActionType | take 3'
 ```
 
+After a `project`, the other columns do not exist any more, so the `where` goes before it. It is also cheaper: first the time, then the other filters, and the heavy work, such as opening a JSON, at the end.
+
+For a graph with a line for each country, you count by two things: `summarize count() by bin(TimeGenerated, 1d), Location`.
+
 ## Only the last word counts
 
 Each computer sends its state twice a day. So `DeviceInfo` has six lines for each one, and five of them are old:
@@ -69,7 +79,7 @@ DeviceInfo
                                   this column      computer
 ```
 
-With a `*` in the second place, it brings all the columns.
+The other column comes from that same line. It is not the highest one. With a `*` in the second place, it brings all the columns.
 
 [[exposed]]
 
@@ -182,13 +192,34 @@ Then follow that computer in `DeviceNetworkEvents`.
 
 [[address]]
 
+And if you do not know in which table an address is? `union` puts several tables one under the other, and `withsource` adds a column with the name of the table of each line:
+
+```run
+kql 'union withsource=From DeviceProcessEvents, DeviceNetworkEvents | summarize count() by From'
+```
+
 ## From a question to a rule
 
-You have found it because you were looking. A question that works can stay awake for you. In Defender it is called a **custom detection rule**, and it asks for some things:
+You have found it because you were looking. A question that works can stay awake for you. In Defender it is called a **custom detection rule**, and it is made of some things:
 
-- The answer needs the time (`Timestamp`), `ReportId`, and something that says **who** it is about, such as `DeviceId`. Without them, Defender cannot make the alert, nor isolate the computer.
-- You say how often it runs: every hour, every three, every twelve, every day, or almost at the moment. **Defender chooses the time that it looks at**, so there is no `ago` in the rule. (If the rule only asks tables of Sentinel, you can choose both.)
-- You say what to do: only an alert, or also isolate the computer, or close the account.
+- **The columns.** Microsoft recommends the time (`Timestamp`), `ReportId`, and something that says **who** it is about. In the tables `Device…` that is `DeviceId`. Without them there can be an alert, but with no tree of processes and no group of computers.
+- **How often.** You choose it, and **Defender chooses how far back it looks**. So do not write `ago`: you would lose lines.
+
+| It runs every | It looks back |
+|---|---|
+| hour | 4 hours |
+| 3 hours | 12 hours |
+| 12 hours | 48 hours |
+| 24 hours | 30 days |
+| moment (*Continuous*) | what is arriving. Only one table, without `join` or `union` |
+
+If the rule only asks tables of Sentinel, you choose both, and it can run from every 5 minutes to every 14 days.
+
+- **What it does.** Only an alert, or also an action, if its columns are there. To isolate a computer, `DeviceId`. To move an email, `NetworkMessageId` and `RecipientEmailAddress`. With an account, you can disable it, or *mark the user as compromised*: its risk goes up to high in Entra ID, and your policies do the rest.
+- **Where.** The *scope* is the groups of computers that it reads and touches. Leave out the ones that must never stop.
+- **Who.** You need permission to manage the product of each table that it asks.
+
+A rule of Sentinel would not work here: it only sees the tables that are in its workspace.
 
 And one thing about names. For Windows, `WINWORD.EXE` and `winword.exe` are the same program, and for `==` they are not. `=~` compares without looking at the capitals, and `in~` does the same with a list:
 
@@ -204,6 +235,8 @@ In `~/detection.kql` there is a rule that somebody left half done. Finish it: *a
 
 [[note]]
 
+The real one has limits. An answer has 100,000 lines at most, so to know how many there are, count inside the question. The whole company shares a quota of CPU, which begins again every 15 minutes. The *Query resources report* says which questions and rules spend the most.
+
 This engine is ours, and it knows only a part of the language. The words and the results are the real ones. What you should see once in the real place:
 
 - Microsoft has a free cluster with invented data, [the help cluster](https://dataexplorer.azure.com/clusters/help). You need a Microsoft account, and nothing else.
@@ -212,6 +245,6 @@ This engine is ours, and it knows only a part of the language. The words and the
 
 ## What you can do now
 
-You know which table answers which question. You ask for the last state and not for an old one, you open a JSON, you join two tables without losing lines, you ask who is missing, and you turn a question into a rule that Defender would accept.
+You know which table answers which question. You ask for the last state and not for an old one, you open a JSON, you join two tables without losing lines, you ask who is missing, and you turn a question into a rule that Defender can work with.
 
 Write your five lines in the notebook. Next comes **Who Pays for the Logs?**.
